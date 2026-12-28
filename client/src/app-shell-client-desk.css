@@ -19036,6 +19036,8 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   --bfm-pill-fill: var(--bf-color-accent-fill);
 }
 .app-shell.hs-shell.bf-shell :is(.proj-rx, .crew-rx, .inv-rx, .field-rx, .delayIQ-rx, .tc-rx) .hs-views {
+  /* as wide as its words, up to its card: past that it scrolls, where the card used to cut the last views off */
+  max-width: 100%;
   background: var(--edl-soft);
   box-shadow: 0 0 0 1px var(--bf-line-soft);
 }
@@ -19102,6 +19104,52 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 .app-shell.hs-shell.bf-shell :is(.proj-rx, .crew-rx, .inv-rx, .field-rx, .delayIQ-rx, .tc-rx) .hs-table-wrap {
   border-color: var(--bf-line-soft);
   border-radius: var(--edl-tile-radius);
+}
+/* A table wider than its card, and the row of views on a phone, scroll sideways. The side with more to
+   see fades out, so a half-shown column reads as "there is more" and not as text cut by the card. */
+@property --hs-more-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hs-more-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes hs-more {
+  from {
+    --hs-more-left: 0px;
+    --hs-more-right: 36px;
+  }
+  8% {
+    --hs-more-left: 36px;
+  }
+  92% {
+    --hs-more-right: 36px;
+  }
+  to {
+    --hs-more-left: 36px;
+    --hs-more-right: 0px;
+  }
+}
+@supports (animation-timeline: scroll(self inline)) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* beside the entrance these two already have from .hs-index-card > * (section 24): the second
+       animation follows the box's own scroll position instead of the clock */
+    .app-shell.hs-shell.bf-shell
+      :is(.proj-rx, .crew-rx, .inv-rx, .field-rx, .delayIQ-rx, .tc-rx)
+      .hs-index-card
+      > :is(.hs-table-wrap, .hs-views) {
+      mask-image: linear-gradient(to right, transparent, #000 var(--hs-more-left), #000 calc(100% - var(--hs-more-right)), transparent);
+      animation-name: bfe-lift, hs-more;
+      animation-duration: var(--bfm-dur-base), auto;
+      animation-timing-function: var(--bfm-ease-out), linear;
+      animation-delay: max(0ms, calc(var(--bfm-beat-board-content) + var(--bfe-r, 0) * var(--bfm-stagger-icon) - var(--bfm-shift))), 0s;
+      animation-fill-mode: backwards, both;
+      animation-timeline: auto, scroll(self inline);
+    }
+  }
 }
 .app-shell.hs-shell.bf-shell :is(.proj-rx, .crew-rx, .inv-rx, .field-rx, .delayIQ-rx, .tc-rx) .hs-table thead th {
   background: var(--edl-soft);

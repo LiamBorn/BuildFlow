@@ -1947,7 +1947,8 @@
 }
 /* A row's name and its line wrap when the panel is narrow, rather than end in "…": the job or the
    company is often the last thing on the line. */
-.dash-rx.hs-home .dash-board .resource-row > span > :is(strong, em) {
+.dash-rx.hs-home .dash-board .resource-row > span > :is(strong, em),
+.hs-index .hs-index-rail .resource-row > span > :is(strong, em) {
   overflow: visible;
   white-space: normal;
   overflow-wrap: break-word;

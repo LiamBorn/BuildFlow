@@ -3001,6 +3001,7 @@ button:disabled {
   pointer-events: none;
 }
 .plans-billing-save {
+  white-space: nowrap;
   padding: 2px 8px;
   border-radius: 999px;
   background: #e2f1e6;
@@ -10557,6 +10558,20 @@ button:disabled {
   font-style: normal;
   font-weight: 800;
   text-align: right;
+}
+
+/* on a phone the crew and its figure share a line and the bar has the next one: side by side the
+   three were wider than the card, which cut the "%" and left the bar no width at all */
+@media (max-width: 720px) {
+  .reports-efficiency-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    align-content: center;
+  }
+  .reports-efficiency-row span {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 1280px) {

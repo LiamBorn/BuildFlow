@@ -69,9 +69,15 @@
 }
 .hs-index .hs-index-rail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   position: sticky;
   top: 74px;
+}
+/* A wide panel takes the rail's whole row. "span 2" made a second column in a rail that has one, and
+   every panel under it was left half the rail: the DelayIQ categories had no room for their names. */
+.hs-index .hs-index-rail > .span-2 {
+  grid-column: 1 / -1;
 }
 
 /* ============================ compact KPI strip ======================= */
@@ -134,9 +140,7 @@
   font-size: 11.5px;
   font-weight: 600;
   color: var(--hsx-mut);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .hs-index .hs-kpi-value {
   font-size: 20px;
@@ -156,9 +160,7 @@
   font-size: 11.5px;
   font-weight: 500;
   color: var(--hsx-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 /* ============================ the index card ========================== */
@@ -330,6 +332,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
+  flex-wrap: wrap;
 }
 .hs-index .hs-search {
   display: flex;
@@ -374,6 +377,9 @@
   font-weight: 600;
 }
 .hs-index .hs-chip {
+  /* the toolbar wraps, its buttons do not: "Sort by / reported" */
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -408,6 +414,7 @@
   color: var(--hsx-blue);
 }
 .hs-index .hs-toolbar-right {
+  white-space: nowrap;
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -423,6 +430,7 @@
   margin-bottom: 12px;
 }
 .hs-index .hs-qf {
+  max-width: 100%;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -442,6 +450,10 @@
   background: var(--hsx-hover);
 }
 .hs-index .hs-qf select {
+  /* a select is as wide as its longest option: a long project name pushed it off a phone's card */
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
   appearance: none;
   -webkit-appearance: none;
   border: 0;
@@ -938,6 +950,8 @@
   color: var(--hsx-ink);
 }
 .hs-index .hs-panel-link {
+  flex: none;
+  white-space: nowrap;
   border: 0;
   background: none;
   color: var(--hsx-blue);
@@ -953,11 +967,12 @@
 /* ============================ responsive ============================= */
 @media (max-width: 1240px) {
   .hs-index .hs-index-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hs-index .hs-index-rail {
     position: static;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* three across, or two where the labelled sidebar leaves a panel less than its rows need */
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   }
   .hs-index .hs-kpis {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -965,14 +980,18 @@
 }
 @media (max-width: 860px) {
   .hs-index .hs-index-rail {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hs-index .hs-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hs-index .hs-index-foot {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
+  }
+  .hs-index .hs-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .hs-index .hs-count-pill,
   .hs-index .hs-foot-right {

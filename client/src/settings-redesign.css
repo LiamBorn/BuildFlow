@@ -1305,6 +1305,10 @@
   gap: 8px;
   align-items: center;
 }
+/* room for "Name (Company picnic)", its example */
+.settings-rx .wc-add input:not([type="date"]) {
+  flex: 1 1 190px;
+}
 .settings-rx .wc-add input {
   padding: 7px 10px;
   border: 1px solid var(--wx-line, #dfe3ec);

@@ -1902,6 +1902,11 @@
     mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
     /* room for the fade so the last chip is never half-masked at rest */
     padding-right: 28px;
+    /* every group as wide as its longest name: the first was held to what the others left it, so
+       "Notifications" ran under the next group's names */
+    grid-template-columns: none;
+    grid-auto-columns: max-content;
+    align-items: start;
   }
   /* a masked element clips its children's focus ring, so the ring moves inward */
   .bf-shell .settings-rx .settings-nav-groups .settings-nav-item:focus-visible {

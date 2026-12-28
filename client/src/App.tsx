@@ -23616,7 +23616,7 @@ function ProjectsPage({
                                 >
                                   {project.name}
                                 </button>
-                                <span className="hs-row-sub">
+                                <span className="hs-row-sub" title={project.location}>
                                   <MapPin size={11} /> {project.location}
                                 </span>
                               </div>
@@ -26575,7 +26575,7 @@ function DelayIQsPage({
           <Panel title="Impact ForecastIQ">
             {data.delayIQs.length > 0 ? (
               <Suspense fallback={<div style={{ height: 220 }} aria-hidden="true" />}>
-                <ImpactBarChart data={data.delayIQs.map((delayIQ) => ({ name: delayIQ.title.slice(0, 12), days: delayIQ.impactDays }))} />
+                <ImpactBarChart data={data.delayIQs.map((delayIQ) => ({ name: delayIQ.title, days: delayIQ.impactDays }))} />
               </Suspense>
             ) : (
               <InlineEmptyState icon={LineChart} title="No delayIQ forecastIQ yet" detail="ForecastIQ starts once delayIQs are logged." />
