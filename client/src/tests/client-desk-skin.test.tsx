@@ -1160,7 +1160,8 @@ describe("the Client Desk skin", () => {
     expect(indexNarrow).toMatch(/\.hs-index \.hs-toolbar \{[^}]*flex-wrap: wrap;/);
     expect(indexNarrow).toMatch(/\.reports-page \.reports-kpi-grid \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
     const tiles = sheet.toString().split("@media (max-width: 860px)")[1] ?? "";
-    expect(tiles).toMatch(/\.dash-board \.kpi-grid \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
+    // two number tiles to a row, or one where a phone leaves a tile less room than its figures need
+    expect(tiles).toMatch(/\.dash-board \.kpi-grid \{[^}]*repeat\(auto-fit, minmax\(min\(max\(176px, 40%\), 100%\), 1fr\)\)/);
   });
 
   it("gives the rail flyout the reference's frame: a big-radius panel clear of the rail, tall rows on pills, the entries as they were", () => {

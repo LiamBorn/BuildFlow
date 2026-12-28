@@ -31,7 +31,7 @@ describe("TextReveal", () => {
     const { container } = render(<TextReveal text="Good morning, Matt" />);
     const wrapper = container.querySelector<HTMLElement>("[aria-label]")!;
     expect(wrapper.getAttribute("aria-label")).toBe("Good morning, Matt");
-    const chars = [...wrapper.children] as HTMLElement[];
+    const chars = [...wrapper.querySelectorAll("[aria-hidden]")] as HTMLElement[];
     expect(chars).toHaveLength("Good morning, Matt".length);
     expect(chars.every((c) => c.getAttribute("aria-hidden") === "true")).toBe(true);
     // and the text on the page is unchanged
@@ -44,7 +44,15 @@ describe("TextReveal", () => {
     const space = [...container.querySelector("[aria-label]")!.children][1] as HTMLElement;
     // a space cannot be inline-block and keep its width
     expect(space.style.display).toBe("inline");
-    expect(space.style.whiteSpace).toBe("pre");
+    // and one that could not give way at a line's end would indent the next line
+    expect(space.style.whiteSpace).toBe("normal");
+  });
+
+  it("holds each word together, so a title wraps between words and never inside one", () => {
+    const { container } = render(<TextReveal text="Good afternoon, Matt" />);
+    const words = [...container.querySelectorAll<HTMLElement>("[aria-label] > span:not([aria-hidden])")];
+    expect(words.map((word) => word.textContent)).toEqual(["Good", "afternoon,", "Matt"]);
+    for (const word of words) expect(word.style.whiteSpace).toBe("nowrap");
   });
 
   it("runs a short title at the full step, as the reference does", () => {

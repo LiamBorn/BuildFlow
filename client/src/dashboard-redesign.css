@@ -96,6 +96,9 @@
   max-width: 1220px;
   margin: 0 auto;
   display: grid;
+  /* one column that may be narrower than its widest section: without this the widest one sets the
+     width of them all, and on a phone every section ran off the right edge */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(26px, 4vh, 44px);
 }
 

@@ -21970,7 +21970,7 @@ function Dashboard({
         {materialCounts.length > 0 ? (
           <div className="chart-row">
             <Suspense fallback={<div style={{ width: "48%", height: 190 }} aria-hidden="true" />}>
-              <DonutChart data={materialCounts} width="48%" height={190} innerRadius={42} outerRadius={78} paddingAngle={1} />
+              <DonutChart data={materialCounts} width="48%" height={190} innerRadius="44%" outerRadius="82%" paddingAngle={1} />
             </Suspense>
             <div className="legend-list">
               {materialCounts.map((item) => (
@@ -22063,7 +22063,8 @@ function Dashboard({
             <strong>{job.phase || job.name}</strong>
             <span>
               {[projectName(data, job.projectId), job.location].filter(isText).join(" · ")}
-              {job.endTime ? ` · until ${job.endTime}` : ""}
+              {/* the hour stays with its word when the line wraps */}
+              {job.endTime ? ` · ${`until ${job.endTime}`.replace(/ /g, "\u00a0")}` : ""}
             </span>
           </span>
         </li>

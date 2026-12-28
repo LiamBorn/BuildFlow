@@ -36,8 +36,9 @@ export function DonutChart({
   /** ResponsiveContainer takes a number of pixels or a percentage literal, not any string. */
   width?: number | `${number}%`;
   height: number;
-  innerRadius: number;
-  outerRadius: number;
+  /** a share of the ring's own box, where the box may be narrower than it is tall */
+  innerRadius: number | `${number}%`;
+  outerRadius: number | `${number}%`;
   paddingAngle: number;
   stroke?: string;
 }) {

@@ -249,7 +249,7 @@ export function WeatherIQPanel({ data, today, reload }: { data: BootstrapPayload
         <>
           <div className="wiq-top">
             {forecast.sites.length > 1 ? (
-              <label className="wiq-site">
+              <label className="wiq-site" title={siteName(data.projects, site.projectId)}>
                 <select aria-label="Job site" value={site.projectId} onChange={(event) => setChosen(event.target.value)}>
                   {forecast.sites.map((option) => (
                     <option key={option.projectId} value={option.projectId}>

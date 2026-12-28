@@ -3685,6 +3685,14 @@
   padding-left: 40px;
   padding-right: 40px;
 }
+/* A phone has no room for either: the gutter hs-home.css already gives it at this width, which
+   the two rules above were undoing. */
+@media (max-width: 720px) {
+  .bf-shell[data-bf-layout] .dash-rx {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
 
 /* ---- 26g. Navbar Behavior — REMOVED (2026-09-27) ----------------------- */
 /* Sticky / Scroll was taken out of the Preferences panel on request, with

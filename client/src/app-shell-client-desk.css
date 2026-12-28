@@ -1565,8 +1565,9 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-close svg,
 }
 /* the band's long "tracking from this week" note is a sentence, so it takes the tiny pill */
 .app-shell.hs-shell.bf-shell .dash-rx .ss-delta.is-muted {
-  height: 30px;
-  padding: 0 12px;
+  min-height: 30px;
+  padding: 4px 12px;
+  white-space: normal;
   background: var(--bf-hover);
   color: var(--bf-ink-muted);
   font-size: 11.5px;
@@ -1664,6 +1665,11 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-close svg,
   letter-spacing: -0.01em;
   color: var(--bf-ink-faint);
 }
+/* half of the figure it follows; it is beside the number and not in it, so the em above was half of
+   the page's own size and "days behind" came out at 8px */
+.app-shell.hs-shell.bf-shell .dash-rx .ss-figure > span {
+  font-size: 16px;
+}
 .app-shell.hs-shell.bf-shell .af-pre {
   font-style: normal;
   font-size: 0.52em;
@@ -1709,6 +1715,8 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-close svg,
 }
 .app-shell.hs-shell.bf-shell .dash-rx .ss-facts dd em {
   font-size: 0.5em;
+  /* the figure's tight spacing is set for its own size; on these words it closed the gaps between them */
+  letter-spacing: 0;
   font-style: normal;
   color: var(--bf-ink-faint);
 }
@@ -9250,10 +9258,11 @@ body.bf-shell > .schedule-dialog-backdrop {
   }
 }
 /* the Operational KPIs tiles: four across is cramped once the board has stacked
-   (900px), so from 860px down they go two across */
+   (900px), so from 860px down they go two across, and one where two would not
+   leave a word whole beside its disc (a phone) */
 @media (max-width: 860px) {
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home .dash-board .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(max(176px, 40%), 100%), 1fr));
   }
 }
 /* ---- 42c. the Schedule page's head at narrow widths. Its board host carries
@@ -14596,10 +14605,15 @@ body.bf-job-drawer-open .app-shell.hs-shell.bf-shell .hs-rail-show {
   cursor: progress;
 }
 .app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"] .lbl-side .bfws-trigger-title {
+  /* two buttons share this line, which left "BuildFlow Demo Co." as "BuildFlow…": it takes the row's
+     height for a second line, and only a name longer than both ends in an ellipsis */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-align: left;
 }
 .app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"] .lbl-side .bfws-chevron {
   flex: none;
@@ -15364,14 +15378,34 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
     background: var(--edl-hero);
     box-shadow: var(--edl-hero-shadow);
   }
+  /* The toolbar row is one line across the banner, not two of its columns: the date and the
+     workspace were held to the greeting's column, where they wrapped and spilled out of their
+     pills. They leave room at the right for the controls (three buttons: their words, in ch, and
+     their frames), and it is the workspace's name that gives way. */
+  .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head {
+    --edl-tools: calc(180px + 21ch);
+  }
+  /* the design's own face has figures much wider than its letters */
+  .app-shell.hs-shell.bf-shell:is([data-bf-font="inter"], :not([data-bf-font])) .dash-rx.hs-home:not(.sched-board-host) .hs-home-head {
+    --edl-tools: 318px;
+  }
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head > .hs-home-topline {
-    grid-column: 1 / 3;
+    grid-column: 1 / -1;
     grid-row: 1;
     align-self: center;
+    justify-content: flex-start;
     margin: 0 0 16px;
+    font-size: 12.5px;
+    font-family: var(--bf-font-active);
+  }
+  .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head:has(.hs-home-topline-actions) > .hs-home-topline {
+    padding-right: var(--edl-tools);
+  }
+  .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head > .hs-home-topline .bfws {
+    margin-left: 0;
   }
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head .hs-home-topline-actions {
-    grid-column: 3 / -1;
+    grid-column: 1 / -1;
     grid-row: 1;
     flex-direction: row;
     align-items: center;
@@ -15385,7 +15419,9 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
     gap: 8px;
   }
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head > .hs-home-greeting {
-    grid-column: 2;
+    /* over the still life's column too, which stands at the banner's foot: "Good afternoon, Matt"
+       is one line, as "Good morning, Matt" is */
+    grid-column: 2 / 4;
     grid-row: 3;
   }
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head .hs-home-sub {
@@ -15438,9 +15474,12 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head > .hs-home-art {
     display: none;
   }
+  .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head > .hs-home-greeting {
+    grid-column: 2;
+  }
   /* no room beside the date: the controls go back beside the greeting, in the banner */
-  .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head > .hs-home-topline {
-    grid-column: 1 / -1;
+  .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head:has(.hs-home-topline-actions) > .hs-home-topline {
+    padding-right: 0;
   }
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head .hs-home-topline-actions {
     grid-column: 3;
@@ -16026,7 +16065,7 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   font-weight: 600;
 }
 .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .ss-band .ss-facts {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
   gap: 12px;
   padding: 0;
   border: 0;
@@ -16168,14 +16207,11 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .ss-band .ss-project-name {
   grid-area: name;
   padding: 0 4px;
-  overflow: hidden;
   color: var(--edl-title);
   font-family: var(--bf-font-display);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .ss-band .ss-project-finish {
   grid-area: finish;
@@ -16894,14 +16930,17 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   min-width: 0;
 }
 .app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"] .lbl-side .lbl-profile-id strong {
+  /* two lines for a long name before it is shortened: the cog and the arrow share its row */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
   color: var(--edlc-ink);
   font-family: var(--bf-font-active);
   font-size: 13px;
   font-weight: 700;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 .app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"] .lbl-side .lbl-profile-id em {
   overflow: hidden;

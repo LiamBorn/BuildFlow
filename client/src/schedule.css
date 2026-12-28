@@ -142,6 +142,8 @@
    ========================================================================== */
 .ss-band {
   display: grid;
+  /* narrower than its longest line when it has to be: on a phone "Tracking from this week" is one */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   padding: 22px 24px 20px;
   border: 1px solid var(--wx-line-soft, rgba(var(--bf-line-rgb), 0.07));
@@ -265,8 +267,9 @@
 .ss-facts dd {
   margin: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 7px;
+  gap: 2px 7px;
   font-family: var(--cc-sans, Inter, ui-sans-serif, system-ui, sans-serif);
   font-size: 22px;
   font-weight: 750;
@@ -275,6 +278,8 @@
   font-variant-numeric: tabular-nums;
 }
 .ss-facts dd em {
+  /* "$24M to go" is one phrase: with no room beside the figure it goes under it, whole */
+  white-space: nowrap;
   font-style: normal;
   font-size: 12.5px;
   font-weight: 600;
@@ -313,9 +318,7 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--wx-ink, #1c1c1a);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .ss-project-track {
   position: relative;

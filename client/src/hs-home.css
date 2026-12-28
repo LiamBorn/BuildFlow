@@ -869,8 +869,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex: none;
+  max-width: 100%;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--hsh-mut);
 }
 .dash-rx.hs-home .hs-home-topline-actions {
@@ -967,6 +970,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   margin: 0 0 10px;
   padding: 0;
@@ -1006,6 +1010,7 @@
   font-family: var(--hsh-sans);
   font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
   opacity: 1;
   transition:
     background 0.15s ease,
@@ -1699,9 +1704,7 @@
 .dash-rx.hs-home .hs-split-text {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
   color: var(--hsh-ink);
   font-size: 12.5px;
   font-weight: 500;
@@ -1723,6 +1726,13 @@
   .dash-rx.hs-home .hs-split-list {
     border-left: 0;
     border-top: 1px solid var(--hsh-line);
+  }
+  /* the tag goes under the words it is about once there is no room beside them */
+  .dash-rx.hs-home .hs-split-row {
+    flex-wrap: wrap;
+  }
+  .dash-rx.hs-home .hs-split-row .hs-split-text {
+    flex: 1 1 150px;
   }
 }
 
@@ -1926,10 +1936,21 @@
   cursor: nwse-resize !important;
 }
 /* a panel narrower than the page gives up fixed inner column counts so tiles reflow */
-.dash-rx.hs-home .dash-board .cc-stat-grid,
-.dash-rx.hs-home .dash-board .kpi-grid,
 .dash-rx.hs-home .dash-board .cc-apps-grid {
   grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+/* the number cards carry a disc beside their words, so they need more than an app tile does:
+   at 128px "Performance" broke in two */
+.dash-rx.hs-home .dash-board .cc-stat-grid,
+.dash-rx.hs-home .dash-board .kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(176px, 100%), 1fr));
+}
+/* A row's name and its line wrap when the panel is narrow, rather than end in "…": the job or the
+   company is often the last thing on the line. */
+.dash-rx.hs-home .dash-board .resource-row > span > :is(strong, em) {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 /* the drag handle sits over the top-left corner of the panel on the board */
 .dash-rx.hs-home .dash-board .dash-block > .dash-drag-handle {

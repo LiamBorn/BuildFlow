@@ -11,6 +11,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   margin-left: auto;
 }
 .bf-shell .dash-rx.hs-home .bfws-eyebrow {
@@ -44,6 +45,20 @@
 .bf-shell .dash-rx.hs-home .bfws-trigger[aria-expanded="true"] {
   border-color: var(--bf-accent);
   box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.14);
+}
+/* The company's name keeps to one line; a long one ends in an ellipsis, and is whole in the
+   button's tooltip and in the menu it opens. */
+.bf-shell .dash-rx.hs-home .bfws-trigger {
+  min-width: 0;
+}
+.bf-shell .dash-rx.hs-home .bfws-trigger-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bf-shell .dash-rx.hs-home .bfws-chevron {
+  flex: none;
 }
 .bf-shell .dash-rx.hs-home .bfws-trigger:disabled {
   opacity: 0.6;

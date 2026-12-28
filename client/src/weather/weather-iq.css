@@ -48,7 +48,7 @@
   display: inline-flex;
   align-items: center;
   min-width: 0;
-  max-width: 64%;
+  max-width: 100%;
   min-height: 30px;
   padding: 0 24px 0 12px;
   border-radius: 999px;
@@ -148,15 +148,18 @@
 /* ---- the week ------------------------------------------------------------ */
 .dash-rx .wiq-days {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* never narrower than its longest word ("Overcast"): on a phone in a wide face the week slides
+     sideways instead of the words running into each other */
+  grid-template-columns: repeat(7, minmax(min-content, 1fr));
   gap: 6px;
   margin: 0;
   padding: 0;
+  overflow-x: auto;
   list-style: none;
 }
 @container wiq (max-width: 460px) {
   .dash-rx .wiq-days {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(min-content, 1fr));
   }
   .dash-rx .wiq-day:nth-child(n + 6) {
     display: none;

@@ -323,7 +323,8 @@ describe("the Dashboard's opening", () => {
     const label = greeting!.querySelector<HTMLElement>("[aria-label]");
     expect(label?.getAttribute("aria-label")).toMatch(/^Good (morning|afternoon|evening), \w+$/);
     // ...and never the letters, which are hidden from it
-    const chars = [...label!.children] as HTMLElement[];
+    // (each word's letters stand in a box of their own, so a line never breaks inside a word)
+    const chars = [...label!.querySelectorAll<HTMLElement>("span")].filter((span) => span.childElementCount === 0);
     expect(chars.length).toBe(label!.getAttribute("aria-label")!.length);
     expect(chars.every((c) => c.getAttribute("aria-hidden") === "true")).toBe(true);
     // the text itself is unchanged — the page still says what it said
