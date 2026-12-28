@@ -340,11 +340,10 @@ describe("every page opens on the shared beats", () => {
     expect(rail.position, "sticky is the page sheet's, and must not be overridden here").toBeUndefined();
     // and the group it is NOT in is the one that would have done exactly that
     const positioned = declsOf(".hs-rail-list");
-    expect(positioned.position, "the other ten groups do take it").toBe("relative");
+    expect(positioned.position, "the other groups do take it").toBe("relative");
 
     // the pill IS the selected category's background, so the category gives it up
     expect(declsOf(".settings-rx .settings-rail[data-bfm-pill] .settings-nav-item.active").background).toBe("transparent");
-    expect(declsOf(".settings-rx .settings-rail[data-bfm-pill] .settings-ai-button.active").background).toBe("transparent");
   });
 
   it("opens Settings on the shared beats, and never on its own numbers", () => {
@@ -354,7 +353,7 @@ describe("every page opens on the shared beats", () => {
     const rail = declsOf(".settings-rx .settings-rail");
     expect(rail.animation).toContain("bfe-lift var(--bfm-dur-slow)");
     expect(rail["animation-delay"]).toContain("var(--bfm-beat-rail)");
-    for (const one of [".settings-account-card", ".settings-nav-group", ".settings-ai-button"]) {
+    for (const one of [".settings-account-card", ".settings-nav-group"]) {
       const inside = declsOf(`.settings-rx ${one}`);
       expect(inside.animation, `${one} may fade, never translate`).toContain("bfe-fade");
       expect(inside["animation-delay"], one).toContain("var(--bfm-beat-rail)");
@@ -382,7 +381,6 @@ describe("every page opens on the shared beats", () => {
       ".settings-rx .settings-rail",
       ".settings-rx .settings-account-card",
       ".settings-rx .settings-nav-group",
-      ".settings-rx .settings-ai-button",
       ".settings-rx .settings-panel-inner > *",
       ".settings-rx .sx-plan-card",
       ".settings-rx .settings-rail[data-bfm-pill]::before",

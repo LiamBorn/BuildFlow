@@ -1014,8 +1014,8 @@ describe("a gated route reaches the caller's own workspace, not the shared store
    * `store` (app.ts) is a Proxy that resolves to `orgStoreALS.getStore() ?? mainStore`, and
    * the ALS is only bound for paths under OPS_PREFIXES. `/api/phases` was not one of them,
    * so PATCH /api/phases/:id read the SHARED main store and could not find a phase that
-   * lives in the caller's own file. The same hole had already been found and fixed for
-   * /api/ai, and the comment in that list describes it exactly.
+   * lives in the caller's own file. The same hole had already been found and fixed once,
+   * and the comment in that list describes it exactly.
    *
    * The 404 is the kinder half. Seeded phase ids are deterministic per TRADE PROFILE rather
    * than per workspace (`phase-<trade>-<n>-<name>` in businessProfiles.ts), so where an id

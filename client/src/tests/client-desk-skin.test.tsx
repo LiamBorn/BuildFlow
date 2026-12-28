@@ -659,61 +659,6 @@ describe("the Client Desk skin", () => {
     expect(declsOf(`${S} .dash-rx.hs-home .bfws-list > .bfws-item`).animation).toContain("bfe-row");
   });
 
-  it("gives BuildFlow AI the card language: skin tokens, a floating card, ink marks, tiles, an ink composer ring, an ink send", () => {
-    const S = ".app-shell.hs-shell.bf-shell";
-    /* The panel is a portal to document.body, so its rules hang off the body, like the contact
-       record's — and they are NOT fenced to one mode: the light palette below is, the rules that
-       read it are not, which is how dark mode reaches the panel at all (2026-09-17). */
-    const P = `body:has(${S})`;
-    const LIGHT = `body:has(${S}:not([data-bf-mode="dark"]):not([data-bf-theme="dark"]))`;
-    // the light palette is the fenced half; the names that READ it are not
-    expect(declsOf(`${LIGHT} .bf-breeze`)["--bf-surface"]).toBe("#ffffff");
-    const root = declsOf(`${P} .bf-breeze`);
-    expect(root["--bfz-blue"]).toBe("var(--bf-ink)");
-    expect(root["--bfz-paper"]).toBe("var(--bf-hover)");
-    const main = declsOf(`${P} .bf-breeze-main`);
-    expect(main["box-shadow"]).toBe("var(--bf-shadow-float)");
-    expect(main.animation).toContain("bfe-pop");
-    expect(declsOf(`${P} .bf-breeze-hero-mark`).background).toBe("var(--bf-ink)");
-    expect(declsOf(`${P} .bf-breeze-hero h2`)["font-family"]).toBe("var(--bf-font-display)");
-    expect(declsOf(`${P} .bf-breeze-suggested`).background).toBe("var(--bf-hover)");
-    expect(declsOf(`${P} .bf-breeze-quick button`).background).toBe("var(--bf-hover)");
-    expect(declsOf(`${P} .bf-breeze-composer:focus-within`)["box-shadow"]).toContain("var(--bf-ink)");
-    expect(declsOf(`${P} .bf-breeze-send`).background).toBe("var(--bf-ink)");
-    expect(declsOf(`${P} .bf-breeze-msg.user .bf-breeze-msg-body`).background).toBe("var(--bf-ink)");
-    expect(declsOf(`${P} .bf-breeze-nav button.active`).background).toBe("var(--bf-ink)");
-  });
-
-  /* The assistant's confirmation prompt (section 62). The reference marks the changed words
-     inside the sentence; here those marks are the program's own measured tones, so the card
-     never introduces a colour of its own. */
-  it("dresses the assistant's confirmation prompt in the program's tones, with the banner's button for Accept", () => {
-    const P = "body:has(.app-shell.hs-shell.bf-shell) .bf-breeze";
-    const card = declsOf(`${P} .bfai-prop`);
-    expect(card.background).toBe("var(--bf-surface)");
-    expect(card["border-radius"]).toBe("var(--bf-radius-panel)");
-    expect(card["box-shadow"]).toBe("var(--bf-shadow-card)");
-    // the proposal half is the one carrying the accent, so the two blocks read as now vs next
-    expect(declsOf(`${P} .bfai-prop-block.is-suggested`).background).toBe("var(--bf-color-accent-wash)");
-    // what would go, and what would come: phase one's two tones, nothing new
-    expect(declsOf(`${P} .bfai-prop-text del`).background).toBe("var(--bf-color-bad-wash)");
-    expect(declsOf(`${P} .bfai-prop-text del`).color).toBe("var(--bf-color-bad)");
-    expect(declsOf(`${P} .bfai-prop-text ins`).background).toBe("var(--bf-color-ok-wash)");
-    expect(declsOf(`${P} .bfai-prop-text ins`).color).toBe("var(--bf-color-ok)");
-    // Accept is the program's primary press — the Dashboard design's blue-to-violet button since
-    // skin section 92 (2026-09-28); Reject is quiet and sits away from it
-    expect(declsOf(`${P} .bfai-prop-actions .bfai-prop-accept`).background).toBe("var(--edl-cta)");
-    expect(declsOf(`${P} .bfai-prop-actions .bfai-prop-reject`)["margin-left"]).toBe("auto");
-    expect(declsOf(`${P} .bfai-prop-actions .bfai-prop-reject`).background).toBe("transparent");
-
-    /* Dark mode is dressed by hs-breeze.css, which the skin only re-points in light — so the
-       card needs its shape there too, or it would arrive unstyled. */
-    const base = readFileSync(join(SRC, "hs-breeze.css"), "utf8");
-    for (const one of [".bfai-prop {", ".bfai-prop-text del {", ".bfai-prop-text ins {", ".bfai-prop-actions .bfai-prop-accept {"]) {
-      expect(base).toContain(one);
-    }
-  });
-
   it("gives the notifications drawer the card language: a floating card, disc buttons, a pill search, disc marks, an ink toggle", () => {
     const S = ".app-shell.hs-shell.bf-shell";
     const drawer = declsOf(`${S} .bfnt`);
@@ -842,23 +787,6 @@ describe("the Client Desk skin", () => {
     expect(drawerForm["flex-direction"]).toBe("column");
     expect(drawerForm.flex).toBe("1");
     expect(drawerBody.display, "and the scroller above it").toBe("flex");
-    /* THE FLOATING ASK-AI PILL STEPS ASIDE (section 70f). It is a body-level fixed button at
-       z-index 80; the job panel is stuck below that (70d), so once the action bar moved to the
-       bottom edge the pill covered "Open in Schedule" — measured with elementFromPoint, the click
-       landed on the pill. The other three are portals above 80 and have always covered it. */
-    /* Counted among the rules that show or hide it: a page may still paint the pill (the Dashboard
-       trial of 2026-09-28, skin §87, fills it with its accent), but only one rule steps it aside. */
-    const fab = sheet.nodes.filter(
-      (node): node is Rule =>
-        node.type === "rule" &&
-        node.selector.includes(".hc-assistant-fab") &&
-        node.nodes.some((child) => child.type === "decl" && child.prop === "display")
-    );
-    expect(fab.length, "one rule, and it names every panel").toBe(1);
-    for (const panel of [".pdx", ".gantt-drawer-layer", ".schedule-dialog-backdrop"]) {
-      expect(fab[0].selector, panel).toContain(panel);
-    }
-    expect(declsOf(fab[0].selector).display).toBe("none");
     /* ONE SCRIM (section 70g, asked for 2026-09-18: "make it so people focus on that one frame —
        right now users can see the left sidebar panel and the top header"). Four different veils,
        measured: the editing drawer 32% ink over blur(6px), the record 28%, the job panel a NAVY
@@ -905,7 +833,7 @@ describe("the Client Desk skin", () => {
       expect(declsOf(`body:has(${S}${attr})`)["--bf-scrim"], attr).toBe("rgba(0, 0, 0, 0.66)");
     }
     /* (4) A PORTAL CANNOT SEE `.bf-shell[data-bf-mode="dark"]`, so each needs the dark palette
-       restated on it. Only the record layer and the AI dock had it; the editing dialogs and the
+       restated on it. Only the record layer had it; the editing dialogs and the
        add-job form painted the whole LIGHT palette in dark mode. Dark and system only — in light
        all three already inherit the right values from the body. */
     /* EVERY BODY PORTAL NEEDS THE DARK PALETTE, and the list comes from the SOURCE — every
@@ -940,10 +868,9 @@ describe("the Client Desk skin", () => {
     }
     expect(portalRoots.size, "no createPortal roots found — the pattern must have changed").toBeGreaterThan(5);
     /* The palette is declared for these; a root counts as covered when ANY of its classes is one
-       (the project and crew dialogs are `.pdx` as well, and the assistant keeps its own copy). */
-    const darkened = [".pdx", ".schedule-dialog-backdrop", ".bfsel", ".bfdate", ".hs-upd-backdrop", ".bfsp", ".bf-breeze"];
+       (the project and crew dialogs are `.pdx` as well). */
+    const darkened = [".pdx", ".schedule-dialog-backdrop", ".bfsel", ".bfdate", ".hs-upd-backdrop", ".bfsp"];
     for (const one of darkened) {
-      if (one === ".bf-breeze") continue;
       expect(
         declsOf(`body:has(${S}[data-bf-mode="dark"]) ${one}`)["--bf-surface"],
         one + " has no dark palette, so it will paint every LIGHT value"
@@ -1374,7 +1301,6 @@ describe("the Client Desk skin", () => {
     expect(tokens["--hsc-blue"]).toBe("var(--bf-accent)");
     expect(tokens["--tc-amber"]).toBe("var(--bf-color-warn)");
     expect(tokens["--sc-concrete"]).toBe("var(--bf-color-trade-concrete)");
-    expect(declsOf(`${S} .hs-ai-button`).background).toBe("var(--bf-color-accent-gradient)");
     expect(declsOf(`${S} .hs-rail-tag`).background).toBe("var(--bf-accent)");
     expect(declsOf(`${S} .hs-rail-tag`)["box-shadow"], "the tag draws no ring").toBe("none");
     expect(declsOf(`${S} .cmdk-item.is-active`).background).toBe("var(--bf-hover)");
@@ -1705,7 +1631,7 @@ describe("the Client Desk skin", () => {
        (week.tsx), so its own date fields need the browser's glyph made inert like everyone else's,
        and selectMenu/dateMenu must recognise it — otherwise the OS picker comes back on exactly
        the two date fields in that panel. The three copies of this list have to move together. */
-    const SURFACES = ".app-shell.hs-shell, .pdx, .bf-breeze, .schedule-dialog-backdrop"; // (the Sales record panel's layer left with its hub, 2026-09-22)
+    const SURFACES = ".app-shell.hs-shell, .pdx, .schedule-dialog-backdrop"; // (the Sales record panel's layer left with its hub, 2026-09-22)
     const gate = `body.bf-shell :is(${SURFACES}) input[type="date"]`;
     /* Whitespace-collapsed: a selector this long gets wrapped across lines by the formatter, and a
        raw `toContain` on the sheet then finds nothing — the same trap as splitSelectors above. */
@@ -1866,21 +1792,6 @@ describe("the Client Desk skin", () => {
     expect(wide).toMatch(/\.hs-home-topline-actions \{[^}]*align-self: center;/);
     // one row gap between every line, which is the header's own gap
     expect(declsOf(".app-shell.hs-shell.bf-shell .dash-rx.hs-home .hs-home-head").gap).toBe("10px");
-  });
-
-  it("keeps every word of an assistant bubble inside the panel, however long the name", () => {
-    /* A bubble is capped at 88% of the thread (80% for a question), but the text was set
-       never to break a word on a flex child whose min-width is auto, so one long unbroken
-       run forced the bubble past its cap and the panel cut what stuck out. Measured with a
-       probe against the real sheet: an answer ran 86px past the thread and a question 121px;
-       after these two declarations they sit 14px and 0px inside it, with ordinary prose
-       still breaking at spaces. */
-    const P = "body:has(.app-shell.hs-shell.bf-shell)";
-    const body = declsOf(`${P} .bf-breeze-msg-body`);
-    expect(body["min-width"]).toBe("0");
-    expect(body["overflow-wrap"]).toBe("anywhere");
-    const text = declsOf(`${P} .bf-breeze-msg-body p,${P} .bf-breeze-msg-body ul,${P} .bf-breeze-msg-body li`);
-    expect(text["overflow-wrap"] ?? declsOf(`${P} .bf-breeze-msg-body li`)["overflow-wrap"]).toBe("anywhere");
   });
 
   it("seats the Schedule page's layout controls beside its title, not level with its date", () => {

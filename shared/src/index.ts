@@ -60,20 +60,13 @@ export type BusinessTypeId = (typeof businessTypeOptions)[number];
 export const onboardingProductOptions = [
   // "map-field-ops" (Map & Field Ops) was here until 2026-09-22; the page is in the backlog
   // (docs/backlog.md). "equipment-tracking" (Equipment Tracking) was here until 2026-09-23,
-  // when the Equipment page became part of every plan. A selection stored under either id
-  // is filtered out on both sides.
+  // when the Equipment page became part of every plan. "schedule-ai" (AI) was here until
+  // 2026-12-28, when the website's assistant was taken out. A selection stored under any of
+  // these ids is filtered out on both sides.
   {
     id: "time-cards",
     label: "Time Cards",
     description: "Log crew hours against jobs, then approve them for payroll and job costing."
-  },
-  {
-    // id kept as `schedule-ai` so selections already stored under it survive;
-    // the product is presented as the whole AI capability, not just the
-    // scheduling half.
-    id: "schedule-ai",
-    label: "AI",
-    description: "Spot conflicts, answer questions, and turn blockers into recovery suggestions."
   }
 ] as const;
 
@@ -274,7 +267,7 @@ export {
 
 /* One profile per trade — what BuildFlow becomes for an asphalt vs. a concrete
    vs. a roofing business. Shared so the picker, the seed, the runtime copy and
-   the AI all describe the same trade the same way. */
+   the Mac's voice all describe the same trade the same way. */
 export { tradeProfiles, tradeProfileFor, type TradeProfile, type TradeIcon, type TradeTone } from "./tradeProfiles";
 
 /* Password rules shared by the signup form (live meter) and the signup route. */

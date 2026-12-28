@@ -1761,7 +1761,7 @@
    schedule-calendar.css — BuildFlow Schedule redesign
    Adds a month calendar layout, a Month/Week/List segmented switch, a
    crew-availability + upcoming-milestones rail, and a trade legend — all in the
-   AI Command Center design language (white cards, --wx-* tokens, soft shadows).
+   Command Center design language (white cards, --wx-* tokens, soft shadows).
    Scoped to `.sched-rx`; reuses the existing data-reveal / dx-tilt motion so
    every current animation keeps running. New calendar cells get their own
    pure-CSS entrance so switching views still animates (the IntersectionObserver
@@ -3015,7 +3015,7 @@
 .sim-file-input {
   display: none;
 }
-/* while the file is read, and while the import commits: the BuildFlow AI particle cloud (quantum-cloud-loader.css) */
+/* while the file is read, and while the import commits: the particle cloud (quantum-cloud-loader.css) */
 .sim-drop .sim-cloud,
 .sim-working .sim-cloud {
   margin: -8px 0 -6px;

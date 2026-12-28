@@ -134,7 +134,7 @@
    state keeps hs-home.css's blue tint: that is what says the mode is on.
 
    Later the same day: the stack moved DOWN off the date line to sit beside the
-   lede ("Your AI-powered hub for…"), its top on the lede's first line. App.tsx
+   lede ("Your hub for…"), its top on the lede's first line. App.tsx
    renders the lede and the stack in one .hs-home-subline row: the lede keeps
    daylight's 52ch measure on the left, the stack keeps the right edge it always
    had (margin-left: auto holds it there even when a narrow pane wraps the row).

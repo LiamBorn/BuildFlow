@@ -13,7 +13,7 @@ import { formatDate } from "../formatDate";
 
 /**
  * Schedule Status — the portfolio headline, in the Buildots shape: one big
- * "N days ahead/behind", the week-over-week move beside it, the AI-forecast
+ * "N days ahead/behind", the week-over-week move beside it, the forecast
  * completion date, and a per-project list with percent bars.
  *
  * Everything is derived server-side from the pace crews are reporting

@@ -72,7 +72,6 @@
   --bf-shadow-raised: var(--cd-sh-2);
   --bf-shadow-pill: var(--cd-sh-2);
   --bf-shadow-card-hover: var(--cd-sh-3);
-  --bf-shadow-pill-hover: var(--cd-sh-3);
   --bf-shadow-float: var(--cd-sh-4);
   --bf-shadow-stage: var(--cd-sh-4);
 
@@ -93,7 +92,6 @@
   --bf-dur-enter: var(--bfm-dur-slow);
   --bf-dur-reveal: var(--bfm-dur-chart);
   --bf-lift: -3px;
-  --bf-lift-small: -2px;
 
   /* type: headings and figures on Inter Tight at the reference's 38px/600/-.038em */
   --bf-font-display: var(--bf-font-active);
@@ -121,7 +119,7 @@
    bad), the orange, the four faces, the tile, the trades, the chart series and
    the selection. Every rule in this sheet reads these tokens; nothing carries a
    colour of its own any more. The set is declared on the BODY so the portals
-   (.pdx, .bf-breeze, the update modal) inherit it too, and it
+   (.pdx, the update modal) inherit it too, and it
    has a dark-mode reading so Theme Mode keeps working on top of it.
    "Default" is the base every set starts from, and it is deliberately no colour
    at all: white, gray and black. A set is a block that overrides the hints it
@@ -656,7 +654,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-colors="red"][data-bf-mode="dark"]
 .bf-shell:not([data-bf-theme]) .delayIQ-rx,
 .bf-shell:not([data-bf-theme]) .pdx,
 .bf-shell:not([data-bf-theme]) .acct-split,
-.bf-shell:not([data-bf-theme]) .hc-assistant,
 .bf-shell:not([data-bf-theme]) .hs-index {
   --cc-blue: var(--bf-color-accent);
   --cc-blue-soft: var(--bf-color-accent-wash);
@@ -702,8 +699,7 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) {
 /* ---- 3. the top row: white pill controls on the panel -----------------------
    Every control keeps its name and its job; only its shape changes — 40px round
    icon buttons and 40px pills on the softest shadow, the way the reference's
-   top row reads. The AI button keeps its gradient (the app's one licensed use).
-   The bar's height is untouched: the AI panel and the rail are measured from it. */
+   top row reads. The bar's height is untouched: the rail is measured from it. */
 .hs-shell.bf-shell .topbar.hs-topbar {
   padding: 0 26px 0 22px;
   gap: 12px;
@@ -728,12 +724,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) {
 }
 .hs-shell.bf-shell .topbar.hs-topbar .search-box:focus-within {
   box-shadow: var(--bf-shadow-raised);
-}
-.hs-shell.bf-shell .topbar .hs-ai-button {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  box-shadow: var(--bf-shadow-card);
 }
 .hs-shell.bf-shell .topbar.hs-topbar .topbar-actions .icon-button {
   width: 40px;
@@ -1249,7 +1239,6 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-actions .pdx-cancel:disabled {
 }
 /* ---- 9c. icon buttons: the 40px disc, and the 30px one inside a card ---- */
 .app-shell.hs-shell.bf-shell .hs-index .hs-btn-icon,
-.app-shell.hs-shell.bf-shell .bf-breeze-iconbtn,
 .app-shell.hs-shell.bf-shell .dash-rx.hs-home .hs-home-add {
   width: 40px;
   height: 40px;
@@ -1262,7 +1251,6 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-actions .pdx-cancel:disabled {
   box-shadow: var(--bf-shadow-card);
 }
 .app-shell.hs-shell.bf-shell .hs-index .hs-btn-icon:hover,
-.app-shell.hs-shell.bf-shell .bf-breeze-iconbtn:hover,
 .app-shell.hs-shell.bf-shell .dash-rx.hs-home .hs-home-add:hover {
   background: var(--bf-surface);
   color: var(--bf-ink);
@@ -1402,9 +1390,7 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-close:hover {
 }
 .app-shell.hs-shell.bf-shell .hs-rail-btn svg,
 .app-shell.hs-shell.bf-shell .topbar.hs-topbar .topbar-actions .icon-button svg,
-.app-shell.hs-shell.bf-shell .topbar .hs-ai-button svg,
-.app-shell.hs-shell.bf-shell .hs-index .hs-btn-icon svg,
-.app-shell.hs-shell.bf-shell .bf-breeze-iconbtn svg {
+.app-shell.hs-shell.bf-shell .hs-index .hs-btn-icon svg {
   width: 17px;
   height: 17px;
 }
@@ -1456,7 +1442,6 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-close svg,
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home .hs-home-empty-btn:hover,
   body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-actions .pdx-save:not(.pdx-danger):hover:not(:disabled),
   .app-shell.hs-shell.bf-shell .hs-index .hs-btn-icon:hover,
-  .app-shell.hs-shell.bf-shell .bf-breeze-iconbtn:hover,
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home .hs-home-add:hover,
   .app-shell.hs-shell.bf-shell .cc-link:hover,
   .app-shell.hs-shell.bf-shell .sched-rx .sched-rail-link:hover,
@@ -5255,7 +5240,7 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-close svg,
 /* ---- 23b. the portals' dark palette ---- */
 /* a portal to document.body is outside the shell, so it takes the shell's tokens here */
 
-/* ...AND THE SAME IN DARK MODE (2026-09-17, asked for right after the assistant's panel had the
+/* ...AND THE SAME IN DARK MODE (2026-09-17, asked for right after another panel had the
    identical defect). A portal cannot see `.bf-shell[data-bf-mode="dark"]`, where daylight section
    29b declares the dark palette, so with no dark set of its own the panel kept every light value —
    and the rules below were fenced off from dark mode as well. The fence is gone; only what a MODE
@@ -6851,35 +6836,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bfsp {
   border-color: transparent;
   box-shadow: none;
 }
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button {
-  min-height: 40px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--bf-surface);
-  color: var(--bf-ink);
-  font-size: 12.5px;
-  font-weight: 500;
-  box-shadow: var(--bf-shadow-card);
-}
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button svg {
-  color: var(--bf-ink);
-}
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button:hover {
-  border-color: transparent;
-  color: var(--bf-ink);
-  transform: translateY(-2px);
-  box-shadow: var(--bf-shadow-raised);
-}
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button.active,
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button:focus-visible {
-  border-color: transparent;
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-  box-shadow: none;
-}
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button.active svg {
-  color: var(--bf-surface);
-}
 /* ---- 31b. the panel head ---- */
 .app-shell.hs-shell.bf-shell .settings-rx .settings-close-button {
   width: 40px;
@@ -7489,7 +7445,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bfsp {
   .app-shell.hs-shell.bf-shell .settings-rx .settings-panel-inner > * {
     animation: none;
   }
-  .app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button:hover,
   .app-shell.hs-shell.bf-shell .settings-rx .settings-close-button:hover,
   .app-shell.hs-shell.bf-shell .settings-rx .settings-action-button:hover,
   .app-shell.hs-shell.bf-shell .settings-rx .sx-plan-cta:hover,
@@ -7810,595 +7765,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bfsp {
     animation: none;
   }
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home .bfws-trigger:hover {
-    transform: none;
-  }
-}
-
-/* ============================================================================
-   34. BUILDFLOW AI, INSIDE: the panel, its hero, the suggestions, the quick
-       actions, the composer and its tools, the thread, the expanded sidebar
-   ----------------------------------------------------------------------------
-   The assistant (hs-breeze.css, `.bf-breeze`, a portal to document.body, HubSpot Breeze's navy/blue and
-   a blue→purple gradient on every mark) opens from the top bar as a card
-   beside the rail, or expands across the content with a sidebar of chats,
-   artifacts, projects, memories and prompts. Here its tokens are the skin's,
-   the card sits on the stage radius with the deepest shadow, every mark is an
-   ink disc, the hero prompt a 28px display line, the Suggested list and the
-   quick actions second-surface tiles that turn white on hover, the composer
-   a card with an ink focus ring whose attach and voice buttons are 40px discs
-   and whose send is an ink disc, the Tools menu a floating card with an
-   eyebrow head and ink-disc tool icons, the user's messages ink bubbles and
-   the assistant's second-surface ones, the sidebar's nav pills with an ink
-   marker — and the panel pops in with its blocks in a stagger each time it
-   opens.
-   ============================================================================ */
-/* the panel is a createPortal to document.body — outside the shell, like the contact record — so its
-   rules hang off the body and it takes the shell's tokens here */
-body:has(.app-shell.hs-shell.bf-shell:not([data-bf-mode="dark"]):not([data-bf-theme="dark"])) .bf-breeze {
-  --cd-ground: #e8e8e8;
-  --cd-panel: #f4f4f4;
-  --cd-sh-1: 0 1px 2px rgba(23, 21, 15, 0.05);
-  --cd-sh-2: 0 2px 4px rgba(23, 21, 15, 0.04), 0 6px 14px rgba(23, 21, 15, 0.05);
-  --cd-sh-3: 0 4px 10px rgba(23, 21, 15, 0.05), 0 16px 34px rgba(23, 21, 15, 0.07);
-  --cd-sh-4: 0 8px 20px rgba(23, 21, 15, 0.07), 0 30px 60px rgba(23, 21, 15, 0.1);
-  --bf-ground: var(--cd-panel);
-  --bf-surface: #ffffff;
-  --bf-surface-rgb: 255, 255, 255;
-  --bf-surface-raised: #ffffff;
-  --bf-hover: #f1f1f1;
-  --bf-ink: #1c1c1c;
-  --bf-ink-muted: #626262;
-  --bf-ink-faint: #9b9b9b;
-  --bf-line-rgb: 28, 28, 28;
-  --bf-line-solid: #e4e4e4;
-  --bf-line-soft: #ededed;
-  --bf-chrome: var(--cd-panel);
-  --bf-chrome-rgb: 244, 244, 244;
-  --bf-chrome-ink: #1c1c1c;
-  --bf-chrome-muted: #626262;
-  --bf-chrome-line-rgb: 28, 28, 28;
-  --bf-radius-stage: 28px;
-  --bf-radius-card: 20px;
-  --bf-radius-panel: 14px;
-  --bf-radius-control: 10px;
-  --bf-radius-chip: 6px;
-  --bf-shadow-card: var(--cd-sh-1);
-  --bf-shadow-raised: var(--cd-sh-2);
-  --bf-shadow-pill: var(--cd-sh-2);
-  --bf-shadow-card-hover: var(--cd-sh-3);
-  --bf-shadow-pill-hover: var(--cd-sh-3);
-  --bf-shadow-float: var(--cd-sh-4);
-  --bf-shadow-stage: var(--cd-sh-4);
-  --bf-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --bf-ease-size: cubic-bezier(0.4, 0, 0.2, 1);
-  --bf-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --bf-dur-press: 0.14s;
-  --bf-dur-hover: 0.24s;
-  --bf-dur-move: 0.24s;
-  --bf-dur-panel: 0.24s;
-  --bf-dur-enter: 0.52s;
-  --bf-dur-reveal: 0.9s;
-  --bf-lift: -3px;
-  --bf-lift-small: -2px;
-  /* not re-declared, for the reason given on the record layer's copy of this block: without
-     `.bf-shell`'s `:not([data-bf-font])` default beside it, the display face here collapsed to the
-     body face and the panel's title measured in Inter beside the rest of the product's Inter
-     Tight. Inherited from `body.bf-shell`, it is right in both states. */
-  --bf-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --bf-page-display: clamp(34px, 3.4vw, 48px);
-  --bf-page-display-weight: 600;
-  --bf-page-display-track: -0.038em;
-  --bf-page-display-lead: 1.08;
-  --cc-blue: var(--bf-color-accent);
-  --cc-blue-soft: var(--bf-color-accent-wash);
-  --wx-blue: var(--bf-color-accent);
-  --hsh-blue: var(--bf-color-accent);
-  --hsh-blue-soft: var(--bf-color-accent-wash);
-  --hsx-blue: var(--bf-color-accent);
-  --hsx-blue-soft: var(--bf-color-accent-wash);
-
-  /* the Dashboard's tone pairs, for the tags, timeline discs and notices */
-  --cc-green: var(--bf-color-ok);
-  --cc-green-soft: var(--bf-color-ok-wash);
-  --cc-amber: var(--bf-color-warn);
-  --cc-amber-soft: var(--bf-color-warn-wash);
-  --cc-red: var(--bf-color-bad);
-  --cc-red-soft: var(--bf-color-bad-wash);
-  --cc-violet: var(--bf-color-info);
-  --cc-violet-soft: var(--bf-color-info-wash);
-  --cc-orange: var(--bf-color-orange);
-  --cc-orange-soft: var(--bf-color-orange-wash);
-  --wx-green: var(--bf-color-ok);
-  --wx-amber: var(--bf-color-warn);
-  --wx-red: var(--bf-color-bad);
-}
-
-/* ...AND THE SAME FAVOUR IN DARK MODE, which the panel never had (2026-09-17, reported with two
-   screenshots: the app dark, the assistant still white). Being a portal cuts it off from
-   `.bf-shell[data-bf-mode="dark"]`, where the dark palette is declared — so with no dark set of its
-   own it kept every light value, and the rules below were fenced off from dark mode on top of that.
-   The fence is gone; only what a MODE owns is restated here. The radii, eases, shadows and hint
-   tones above are the same in both, and the hint tones the body already declares per mode.
-   Values copied from app-shell-daylight.css section 29b, which is where dark mode is decided. */
-body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) .bf-breeze,
-body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bf-breeze {
-  color-scheme: dark;
-  --cd-ground: #0e0d0b;
-  --cd-panel: #121211;
-  --bf-surface: #1b1b19;
-  --bf-surface-rgb: 27, 27, 25;
-  --bf-surface-raised: #232320;
-  --bf-ground: #121211;
-  --bf-hover: #262623;
-  --bf-ink: #f4f3f0;
-  --bf-ink-muted: #b5b2ab;
-  --bf-ink-faint: #8a877e;
-  --bf-line-rgb: 244, 243, 240;
-  --bf-line-solid: #33332f;
-  --bf-line-soft: #2a2a27;
-  --bf-chrome: #121211;
-  --bf-chrome-rgb: 18, 18, 17;
-  --bf-chrome-ink: #f4f3f0;
-  --bf-chrome-muted: #b5b2ab;
-  --bf-chrome-line-rgb: 244, 243, 240;
-}
-@media (prefers-color-scheme: dark) {
-  body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="system"]) .bf-breeze {
-    color-scheme: dark;
-    --cd-ground: #0e0d0b;
-    --cd-panel: #121211;
-    --bf-surface: #1b1b19;
-    --bf-surface-rgb: 27, 27, 25;
-    --bf-surface-raised: #232320;
-    --bf-ground: #121211;
-    --bf-hover: #262623;
-    --bf-ink: #f4f3f0;
-    --bf-ink-muted: #b5b2ab;
-    --bf-ink-faint: #8a877e;
-    --bf-line-rgb: 244, 243, 240;
-    --bf-line-solid: #33332f;
-    --bf-line-soft: #2a2a27;
-    --bf-chrome: #121211;
-    --bf-chrome-rgb: 18, 18, 17;
-    --bf-chrome-ink: #f4f3f0;
-    --bf-chrome-muted: #b5b2ab;
-    --bf-chrome-line-rgb: 244, 243, 240;
-  }
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze {
-  --bfz-navy: var(--bf-ink);
-  --bfz-blue: var(--bf-ink);
-  --bfz-paper: var(--bf-hover);
-  --bfz-line: var(--bf-line-solid);
-  --bfz-mut: var(--bf-ink-muted);
-  --bfz-faint: var(--bf-ink-faint);
-  --bfz-ease: var(--bf-ease);
-  color: var(--bf-ink);
-  font-family: var(--bf-font-active, inherit);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-main {
-  border: 0;
-  border-radius: var(--bf-radius-stage);
-  background: var(--bf-surface);
-  box-shadow: var(--bf-shadow-float);
-  animation: bfe-pop var(--bf-dur-enter) var(--bf-ease) backwards;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze.is-expanded .bf-breeze-main {
-  border-radius: 0 var(--bf-radius-stage) var(--bf-radius-stage) 0;
-  box-shadow: var(--bf-shadow-float);
-}
-/* ---- the head ---- */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-title {
-  font-family: var(--bf-font-display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-title > svg:last-child {
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-mark,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg-mark {
-  border-radius: 50%;
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-  box-shadow: none;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-iconbtn {
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--bf-surface);
-  color: var(--bf-ink-muted);
-  box-shadow: var(--bf-shadow-card);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-iconbtn:hover {
-  background: var(--bf-surface);
-  color: var(--bf-ink);
-  box-shadow: var(--bf-shadow-raised);
-}
-/* ---- the hero and the thread ---- */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-hero-mark {
-  border-radius: 50%;
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-  box-shadow: none;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-hero h2 {
-  font-family: var(--bf-font-display);
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg.user .bf-breeze-msg-body {
-  border-radius: var(--bf-radius-panel) var(--bf-radius-panel) 4px var(--bf-radius-panel);
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg.assistant .bf-breeze-msg-body {
-  border: 0;
-  border-radius: 4px var(--bf-radius-panel) var(--bf-radius-panel) var(--bf-radius-panel);
-  background: var(--bf-hover);
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg-body p {
-  font-size: 13px;
-  font-weight: 500;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg-body ul {
-  font-size: 12.5px;
-  color: var(--bf-ink-muted);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-generating {
-  font-size: 12.5px;
-  color: var(--bf-ink-muted);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-chips button,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-chip {
-  min-height: 30px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--bf-surface);
-  color: var(--bf-ink);
-  font-size: 11.5px;
-  font-weight: 500;
-  box-shadow: var(--bf-shadow-card);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-chips button:hover,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-chip:hover {
-  border-color: transparent;
-  background: var(--bf-surface);
-  box-shadow: var(--bf-shadow-raised);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-chip.open {
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-link {
-  color: var(--bf-ink);
-  font-size: 12.5px;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-/* ---- suggested and the quick actions ---- */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested {
-  border: 0;
-  border-radius: var(--bf-radius-panel);
-  background: var(--bf-hover);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested-head {
-  font-family: var(--bf-font-display);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested-head svg {
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested > button {
-  border-radius: var(--bf-radius-control);
-  color: var(--bf-ink);
-  font-size: 12.5px;
-  font-weight: 500;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested > button svg {
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested > button:hover {
-  background: var(--bf-surface);
-  box-shadow: var(--bf-shadow-card);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-quick button {
-  border: 0;
-  border-radius: var(--bf-radius-panel);
-  background: var(--bf-hover);
-  color: var(--bf-ink);
-  font-size: 12.5px;
-  font-weight: 500;
-  transition:
-    transform var(--bf-dur-press) var(--bf-ease),
-    box-shadow var(--bf-dur-hover) var(--bf-ease),
-    background var(--bf-dur-hover) var(--bf-ease-size);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-quick button svg {
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-quick button:hover {
-  border-color: transparent;
-  background: var(--bf-surface);
-  transform: translateY(-2px);
-  box-shadow: var(--bf-shadow-raised);
-}
-/* ---- the composer ---- */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-composer {
-  border: 0;
-  border-radius: var(--bf-radius-card);
-  background: var(--bf-surface);
-  box-shadow: var(--bf-shadow-card);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-composer:focus-within {
-  border-color: transparent;
-  box-shadow:
-    0 0 0 2px var(--bf-ink),
-    var(--bf-shadow-card);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-composer textarea {
-  color: var(--bf-ink);
-  font-size: 13px;
-  font-weight: 500;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-composer textarea::placeholder {
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-roundbtn,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-chip.icon {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--bf-surface);
-  color: var(--bf-ink);
-  box-shadow: var(--bf-shadow-card);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-roundbtn:hover,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-chip.icon:hover {
-  border-color: transparent;
-  background: var(--bf-surface);
-  box-shadow: var(--bf-shadow-raised);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-chip.listening {
-  border-color: transparent;
-  background: var(--cc-red-soft);
-  color: var(--cc-red);
-  box-shadow: none;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-send {
-  width: 40px;
-  height: 40px;
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-  box-shadow: none;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-send:hover:not(:disabled) {
-  box-shadow: var(--bf-shadow-raised);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-send:disabled {
-  background: var(--bf-hover);
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-note {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tools-menu {
-  border: 0;
-  border-radius: var(--bf-radius-panel);
-  background: var(--bf-surface);
-  box-shadow: var(--bf-shadow-raised);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tools-head {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tool {
-  border-radius: var(--bf-radius-control);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tool:hover {
-  background: var(--bf-hover);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tool-icon {
-  border-radius: 50%;
-  background: var(--bf-hover);
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tool.on .bf-breeze-tool-icon {
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tool-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tool-sub {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--bf-ink-muted);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tool-sub em {
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-tool-check {
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-voice {
-  font-size: 12.5px;
-  color: var(--cc-red);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-voice-dot {
-  background: var(--cc-red);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-voice-hint {
-  font-size: 11.5px;
-  color: var(--bf-ink-muted);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-thumb {
-  border: 0;
-  border-radius: var(--bf-radius-control);
-  box-shadow: var(--bf-shadow-card);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-thumb-remove {
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-drop {
-  border: 2px dashed var(--bf-ink);
-  border-radius: var(--bf-radius-card);
-  /* the accent's own wash, so "drop it here" reads on either ground — it was a light lemon, which
-     on the dark panel would be a flash of daylight */
-  background: color-mix(in srgb, var(--bf-color-accent-wash) 92%, transparent);
-  color: var(--bf-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-/* ---- the expanded sidebar ---- */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side {
-  border: 0;
-  border-right: 1px solid var(--bf-line-solid);
-  border-radius: var(--bf-radius-stage) 0 0 var(--bf-radius-stage);
-  background: var(--bf-surface);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-head {
-  font-family: var(--bf-font-display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-search {
-  min-height: 40px;
-  border: 0;
-  background: var(--bf-hover);
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-search:focus-within {
-  box-shadow: 0 0 0 2px var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-search input {
-  color: var(--bf-ink);
-  font-size: 13px;
-  font-weight: 500;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-nav button {
-  min-height: 34px;
-  border-radius: 999px;
-  color: var(--bf-ink-muted);
-  font-size: 12.5px;
-  font-weight: 500;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-nav button svg {
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-nav button:hover {
-  background: var(--bf-hover);
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-nav button.active {
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-nav button.active svg {
-  color: var(--bf-surface);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-nav-sep {
-  background: var(--bf-line-solid);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-label {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-empty {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--bf-ink-muted);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-item {
-  border-radius: var(--bf-radius-control);
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-item:hover {
-  background: var(--bf-hover);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-item > svg {
-  color: var(--bf-ink-faint);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-item strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-item em {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--bf-ink-muted);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-memory {
-  border: 0;
-  border-radius: var(--bf-radius-control);
-  background: var(--bf-hover);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--bf-ink-muted);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-side-memory svg {
-  color: var(--bf-ink-faint);
-}
-/* ---- the entrance: the panel pops, its blocks arrive in a stagger ---- */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-hero,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-quick,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-composer,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-note {
-  --bfe-r: 0;
-  animation: bfe-row var(--bf-dur-enter) var(--bf-ease) backwards;
-  animation-delay: calc(var(--bfm-overlay) + var(--bfe-r, 0) * var(--bfm-stagger-icon));
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested {
-  --bfe-r: 1;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-quick {
-  --bfe-r: 2;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-composer {
-  --bfe-r: 3;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-note {
-  --bfe-r: 4;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-quick button {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-main,
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-hero,
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-suggested,
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-quick,
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-composer,
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-note {
-    animation: none;
-  }
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-quick button:hover {
     transform: none;
   }
 }
@@ -9816,7 +9182,7 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-form > :nth-child(n + 8) {
    on the body, which is not zoomed, so the window's width is read straight;
    and the tutorial's overlay positions itself in screen pixels, so it takes the
    reciprocal and stays at 1. The board's own pointer math divides by the zoom
-   (board/panelBoard.tsx). Dialogs, the record panels, the AI panel and the
+   (board/panelBoard.tsx). Dialogs, the record panels and the
    notifications drawer are portals to the body and stay at 1.
    ============================================================================ */
 @property --bf-ui-scale {
@@ -9833,18 +9199,17 @@ body.bf-shell {
 .app-shell.hs-shell.bf-shell .buildflow-tutorial-overlay {
   zoom: calc(1 / var(--bf-ui-scale));
 }
-/* the dialogs, the record panel, the AI panel and the add-job form are portals to
+/* the dialogs, the record panel and the add-job form are portals to
    the body, outside the shell: they take the same number so nothing reads smaller
    than the page — and so the dropdown and date layers, which divide every rect by
    the zoom they find, place their popups over the right control (selectMenu.tsx) */
 body.bf-shell > .pdx,
-body.bf-shell > .bf-breeze,
 body.bf-shell > .schedule-dialog-backdrop {
   zoom: var(--bf-ui-scale);
 }
 /* ---- 42b. the top row has to fit too. The search pill is a GRID (styles.css:
    `22px minmax(180px, 1fr) auto`), so it could never shrink under 250px and at
-   narrow widths its tracks ran on under the AI disc; the input's track is now
+   narrow widths its tracks ran on under the button beside it; the input's track is now
    allowed to reach zero. Narrower than 700px the search pill and the
    Confirm-email pill fold to discs (the search input keeps its focus path at
    zero width; the label is hidden by size, so the name stays) ---- */
@@ -10214,7 +9579,7 @@ body.bf-shell > .schedule-dialog-backdrop {
    Blue reached the product three ways: the older sheets' blue tokens (--hs-blue,
    --hsc-blue, --wx-g-blue, the TimeCard's --tc-*, the schedule's concrete trade,
    styles.css's --blue / --orange / --yellow, the loader's --qc-blue), literal
-   blues in those sheets (the AI disc's Google gradient, the rail's "new" ping,
+   blues in those sheets (the rail's "new" ping,
    the old translucent-blue focus rings, the update modal, the command palette's
    active row) and this sheet's own "information" tone, which was the reference's
    blue pair. The information tone is PLUM now (var(--bf-color-info) on var(--bf-color-info-wash) — the product's
@@ -10222,7 +9587,7 @@ body.bf-shell > .schedule-dialog-backdrop {
    other blue is the olive accent or the ink. Form controls, text selection and
    the browser's own focus ring follow (accent-color, ::selection, outline-color).
    Every token is declared on the shell AND on every page scope that re-declares
-   it (page-scope-tokens-defeat-shell-modes), and on the three portals. Dark mode
+   it (page-scope-tokens-defeat-shell-modes), and on the portals. Dark mode
    and the Red / Purple / Green themes keep their own accents, as before.
    ============================================================================ */
 .app-shell.hs-shell.bf-shell,
@@ -10242,11 +9607,10 @@ body.bf-shell > .schedule-dialog-backdrop {
     .gantt,
     .lm-card,
     .tc-page,
-    .hc-assistant,
     .qc-loader,
     .bfnt
   ),
-body:has(.app-shell.hs-shell.bf-shell) :is(.pdx, .hs-record-layer, .hs-record, .bf-breeze, .gantt-menu, .lm-card, .qc-loader) {
+body:has(.app-shell.hs-shell.bf-shell) :is(.pdx, .hs-record-layer, .hs-record, .gantt-menu, .lm-card, .qc-loader) {
   /* the information tone */
   --bf-info-ink: var(--bf-color-info);
   --bf-info-wash: var(--bf-color-info-wash);
@@ -10267,7 +9631,6 @@ body:has(.app-shell.hs-shell.bf-shell) :is(.pdx, .hs-record-layer, .hs-record, .
   --cc-blue-soft: var(--bf-color-accent-wash);
   --hsh-blue: var(--bf-accent);
   --hsh-blue-soft: var(--bf-color-accent-wash);
-  --bfz-blue: var(--bf-ink);
   --lm-accent: var(--bf-ink);
   --qc-blue: var(--bf-accent);
   --blue: var(--bf-accent);
@@ -10319,7 +9682,6 @@ body:has(.app-shell.hs-shell.bf-shell) :is(.pdx, .hs-record-layer, .hs-record, .
   --hsc-ink: var(--bf-ink);
   --hsc-navy: var(--bf-ink);
   --hsh-ink: var(--bf-ink);
-  --bfz-navy: var(--bf-ink);
   --navy: var(--bf-ink);
   --navy-2: var(--bf-ink);
   --ink-strong: var(--bf-ink);
@@ -10335,16 +9697,6 @@ body:has(.app-shell.hs-shell.bf-shell) :is(.pdx, .hs-record-layer, .hs-record, .
 }
 .app-shell.hs-shell.bf-shell .hs-rail-btn.active .hs-rail-tag {
   box-shadow: none;
-}
-/* the AI disc wore Google's blue → purple; it is the accent now, ink on lime */
-.app-shell.hs-shell.bf-shell .hs-ai-button,
-.app-shell.hs-shell.bf-shell .topbar .hs-ai-button {
-  background: var(--bf-color-accent-gradient);
-  color: var(--bf-color-on-accent);
-  box-shadow: var(--bf-shadow-card);
-}
-.app-shell.hs-shell.bf-shell .hs-ai-button:hover {
-  box-shadow: var(--bf-shadow-float);
 }
 /* the schedule's selects read slate (#40506a), which is also their border */
 .app-shell.hs-shell.bf-shell .select-box,
@@ -10408,9 +9760,8 @@ body:has(.app-shell.hs-shell.bf-shell) :is(.pdx, .hs-record-layer, .hs-record, .
   background: var(--bf-info-wash);
   color: var(--bf-info-ink);
 }
-/* the AI thinking loader's glowing dots */
-.app-shell.hs-shell.bf-shell .qc-blue .qc-dot,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .qc-blue .qc-dot {
+/* the loader's glowing dots */
+.app-shell.hs-shell.bf-shell .qc-blue .qc-dot {
   box-shadow:
     0 0 16px rgba(var(--bf-color-accent-rgb), 0.5),
     0 0 30px rgba(var(--bf-color-accent-rgb), 0.2);
@@ -10520,13 +9871,6 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .labor-mix-row select:focus {
 .app-shell.hs-shell.bf-shell .settings-nav-item:hover svg,
 .app-shell.hs-shell.bf-shell .settings-nav-item:focus-visible svg {
   color: var(--bf-ink);
-}
-.app-shell.hs-shell.bf-shell .settings-ai-button.active,
-.app-shell.hs-shell.bf-shell .settings-ai-button:hover,
-.app-shell.hs-shell.bf-shell .settings-ai-button:focus-visible {
-  border-color: var(--bf-ink);
-  color: var(--bf-ink);
-  box-shadow: 0 0 0 3px rgba(28, 28, 28, 0.12);
 }
 .app-shell.hs-shell.bf-shell .settings-close-button:hover,
 .app-shell.hs-shell.bf-shell .settings-close-button:focus-visible {
@@ -10975,7 +10319,6 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .sim-ring-value {
     .tc-page,
     .lm-card,
     .bfnt,
-    .hc-assistant,
     .reports-page
   ) {
   --cc-green: var(--bf-color-ok);
@@ -11421,35 +10764,6 @@ body.bf-shell > .bfsel .bfsel-label {
 }
 
 /* ============================================================================
-   54. THE ASSISTANT'S BUBBLES SHOW ALL OF THEIR TEXT (2026-09-16)
-   ----------------------------------------------------------------------------
-   Asked for: "within the BuildFlow AI the text bubble doesn't show the full text."
-
-   A bubble is capped at 88% of the thread (80% for a question), but the text was
-   set never to break a word: `overflow-wrap: normal` on a flex child whose
-   `min-width` is `auto`. So one long unbroken run — a job name joined by
-   underscores, a reference, a URL — cannot wrap, the bubble is forced past its
-   cap, and whatever sits beyond the panel's edge is cut. Measured with a probe
-   before the fix: an ANSWER ran 86px past the thread, a QUESTION 121px, and the
-   question's own text overflowed its box.
-
-   Two declarations settle it. `min-width: 0` lets the bubble shrink to its cap,
-   the way any flex child must be told to, and `overflow-wrap: anywhere` breaks a
-   run that has no break of its own — anywhere rather than break-word, because it
-   also shrinks the box's min-content width, which is what was pushing the cap
-   open. Ordinary prose is untouched: it still breaks at spaces.
-   ============================================================================ */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg-body {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg-body p,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg-body ul,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-msg-body li {
-  overflow-wrap: anywhere;
-}
-
-/* ============================================================================
    55. A DROPDOWN OPENS WITHOUT A RING AROUND IT (2026-09-16)
    ----------------------------------------------------------------------------
    Asked for: the Schedule's Filters "remove the light gray outline, and anywhere
@@ -11781,7 +11095,7 @@ body.bf-shell > .bfdate .bfdate-action:focus-visible {
    answers a press in that zone, so the system picker can no longer be opened. The
    scope is the same one dateMenu.tsx enhances, so a date field outside the program
    (none today) would keep its native picker rather than losing it. */
-body.bf-shell :is(.app-shell.hs-shell, .pdx, .bf-breeze, .schedule-dialog-backdrop) input[type="date"]::-webkit-calendar-picker-indicator {
+body.bf-shell :is(.app-shell.hs-shell, .pdx, .schedule-dialog-backdrop) input[type="date"]::-webkit-calendar-picker-indicator {
   pointer-events: none;
 }
 /* 57b. AND THE TIME FIELDS (2026-09-27: "When a user is putting their time in & Time Out make the
@@ -11789,7 +11103,7 @@ body.bf-shell :is(.app-shell.hs-shell, .pdx, .bf-breeze, .schedule-dialog-backdr
    opened Chrome's dark hour / minute / AM-PM columns. It is made inert the same way, on the same
    scope, and components/ui/timeMenu.tsx answers the press with the program's dropdown list — it
    IS a `.bfsel`, so section 53 dresses it and section 64 brings it out of the field. */
-body.bf-shell :is(.app-shell.hs-shell, .pdx, .bf-breeze, .schedule-dialog-backdrop) input[type="time"]::-webkit-calendar-picker-indicator {
+body.bf-shell :is(.app-shell.hs-shell, .pdx, .schedule-dialog-backdrop) input[type="time"]::-webkit-calendar-picker-indicator {
   pointer-events: none;
 }
 /* times in a column read down their digits, so they sit on tabular figures */
@@ -11952,140 +11266,6 @@ body.bf-shell > .bfsel.bftime .bfsel-label {
 .app-shell.hs-shell.bf-shell .hs-flyout {
   left: calc(100% + 10px);
   padding: 16px 14px 24px 24px;
-}
-
-/* ============================================================================
-   62. THE ASSISTANT ASKS BEFORE IT CHANGES ANYTHING (2026-09-17)
-   ----------------------------------------------------------------------------
-   Asked for, with a reference image: when BuildFlow AI is about to make a change
-   that needs a decision, it should show the change and wait. components/ui/
-   aiProposal.tsx posts the card; this is what it wears.
-
-   The reference: the current state in a plain block, the proposal under it in a
-   block carrying the assistant's mark, the changed words highlighted INSIDE the
-   sentence, and one row of actions — amend, refuse, accept, with accept as the
-   solid button. Here that is the program's own language: the card is a panel on
-   the hairline, the two blocks are divided by it, the proposal's header carries
-   the accent wash, and the marks use the tones phase one measured — `del` on the
-   bad tone's wash, `ins` on the ok tone's. Accept is the ink pill the program
-   uses for a primary action, the other two are quiet.
-
-   The panel is a body portal (the assistant is), so these are written in that
-   scope, where the tokens are re-declared — for dark mode as well as light since
-   2026-09-17, which is why none of this is fenced to one mode any more.
-   ============================================================================ */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop {
-  display: flex;
-  flex-direction: column;
-  margin-top: 10px;
-  border: 1px solid var(--bf-line-solid);
-  border-radius: var(--bf-radius-panel);
-  background: var(--bf-surface);
-  box-shadow: var(--bf-shadow-card);
-  overflow: hidden;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-block {
-  padding: 12px 14px 14px;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-block.is-suggested {
-  border-top: 1px solid var(--bf-line-solid);
-  background: var(--bf-color-accent-wash);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-block h4 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 0 8px;
-  color: var(--bf-ink-faint);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-block.is-suggested h4 {
-  color: var(--bf-ink);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-text {
-  margin: 0;
-  color: var(--bf-ink);
-  font-size: 13px;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-/* the changed words, marked where they sit rather than described above the sentence */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-text del {
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: var(--bf-color-bad-wash);
-  color: var(--bf-color-bad);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  text-decoration-color: var(--bf-color-bad-edge);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-text ins {
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: var(--bf-color-ok-wash);
-  color: var(--bf-color-ok);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  text-decoration: none;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--bf-line-solid);
-  border-radius: var(--bf-radius-control);
-  background: var(--bf-surface);
-  color: var(--bf-ink);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background var(--bf-dur-hover) var(--bf-ease-size),
-    color var(--bf-dur-hover) var(--bf-ease-size);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-actions button:hover {
-  background: var(--bf-hover);
-}
-/* refuse is quiet and sits away from accept, so the two are never a pair of guesses */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-actions .bfai-prop-reject {
-  margin-left: auto;
-  border-color: transparent;
-  background: transparent;
-  color: var(--bf-ink-muted);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-actions .bfai-prop-accept {
-  border-color: transparent;
-  background: var(--bf-ink);
-  color: var(--bf-surface);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-actions .bfai-prop-accept:hover {
-  background: var(--bf-ink);
-  box-shadow: var(--bf-shadow-raised);
-}
-/* what was decided, kept in the thread where the buttons were */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-state {
-  margin: 12px 0 0;
-  color: var(--bf-ink-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-state.is-accepted {
-  color: var(--bf-color-ok);
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-state.is-failed {
-  color: var(--bf-color-bad);
 }
 
 /* ============================================================================
@@ -12773,21 +11953,6 @@ body:has(.app-shell.hs-shell.bf-shell) .schedule-dialog.schedule-job-picker .sch
   background: var(--bf-surface);
   box-shadow: 0 -1px 0 var(--bf-line-solid);
 }
-/* ---- 70f. the floating Ask-AI button steps aside for a panel ----
-   Measured with `elementFromPoint` on each of the job panel's three buttons: "Open in Schedule"
-   was blocked by `.hc-assistant-fab`, the Ask AI pill — a body-level fixed button at z-index 80.
-   It only showed up once 70e moved the action bar down to the panel's bottom edge, where the pill
-   lives, and only on this panel: the other three are portals on the body above 80, so they have
-   always covered the pill instead of losing to it. Nothing the job panel can do about that from
-   inside the page (see 70d).
-
-   So the pill goes down while any of these is open, which is what the other three already look
-   like and what a floating action button should do in front of a modal panel anyway. The list is
-   the same one components/ui/panelExit.tsx watches; each of them is mounted only while open, and
-   the leaving copy holds it for the 420ms of the exit, so the pill does not flash back early. */
-body:has(.pdx, .hs-record-layer, .gantt-drawer-layer, .schedule-dialog-backdrop) .hc-assistant-fab {
-  display: none;
-}
 /* ---- 70g. ONE SCRIM: the page recedes behind every one of them ----
    Asked for 2026-09-18, with the job panel beside the editing drawer: "when the right sidebar
    panel pops up make it so people focus on that one frame — right now users can see the left
@@ -13255,7 +12420,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
   animation-delay: calc(var(--bfm-beat-nav-icons) + var(--bfe-r, 0) * (var(--bfm-stagger-icon) * 1.5));
 }
 .app-shell.hs-shell.bf-shell.bfm-open .topbar.hs-topbar .search-box,
-.app-shell.hs-shell.bf-shell.bfm-open .topbar.hs-topbar .hs-ai-button,
 .app-shell.hs-shell.bf-shell.bfm-open .topbar.hs-topbar .topbar-actions > * {
   --bfe-y: 8px;
   animation: bfe-lift var(--bfm-dur-base) var(--bfm-ease-out) backwards;
@@ -13465,7 +12629,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
   .app-shell.hs-shell.bf-shell.bfm-open,
   .app-shell.hs-shell.bf-shell.bfm-open .topbar.hs-topbar .hs-topbar-brand,
   .app-shell.hs-shell.bf-shell.bfm-open .topbar.hs-topbar .search-box,
-  .app-shell.hs-shell.bf-shell.bfm-open .topbar.hs-topbar .hs-ai-button,
   .app-shell.hs-shell.bf-shell.bfm-open .topbar.hs-topbar .topbar-actions > *,
   .app-shell.hs-shell.bf-shell.bfm-open .hs-rail-list .hs-rail-btn.active,
   .app-shell.hs-shell.bf-shell.bfm-open .hs-rail-list .hs-rail-slot,
@@ -13784,10 +12947,10 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
    `--bfm-dur-pill` and `--bfm-ease-pill` were MEASURED off the clip rather than
    chosen; the note in motion/tokens.ts has the frames.
 
-   Ten groups share it, across every page that has one: the Dashboard's approval
+   Nine groups share it, across every page that has one: the Dashboard's approval
    toggle, Preferences' radio rows, the view switcher on nine index pages,
    Timecards' sections and its breakdown, the Gantt's range, the notifications
-   filters, BuildFlow AI's nav, the map's optimisation goal, and the icon rail --
+   filters, the map's optimisation goal, and the icon rail --
    a column of discs rather than a row of pills, which needs nothing but its own
    fill and radius to be the same mechanism.
 
@@ -13812,7 +12975,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
 .app-shell.hs-shell.bf-shell .tc-page .tc-seg,
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-seg,
 .app-shell.hs-shell.bf-shell .bfnt-tabs,
-.app-shell.hs-shell.bf-shell .bf-breeze-nav,
 .app-shell.hs-shell.bf-shell .hs-rail-list {
   position: relative;
   /* what the pill is made of; a group with its own answer says so below */
@@ -13825,7 +12987,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
 .app-shell.hs-shell.bf-shell .tc-page .tc-seg[data-bfm-pill]::before,
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-seg[data-bfm-pill]::before,
 .app-shell.hs-shell.bf-shell .bfnt-tabs[data-bfm-pill]::before,
-.app-shell.hs-shell.bf-shell .bf-breeze-nav[data-bfm-pill]::before,
 .app-shell.hs-shell.bf-shell .hs-rail-list[data-bfm-pill]::before,
 .app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill]::before {
   content: "";
@@ -13848,7 +13009,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
 .app-shell.hs-shell.bf-shell .tc-page .tc-seg[data-bfm-pill="live"]::before,
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-seg[data-bfm-pill="live"]::before,
 .app-shell.hs-shell.bf-shell .bfnt-tabs[data-bfm-pill="live"]::before,
-.app-shell.hs-shell.bf-shell .bf-breeze-nav[data-bfm-pill="live"]::before,
 .app-shell.hs-shell.bf-shell .hs-rail-list[data-bfm-pill="live"]::before,
 .app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill="live"]::before {
   transition:
@@ -13863,7 +13023,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
 .app-shell.hs-shell.bf-shell .tc-page .tc-seg[data-bfm-pill] > *,
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-seg[data-bfm-pill] > *,
 .app-shell.hs-shell.bf-shell .bfnt-tabs[data-bfm-pill] > *,
-.app-shell.hs-shell.bf-shell .bf-breeze-nav[data-bfm-pill] > *,
 .app-shell.hs-shell.bf-shell .hs-rail-list[data-bfm-pill] > *,
 .app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill] > * {
   position: relative;
@@ -13878,7 +13037,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
 .app-shell.hs-shell.bf-shell .tc-page .tc-seg[data-bfm-pill] button.active,
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-seg[data-bfm-pill] button.active,
 .app-shell.hs-shell.bf-shell .bfnt-tabs[data-bfm-pill] .bfnt-tab.is-active,
-.app-shell.hs-shell.bf-shell .bf-breeze-nav[data-bfm-pill] button.active,
 .app-shell.hs-shell.bf-shell .hs-rail-list[data-bfm-pill] .hs-rail-btn.active,
 .app-shell.hs-shell.bf-shell .dash-rx.hs-home .hs-home-seg[data-bfm-pill] button.active:hover,
 .app-shell.hs-shell.bf-shell .pref-segmented[data-bfm-pill] .pref-seg[aria-checked="true"]:hover,
@@ -13886,12 +13044,9 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
 .app-shell.hs-shell.bf-shell .tc-page .tc-seg[data-bfm-pill] button.active:hover,
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-seg[data-bfm-pill] button.active:hover,
 .app-shell.hs-shell.bf-shell .bfnt-tabs[data-bfm-pill] .bfnt-tab.is-active:hover,
-.app-shell.hs-shell.bf-shell .bf-breeze-nav[data-bfm-pill] button.active:hover,
 .app-shell.hs-shell.bf-shell .hs-rail-list[data-bfm-pill] .hs-rail-btn.active:hover,
 .app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill] .settings-nav-item.active,
-.app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill] .settings-ai-button.active,
-.app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill] .settings-nav-item.active:hover,
-.app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill] .settings-ai-button.active:hover {
+.app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill] .settings-nav-item.active:hover {
   background: transparent;
   box-shadow: none;
 }
@@ -13915,7 +13070,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
   .app-shell.hs-shell.bf-shell .tc-page .tc-seg[data-bfm-pill="live"]::before,
   .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-seg[data-bfm-pill="live"]::before,
   .app-shell.hs-shell.bf-shell .bfnt-tabs[data-bfm-pill="live"]::before,
-  .app-shell.hs-shell.bf-shell .bf-breeze-nav[data-bfm-pill="live"]::before,
   .app-shell.hs-shell.bf-shell .hs-rail-list[data-bfm-pill="live"]::before,
   .app-shell.hs-shell.bf-shell .settings-rx .settings-rail[data-bfm-pill="live"]::before {
     transition: none;
@@ -13955,88 +13109,9 @@ body:has(.app-shell.hs-shell.bf-shell) .bfsp .bfsp-grid > :nth-child(n + 8) {
 }
 
 /* ============================================================================
-   80. BUILDFLOW AI COMES OUT OF THE BUTTON YOU ASKED WITH (2026-09-19)
-   ----------------------------------------------------------------------------
-   Asked for: "add gooey animation for BuildFlow AI when a user pulls it up —
-   find the gooey effects you made and do the same."
+   80. THE RIGHT-SIDE PANELS COME OUT OF THE BUTTON THAT OPENED THEM (2026-09-19)
+   ============================================================================ */
 
-   So this is §64's effect, on §64's numbers, for the assistant. The panel used
-   to play `bfz-in` (hs-breeze.css): a fade and a 16px slide from the left,
-   which is word for word what §64 describes every dropdown doing before it —
-   a copy of itself growing in the middle of nowhere, with nothing tying it to
-   the control that opened it.
-
-   Now its first frame IS the button. motion/BreezeGoo.tsx measures whichever
-   button was pressed and writes §64's four placement numbers; the fifth, the
-   radius it starts with, is the same for both of them because both are round.
-   The panel's own blur does the merging, exactly as it does for the menus: the
-   trigger is in the shell and this panel is a portal on the body, so no filter
-   can fuse them for real, but a blurred rounded rect overlapping the button is
-   the merge, with the blur standing in for the threshold.
-
-   `[data-bfm-goo="true"]` is the same gate the two portal menus use at the end
-   of §64, and for the same reason: the numbers are measured, so the animation
-   must not be allowed to play before they have been written. Without a measured
-   button — opened from a keyboard route, say — the mark is never set and the
-   panel keeps the entrance it has always had.
-
-   The mounting model is untouched. The panel stays always-mounted and hidden by
-   `display: none`, which app-shell-daylight.css §14 requires; coming back INTO
-   the layout is itself what restarts the animation, so nothing here needs to
-   know that the panel was ever closed.
-   ========================================================================= */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-main[data-bfm-goo="true"] {
-  /* both ways in are round, so the panel starts as round as they are */
-  --bf-goo-r: 999px;
-  transform-origin: top left;
-  animation: bfe-goo var(--bf-dur-panel) var(--bf-ease-size) backwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze-main[data-bfm-goo="true"] {
-    animation: none;
-  }
-}
-
-/* ---- 80b. and the way it goes back (2026-09-19) ------------------------- */
-/* The same morph in reverse: the panel shrinks into the button it came out of,
-   its blur returning as it goes, so the two are one soft surface again before it
-   is gone. `reverse` ends the animation on the 0% frame — the button's box, the
-   button's radius, fully blurred and transparent — and `forwards` holds it there
-   until motion/BreezeGoo.tsx lets the panel go.
-
-   `display` is the whole difficulty. The panel is hidden by `display: none` the
-   instant `is-open` leaves, so without this rule there is no frame in which
-   anything could be animated. `bfm-closing` holds it in the layout for exactly
-   as long as the animation, and nothing longer: the layer takes the class off on
-   `animationend`, with a backstop in case that never comes.
-
-   That is safe for viewKeys.ts's dialogIsOpen(), which app-shell-daylight.css
-   §14 warns about, because it reads `aria-hidden` — React has already set that
-   to "true" by the time this class goes on, so the 1-6 schedule shortcuts come
-   back the moment the panel is closed rather than when it has finished leaving.
-   It is inert and takes no pointer for the same reason: it is a picture of a
-   panel on its way out, and nobody should be able to reach into it. */
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze.bfm-closing {
-  display: flex;
-  pointer-events: none;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze.bfm-closing > * {
-  pointer-events: none;
-}
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze.bfm-closing .bf-breeze-main[data-bfm-goo="true"] {
-  animation: bfe-goo var(--bf-dur-panel) var(--bf-ease-size) reverse forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  /* asked to keep still: it goes the way it always went, at once */
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze.bfm-closing {
-    display: none;
-  }
-  body:has(.app-shell.hs-shell.bf-shell) .bf-breeze.bfm-closing .bf-breeze-main[data-bfm-goo="true"] {
-    animation: none;
-  }
-}
-
-/* ---- 80c. and every right-side panel, the same way (2026-09-19) ---------- */
 /* Asked for: "make the right sidebar have the same gooey animation as BuildFlow
    AI, and make sure all the right sidebars look the same."
 
@@ -14047,7 +13122,7 @@ body:has(.app-shell.hs-shell.bf-shell) .bf-breeze.bfm-closing .bf-breeze-main[da
    because a row that opens a record can be gone by the next render.
 
    The radius they start at is left to `bfe-goo`'s own default, the control
-   radius, rather than the assistant's 999px: these are opened by rows and
+   radius, rather than a pill's 999px: these are opened by rows and
    rectangular controls as often as by pills.
 
    WITHOUT A MEASURED TRIGGER NOTHING CHANGES. No mark, no rule below matches,
@@ -14180,8 +13255,7 @@ body:has(.app-shell.hs-shell.bf-shell) .bf-panel-exit.bfsp .bfsp-drawer[data-bfm
 }
 /* opacity only — see the note above on why nothing in here may translate */
 .app-shell.hs-shell.bf-shell .settings-rx .settings-account-card,
-.app-shell.hs-shell.bf-shell .settings-rx .settings-nav-group,
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button {
+.app-shell.hs-shell.bf-shell .settings-rx .settings-nav-group {
   --bfe-r: 0;
   animation: bfe-fade var(--bfm-dur-base) var(--bfm-ease-out) backwards;
   animation-delay: max(0ms, calc(var(--bfm-beat-rail) + var(--bfe-r, 0) * var(--bfm-stagger-icon) - var(--bfm-shift)));
@@ -14197,9 +13271,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bf-panel-exit.bfsp .bfsp-drawer[data-bfm
 }
 .app-shell.hs-shell.bf-shell .settings-rx .settings-nav-group:nth-child(4) {
   --bfe-r: 4;
-}
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button {
-  --bfe-r: 5;
 }
 /* The pill lands after the section it sits in has, so it is never a dark bar
    waiting on an empty rail. Opacity only, again: its transform IS its position. */
@@ -14389,7 +13460,6 @@ body:has(.app-shell.hs-shell.bf-shell) .bf-panel-exit.bfsp .bfsp-drawer[data-bfm
   .app-shell.hs-shell.bf-shell .settings-rx .settings-rail,
   .app-shell.hs-shell.bf-shell .settings-rx .settings-account-card,
   .app-shell.hs-shell.bf-shell .settings-rx .settings-nav-group,
-  .app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button,
   .app-shell.hs-shell.bf-shell .settings-rx .settings-panel-inner > *,
   .app-shell.hs-shell.bf-shell .settings-rx .settings-section > .settings-row,
   .app-shell.hs-shell.bf-shell .settings-rx .settings-member-list > .settings-member-row,
@@ -15769,11 +14839,6 @@ body.bf-job-drawer-open .app-shell.hs-shell.bf-shell .hs-rail-show {
   font-weight: 500;
 }
 
-/* ---- 86i. BuildFlow AI docks beside the sidebar, whatever its width, as it docks beside the rail ---- */
-body:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"]:not(.sidebar-collapsed):not(.settings-shell)) > .bf-breeze {
-  left: var(--lbl-user-w, 244px);
-}
-
 /* ---- 86i-2. the divider is the handle: drag to resize, click to close ----
    The reference's: an 8px strip over the edge with the resize cursor, the edge darkening under the
    pointer (and while dragging), and after a moment a tip beside the pointer — "Close Click or ⌘\",
@@ -15907,9 +14972,6 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 @media (max-width: 900px) {
   .app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"] {
     --lbl-side-w: 64px;
-  }
-  body:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"]:not(.sidebar-collapsed):not(.settings-shell)) > .bf-breeze {
-    left: 64px;
   }
   .app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"] .lbl-side {
     align-items: stretch;
@@ -16069,8 +15131,8 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 }
 
 /* The accent's part of the trial stands on the SHELL while the Dashboard is the page: the
-   top row's Upgrade and AI buttons and the Ask AI pill wear the banner's button, and they
-   are outside the Dashboard's own element. From the accent in any set and mode; 87d gives
+   top row's Upgrade button wears the banner's button, and it
+   is outside the Dashboard's own element. From the accent in any set and mode; 87d gives
    the Default set, in light, the reference's periwinkle. */
 .app-shell.hs-shell.bf-shell:has(.dash-rx.hs-home:not(.sched-board-host)) {
   --edl-link: var(--bf-color-accent);
@@ -16174,7 +15236,7 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 
 /* ---- 87d. the periwinkle and the status hues: the Default Colors set, light only ----
    On the shell while the Dashboard is the page, so the chrome around it takes them
-   too; body portals (the dropdown lists, the drawers, BuildFlow AI) keep the
+   too; body portals (the dropdown lists, the drawers) keep the
    program's own set. */
 .app-shell.hs-shell.bf-shell[data-bf-mode="light"]:is([data-bf-colors="default"], :not([data-bf-colors])):has(
     .dash-rx.hs-home:not(.sched-board-host)
@@ -17245,8 +16307,6 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 .app-shell.hs-shell.bf-shell[data-bf-mode="light"]:has(.dash-rx.hs-home:not(.sched-board-host))
   .topbar.hs-topbar
   .hs-upgrade-btn:not(.is-urgent),
-.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:has(.dash-rx.hs-home:not(.sched-board-host)) .topbar.hs-topbar .hs-ai-button,
-.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:has(.dash-rx.hs-home:not(.sched-board-host)) .hc-assistant-fab,
 .app-shell.hs-shell.bf-shell[data-bf-mode="light"] .dash-rx.hs-home:not(.sched-board-host) :is(.bffb-tab, .hs-home-empty-btn) {
   background: var(--edl-cta);
   color: var(--edl-cta-ink);
@@ -17254,8 +16314,6 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 .app-shell.hs-shell.bf-shell[data-bf-mode="light"]:has(.dash-rx.hs-home:not(.sched-board-host))
   .topbar.hs-topbar
   .hs-upgrade-btn:not(.is-urgent):hover,
-.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:has(.dash-rx.hs-home:not(.sched-board-host)) .topbar.hs-topbar .hs-ai-button:hover,
-.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:has(.dash-rx.hs-home:not(.sched-board-host)) .hc-assistant-fab:hover,
 .app-shell.hs-shell.bf-shell[data-bf-mode="light"] .dash-rx.hs-home:not(.sched-board-host) :is(.bffb-tab, .hs-home-empty-btn):hover {
   background: var(--edl-cta-hover);
   color: var(--edl-cta-ink);
@@ -17264,8 +16322,6 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   .app-shell.hs-shell.bf-shell[data-bf-mode="system"]:has(.dash-rx.hs-home:not(.sched-board-host))
     .topbar.hs-topbar
     .hs-upgrade-btn:not(.is-urgent),
-  .app-shell.hs-shell.bf-shell[data-bf-mode="system"]:has(.dash-rx.hs-home:not(.sched-board-host)) .topbar.hs-topbar .hs-ai-button,
-  .app-shell.hs-shell.bf-shell[data-bf-mode="system"]:has(.dash-rx.hs-home:not(.sched-board-host)) .hc-assistant-fab,
   .app-shell.hs-shell.bf-shell[data-bf-mode="system"] .dash-rx.hs-home:not(.sched-board-host) :is(.bffb-tab, .hs-home-empty-btn) {
     background: var(--edl-cta);
     color: var(--edl-cta-ink);
@@ -17273,8 +16329,6 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   .app-shell.hs-shell.bf-shell[data-bf-mode="system"]:has(.dash-rx.hs-home:not(.sched-board-host))
     .topbar.hs-topbar
     .hs-upgrade-btn:not(.is-urgent):hover,
-  .app-shell.hs-shell.bf-shell[data-bf-mode="system"]:has(.dash-rx.hs-home:not(.sched-board-host)) .topbar.hs-topbar .hs-ai-button:hover,
-  .app-shell.hs-shell.bf-shell[data-bf-mode="system"]:has(.dash-rx.hs-home:not(.sched-board-host)) .hc-assistant-fab:hover,
   .app-shell.hs-shell.bf-shell[data-bf-mode="system"] .dash-rx.hs-home:not(.sched-board-host) :is(.bffb-tab, .hs-home-empty-btn):hover {
     background: var(--edl-cta-hover);
     color: var(--edl-cta-ink);
@@ -17534,15 +16588,13 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   color: #ffffff;
   box-shadow: 0 0 0 2px var(--edlc-bar);
 }
-/* the two filled buttons wear the banner's button */
-.app-shell.hs-shell.bf-shell .topbar.hs-topbar .hs-upgrade-btn:not(.is-urgent),
-.app-shell.hs-shell.bf-shell .topbar.hs-topbar .hs-ai-button {
+/* the filled button wears the banner's button */
+.app-shell.hs-shell.bf-shell .topbar.hs-topbar .hs-upgrade-btn:not(.is-urgent) {
   background: var(--edlc-cta);
   color: var(--edlc-cta-ink);
   box-shadow: var(--edlc-cta-shadow);
 }
-.app-shell.hs-shell.bf-shell .topbar.hs-topbar .hs-upgrade-btn:not(.is-urgent):hover,
-.app-shell.hs-shell.bf-shell .topbar.hs-topbar .hs-ai-button:hover {
+.app-shell.hs-shell.bf-shell .topbar.hs-topbar .hs-upgrade-btn:not(.is-urgent):hover {
   background: var(--edlc-cta-hover);
   color: var(--edlc-cta-ink);
   transform: none;
@@ -17941,7 +16993,7 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
    ============================================================================ */
 
 /* ---- 89a. the accent's part, on the shell while a Schedule page shows (the top row
-   and the Ask AI pill are outside the page) — from the accent in any set and mode ---- */
+   is outside the page) — from the accent in any set and mode ---- */
 .app-shell.hs-shell.bf-shell:has(.sched-rx) {
   --edl-link: var(--bf-color-accent);
   --edl-bar: var(--bf-color-accent-fill);
@@ -20011,7 +19063,7 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 }
 
 /* ---- 91m. Settings' own parts: the categories as rows with the periwinkle pill, the rows
-   of each section on hairlines, the AI button a lilac pill ---- */
+   of each section on hairlines ---- */
 .app-shell.hs-shell.bf-shell .settings-rx .settings-nav-group h2 {
   color: var(--bf-ink-muted);
   font-family: var(--bf-font-active);
@@ -20025,13 +19077,6 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 }
 .app-shell.hs-shell.bf-shell .settings-rx .settings-nav-item.active {
   color: var(--bf-color-on-accent);
-}
-.app-shell.hs-shell.bf-shell .settings-rx .settings-ai-button {
-  border: 0;
-  background: var(--edl-promo);
-  color: var(--bf-color-accent);
-  font-weight: 700;
-  box-shadow: 0 0 0 1px var(--bf-color-accent-wash-2);
 }
 .app-shell.hs-shell.bf-shell .settings-rx .settings-row strong {
   color: var(--edl-title);
@@ -20070,8 +19115,7 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 .app-shell.hs-shell.bf-shell :is(.proj-rx, .crew-rx, .inv-rx, .field-rx, .delayIQ-rx, .tc-rx) :is(.hs-btn-icon.active, .hs-chip.active),
 .app-shell.hs-shell.bf-shell .delayIQ-rx .panel-header button[aria-pressed="true"],
 .app-shell.hs-shell.bf-shell .field-rx .field-attachment-remove,
-.app-shell.hs-shell.bf-shell .settings-rx :is(.settings-nav-item.active, .wc-day.is-on),
-.app-shell.hs-shell.bf-shell .settings-rx :is(.settings-ai-button.active, .settings-ai-button:focus-visible) {
+.app-shell.hs-shell.bf-shell .settings-rx :is(.settings-nav-item.active, .wc-day.is-on) {
   background: var(--bf-color-accent-fill);
   color: var(--bf-color-on-accent);
 }
@@ -20153,13 +19197,13 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
    the same EduLearn language: the editing drawers and dialogs (`.pdx`: a project,
    a crew, an inventory item, a field update, a meeting, WeatherIQ, feedback, the
    confirmations), the Schedule's dialogs and job drawer, the update and add-on
-   dialogs, Add a section, BuildFlow AI, the notifications, the command palette,
+   dialogs, Add a section, the notifications, the command palette,
    Preferences, the account, bookmarks, plans and workspace menus, the rail's
    flyout, and the select, date and time pickers. Navy ink, a periwinkle accent,
    white surfaces on a hairline under a soft cool shadow, the primary action the
    banner's blue-to-violet button, fields ringed in the periwinkle when they have
    focus, and every choice that the monochrome pass filled with ink — a tab, a
-   day, a chip, a switch, the reply you sent the AI — filled with the periwinkle.
+   day, a chip, a switch — filled with the periwinkle.
 
    WHY THE TOKENS ARE WRITTEN AGAIN HERE. Sections 87-91 pin their palette on the
    page roots and the shell; most of these open as portals to <body> (and the top
@@ -20182,7 +19226,6 @@ body:has(.app-shell.hs-shell.bf-shell)
     .schedule-dialog-backdrop,
     .hs-upd-backdrop,
     .bfsp,
-    .bf-breeze,
     .bfsel,
     .bfdate,
     .gantt-menu,
@@ -20232,7 +19275,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="light"])
     .schedule-dialog-backdrop,
     .hs-upd-backdrop,
     .bfsp,
-    .bf-breeze,
     .bfsel,
     .bfdate,
     .gantt-menu,
@@ -20267,7 +19309,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="light"])
       .schedule-dialog-backdrop,
       .hs-upd-backdrop,
       .bfsp,
-      .bf-breeze,
       .bfsel,
       .bfdate,
       .gantt-menu,
@@ -20305,7 +19346,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:is([data-bf-colors="
     .schedule-dialog-backdrop,
     .hs-upd-backdrop,
     .bfsp,
-    .bf-breeze,
     .bfsel,
     .bfdate,
     .gantt-menu,
@@ -20360,7 +19400,6 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:is([data-bf-colors="
       .schedule-dialog-backdrop,
       .hs-upd-backdrop,
       .bfsp,
-      .bf-breeze,
       .bfsel,
       .bfdate,
       .gantt-menu,
@@ -20417,7 +19456,6 @@ body:has(.app-shell.hs-shell.bf-shell:is([data-bf-font="inter"], :not([data-bf-f
     .schedule-dialog-backdrop,
     .hs-upd-backdrop,
     .bfsp,
-    .bf-breeze,
     .bfsel,
     .bfdate,
     .gantt-menu,
@@ -20436,37 +19474,34 @@ body:has(.app-shell.hs-shell.bf-shell:is([data-bf-font="inter"], :not([data-bf-f
   font-family: var(--bf-font-active);
 }
 
-/* ---- 92e. the Ask AI button (and the Dashboard's feedback tab) on every page: the banner's
-   button, as the Dashboard has had it since section 87 ---- */
-body:has(.app-shell.hs-shell.bf-shell) :is(.hc-assistant-fab, .bffb-tab) {
+/* ---- 92e. the Dashboard's feedback tab on every page: the banner's button, as the Dashboard has had it since section 87 ---- */
+body:has(.app-shell.hs-shell.bf-shell) .bffb-tab {
   --edl-cta: var(--bf-color-accent-fill);
   --edl-cta-hover: var(--bf-color-accent-fill-2);
   --edl-cta-ink: var(--bf-color-on-accent);
 }
-.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:is([data-bf-colors="default"], :not([data-bf-colors]))
-  :is(.hc-assistant-fab, .bffb-tab) {
+.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:is([data-bf-colors="default"], :not([data-bf-colors])) .bffb-tab {
   --edl-cta: linear-gradient(90deg, #4f68f0, #6c60ec);
   --edl-cta-hover: linear-gradient(90deg, #4358e2, #5f53e0);
 }
-.app-shell.hs-shell.bf-shell[data-bf-mode="light"] :is(.hc-assistant-fab, .bffb-tab) {
+.app-shell.hs-shell.bf-shell[data-bf-mode="light"] .bffb-tab {
   background: var(--edl-cta);
   color: var(--edl-cta-ink);
 }
-.app-shell.hs-shell.bf-shell[data-bf-mode="light"] :is(.hc-assistant-fab, .bffb-tab):hover {
+.app-shell.hs-shell.bf-shell[data-bf-mode="light"] .bffb-tab:hover {
   background: var(--edl-cta-hover);
   color: var(--edl-cta-ink);
 }
 @media (prefers-color-scheme: light) {
-  .app-shell.hs-shell.bf-shell[data-bf-mode="system"]:is([data-bf-colors="default"], :not([data-bf-colors]))
-    :is(.hc-assistant-fab, .bffb-tab) {
+  .app-shell.hs-shell.bf-shell[data-bf-mode="system"]:is([data-bf-colors="default"], :not([data-bf-colors])) .bffb-tab {
     --edl-cta: linear-gradient(90deg, #4f68f0, #6c60ec);
     --edl-cta-hover: linear-gradient(90deg, #4358e2, #5f53e0);
   }
-  .app-shell.hs-shell.bf-shell[data-bf-mode="system"] :is(.hc-assistant-fab, .bffb-tab) {
+  .app-shell.hs-shell.bf-shell[data-bf-mode="system"] .bffb-tab {
     background: var(--edl-cta);
     color: var(--edl-cta-ink);
   }
-  .app-shell.hs-shell.bf-shell[data-bf-mode="system"] :is(.hc-assistant-fab, .bffb-tab):hover {
+  .app-shell.hs-shell.bf-shell[data-bf-mode="system"] .bffb-tab:hover {
     background: var(--edl-cta-hover);
     color: var(--edl-cta-ink);
   }
@@ -20494,9 +19529,8 @@ body:has(.app-shell.hs-shell.bf-shell) .gantt-drawer-layer .gantt-drawer,
 body:has(.app-shell.hs-shell.bf-shell) .cmdk-backdrop .cmdk,
 body:has(.app-shell.hs-shell.bf-shell) .bfsel .bfsel-menu,
 body:has(.app-shell.hs-shell.bf-shell) .bfdate .bfdate-panel,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-main,
 body:has(.app-shell.hs-shell.bf-shell)
-  :is(.bfnt, .pref-menu, .user-settings-menu, .hs-menu, .hs-flyout, .bfws-menu, .bfnt-more-menu, .bf-breeze-tools-menu, .sim-dialog) {
+  :is(.bfnt, .pref-menu, .user-settings-menu, .hs-menu, .hs-flyout, .bfws-menu, .bfnt-more-menu, .sim-dialog) {
   border-color: transparent;
   box-shadow:
     0 0 0 1px var(--bf-line-solid),
@@ -20560,8 +19594,6 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .labor-mix-row input:focus,
 body:has(.app-shell.hs-shell.bf-shell) .pdx .labor-mix-row select:focus,
 body:has(.app-shell.hs-shell.bf-shell) .schedule-job-picker .schedule-job-create-form :is(input, textarea):focus,
 body:has(.app-shell.hs-shell.bf-shell) .schedule-job-picker .schedule-job-create-form select:focus,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-composer:focus-within,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-search:focus-within,
 body:has(.app-shell.hs-shell.bf-shell) .bfnt .bfnt-search:focus-within,
 body:has(.app-shell.hs-shell.bf-shell) .pref-menu .pref-select:focus-within,
 body:has(.app-shell.hs-shell.bf-shell) .bfws-menu .bfws-search:focus-within,
@@ -20577,8 +19609,6 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-actions .primary-button,
 body:has(.app-shell.hs-shell.bf-shell) .hs-upd-backdrop .hs-upd-btn-primary,
 body:has(.app-shell.hs-shell.bf-shell) .pref-menu .pref-full,
 body:has(.app-shell.hs-shell.bf-shell) .bfnt .bfnt-mac-get,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-send,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-actions .bfai-prop-accept,
 body:has(.app-shell.hs-shell.bf-shell) :is(.schedule-dialog-backdrop, .gantt-drawer-layer) .primary-button,
 body:has(.app-shell.hs-shell.bf-shell) .sim-dialog .primary-button,
 body:has(.app-shell.hs-shell.bf-shell)
@@ -20588,7 +19618,6 @@ body:has(.app-shell.hs-shell.bf-shell)
     .gantt-drawer-layer,
     .hs-upd-backdrop,
     .bfsp,
-    .bf-breeze,
     .bfnt,
     .cmdk-backdrop,
     .pref-menu,
@@ -20608,8 +19637,6 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-actions .primary-button:hover:n
 body:has(.app-shell.hs-shell.bf-shell) .hs-upd-backdrop .hs-upd-btn-primary:hover,
 body:has(.app-shell.hs-shell.bf-shell) .pref-menu .pref-full:is(:hover, :focus-visible),
 body:has(.app-shell.hs-shell.bf-shell) .bfnt .bfnt-mac-get:hover,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-send:hover:not(:disabled),
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bfai-prop-actions .bfai-prop-accept:hover,
 body:has(.app-shell.hs-shell.bf-shell) :is(.schedule-dialog-backdrop, .gantt-drawer-layer) .primary-button:hover:not(:disabled),
 body:has(.app-shell.hs-shell.bf-shell) .sim-dialog .primary-button:hover:not(:disabled),
 body:has(.app-shell.hs-shell.bf-shell)
@@ -20619,7 +19646,6 @@ body:has(.app-shell.hs-shell.bf-shell)
     .gantt-drawer-layer,
     .hs-upd-backdrop,
     .bfsp,
-    .bf-breeze,
     .bfnt,
     .cmdk-backdrop,
     .pref-menu,
@@ -20643,35 +19669,20 @@ body:has(.app-shell.hs-shell.bf-shell) :is(.schedule-dialog-backdrop, .gantt-dra
 }
 
 /* ---- 92k. what the monochrome pass filled with ink takes the periwinkle: the choice that is
-   made, the day that is chosen, the tab and the switch that are on, the AI's mark and the reply
-   you sent it, the workspace you are in ---- */
+   made, the day that is chosen, the tab and the switch that are on, the workspace you are in ---- */
 body:has(.app-shell.hs-shell.bf-shell) .pdx .bffb-kind[aria-checked="true"],
 body:has(.app-shell.hs-shell.bf-shell) .bfdate .bfdate-day.is-chosen,
-body:has(.app-shell.hs-shell.bf-shell) .bfnt .bfnt-tab.is-active,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-nav button.active,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-chip.open,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-msg.user .bf-breeze-msg-body,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-tool.on .bf-breeze-tool-icon,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-thumb-remove {
+body:has(.app-shell.hs-shell.bf-shell) .bfnt .bfnt-tab.is-active {
   border-color: transparent;
   background: var(--bf-color-accent-fill);
   color: var(--bf-color-on-accent);
 }
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze :is(.bf-breeze-mark, .bf-breeze-msg-mark, .bf-breeze-hero-mark) {
-  background: var(--edl-cta);
-  color: var(--edl-cta-ink);
-}
 body:has(.app-shell.hs-shell.bf-shell) .bfnt .bfnt-toggle input:checked + .bfnt-toggle-track {
   background: var(--bf-color-accent-fill);
 }
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-drop {
-  border-color: var(--bf-color-accent-fill);
-  color: var(--bf-color-accent);
-}
-/* the tab groups' travelling pill: Preferences' switches, the notifications' tabs, the AI's views */
+/* the tab groups' travelling pill: Preferences' switches, the notifications' tabs */
 body:has(.app-shell.hs-shell.bf-shell) .pref-menu .pref-segmented,
-body:has(.app-shell.hs-shell.bf-shell) .bfnt .bfnt-tabs,
-body:has(.app-shell.hs-shell.bf-shell) .bf-breeze .bf-breeze-nav {
+body:has(.app-shell.hs-shell.bf-shell) .bfnt .bfnt-tabs {
   --bfm-pill-fill: var(--bf-color-accent-fill);
 }
 /* today in the calendar: a ring in the accent, and the chosen row in a list: a check in it */

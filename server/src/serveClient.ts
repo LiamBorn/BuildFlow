@@ -72,14 +72,12 @@ const CSP = [
 /**
  * What the page may ask the browser for.
  *
- * The microphone is BuildFlow's own: the assistant's "Talk to BuildFlow AI" button listens through the
- * browser's speech recognition, which the microphone permission governs. This said `microphone=()`
- * until 2026-09-26, which refused that button on the published site without the browser ever asking,
- * while it kept working in development, where Vite serves the page without these headers. `(self)` is
- * this origin only, so nothing framed into a page can listen. Nothing asks for a camera or a location,
- * so nothing gets one.
+ * Nothing on the site asks for a camera, a microphone or a location, so nothing gets one. The
+ * microphone was `(self)` while the assistant had a "Talk to BuildFlow AI" button (2026-09-26 to
+ * 2026-12-28); a feature that listens needs it back, and will only fail on the published site without
+ * it, because in development Vite serves the page without these headers.
  */
-export const PERMISSIONS_POLICY = "camera=(), microphone=(self), geolocation=()";
+export const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=()";
 
 /** The headers BuildFlow's own page carries, over and above the API's. */
 export function pageHeaders(res: express.Response) {

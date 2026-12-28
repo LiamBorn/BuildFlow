@@ -354,14 +354,12 @@ describe("BuildFlow app", () => {
     const core = titlesFor([]);
     // (Map & Field Ops was an add-on until 2026-09-22 — in the backlog, docs/backlog.md — and Equipment
     // Tracking until 2026-09-23, when the Equipment page became part of every plan: its lesson is core now)
-    const withTwo = titlesFor(["time-cards", "schedule-ai"]);
+    const withOne = titlesFor(["time-cards"]);
 
-    expect(withTwo).toContain("Time Cards lesson");
-    expect(withTwo).toContain("AI lesson");
-    expect(titlesFor(["time-cards"])).not.toContain("AI lesson");
+    expect(withOne).toContain("Time Cards lesson");
     expect(core).not.toContain("Time Cards lesson");
     expect(core).toContain("Inventory");
-    expect(withTwo).toHaveLength(core.length + 2);
+    expect(withOne).toHaveLength(core.length + 1);
 
     // and a product chosen twice still earns one lesson
     expect(titlesFor(["time-cards", "time-cards"])).toHaveLength(core.length + 1);
@@ -1578,7 +1576,7 @@ describe("BuildFlow app", () => {
 
   /**
    * Asked for on 2026-09-15: the layout controls moved DOWN off the date line, to sit beside
-   * the lede ("Your AI-powered hub…"). The lede and the stack share one row, so the controls
+   * the lede ("Your hub for construction scheduling…"). The lede and the stack share one row, so the controls
    * cannot drift back up to the date, and the stack keeps its order: Reset, then + and Customize.
    */
   it("keeps the layout controls beside the lede, off the date line", async () => {
@@ -1586,7 +1584,7 @@ describe("BuildFlow app", () => {
     render(<App />);
     await enterDashboard();
 
-    const lede = screen.getByText("Your AI-powered hub for construction scheduling, insights, and execution.");
+    const lede = screen.getByText("Your hub for construction scheduling, insights, and execution.");
     const row = lede.closest(".hs-home-subline") as HTMLElement | null;
     expect(row).not.toBeNull();
     const stack = within(row!)

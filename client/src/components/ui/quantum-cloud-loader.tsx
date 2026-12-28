@@ -1,9 +1,9 @@
 /**
  * Quantum Cloud Loader — the 21st.dev component ported to plain CSS
  * (quantum-cloud-loader.css): four glowing particles on long, smooth orbits at
- * different speeds, so they seem to interact. Shown in the BuildFlow AI thread
- * while a reply is being generated. Decorative: the caller keeps the text that
- * screen readers announce.
+ * different speeds, so they seem to interact. Shown while a file is read: the
+ * schedule import and a field update's photos. Decorative: the caller keeps the
+ * text that screen readers announce.
  */
 export type CloudLoaderProps = {
   /** Shorter stage for inline use, such as inside a chat bubble. */

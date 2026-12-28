@@ -96,7 +96,6 @@
   --bf-shadow-raised: 0 4px 12px rgba(28, 28, 26, 0.08);
   --bf-shadow-pill: 0 8px 22px rgba(28, 28, 26, 0.2);
   --bf-shadow-card-hover: 0 26px 60px rgba(28, 28, 26, 0.12);
-  --bf-shadow-pill-hover: 0 14px 34px rgba(28, 28, 26, 0.28);
   --bf-shadow-float: 0 24px 70px rgba(28, 28, 26, 0.14);
   --bf-shadow-stage: 0 34px 64px rgba(28, 28, 26, 0.13);
 
@@ -122,7 +121,6 @@
      Four moves, no fifth. Lift for cards, invert for pills, slide for
      directional links, tilt for product mocks. */
   --bf-lift: -6px;
-  --bf-lift-small: -5px;
   --bf-slide: 3px;
   --bf-press-scale: 0.94;
 
@@ -262,7 +260,7 @@
   /* ---- dense measures ----------------------------------------------------
      No page max-width in-app: a 6-column board and a 12-column table need the
      width. Prose still gets a ch cap wherever it runs. */
-  --bf-app-prose: 62ch; /* empty states, tutorial body, add-on copy, AI messages */
+  --bf-app-prose: 62ch; /* empty states, tutorial body, add-on copy */
   --bf-app-gutter-y: clamp(18px, 2vw, 28px);
   --bf-app-gutter-x: clamp(18px, 2.4vw, 32px);
 
@@ -329,7 +327,6 @@
     --bf-reveal-shift: 0px;
     --bf-reveal-stagger: 0ms;
     --bf-lift: 0px;
-    --bf-lift-small: 0px;
     --bf-lift-dense: 0px;
     --bf-slide: 0px;
     --bf-press-scale: 1;

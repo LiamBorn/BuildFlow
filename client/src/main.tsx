@@ -24,7 +24,6 @@ import "./crews-redesign.css";
 import "./inventory-redesign.css";
 import "./field-updates-redesign.css";
 import "./delayIQs-redesign.css";
-import "./assistant-global.css";
 import "./settings-redesign.css";
 import "./field-variance.css";
 import "./topbar-redesign.css";
@@ -54,11 +53,10 @@ import "./waitlist.css"; // waitlist (removable feature — safe to delete this 
 import "./hs-index.css"; // HubSpot-style index (list/table) pages
 import "./hs-home.css"; // HubSpot "Home" treatment for the Dashboard
 import "./hs-update-modal.css"; // "What's new" product-update modal shown on login
-import "./hs-breeze.css"; // BuildFlow AI panel (HubSpot Breeze-style)
 import "./schedule.css"; // the Schedule category: landing, six views, status band, dialogs, import, the ported Gantt
 import "./schedule-phone.css"; // the Schedule category on phones: scrolling boards, stacked rows, touch
 import "./bookmarks-page.css"; // Bookmarks page (starred pages by category)
-import "./quantum-cloud-loader.css"; // BuildFlow AI "thinking" particles (ported Quantum Cloud Loader)
+import "./quantum-cloud-loader.css"; // the particles a file reads behind (ported Quantum Cloud Loader)
 import "./interactive-hover-links.css"; // landing side-menu section heads (ported 21st.dev interactive hover links)
 import "./command-palette.css"; // the ⌘K palette (components/CommandPalette.tsx)
 import "./app-shell-hubspot.css"; // HubSpot-style app shell (top bar + icon rail + flyouts) — loads last so it wins

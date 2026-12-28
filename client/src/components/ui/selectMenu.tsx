@@ -135,14 +135,13 @@ const labelText = (label: HTMLLabelElement | undefined): string | undefined => {
   return copy.textContent?.trim() || undefined;
 };
 
-const nameOf = (select: HTMLSelectElement): string | undefined =>
-  select.getAttribute("aria-label") ?? labelText(select.labels?.[0]);
+const nameOf = (select: HTMLSelectElement): string | undefined => select.getAttribute("aria-label") ?? labelText(select.labels?.[0]);
 
 /** A select the layer takes over: inside the program, and a plain single-choice list. */
 const isEnhanceable = (select: HTMLSelectElement): boolean => {
   if (select.disabled || select.multiple || select.size > 1) return false;
   if (select.dataset.bfSelectNative === "true") return false;
-  return Boolean(select.closest(".app-shell.hs-shell, .pdx, .bf-breeze, .schedule-dialog-backdrop, .onb"));
+  return Boolean(select.closest(".app-shell.hs-shell, .pdx, .schedule-dialog-backdrop, .onb"));
 };
 
 const choicesOf = (select: HTMLSelectElement): Choice[] =>

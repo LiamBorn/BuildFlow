@@ -82,7 +82,6 @@ describe("the panels that open from the right", () => {
     const panels: [string, string][] = [
       ["schedule.css", ".gantt-page .gantt-drawer-layer"], // the job and milestone panels
       ["project-dialog-redesign.css", ".pdx"], // every editing dialog
-      ["hs-breeze.css", ".bf-breeze"], // BuildFlow AI
       ["section-picker.css", ".bfsp"], // Add a section
       ["notifications-panel.css", ".bfnt"], // the notifications drawer
       ["styles.css", ".schedule-dialog-backdrop"] // the add-job picker

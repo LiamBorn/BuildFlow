@@ -4,7 +4,7 @@
  * time; App passes the callbacks, this says what goes where.
  *
  *   reference                       BuildFlow
- *   Inbox · My issues · Agent       Inbox (the bell's list) · My time (TimeCard) · BuildFlow AI
+ *   Inbox · My issues               Inbox (the bell's list) · My time (TimeCard)
  *   Workspace: Projects · Views ·   Workspace: Projects · Crews · More (Inventory, Field Updates,
  *     More                            DelayIQs, Reports, Bookmarks)
  *   Your teams + : a team, folding  Your team + : the workspace, folding its home (the Dashboard)
@@ -27,7 +27,6 @@ import {
   Inbox,
   LineChart,
   ShieldAlert,
-  Sparkles,
   SquareKanban,
   Star,
   UserPlus,
@@ -50,13 +49,11 @@ export const LABELED_CREATE: SideCreateItem[] = [
 
 export function labeledSections({
   onOpenInbox,
-  onAskAi,
   onOpenSetting,
   workspaceTitle,
   onAddWorkspace
 }: {
   onOpenInbox: () => void;
-  onAskAi: () => void;
   /** A Settings category: "import", "people", "mailCalendar". */
   onOpenSetting: (view: "import" | "people" | "mailCalendar") => void;
   /** The workspace's own name, which stands where the reference's team does. */
@@ -67,9 +64,7 @@ export function labeledSections({
   return {
     primary: [
       { kind: "action", id: "inbox", label: "Inbox", icon: Inbox, onSelect: onOpenInbox, opens: "dialog" },
-      page("timecard", "My time", Clock),
-      // named as the top bar's spark is, so the assistant comes out of this row too (motion/PanelGoo)
-      { kind: "action", id: "ai", label: "BuildFlow AI", ariaLabel: "Ask BuildFlow AI", icon: Sparkles, onSelect: onAskAi, opens: "dialog" }
+      page("timecard", "My time", Clock)
     ],
     groups: [
       {

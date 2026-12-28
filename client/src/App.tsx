@@ -10,7 +10,6 @@ import {
   useState,
   type ChangeEvent,
   type CSSProperties,
-  type DragEvent,
   type FormEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -38,12 +37,9 @@ import { CSS, type Transform } from "@dnd-kit/utilities";
 import {
   AlertTriangle,
   ArrowRight,
-  ArrowUp,
   ArrowUpRight,
   Bell,
-  Bookmark,
   Boxes,
-  Brain,
   BriefcaseBusiness,
   Building2,
   CalendarCheck,
@@ -67,14 +63,12 @@ import {
   Eye,
   FileText,
   FileUp,
-  FolderKanban,
   Gauge,
   Gem,
   Globe2,
   Grid2X2,
   Hammer,
   HardHat,
-  HelpCircle,
   History,
   Image as ImageIcon,
   ImagePlus,
@@ -88,17 +82,11 @@ import {
   MailCheck,
   Map,
   MapPin,
-  Maximize2,
   MessageCircle,
-  MessageSquare,
-  Mic,
-  Minimize2,
   Minus,
   MousePointer2,
   Navigation,
-  Package,
   PackageCheck,
-  PanelLeftClose,
   Paperclip,
   Pause,
   PauseCircle,
@@ -139,16 +127,13 @@ import {
   type CreateProjectInput,
   type Crew,
   type CrewLaborMixItem,
-  type CreateJobInput,
   type DelayIQ,
   type FieldUpdate,
   type Job,
-  type Material,
   type OnboardingProductId,
   type Project,
   type ScheduleVariance,
   type Status,
-  type Equipment,
   type User,
   type WorkspacesPayload
 } from "@buildflow/shared";
@@ -186,7 +171,6 @@ import {
   openBillingPortal as apiOpenBillingPortal,
   type InviteDraft,
   type TeamPayload,
-  assignJob,
   createCrew,
   createDelayIQ,
   acceptVariance,
@@ -200,7 +184,6 @@ import {
   type ScheduleStatusResponse,
   type ScheduleWeekReading,
   rejectVariance,
-  createJob,
   createProject,
   deleteCrew,
   deleteProject,
@@ -212,9 +195,7 @@ import {
   demoLogin as apiDemoLogin,
   ApiError,
   type SignupInput,
-  logout as apiLogout,
-  askAi as apiAskAi,
-  importSchedule as apiImportSchedule
+  logout as apiLogout
 } from "./api";
 import { announcementIsLive } from "./announcements";
 import { forgetDesktopConnect, pendingDesktopConnect, rememberDesktopConnect, resumeDesktopConnect } from "./desktopConnect";
@@ -254,7 +235,6 @@ import { AcceptInvitePage } from "./onboarding/AcceptInvitePage";
 import { InviteTeamPage } from "./onboarding/InviteTeamPage";
 import { checkInviteRows } from "./invites";
 import { AppFrame, PageSwap, PanelGoo, SegmentPill, TextReveal } from "./motion";
-import { AiProposalCard, ProposalFailed, type AiProposal } from "./components/ui/aiProposal";
 import { GanttPage } from "./schedule/pages/GanttPage";
 import { DxTilt, KpiCard, isText, deriveScheduleMilestones, formatScheduleDate } from "./schedule/parts";
 import { KanbanPage } from "./schedule/pages/KanbanPage";
@@ -270,8 +250,7 @@ import { formatDate } from "./formatDate";
 import { DASH_COLS, type GridItem, type GridLimits } from "./dashGrid";
 import { ScheduleImportDialog } from "./schedule/ScheduleImportDialog";
 import { DelayEarlyWarning } from "./DelayEarlyWarning";
-import { TextShimmer } from "./components/ui/text-shimmer";
-import CloudLoader from "./components/ui/quantum-cloud-loader"; // BuildFlow AI "thinking" particles
+import CloudLoader from "./components/ui/quantum-cloud-loader"; // the particles a file reads behind
 import { InteractiveHoverLink } from "./components/ui/interactive-hover-links"; // landing side-menu section heads
 import { BackgroundBeams } from "./components/ui/background-beams"; // waitlist (removable feature)
 import { animate } from "framer-motion";
@@ -804,15 +783,6 @@ const programRegistry: Record<OnboardingProductId, ProgramRegistryEntry> = {
     tone: "blue",
     primaryPage: "timecard",
     relatedPages: ["crews"]
-  },
-  "schedule-ai": {
-    id: "schedule-ai",
-    label: "AI",
-    description: "Spot conflicts, answer questions, and turn blockers into recovery suggestions.",
-    icon: Sparkles,
-    tone: "violet",
-    primaryPage: "schedule",
-    relatedPages: []
   }
 };
 
@@ -854,9 +824,8 @@ function PageReleaseTag({ page }: { page: Page }) {
 // ---- Paid add-on programs ---------------------------------------------------
 // Programs that aren't part of the workspace yet get a HubSpot-style up-arrow
 // in the navigation: hovering explains the add-on, choosing it prompts where
-// to buy it (Settings → Billing → Add-ons). AI ships in every tier, so it
-// never locks a page; Equipment has been part of every plan since 2026-09-23
-// (it was a $9 add-on), so it never locks one either.
+// to buy it (Settings → Billing → Add-ons). Equipment has been part of every
+// plan since 2026-09-23 (it was a $9 add-on), so it never locks a page.
 const ADD_ON_PAGE_LOCKS: Partial<Record<Page, OnboardingProductId>> = {
   timecard: "time-cards"
 };
@@ -867,12 +836,6 @@ const ADD_ON_CATALOG: Record<OnboardingProductId, AddOnCatalogEntry> = {
     unit: "per user / month",
     includedIn: ["business", "enterprise"],
     pitch: "Crew hours logged against jobs and approved for payroll and job costing."
-  },
-  "schedule-ai": {
-    price: "$15",
-    unit: "per user / month",
-    includedIn: ["pro", "business", "enterprise"],
-    pitch: "Conflict detection, plain-language answers, and recovery suggestions across the schedule."
   }
 };
 function isAddOnUnlocked(productId: OnboardingProductId, selectedProductIds: OnboardingProductId[], planId: ProductPlanId | ""): boolean {
@@ -1985,16 +1948,6 @@ export function buildTutorialSteps({
   // Keyed by the paid add-ons in `onboardingProductOptions`; the base product's
   // pages are covered by coreSteps above.
   const productSteps: Record<OnboardingProductId, TutorialStep[]> = {
-    "schedule-ai": [
-      {
-        id: "product-schedule-ai",
-        title: "AI lesson",
-        shortTitle: "AI lesson",
-        body: "Scheduling Alerts surface conflicts, material blockers, and work that needs planner review before the day is published.",
-        page: "schedule",
-        targetId: "schedule-alerts"
-      }
-    ],
     "time-cards": [
       {
         id: "product-time-cards",
@@ -2569,17 +2522,6 @@ function App() {
     }
     return true;
   };
-  // BuildFlow AI (HubSpot Breeze-style): a panel that opens from the sparkle
-  // button on any page, docked beside the rail or expanded across the content;
-  // dashboard quick actions open it through the assistantOpener bridge.
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  const [assistantExpanded, setAssistantExpanded] = useState(false);
-  useEffect(() => {
-    assistantOpener = () => setAssistantOpen(true);
-    return () => {
-      assistantOpener = null;
-    };
-  }, []);
   const lockedAddOnForPage = useCallback(
     (nextPage: Page): OnboardingProductId | null => {
       const productId = ADD_ON_PAGE_LOCKS[nextPage];
@@ -2678,7 +2620,8 @@ function App() {
       setSelectedPlanId(plan);
       if (typeof window !== "undefined") window.localStorage.setItem(selectedPlanStorageKey, plan);
     }
-    const products = data?.selectedProducts;
+    // an add-on that has since been taken out (Schedule AI, 2026-12-28) is dropped, not looked up
+    const products = data?.selectedProducts?.filter(isOnboardingProductId);
     if (products && JSON.stringify(products) !== JSON.stringify(selectedProductIds)) {
       setSelectedProductIds(products);
       if (typeof window !== "undefined") window.localStorage.setItem(selectedProductsStorageKey, JSON.stringify(products));
@@ -3063,11 +3006,6 @@ function App() {
     setPage("welcome");
   };
 
-  // "Ask AI" launchers route here: land on the Command Center and focus its
-  // full "Ask BuildFlow AI" prompt. If already on the Dashboard, just surface it.
-  const openDashboardAssistant = () => setAssistantOpen(true);
-  const toggleAssistant = () => setAssistantOpen((current) => !current);
-
   // ⌘K / Ctrl+K: the command palette — every page, and each schedule view with its key
   const [paletteOpen, setPaletteOpen] = useState(false);
   useEffect(() => {
@@ -3110,8 +3048,8 @@ function App() {
   };
 
   // Settings → Workspace: re-tune the org around another trade. Existing work
-  // stays (the seed only fills an empty workspace); the copy, categories, AI
-  // and units follow the new answer everywhere via the bootstrap sync.
+  // stays (the seed only fills an empty workspace); the copy, categories and
+  // units follow the new answer everywhere via the bootstrap sync.
   const changeBusinessType = async (businessType: BusinessTypeId) => {
     const payload = await applyBusinessProfile({ businessType });
     setData(payload);
@@ -3338,7 +3276,6 @@ function App() {
         onEmailVerified={markEmailVerified}
         onLogout={handleLogout}
         setPage={setPage}
-        onAskAi={toggleAssistant}
         bookmarks={bookmarks}
         currentPage={page}
         onToggleBookmark={toggleBookmark}
@@ -3376,7 +3313,6 @@ function App() {
               createItems={LABELED_CREATE}
               {...labeledSections({
                 onOpenInbox: () => window.dispatchEvent(new CustomEvent(OPEN_NOTIFICATIONS_EVENT)),
-                onAskAi: toggleAssistant,
                 onOpenSetting: openSettingsView,
                 workspaceTitle:
                   workspaces?.workspaces.find((workspace) => workspace.id === workspaces.activeId)?.title ||
@@ -3547,17 +3483,6 @@ function App() {
           </section>
         </main>
       </div>
-      {page !== "settings" && !assistantOpen && <AskAiButton onAsk={openDashboardAssistant} />}
-      <BreezeAssistant
-        data={data}
-        reload={reload}
-        open={assistantOpen && page !== "settings"}
-        expanded={assistantExpanded}
-        userName={activeUser.name}
-        onClose={() => setAssistantOpen(false)}
-        onToggleExpand={() => setAssistantExpanded((current) => !current)}
-        onNavigate={openAppPage}
-      />
       {addOnPrompt && (
         <AddOnPrompt
           productId={addOnPrompt}
@@ -18248,33 +18173,6 @@ const helpFaqs: Array<{ q: string; a: string }> = [
   }
 ];
 
-// Cross-surface signal: "Ask AI" launchers (the floating button, the HUD
-// "Discover AI" tile) set this so the Dashboard scrolls to and highlights its
-// full "Ask BuildFlow AI" prompt as soon as the Command Center mounts.
-// Cross-surface bridge: the always-mounted BuildFlow AI panel registers its
-// ask() and an opener here, so dashboard quick actions (e.g. "Check Weather")
-// can open the assistant and submit a question to it.
-let dashboardAiAsk: ((question: string) => void) | null = null;
-let assistantOpener: (() => void) | null = null;
-function requestDashboardAiAsk(question: string) {
-  assistantOpener?.();
-  dashboardAiAsk?.(question);
-}
-
-// Floating "Ask AI" launcher. Instead of hosting its own inline chatbox, it
-// redirects to the Dashboard's full "Ask BuildFlow AI" prompt (the Command
-// Center's AI field), keeping a single, consistent AI entry point.
-function AskAiButton({ onAsk }: { onAsk: () => void }) {
-  return (
-    <div className="hc-assistant">
-      <button type="button" className="hc-assistant-fab" onClick={onAsk} aria-label="Ask BuildFlow AI">
-        <MessageCircle size={19} />
-        <span>Ask AI</span>
-      </button>
-    </div>
-  );
-}
-
 function WelcomeHelpCenterPage({
   onBack,
   onOpenSchedule,
@@ -18578,7 +18476,6 @@ function WelcomeHelpCenterPage({
           </div>
         </div>
       </footer>
-      <AskAiButton onAsk={onOpenDashboard} />{" "}
     </main>
   );
 }
@@ -19441,7 +19338,6 @@ function TopBar({
   onLogout,
   reportsMode = false,
   setPage,
-  onAskAi,
   bookmarks = [],
   currentPage,
   onToggleBookmark,
@@ -19462,7 +19358,6 @@ function TopBar({
   onLogout: () => void;
   reportsMode?: boolean;
   setPage?: (page: Page) => void;
-  onAskAi?: () => void;
   /** Starred pages for the quick-access menu, and the toggle for the page on screen. */
   bookmarks?: Page[];
   currentPage?: Page;
@@ -19557,13 +19452,6 @@ function TopBar({
     setIsAccountMenuOpen(false);
     setPage?.(page);
   };
-  // HubSpot's Breeze-style AI button: open the BuildFlow assistant (falls back to the AI Command Center).
-  const askAi = () => {
-    setIsNotificationsOpen(false);
-    setIsAccountMenuOpen(false);
-    if (onAskAi) onAskAi();
-    else setPage?.("dashboard");
-  };
   return (
     <header className={`${topbarClassName} hs-topbar`}>
       {/* The word alone: the top row's brand carries no logo mark (asked for 2026-09-16). */}
@@ -19575,9 +19463,6 @@ function TopBar({
         <input placeholder="Search BuildFlow" aria-label="Search BuildFlow" readOnly onFocus={onOpenSearch} />
         <kbd>⌘K</kbd>
       </label>
-      <button type="button" className="hs-ai-button" aria-label="Ask BuildFlow AI" title="Ask BuildFlow AI" onClick={askAi}>
-        <Sparkles size={18} />
-      </button>
       <div className="topbar-actions">
         <PlanUpgradeButton data={data} onOpenBilling={onOpenBilling} />
         <div className="hs-bookmarks" ref={bookmarkMenuRef}>
@@ -20527,7 +20412,7 @@ function WorkspaceSettingsPanel({
             Workspace
           </span>
           <h2 id="settings-workspace-title">Company and trade</h2>
-          <p>The name everyone sees, and the trade BuildFlow shapes its phases, checks, categories and AI around.</p>
+          <p>The name everyone sees, and the trade BuildFlow shapes its phases, checks and categories around.</p>
         </div>
       </div>
       {error && (
@@ -20576,7 +20461,7 @@ function WorkspaceSettingsPanel({
             ))}
           </select>
           <p className="acct-hint">
-            Changing it never touches your projects, crews or schedule. It re-tunes the copy, DelayIQ categories, material units and the AI.
+            Changing it never touches your projects, crews or schedule. It re-tunes the copy, DelayIQ categories and material units.
           </p>
         </div>
         <button
@@ -20709,7 +20594,7 @@ function SettingsBillingPanel({ data, reload }: { data: BootstrapPayload; reload
                   ? "Your subscription is active. Invoices, payment method and cancellation live in the billing portal."
                   : status === "enterprise"
                     ? "Enterprise is priced by sales. Reach out to change seats or terms."
-                    : "Free covers scheduling, projects, materials and field updates for the whole team. Upgrade for add-ons and AI."}
+                    : "Free covers scheduling, projects, materials and field updates for the whole team. Upgrade for add-ons."}
           </p>
         </div>
         <span className="settings-owner-summary">
@@ -20954,7 +20839,6 @@ type SettingsView =
   | "workCalendar"
   | "people"
   | "import"
-  | "buildflowAi"
   | "connections"
   | "publicSchedules"
   | "teams"
@@ -21006,7 +20890,6 @@ function SettingsPage({
   const [calendarSync, setCalendarSync] = useState(true);
   const [emailReplies, setEmailReplies] = useState(false);
   const [inviteApprovals, setInviteApprovals] = useState(true);
-  const [aiSuggestions, setAiSuggestions] = useState(true);
   const [connectedMaps, setConnectedMaps] = useState(true);
   const [publicSchedules, setPublicSchedules] = useState(false);
   const [twoFactor, setTwoFactor] = useState(true);
@@ -21037,7 +20920,6 @@ function SettingsPage({
     {
       title: "Features",
       items: [
-        { id: "buildflowAi", label: "BuildFlow AI", icon: Sparkles },
         { id: "connections", label: "Connections", icon: Share2 },
         { id: "publicSchedules", label: "Public schedules", icon: Globe2 }
       ]
@@ -21329,33 +21211,6 @@ function SettingsPage({
         }
       ]
     },
-    buildflowAi: {
-      eyebrow: "Feature settings",
-      title: "BuildFlow AI",
-      description: "Control AI suggestions that help summarize blockers, schedule risk, and next actions.",
-      sections: [
-        {
-          title: "AI assistance",
-          rows: [
-            {
-              title: "Schedule suggestions",
-              description: "Let BuildFlow suggest sequencing, crew moves, and readiness follow-ups.",
-              control: <SettingsToggle checked={aiSuggestions} label="Schedule suggestions" onChange={setAiSuggestions} />
-            },
-            {
-              title: "AI tone",
-              description: "Choose how AI-generated notes should sound in reports and updates.",
-              control: selectControl("AI tone", ["Concise", "Detailed", "Executive summary"])
-            },
-            {
-              title: "Review mode",
-              description: "Decide whether AI drafts need approval before they are shared.",
-              control: selectControl("Review mode", ["Always review", "Review external only", "Auto-save drafts"])
-            }
-          ]
-        }
-      ]
-    },
     connections: {
       eyebrow: "Feature settings",
       title: "Connections",
@@ -21533,15 +21388,6 @@ function SettingsPage({
               </section>
             ))}
           </div>
-          <button
-            className={activeSettingsView === "buildflowAi" ? "settings-ai-button active" : "settings-ai-button"}
-            type="button"
-            aria-current={activeSettingsView === "buildflowAi" ? "page" : undefined}
-            onClick={() => setActiveSettingsView("buildflowAi")}
-          >
-            <Sparkles size={17} />
-            <span>BuildFlow AI</span>
-          </button>
         </aside>
 
         <div className="settings-panel">
@@ -21725,7 +21571,7 @@ const DASH_SECTION_TITLES: Record<string, string> = {
 const DASH_SECTION_ICONS: Record<string, typeof Sparkles> = {
   alerts: AlertTriangle,
   approvals: ClipboardCheck,
-  recommendations: Sparkles,
+  recommendations: Lightbulb,
   apps: Grid2X2,
   quick: SlidersHorizontal,
   stats: Gauge,
@@ -21847,7 +21693,7 @@ const dashPanelLimits = (id: string): GridLimits => ({
 const DASH_RAIL_TITLES: Record<string, string> = {
   approvals: "Pending Approvals",
   alerts: "Project Alerts",
-  recommendations: "AI Recommendations"
+  recommendations: "Recommendations"
 };
 
 function readStoredOrder(key: string): string[] | null {
@@ -22166,1682 +22012,6 @@ function DashKpiCard({
   );
 }
 
-type AiAttachment = { id: string; name: string; url: string; kind: "image" | "video" };
-
-type AiAnswer = { text: string; bullets?: string[]; suggestions?: string[] };
-type AiMessage = {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-  bullets?: string[];
-  suggestions?: string[];
-  proposal?: AiProposal;
-};
-
-const GENERIC_AI_STARTERS = ["What's at risk this week?", "How's crew capacity?", "Any material shortages?"];
-/** Starter chips in the trade's own language when a trade is set, generic otherwise. */
-function aiStartersFor(profile: TradeProfile | null): string[] {
-  return ["Switch from another scheduler", ...(profile ? profile.aiStarters : GENERIC_AI_STARTERS), "Suggestions to optimize my week"];
-}
-
-// AI capabilities shown in the prompt's "Tools" menu, each paired with the
-// Claude model best suited to that task (fast tasks → Haiku, planning →
-// Sonnet, heavy optimization → Opus).
-const AI_TOOLS: Array<{ id: string; label: string; desc: string; model: string; icon: typeof CloudSun }> = [
-  { id: "weather", label: "Weather Integration", desc: "Live conditions + site-impact reads", model: "Claude Haiku 4.5", icon: CloudSun },
-  { id: "schedule", label: "Schedule Suggestions", desc: "Sequencing & week look-ahead", model: "Claude Sonnet 5", icon: CalendarDays },
-  { id: "crew", label: "Crew Suggestions", desc: "Load balancing & assignments", model: "Claude Sonnet 5", icon: Users },
-  { id: "delayIQ", label: "DelayIQ Detection", desc: "Real-time schedule-risk signals", model: "Claude Haiku 4.5", icon: AlertTriangle },
-  { id: "route", label: "Route Optimization", desc: "Crew & material routing", model: "Claude Opus 4.8", icon: Route }
-];
-
-// Instructional ("how do I…") answers about the app's features.
-// How-to answers spanning the WHOLE app, not just scheduling. Each entry is
-// matched when its keywords appear in an instructional ("how do I…") question.
-const AI_FEATURE_HELP: Array<{ keys: string[]; text: string }> = [
-  // Scheduling
-  {
-    keys: [
-      "assign crew",
-      "assign a crew",
-      "schedule a crew",
-      "schedule a job",
-      "assign job",
-      "add activity",
-      "new activity",
-      "book a crew",
-      "put a job on"
-    ],
-    text: "Open Schedule, pick Month / Week / List, then drag a job onto a crew's row for the day — or use “New Activity”. Conflicts flag automatically as you place work."
-  },
-  {
-    keys: [
-      "move a job",
-      "reschedule",
-      "change the date",
-      "resolve conflict",
-      "double book",
-      "drag a job",
-      "how scheduling",
-      "schedule work"
-    ],
-    text: "In Schedule, drag a job to a new day or crew; if it clashes you'll see a conflict badge. You can also open the job to edit its dates directly."
-  },
-  {
-    keys: ["publish", "share schedule", "send the schedule", "push the schedule"],
-    text: "In Schedule, review the week, then use the publish/share action in the top bar to push it to the crews on their devices."
-  },
-  // Projects
-  {
-    keys: ["create a project", "add a project", "new project", "start a project", "set up a project"],
-    text: "Go to Projects → “New Project” and add the name, location, type, manager, and target completion. It then flows into the Dashboard, Schedule, and Reports."
-  },
-  {
-    keys: ["edit a project", "update a project", "project status", "project health", "percent complete"],
-    text: "Open any project from Projects to edit its details, status, and schedule health, and see the jobs and % complete rolling up to it."
-  },
-  // Crews, equipment & people
-  {
-    keys: ["add a crew", "create a crew", "new crew", "manage crew", "crew size", "labor mix"],
-    text: "Go to Crews to add a crew with its specialty, lead, and labor mix. Its utilization and Available / Scheduled / Overbooked status update as you assign work."
-  },
-  {
-    keys: ["add equipment", "track equipment", "assign equipment", "machine", "excavator"],
-    text: "Equipment tracks each machine's status (Available / In Use / Maintenance) and who it's assigned to — add and reassign items there."
-  },
-  {
-    keys: ["add people", "invite", "add a member", "add a user", "add teammate", "invite team", "add someone", "manage users"],
-    text: "Open Settings → People to invite teammates by email and set what they may do (Admin or Member). Ownership moves by transfer, not by invitation."
-  },
-  // Materials, readiness, field updates
-  {
-    keys: ["material", "order material", "track material", "add material", "delivery", "supply"],
-    text: "Materials tracks each item's status (Ready / Ordered / Waiting on Delivery / Missing) and delivery date per project — add items and update status as they arrive."
-  },
-  {
-    keys: ["readiness", "ready to start", "pre-start", "prestart", "checklist"],
-    text: "Readiness is the pre-start checklist per project — clear the open items (materials, permits, access) to move work into Ready."
-  },
-  {
-    keys: ["field update", "post update", "add update", "log update", "site photo", "from the field"],
-    text: "Field Updates lets the crew post status and photos from the site; you'll see them on the Dashboard and on each project."
-  },
-  // Risk: delays, inspections, weather
-  {
-    keys: ["delay", "delayiq", "log a delay", "report a delay", "add a delay", "record a delay"],
-    text: "Go to DelayIQ and add a delay with a category, severity, and impact days — it rolls straight into the project's schedule health."
-  },
-  {
-    keys: ["inspection", "schedule inspection", "log inspection"],
-    text: "Inspections show per project with an Upcoming / Ready / Complete status — confirm crews and site access ahead of each one."
-  },
-  {
-    keys: ["weather", "weather alert", "rain", "storm"],
-    text: "Weather alerts surface on the Dashboard and Map with a severity — line up indoor work as a backup when high-impact weather hits a site."
-  },
-  // Map, timecard, reports
-  {
-    keys: ["map", "route", "route optimization", "job location", "travel time", "map ops", "directions"],
-    text: "Map (Map Ops) plots your jobs and crews geographically and plans routes by travel time so crews spend less time driving between sites."
-  },
-  {
-    keys: ["timecard", "time card", "log hours", "timesheet", "clock in", "track time", "payroll"],
-    text: "TimeCard is where crews log hours against jobs; review and approve timesheets there for payroll and job costing."
-  },
-  {
-    keys: ["report", "export", "pdf", "print", "share report", "download"],
-    text: "Reports builds schedule-health and progress summaries you can export (CSV / PDF) or share with owners and stakeholders."
-  },
-  // BuildFlow AI
-  {
-    keys: ["ask ai", "buildflow ai", "use the ai", "the assistant", "voice", "talk to the ai", "mic", "ask a question"],
-    text: "BuildFlow AI opens from the sparkle button in the top bar (or the Ask AI button) on any page — type, tap the mic to speak, or attach a photo/video. Expand it for your chats, artifacts, projects, memories and saved prompts."
-  },
-  {
-    keys: [
-      "import schedule",
-      "switch from",
-      "another scheduler",
-      "migrate",
-      "move from",
-      "old schedule",
-      "switch to buildflow",
-      "coming from"
-    ],
-    text: "In “Ask AI”, attach a photo or video of your current schedule (Excel, Procore, a whiteboard) and say “import my schedule” — BuildFlow reads it and builds the jobs, projects, and schedule for you."
-  },
-  {
-    keys: ["forecast", "forecastiq", "predict", "trending"],
-    text: "ForecastIQ projects where your schedule is trending; use it with DelayIQ to catch risk before it lands on a crew."
-  },
-  // Settings & billing
-  {
-    keys: ["setting", "preference", "change setting", "profile", "notification", "connection", "integration"],
-    text: "Settings (the top-right account menu) covers your profile, preferences, notifications, people, connections/integrations, and billing."
-  },
-  {
-    keys: ["billing", "upgrade", "change plan", "downgrade", "subscription", "pricing", "invoice", "seats"],
-    text: "Open Settings → Billing to compare plans (Pro / Business / Enterprise), switch Monthly/Yearly, upgrade or downgrade, and download invoices."
-  },
-  // Getting started
-  {
-    keys: [
-      "get started",
-      "getting started",
-      "use buildflow",
-      "how does buildflow",
-      "what can buildflow",
-      "overview",
-      "new here",
-      "onboard",
-      "tour"
-    ],
-    text: "Start on the Dashboard (your AI Command Center) for the week at a glance, build the plan in Schedule (drag jobs onto crews), track Materials and Readiness, log Field Updates and DelayIQ as work runs, and pull Reports for owners. Ask me “how do I …” for any of these."
-  }
-];
-
-// Scan the whole program for the highest-leverage things a PM should act on.
-// Grounded in authoritative status fields (not clock math) so it's always right.
-function buildOptimizationSuggestions(data: BootstrapPayload): string[] {
-  const projectName = (id: string) => data.projects.find((p) => p.id === id)?.name ?? "a project";
-  const out: string[] = [];
-
-  const overbooked = data.crews.filter((c) => c.status === "Overbooked" || c.utilization >= 90);
-  const underused = data.crews.filter((c) => c.status === "Available" || c.utilization <= 55);
-  if (overbooked.length) {
-    const worst = [...overbooked].sort((a, b) => b.utilization - a.utilization)[0];
-    const free = [...underused].sort((a, b) => a.utilization - b.utilization)[0];
-    out.push(
-      free
-        ? `Rebalance crews: ${worst.name} is at ${worst.utilization}% while ${free.name} sits at ${free.utilization}% — shifting a job would relieve the bottleneck.`
-        : `${worst.name} is overbooked at ${worst.utilization}% — add capacity or resequence its jobs.`
-    );
-  }
-
-  const blockedJobs = data.jobs.filter((j) => j.materialsStatus === "Missing" || j.materialsStatus === "Waiting on Delivery");
-  if (blockedJobs.length) {
-    out.push(
-      `${blockedJobs.length} job${blockedJobs.length > 1 ? "s are" : " is"} blocked on materials (e.g. “${blockedJobs[0].name}” — ${blockedJobs[0].materialsStatus}). Expedite delivery or resequence work that can proceed.`
-    );
-  }
-
-  const highDelayIQs = data.delayIQs.filter((d) => d.status !== "Resolved" && d.severity === "High");
-  if (highDelayIQs.length) {
-    const worst = [...highDelayIQs].sort((a, b) => b.impactDays - a.impactDays)[0];
-    out.push(
-      `Tackle the “${worst.title}” delayIQ on ${projectName(worst.projectId)} first — it's High severity and adds ${worst.impactDays} day${worst.impactDays === 1 ? "" : "s"}.`
-    );
-  }
-
-  const conflicts = data.assignments.filter((a) => a.conflicts && a.conflicts.length > 0);
-  if (conflicts.length) {
-    out.push(
-      `Resolve ${conflicts.length} schedule conflict${conflicts.length > 1 ? "s" : ""} in the crew assignments before they cascade.`
-    );
-  }
-
-  const openReadiness = data.readiness.filter((r) => !r.complete);
-  if (openReadiness.length) {
-    out.push(
-      `Close out ${openReadiness.length} open readiness item${openReadiness.length > 1 ? "s" : ""} (e.g. “${openReadiness[0].label}” on ${projectName(openReadiness[0].projectId)}) so ready work isn't held up.`
-    );
-  }
-
-  const upcomingInspections = data.inspections.filter((i) => i.status === "Upcoming");
-  if (upcomingInspections.length) {
-    out.push(
-      `Confirm crews and access for ${upcomingInspections.length} upcoming inspection${upcomingInspections.length > 1 ? "s" : ""} (e.g. “${upcomingInspections[0].title}” on ${projectName(upcomingInspections[0].projectId)}).`
-    );
-  }
-
-  const weather = data.weatherAlerts.filter((w) => w.severity === "High" || w.severity === "Medium");
-  if (weather.length) {
-    out.push(
-      `Watch weather: “${weather[0].title}” (${weather[0].severity})${weather[0].projectId ? ` near ${projectName(weather[0].projectId)}` : ""} — line up indoor tasks as a backup.`
-    );
-  }
-
-  const atRisk = data.projects.filter((p) => p.scheduleHealth === "At Risk");
-  if (atRisk.length) {
-    out.push(
-      `Review ${atRisk.length} at-risk project${atRisk.length > 1 ? "s" : ""}: ${atRisk
-        .slice(0, 3)
-        .map((p) => p.name)
-        .join(", ")}.`
-    );
-  }
-
-  return out;
-}
-
-// Turn a free-text question into a data-grounded answer over the whole program.
-function buildAiAnswer(question: string, data: BootstrapPayload): AiAnswer {
-  const aiStarters = aiStartersFor(tradeProfileFor(readStoredBusinessType()));
-  const q = question.toLowerCase();
-  const has = (...words: string[]) => words.some((w) => q.includes(w));
-  const projectName = (id: string) => data.projects.find((p) => p.id === id)?.name ?? "a project";
-  const crewName = (id: string) => data.crews.find((c) => c.id === id)?.name ?? "a crew";
-  const jobName = (id: string) => data.jobs.find((j) => j.id === id)?.name ?? "a job";
-  const userName = (id: string) => data.users.find((u) => u.id === id)?.name ?? "someone";
-  const followups = ["What's at risk?", "How's crew capacity?", "Suggestions to optimize my week"];
-
-  // Suggestions / optimization
-  if (has("suggest", "optimi", "recommend", "improve", "advice", "prioriti", "what should i", "focus on", "help me")) {
-    const suggestions = buildOptimizationSuggestions(data);
-    if (!suggestions.length) {
-      return {
-        text: `Everything looks healthy across your ${data.projects.length} projects — no urgent risks, blocked materials, or overbooked crews right now.`
-      };
-    }
-    return {
-      text: "Here's where I'd focus to keep your projects moving:",
-      bullets: suggestions,
-      suggestions: (tradeProfileFor(readStoredBusinessType())?.aiStarters ?? GENERIC_AI_STARTERS).slice(0, 3)
-    };
-  }
-
-  // How-to (instructional) — checked before data domains so "how do I add a crew"
-  // isn't read as a crew-status query. Spans the whole app, not just scheduling.
-  if (
-    has(
-      "how do i",
-      "how do you",
-      "how to",
-      "how can i",
-      "how does",
-      "where do i",
-      "where can i",
-      "show me how",
-      "walk me through",
-      "steps to",
-      "guide me",
-      "set up",
-      "turn on",
-      "enable",
-      "get started",
-      "how to use"
-    )
-  ) {
-    const hit = AI_FEATURE_HELP.find((f) => f.keys.some((k) => q.includes(k)));
-    if (hit)
-      return {
-        text: hit.text,
-        suggestions: ["How do I create a project?", "How do I import my schedule?", "Suggestions to optimize my week"]
-      };
-    return {
-      text: "I can walk you through pretty much anything in BuildFlow — not just scheduling. A few areas:",
-      bullets: [
-        "Scheduling — assign crews, publish the week, fix conflicts",
-        "Projects, crews, equipment & people — create and manage them",
-        "Materials, readiness & field updates — track work as it runs",
-        "DelayIQ, inspections & weather — stay ahead of risk",
-        "Map & routes, TimeCard, and exporting Reports",
-        "BuildFlow AI — import a schedule from another app, or optimize your week",
-        "Settings & billing — plans, notifications, connections"
-      ],
-      suggestions: ["How do I create a project?", "How do I import my schedule?", "How do I export a report?", "How do I add a crew?"]
-    };
-  }
-
-  // At risk
-  if (has("risk", "attention", "problem", "issue", "concern", "worry", "trouble", "red flag")) {
-    const bullets: string[] = [];
-    data.projects
-      .filter((p) => p.scheduleHealth === "At Risk")
-      .forEach((p) => bullets.push(`Project at risk: ${p.name} (${p.percentComplete}% complete)`));
-    data.delayIQs
-      .filter((d) => d.status !== "Resolved" && d.severity === "High")
-      .forEach((d) => bullets.push(`High delayIQ: ${d.title} on ${projectName(d.projectId)} (+${d.impactDays}d)`));
-    data.jobs
-      .filter((j) => j.materialsStatus === "Missing")
-      .forEach((j) => {
-        const proj = projectName(j.projectId);
-        bullets.push(`Missing materials: ${j.name}${j.name === proj ? "" : ` on ${proj}`}`);
-      });
-    data.assignments
-      .filter((a) => a.conflicts && a.conflicts.length > 0)
-      .forEach((a) => bullets.push(`Schedule conflict: ${jobName(a.jobId)} → ${crewName(a.crewId)}`));
-    if (!bullets.length) return { text: "Nothing is flagged at risk right now — projects are On Track or better.", suggestions: followups };
-    return {
-      text: `${bullets.length} thing${bullets.length > 1 ? "s" : ""} I'd keep an eye on:`,
-      bullets: bullets.slice(0, 8),
-      suggestions: ["What should I prioritize?", "How's crew capacity?"]
-    };
-  }
-
-  // DelayIQs
-  if (has("delayIQ", "behind", "slip", "running late", "over schedule")) {
-    const open = data.delayIQs.filter((d) => d.status !== "Resolved");
-    if (!open.length)
-      return { text: `No open delayIQs right now — all ${data.delayIQs.length} logged delayIQs are resolved.`, suggestions: followups };
-    const totalDays = open.reduce((sum, d) => sum + d.impactDays, 0);
-    return {
-      text: `${open.length} open delayIQ${open.length > 1 ? "s" : ""} adding up to ${totalDays} day${totalDays === 1 ? "" : "s"} of impact:`,
-      bullets: [...open]
-        .sort((a, b) => b.impactDays - a.impactDays)
-        .map((d) => `${d.title} — ${projectName(d.projectId)} · ${d.severity} · +${d.impactDays}d · ${d.status}`),
-      suggestions: ["What should I prioritize?", "What's at risk?"]
-    };
-  }
-
-  // Crews / capacity
-  if (
-    has("crew", "rebalance", "overbook", "utiliz", "who's free", "who is free", "capacity", "staff", "workload", "workforce", "manpower")
-  ) {
-    const crews = [...data.crews].sort((a, b) => b.utilization - a.utilization);
-    const overbooked = crews.filter((c) => c.status === "Overbooked" || c.utilization >= 90);
-    const available = crews.filter((c) => c.status === "Available" || c.utilization <= 55);
-    let text = `You have ${data.crews.length} crews.`;
-    if (overbooked.length && available.length)
-      text += ` ${overbooked[0].name} is stretched at ${overbooked[0].utilization}% while ${available[available.length - 1].name} has room at ${available[available.length - 1].utilization}% — a good rebalance.`;
-    else if (overbooked.length) text += ` ${overbooked[0].name} is overbooked at ${overbooked[0].utilization}%.`;
-    else text += " Utilization looks balanced.";
-    return {
-      text,
-      bullets: crews.map((c) => `${c.name} (${c.specialty}) — ${c.utilization}% · ${c.status} · lead ${c.lead}`),
-      suggestions: ["Suggestions to optimize my week", "What's scheduled this week?"]
-    };
-  }
-
-  // Materials
-  if (has("material", "supply", "supplies", "deliver", "shortage", "concrete", "rebar", "order")) {
-    const byStatus = (s: Material["status"]) => data.materials.filter((m) => m.status === s);
-    const missing = byStatus("Missing");
-    const waiting = byStatus("Waiting on Delivery");
-    const problem = [...missing, ...waiting];
-    const text = `Materials: ${byStatus("Ready").length} ready, ${byStatus("Ordered").length} ordered, ${waiting.length} awaiting delivery, ${missing.length} missing.`;
-    if (!problem.length) return { text: `${text} Nothing is blocking work.`, suggestions: followups };
-    return {
-      text: `${text} Watch these:`,
-      bullets: problem.map(
-        (m) => `${m.name} — ${projectName(m.projectId)} · ${m.status}${m.deliveryDate ? ` · due ${m.deliveryDate}` : ""}`
-      ),
-      suggestions: ["What should I prioritize?", "What's at risk?"]
-    };
-  }
-
-  // Readiness
-  if (has("readiness", "ready to start", "prep", "prereq", "are we ready", "cleared")) {
-    const incomplete = data.readiness.filter((r) => !r.complete);
-    const text = `Readiness: ${data.readiness.length - incomplete.length} of ${data.readiness.length} items complete.`;
-    if (!incomplete.length) return { text: `${text} Everything's cleared to start.`, suggestions: followups };
-    return {
-      text: `${text} Still open:`,
-      bullets: incomplete.map((r) => `${r.label} — ${projectName(r.projectId)}${r.dueDate ? ` · due ${r.dueDate}` : ""}`),
-      suggestions: ["What should I prioritize?"]
-    };
-  }
-
-  // Schedule / this week
-  if (has("schedule", "this week", "today", "activit", "assignment", "scheduled", "agenda", "what's on", "whats on")) {
-    const conflicts = data.assignments.filter((a) => a.conflicts && a.conflicts.length > 0);
-    return {
-      text: `${data.assignments.length} scheduled assignment${data.assignments.length === 1 ? "" : "s"}${conflicts.length ? `, ${conflicts.length} with conflicts` : ""}.`,
-      bullets: data.assignments
-        .slice(0, 8)
-        .map(
-          (a) =>
-            `${jobName(a.jobId)} → ${crewName(a.crewId)} · ${a.date} · ${a.status}${a.conflicts && a.conflicts.length ? " · ⚠ conflict" : ""}`
-        ),
-      suggestions: ["How's crew capacity?", "What's at risk?"]
-    };
-  }
-
-  // Weather
-  if (has("weather", "rain", "storm", "wind", "forecastIQ", "cold", "heat")) {
-    if (!data.weatherAlerts.length) return { text: "No active weather alerts.", suggestions: followups };
-    return {
-      text: `${data.weatherAlerts.length} weather alert${data.weatherAlerts.length > 1 ? "s" : ""}:`,
-      bullets: data.weatherAlerts.map(
-        (w) => `${w.title} — ${w.severity}${w.projectId ? ` · ${projectName(w.projectId)}` : ""}${w.startsAt ? ` · ${w.startsAt}` : ""}`
-      ),
-      suggestions: ["What's at risk?"]
-    };
-  }
-
-  // Inspections
-  if (has("inspect")) {
-    const pending = data.inspections.filter((i) => i.status !== "Complete");
-    if (!pending.length) return { text: "No pending inspections — all complete.", suggestions: followups };
-    return {
-      text: `${pending.length} inspection${pending.length > 1 ? "s" : ""} pending:`,
-      bullets: pending.map((i) => `${i.title} — ${projectName(i.projectId)} · ${i.status}${i.scheduledAt ? ` · ${i.scheduledAt}` : ""}`),
-      suggestions: ["What should I prioritize?"]
-    };
-  }
-
-  // Equipment
-  if (has("equipment", "machine", "excavator", "fleet", "gear")) {
-    const count = (s: Equipment["status"]) => data.equipment.filter((e) => e.status === s).length;
-    return {
-      text: `${data.equipment.length} equipment items · ${count("Available")} available, ${count("In Use")} in use, ${count("Maintenance")} in maintenance.`,
-      bullets: data.equipment.map((e) => `${e.name} (${e.type}) — ${e.status}${e.assignedTo ? ` · ${e.assignedTo}` : ""}`),
-      suggestions: followups
-    };
-  }
-
-  // Field updates
-  if (has("field", "site report", "from the field", "crew report", "latest update", "what's happening", "whats happening")) {
-    if (!data.fieldUpdates.length) return { text: "No field updates yet.", suggestions: followups };
-    return {
-      text: "Latest field updates:",
-      bullets: [...data.fieldUpdates]
-        .slice(-6)
-        .reverse()
-        .map((f) => `${projectName(f.projectId)} · ${userName(f.userId)}: ${f.message} (${f.status})`),
-      suggestions: ["What's at risk?"]
-    };
-  }
-
-  // Milestones / deadlines
-  if (has("milestone", "deadline", "due date", "target", "completion", "finish", "handover", "hand over")) {
-    const phases = [...data.phases].sort((a, b) => a.endDate.localeCompare(b.endDate));
-    return {
-      text: "Targets and upcoming phase milestones:",
-      bullets: [
-        ...data.projects.map((p) => `${p.name} — target ${p.targetCompletion} (${p.percentComplete}%)`),
-        ...phases.slice(0, 4).map((ph) => `${projectName(ph.projectId)} · ${ph.name} ends ${ph.endDate} · ${ph.status}`)
-      ].slice(0, 8),
-      suggestions: ["What's at risk?", "Suggestions to optimize my week"]
-    };
-  }
-
-  // Projects / portfolio / status
-  if (has("project", "portfolio", "on track", "how many", "status", "overall", "health", "progress")) {
-    const byHealth = (h: Project["scheduleHealth"]) => data.projects.filter((p) => p.scheduleHealth === h);
-    const avg = data.projects.length ? Math.round(data.projects.reduce((s, p) => s + p.percentComplete, 0) / data.projects.length) : 0;
-    return {
-      text: `${data.projects.length} projects · avg ${avg}% complete · ${byHealth("On Track").length} on track, ${byHealth("Monitor").length} to monitor, ${byHealth("At Risk").length} at risk.`,
-      bullets: data.projects.map((p) => `${p.name} — ${p.percentComplete}% · ${p.scheduleHealth} · ${p.status}`),
-      suggestions: ["What's at risk?", "Suggestions to optimize my week"]
-    };
-  }
-
-  // Capabilities / greeting
-  if (
-    has("what can you", "what do you do", "who are you", "capab", "hello", "hey", "how do you work") ||
-    q.trim() === "hi" ||
-    q.startsWith("hi ")
-  ) {
-    return {
-      text: "I'm your BuildFlow assistant. I read your live projects, crews, schedule, delayIQs, readiness, materials, inspections, and weather — ask about any of them, or ask for suggestions to optimize your week.",
-      suggestions: aiStarters
-    };
-  }
-
-  // Fallback: a quick grounded read + what's worth attention.
-  const suggestions = buildOptimizationSuggestions(data);
-  const open = data.delayIQs.filter((d) => d.status !== "Resolved").length;
-  return {
-    text: `Here's a quick read on your ${data.projects.length} projects (${data.crews.length} crews, ${open} open delayIQ${open === 1 ? "" : "s"}), and a few things worth your attention:`,
-    bullets: suggestions.length ? suggestions.slice(0, 4) : ["Nothing urgent flagged right now."],
-    suggestions: aiStarters
-  };
-}
-
-// The Command Center's "Ask BuildFlow AI" prompt. Users can attach images by
-// dragging them onto the prompt or clicking the "+" button; thumbnail previews
-// render below the field and can be removed individually.
-// Minimal shape of the browser SpeechRecognition instance used for voice input.
-/** The Web Speech API result and error events, as much of them as the mic button reads. */
-type SpeechRecognitionEventLike = { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> };
-type SpeechRecognitionErrorLike = { error: string };
-type SpeechRecognitionLike = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  maxAlternatives: number;
-  start: () => void;
-  stop: () => void;
-  abort?: () => void;
-  onstart: (() => void) | null;
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorLike) => void) | null;
-  onend: (() => void) | null;
-};
-
-// A representative construction schedule "read" from an uploaded photo/video of
-// another scheduler. These become REAL projects + jobs + crew assignments through
-// the backend, so they land on the live BuildFlow schedule. (Swapping this for a
-// real Claude-vision extraction of the actual media is the natural upgrade.)
-type ImportJobSpec = Omit<CreateJobInput, "projectId"> & { crewId?: string };
-type ImportProjectSpec = { input: CreateProjectInput; jobs: ImportJobSpec[] };
-
-// Read an object-URL-backed attachment blob into a base64 data URL for Claude vision.
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-
-function buildScheduleImportPlan(data: BootstrapPayload): ImportProjectSpec[] {
-  const managerId = data.activeUser?.id ?? data.users[0]?.id ?? "";
-  const crewAt = (index: number) => data.crews[index % Math.max(1, data.crews.length)]?.id;
-  return [
-    {
-      input: {
-        name: "Elm Street Office Fit-Out",
-        location: "Austin, TX",
-        address: "120 Elm St",
-        type: "Commercial",
-        contractType: "Lump Sum",
-        managerId,
-        targetCompletion: "2026-09-18",
-        percentComplete: 0,
-        status: "Planned",
-        scheduleHealth: "On Track"
-      },
-      jobs: [
-        {
-          name: "Foundation Pour",
-          phase: "Foundation",
-          location: "120 Elm St",
-          startDate: "2026-07-20",
-          endDate: "2026-07-22",
-          startTime: "07:00",
-          endTime: "15:30",
-          requiredLabor: 6,
-          requiredEquipment: "Concrete pump",
-          materialsStatus: "Ordered",
-          status: "Planned",
-          priority: "High",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(0)
-        },
-        {
-          name: "Underground Utilities",
-          phase: "Sitework",
-          location: "120 Elm St",
-          startDate: "2026-07-23",
-          endDate: "2026-07-25",
-          startTime: "07:00",
-          endTime: "16:00",
-          requiredLabor: 4,
-          requiredEquipment: "Excavator",
-          materialsStatus: "Delivered",
-          status: "Planned",
-          priority: "Medium",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(1)
-        }
-      ]
-    },
-    {
-      input: {
-        name: "Harborview Tenant Improvement",
-        location: "Austin, TX",
-        address: "88 Harbor Ave",
-        type: "Interior",
-        contractType: "GMP",
-        managerId,
-        targetCompletion: "2026-10-02",
-        percentComplete: 0,
-        status: "Planned",
-        scheduleHealth: "On Track"
-      },
-      jobs: [
-        {
-          name: "Framing",
-          phase: "Framing",
-          location: "88 Harbor Ave",
-          startDate: "2026-07-27",
-          endDate: "2026-07-31",
-          startTime: "07:00",
-          endTime: "15:30",
-          requiredLabor: 5,
-          requiredEquipment: "Scissor lift",
-          materialsStatus: "Ordered",
-          status: "Planned",
-          priority: "High",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(2)
-        },
-        {
-          name: "MEP Rough-In",
-          phase: "MEP",
-          location: "88 Harbor Ave",
-          startDate: "2026-08-03",
-          endDate: "2026-08-07",
-          startTime: "07:00",
-          endTime: "16:00",
-          requiredLabor: 4,
-          requiredEquipment: "Hand tools",
-          materialsStatus: "Waiting on Delivery",
-          status: "Planned",
-          priority: "Medium",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(3)
-        }
-      ]
-    },
-    {
-      input: {
-        name: "Ridgeline Warehouse Slab",
-        location: "Round Rock, TX",
-        address: "412 Ridgeline Dr",
-        type: "Industrial",
-        contractType: "Unit Price",
-        managerId,
-        targetCompletion: "2026-09-05",
-        percentComplete: 0,
-        status: "Planned",
-        scheduleHealth: "Monitor"
-      },
-      jobs: [
-        {
-          name: "Slab Prep & Grading",
-          phase: "Earthwork",
-          location: "412 Ridgeline Dr",
-          startDate: "2026-07-21",
-          endDate: "2026-07-24",
-          startTime: "06:30",
-          endTime: "15:00",
-          requiredLabor: 5,
-          requiredEquipment: "Grader",
-          materialsStatus: "Delivered",
-          status: "Planned",
-          priority: "Medium",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(4)
-        },
-        {
-          name: "Slab Pour",
-          phase: "Concrete",
-          location: "412 Ridgeline Dr",
-          startDate: "2026-07-28",
-          endDate: "2026-07-29",
-          startTime: "05:30",
-          endTime: "14:00",
-          requiredLabor: 8,
-          requiredEquipment: "Laser screed",
-          materialsStatus: "Ordered",
-          status: "Planned",
-          priority: "High",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(0)
-        }
-      ]
-    }
-  ];
-}
-
-// Detects "I want to move my schedule over from another app" phrasing.
-function isScheduleImportIntent(question: string): boolean {
-  const text = question.toLowerCase();
-  if (/\b(import|migrate)\b/.test(text)) return true;
-  if (/\bswitch(ing|ed)?\b/.test(text) && /(schedul|app|program|buildflow|over|from|another|tool)/.test(text)) return true;
-  if (/another (app|scheduler|program|tool)/.test(text)) return true;
-  if (/(old|current|existing|previous) schedul|move (over|from)|coming from|read (my|this|the) schedul/.test(text)) return true;
-  return false;
-}
-
-// BuildFlow AI — HubSpot's Breeze, in BuildFlow's language. Always mounted so
-// the conversation survives closing the panel; opens docked on the left of the
-// content or expanded across it (sidebar of chats / artifacts / projects /
-// memories / prompts). The same engine as before: real Claude when configured,
-// the grounded demo answers otherwise, schedule import from photos, voice.
-function BreezeAssistant({
-  data,
-  reload,
-  open,
-  expanded,
-  userName,
-  onClose,
-  onToggleExpand,
-  onNavigate
-}: {
-  data: BootstrapPayload;
-  reload: () => Promise<void>;
-  open: boolean;
-  expanded: boolean;
-  userName: string;
-  onClose: () => void;
-  onToggleExpand: () => void;
-  onNavigate: (page: Page) => void;
-}) {
-  // Breeze-style chrome: archived chats for the expanded sidebar, which sidebar
-  // list is showing, and the sidebar search.
-  const [recents, setRecents] = useState<Array<{ id: string; title: string; at: string; messages: AiMessage[] }>>([]);
-  const [sideView, setSideView] = useState<"chats" | "artifacts" | "projects" | "memories" | "prompts">("chats");
-  const [sideSearch, setSideSearch] = useState("");
-  const [attachments, setAttachments] = useState<AiAttachment[]>([]);
-  const [dragging, setDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  // Depth counter so nested dragenter/dragleave (over children) doesn't flicker.
-  const dragDepth = useRef(0);
-  // Mirror of state so the unmount cleanup can revoke the latest object URLs.
-  const attachmentsRef = useRef<AiAttachment[]>([]);
-  attachmentsRef.current = attachments;
-
-  const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<AiMessage[]>([]);
-  const [thinking, setThinking] = useState(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const threadRef = useRef<HTMLDivElement>(null);
-  const thinkTimer = useRef<number | null>(null);
-
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [enabledTools, setEnabledTools] = useState<string[]>(() => AI_TOOLS.map((tool) => tool.id));
-  const toolsRef = useRef<HTMLDivElement>(null);
-  const toggleTool = (id: string) => setEnabledTools((prev) => (prev.includes(id) ? prev.filter((tool) => tool !== id) : [...prev, id]));
-
-  const [listening, setListening] = useState(false);
-  const [voiceHint, setVoiceHint] = useState<string | null>(null);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const voiceSupported = useMemo(() => {
-    if (typeof window === "undefined") return false;
-    const speech = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
-    return Boolean(speech.SpeechRecognition || speech.webkitSpeechRecognition);
-  }, []);
-
-  // Schedule migration: read an uploaded photo/video of another scheduler and
-  // build real jobs/projects on the BuildFlow schedule. `importStep` labels the
-  // shimmering progress indicator while it runs.
-  const [importing, setImporting] = useState(false);
-  const [importStep, setImportStep] = useState("");
-
-  useEffect(
-    () => () => {
-      attachmentsRef.current.forEach((item) => URL.revokeObjectURL(item.url));
-      if (thinkTimer.current) window.clearTimeout(thinkTimer.current);
-      if (recognitionRef.current) {
-        recognitionRef.current.onend = null;
-        recognitionRef.current.abort?.();
-      }
-    },
-    []
-  );
-
-  // Close the Tools menu on an outside click or Escape.
-  useEffect(() => {
-    if (!toolsOpen) return;
-    const onPointer = (event: globalThis.MouseEvent) => {
-      if (toolsRef.current && !toolsRef.current.contains(event.target as Node)) setToolsOpen(false);
-    };
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setToolsOpen(false);
-    };
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [toolsOpen]);
-
-  // Escape closes the panel; opening it focuses the composer.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && !toolsOpen) onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 80);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      window.clearTimeout(timer);
-    };
-  }, [open, toolsOpen, onClose]);
-  // Pin the thread to the newest message; auto-size the input to its content.
-  useEffect(() => {
-    // jsdom has no scrollTo on elements; an effect throwing here unmounts the
-    // whole tree in tests, so guard rather than assume a real browser.
-    if (typeof threadRef.current?.scrollTo === "function") {
-      threadRef.current.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
-    }
-  }, [messages, thinking]);
-  // Auto-size the composer to its content. The panel is ALWAYS MOUNTED and is
-  // `display: none` while closed, and a textarea with no layout box measures 0 — so
-  // this ran once at mount and wrote `height: 0px`, which is why the first open
-  // showed a sliver of the placeholder instead of the field, and why the first
-  // keystroke healed it. Re-measure when the panel opens, and never keep a height
-  // measured without a box: clearing it leaves the `rows={1}` height.
-  useLayoutEffect(() => {
-    const el = inputRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    const fit = Math.min(el.scrollHeight, 120);
-    el.style.height = fit > 0 ? `${fit}px` : "";
-  }, [input, open]);
-
-  const ask = (raw: string) => {
-    const question = raw.trim();
-    if (!question || thinking || importing) return;
-    if (isScheduleImportIntent(question)) {
-      void runImport(question);
-      return;
-    }
-    const attachNote = attachments.length
-      ? ` (I see ${attachments.length} attached file${attachments.length > 1 ? "s" : ""} — I can't read their contents yet, but here's what your data shows. To pull a schedule out of them, say “import my schedule”.)`
-      : "";
-    setMessages((prev) => [...prev, { id: `m-${Date.now()}-u`, role: "user", text: question }]);
-    setInput("");
-    setAttachments((prev) => {
-      prev.forEach((item) => URL.revokeObjectURL(item.url));
-      return [];
-    });
-    setThinking(true);
-    // Ask real Claude first (BuildFlow AI). Falls back to the built-in simulated
-    // answer when Claude isn't configured on the server (DEMO MODE) or on error,
-    // so the prompt always responds — see server/src/ai.ts.
-    void (async () => {
-      let liveAnswer: string | null = null;
-      try {
-        const res = await apiAskAi(question, readStoredBusinessType());
-        if (res.mode === "live" && res.answer) liveAnswer = res.answer.trim() || null;
-      } catch {
-        /* fall through to the simulated answer */
-      }
-      if (liveAnswer) {
-        setMessages((prev) => [...prev, { id: `m-${Date.now()}-a`, role: "assistant", text: liveAnswer + attachNote }]);
-      } else {
-        // Demo mode: take a deliberate beat so the answer reads as considered.
-        await new Promise((resolve) => window.setTimeout(resolve, 1100 + Math.random() * 700));
-        const answer = buildAiAnswer(question, data);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `m-${Date.now()}-a`,
-            role: "assistant",
-            text: answer.text + attachNote,
-            bullets: answer.bullets,
-            suggestions: answer.suggestions
-          }
-        ]);
-      }
-      setThinking(false);
-    })();
-  };
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    ask(input);
-  };
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      ask(input);
-    }
-  };
-
-  // Expose ask() to dashboard quick actions (e.g. "Check Weather") via a stable
-  // registration that always calls the latest closure through a ref.
-  const askRef = useRef(ask);
-  askRef.current = ask;
-  useEffect(() => {
-    dashboardAiAsk = (question: string) => askRef.current(question);
-    return () => {
-      dashboardAiAsk = null;
-    };
-  }, []);
-
-  // Import the user's schedule from an uploaded photo/video of another scheduler:
-  // generate projects + jobs, create them through the backend so they land on the
-  // live schedule, then present how the plan was optimized.
-  const runImport = async (question: string) => {
-    if (thinking || importing) return;
-    const fileCount = attachments.length;
-    setMessages((prev) => [...prev, { id: `m-${Date.now()}-u`, role: "user", text: question }]);
-    setInput("");
-
-    if (fileCount === 0) {
-      setThinking(true);
-      await new Promise((resolve) => window.setTimeout(resolve, 850));
-      setThinking(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `m-${Date.now()}-a`,
-          role: "assistant",
-          text: "Happy to move you over from another scheduler. Attach a photo or a short video of your current schedule — Excel, Procore, a whiteboard, anything — with the + button (or drag it in), then send. I'll read it and build the jobs, projects, and schedule for you."
-        }
-      ]);
-      return;
-    }
-
-    // Capture the uploaded images as base64 BEFORE revoking their object URLs,
-    // so Claude vision can read them (videos are skipped — vision reads images).
-    const imageUrls = (
-      await Promise.all(
-        attachments
-          .filter((item) => item.kind === "image")
-          .map(async (item) => {
-            try {
-              return await blobToDataUrl(await fetch(item.url).then((r) => r.blob()));
-            } catch {
-              return null;
-            }
-          })
-      )
-    ).filter((url): url is string => Boolean(url));
-    setAttachments((prev) => {
-      prev.forEach((item) => URL.revokeObjectURL(item.url));
-      return [];
-    });
-    setImporting(true);
-    const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-    setImportStep(`Reading your schedule from ${fileCount} file${fileCount > 1 ? "s" : ""}…`);
-    await wait(950);
-    setImportStep("Detecting jobs, phases, and projects…");
-    await wait(950);
-    setImportStep("Adding jobs and projects to your BuildFlow schedule…");
-
-    // Read the real uploaded schedule with Claude vision; fall back to a sample
-    // plan when Claude isn't configured (DEMO MODE) or the image can't be read.
-    let plan: ImportProjectSpec[] | null = null;
-    if (imageUrls.length) {
-      try {
-        const res = await apiImportSchedule(imageUrls);
-        if (res.mode === "live" && Array.isArray(res.plan) && res.plan.length) {
-          plan = res.plan as ImportProjectSpec[];
-        }
-      } catch {
-        /* fall back to the sample plan below */
-      }
-    }
-    if (!plan) plan = buildScheduleImportPlan(data);
-
-    /* THE PROPOSAL. Reading the photo is safe; writing the workspace is not, and until
-       2026-09-17 this went straight on to create the projects, jobs and bookings it had
-       found. Now the plan is shown first — what the schedule holds today beside what the
-       import would add — and `commitImportPlan` runs only if the reader accepts. */
-    const jobCount = plan.reduce((total, spec) => total + spec.jobs.length, 0);
-    const planNames = plan.map((spec) => spec.input.name);
-    setImporting(false);
-    setImportStep("");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `m-${Date.now()}-a`,
-        role: "assistant",
-        text: `I read ${fileCount === 1 ? "your file" : `your ${fileCount} files`} and this is the schedule I found. Nothing is added until you accept it.`,
-        proposal: {
-          id: `import-${Date.now()}`,
-          before: {
-            label: "Your schedule now",
-            runs: [
-              {
-                text: `${data.projects.length} project${data.projects.length === 1 ? "" : "s"} and ${data.jobs.length} job${
-                  data.jobs.length === 1 ? "" : "s"
-                } across ${data.crews.length} crew${data.crews.length === 1 ? "" : "s"}.`
-              }
-            ]
-          },
-          after: {
-            label: "AI suggested import",
-            runs: [
-              { text: "Add " },
-              {
-                text: `${plan.length} project${plan.length === 1 ? "" : "s"} and ${jobCount} job${jobCount === 1 ? "" : "s"}`,
-                mark: "added"
-              },
-              { text: " read from your schedule — " },
-              { text: planNames.join(", "), mark: "added" },
-              { text: " — booking each job to a crew where the day is free." }
-            ]
-          },
-          acceptLabel: "Accept import",
-          apply: () => commitImportPlan(plan!),
-          onEdit: () => {
-            setInput(`Change the import: keep ${planNames[0] ?? "the first project"} and `);
-            inputRef.current?.focus();
-          }
-        }
-      }
-    ]);
-  };
-
-  /** The write half of the import, which runs only once a proposal has been accepted. */
-  const commitImportPlan = async (plan: ImportProjectSpec[]) => {
-    setImporting(true);
-    setImportStep("Adding jobs and projects to your BuildFlow schedule…");
-    const importedNames: string[] = [];
-    let createdProjects = 0;
-    let createdJobs = 0;
-    let skippedBookings = 0;
-    let stoppedEarly = false;
-    try {
-      for (const spec of plan) {
-        const project = await createProject(spec.input);
-        createdProjects += 1;
-        for (const jobSpec of spec.jobs) {
-          const { crewId, ...jobInput } = jobSpec;
-          const job = await createJob({ ...jobInput, projectId: project.id });
-          createdJobs += 1;
-          if (crewId) {
-            try {
-              await assignJob({ jobId: job.id, crewId, date: jobInput.startDate });
-            } catch {
-              // the crew is booked that day: the job waits in the unbooked queue instead of being double-booked
-              skippedBookings += 1;
-            }
-          }
-        }
-        importedNames.push(`${project.name} — ${spec.jobs.length} job${spec.jobs.length > 1 ? "s" : ""}`);
-      }
-      await reload();
-    } catch {
-      if (createdJobs === 0) {
-        setImporting(false);
-        /* Nothing was created, so this goes back on the proposal, which stays open for
-           another try — rather than into the thread under a card claiming it was done. */
-        throw new ProposalFailed(
-          "I couldn't reach the schedule service to finish the import. Make sure BuildFlow's backend is running, then try again."
-        );
-      }
-      /* Something was created and then the run stopped. The same rule applies to a partial
-         import as to a failed one: the message below must not call it finished. */
-      stoppedEarly = true;
-    }
-
-    setImporting(false);
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `m-${Date.now()}-a`,
-        role: "assistant",
-        text: `${
-          stoppedEarly
-            ? `I got part of the way: ${createdJobs} jobs across ${createdProjects} of the ${plan.length} projects reached your BuildFlow schedule before the schedule service stopped answering. The rest were not created — run the import again to finish.`
-            : `Done — I read your old schedule and built ${createdJobs} jobs across ${createdProjects} projects, then placed them on your BuildFlow schedule (open the Schedule tab to see them).`
-        }${skippedBookings > 0 ? ` ${skippedBookings} booking${skippedBookings === 1 ? " was" : "s were"} skipped because the crew was already booked that day — those jobs wait in the unbooked queue on the Schedule landing.` : ""} Here's what came over:`,
-        bullets: importedNames
-      },
-      {
-        /* This used to claim four optimisations -- sequencing the critical path, balancing
-           crews, front-loading pours, flagging materials -- after an 850ms wait labelled
-           "Optimizing the imported schedule…". None of it happened: the import creates
-           projects, creates jobs, assigns crews, reloads. There is no sequencing or balancing
-           code in the client, the server or shared to reach. A PM reading that would believe
-           their pours had been ordered and their crews levelled. */
-        id: `m-${Date.now()}-next`,
-        role: "assistant",
-        text: "Nothing has been re-sequenced: every job sits on the date it had in your old schedule, with the crew it came with. Want me to look over it?",
-        suggestions: ["What's at risk?", "Suggestions to optimize my week"]
-      }
-    ]);
-  };
-
-  const stopListening = () => {
-    recognitionRef.current?.stop();
-    setListening(false);
-  };
-  // Voice input: transcribe the user's speech into the prompt, then send it to
-  // the assistant when they finish speaking (Web Speech API, no network needed).
-  const startListening = () => {
-    const speech = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike;
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-    };
-    const Recognition = speech.SpeechRecognition ?? speech.webkitSpeechRecognition;
-    if (!Recognition) {
-      setVoiceHint("Voice input isn't supported in this browser.");
-      return;
-    }
-    const recognition = new Recognition();
-    recognition.lang = "en-US";
-    recognition.interimResults = true;
-    recognition.continuous = false;
-    recognition.maxAlternatives = 1;
-    recognition.onresult = (event: SpeechRecognitionEventLike) => {
-      let transcript = "";
-      for (let i = 0; i < event.results.length; i += 1) transcript += event.results[i][0].transcript;
-      setInput(transcript);
-      const last = event.results[event.results.length - 1];
-      if (last && last.isFinal) {
-        const finalText = transcript.trim();
-        recognition.stop();
-        if (finalText) ask(finalText);
-      }
-    };
-    recognition.onerror = (event: SpeechRecognitionErrorLike) => {
-      if (event.error === "not-allowed" || event.error === "service-not-allowed")
-        setVoiceHint("Microphone access was blocked — allow it to talk to BuildFlow AI.");
-      else if (event.error === "no-speech") setVoiceHint("Didn't catch that — tap the mic and try again.");
-      setListening(false);
-    };
-    recognition.onend = () => {
-      setListening(false);
-      recognitionRef.current = null;
-    };
-    recognitionRef.current = recognition;
-    setVoiceHint(null);
-    setListening(true);
-    try {
-      recognition.start();
-    } catch {
-      setListening(false);
-    }
-  };
-  const toggleVoice = () => {
-    if (listening) stopListening();
-    else startListening();
-  };
-
-  const addFiles = (files: FileList | null) => {
-    if (!files) return;
-    const media = Array.from(files).filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
-    if (!media.length) return;
-    setAttachments((prev) => [
-      ...prev,
-      ...media.map((file) => ({
-        id: `media-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        name: file.name,
-        url: URL.createObjectURL(file),
-        kind: file.type.startsWith("video/") ? ("video" as const) : ("image" as const)
-      }))
-    ]);
-  };
-
-  const removeAttachment = (id: string) => {
-    setAttachments((prev) => {
-      const match = prev.find((item) => item.id === id);
-      if (match) URL.revokeObjectURL(match.url);
-      return prev.filter((item) => item.id !== id);
-    });
-  };
-
-  const isFileDrag = (event: DragEvent<HTMLElement>) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
-
-  const handleDragEnter = (event: DragEvent<HTMLElement>) => {
-    if (!isFileDrag(event)) return;
-    dragDepth.current += 1;
-    setDragging(true);
-  };
-  const handleDragOver = (event: DragEvent<HTMLElement>) => {
-    if (!isFileDrag(event)) return;
-    event.preventDefault(); // allow the drop
-  };
-  const handleDragLeave = () => {
-    dragDepth.current = Math.max(0, dragDepth.current - 1);
-    if (dragDepth.current === 0) setDragging(false);
-  };
-  const handleDrop = (event: DragEvent<HTMLElement>) => {
-    event.preventDefault();
-    dragDepth.current = 0;
-    setDragging(false);
-    addFiles(event.dataTransfer?.files ?? null);
-  };
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    addFiles(event.target.files);
-    event.target.value = ""; // let the same file be re-picked later
-  };
-
-  // ---- Breeze-style chrome ----
-  const firstName = (userName.trim().split(/\s+/)[0] || "there").replace(/^\w/, (char) => char.toUpperCase());
-  const archiveCurrent = () => {
-    if (!messages.length) return;
-    const title = messages.find((message) => message.role === "user")?.text.slice(0, 64) ?? "Chat";
-    const snapshot = messages;
-    setRecents((prev) => [{ id: `chat-${Date.now()}`, title, at: new Date().toISOString(), messages: snapshot }, ...prev].slice(0, 20));
-  };
-  const startNewChat = () => {
-    archiveCurrent();
-    setMessages([]);
-    setInput("");
-    setSideView("chats");
-    inputRef.current?.focus();
-  };
-  const openRecent = (chat: { id: string; messages: AiMessage[] }) => {
-    archiveCurrent();
-    setRecents((prev) => prev.filter((item) => item.id !== chat.id));
-    setMessages(chat.messages);
-    setSideView("chats");
-  };
-  const suggested = ["What's at risk this week?", "Suggestions to optimize my week", "Switch from another scheduler"];
-  const quickActions: Array<{ id: string; label: string; icon: typeof Sparkles; run: () => void }> = [
-    { id: "summarize", label: "Summarize", icon: FileText, run: () => ask("Summarize my portfolio status") },
-    { id: "optimize", label: "Optimize", icon: Sparkles, run: () => ask("Suggestions to optimize my week") },
-    {
-      id: "how",
-      label: "How do I",
-      icon: HelpCircle,
-      run: () => {
-        setInput("How do I ");
-        inputRef.current?.focus();
-      }
-    },
-    { id: "risks", label: "Risks", icon: AlertTriangle, run: () => ask("What's at risk this week?") }
-  ];
-  const aiStarters = aiStartersFor(useTradeProfile());
-  const promptLibrary = [
-    ...aiStarters,
-    "Which projects are behind schedule?",
-    "What's on the schedule this week?",
-    "How do I assign a crew?",
-    "How do I create a project?",
-    "How do I log a delay?",
-    "How do I add people to BuildFlow?"
-  ];
-  const openDelayIQs = data.delayIQs.filter((item) => item.status !== "Resolved").length;
-  const memories = [
-    `${data.projects.length} projects, ${data.crews.length} crews and ${data.jobs.length} jobs on the schedule`,
-    `${data.equipment.length} equipment items and ${data.materials.length} material lines tracked`,
-    `${openDelayIQs} open delayIQ${openDelayIQs === 1 ? "" : "s"} right now`,
-    `Signed in as ${userName}`
-  ];
-  const artifacts = [...messages, ...recents.flatMap((chat) => chat.messages)]
-    .filter((message) => message.role === "assistant" && message.bullets?.length && /^Done — I read your old schedule/.test(message.text))
-    .map((message, index) => ({
-      id: `${message.id}-${index}`,
-      title: "Imported schedule",
-      detail: `${message.bullets?.length ?? 0} project${(message.bullets?.length ?? 0) === 1 ? "" : "s"} built on the schedule`
-    }));
-  const sideQuery = sideSearch.trim().toLowerCase();
-  const matches = (text: string) => !sideQuery || text.toLowerCase().includes(sideQuery);
-  const sideNav: Array<{ id: typeof sideView; label: string; icon: typeof Sparkles }> = [
-    { id: "chats", label: "Chats", icon: MessageSquare },
-    { id: "artifacts", label: "Artifacts", icon: Package },
-    { id: "projects", label: "Projects", icon: FolderKanban }
-  ];
-  const sideNavTail: Array<{ id: typeof sideView; label: string; icon: typeof Sparkles }> = [
-    { id: "memories", label: "Memories", icon: Brain },
-    { id: "prompts", label: "Prompts", icon: Bookmark }
-  ];
-  const sideTitle = { chats: "Recents", artifacts: "Artifacts", projects: "Projects", memories: "Memories", prompts: "Prompts" }[sideView];
-  const importedSomething = messages.some((message) => /^Done — I read your old schedule/.test(message.text));
-
-  return createPortal(
-    <div
-      className={`bf-breeze${open ? " is-open" : ""}${expanded ? " is-expanded" : " is-docked"}`}
-      role="dialog"
-      aria-label="BuildFlow AI"
-      aria-hidden={!open}
-      data-dragging={dragging ? "true" : undefined}
-      onDragEnter={handleDragEnter}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      {expanded && (
-        <aside className="bf-breeze-side">
-          <div className="bf-breeze-side-head">
-            <span className="bf-breeze-mark" aria-hidden="true">
-              <Sparkles size={15} />
-            </span>
-            <strong>BuildFlow AI</strong>
-            <button
-              type="button"
-              className="bf-breeze-iconbtn"
-              aria-label="Collapse the assistant"
-              title="Collapse"
-              onClick={onToggleExpand}
-            >
-              <PanelLeftClose size={17} />
-            </button>
-          </div>
-          <label className="bf-breeze-search">
-            <Search size={15} />
-            <input
-              placeholder="Search…"
-              value={sideSearch}
-              onChange={(event) => setSideSearch(event.target.value)}
-              aria-label="Search chats, prompts and memories"
-            />
-          </label>
-          <nav className="bf-breeze-nav" aria-label="Assistant">
-            <button type="button" onClick={startNewChat}>
-              <Pencil size={16} /> New chat
-            </button>
-            {sideNav.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={sideView === item.id ? "active" : undefined}
-                  onClick={() => setSideView(item.id)}
-                >
-                  <Icon size={16} /> {item.label}
-                </button>
-              );
-            })}
-            <span className="bf-breeze-nav-sep" aria-hidden="true" />
-            {sideNavTail.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={sideView === item.id ? "active" : undefined}
-                  onClick={() => setSideView(item.id)}
-                >
-                  <Icon size={16} /> {item.label}
-                </button>
-              );
-            })}
-          </nav>
-          <div className="bf-breeze-side-list">
-            <span className="bf-breeze-side-label">{sideTitle}</span>
-            {sideView === "chats" &&
-              (recents.filter((chat) => matches(chat.title)).length === 0 ? (
-                <p className="bf-breeze-side-empty">No chats</p>
-              ) : (
-                recents
-                  .filter((chat) => matches(chat.title))
-                  .map((chat) => (
-                    <button key={chat.id} type="button" className="bf-breeze-side-item" onClick={() => openRecent(chat)}>
-                      <History size={14} />
-                      <span>
-                        <strong>{chat.title}</strong>
-                        <em>{formatDateTime(chat.at)}</em>
-                      </span>
-                    </button>
-                  ))
-              ))}
-            {sideView === "artifacts" &&
-              (artifacts.filter((item) => matches(item.title)).length === 0 ? (
-                <p className="bf-breeze-side-empty">No artifacts yet — schedules BuildFlow AI builds for you show up here.</p>
-              ) : (
-                artifacts
-                  .filter((item) => matches(item.title))
-                  .map((item) => (
-                    <button key={item.id} type="button" className="bf-breeze-side-item" onClick={() => onNavigate("schedule")}>
-                      <Package size={14} />
-                      <span>
-                        <strong>{item.title}</strong>
-                        <em>{item.detail}</em>
-                      </span>
-                    </button>
-                  ))
-              ))}
-            {sideView === "projects" &&
-              data.projects
-                .filter((project) => matches(project.name))
-                .map((project) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    className="bf-breeze-side-item"
-                    onClick={() => ask(`Give me a status read on ${project.name}`)}
-                  >
-                    <FolderKanban size={14} />
-                    <span>
-                      <strong>{project.name}</strong>
-                      <em>
-                        {project.percentComplete}% · {project.scheduleHealth}
-                      </em>
-                    </span>
-                  </button>
-                ))}
-            {sideView === "memories" &&
-              memories.filter(matches).map((memory) => (
-                <p key={memory} className="bf-breeze-side-memory">
-                  <Brain size={14} /> {memory}
-                </p>
-              ))}
-            {sideView === "prompts" &&
-              promptLibrary.filter(matches).map((prompt) => (
-                <button key={prompt} type="button" className="bf-breeze-side-item" onClick={() => ask(prompt)}>
-                  <Bookmark size={14} />
-                  <span>
-                    <strong>{prompt}</strong>
-                  </span>
-                </button>
-              ))}
-          </div>
-        </aside>
-      )}
-
-      <section className="bf-breeze-main">
-        <header className="bf-breeze-head">
-          {!expanded && (
-            <span className="bf-breeze-title">
-              <span className="bf-breeze-mark" aria-hidden="true">
-                <Sparkles size={15} />
-              </span>
-              BuildFlow AI
-              <ChevronDown size={15} />
-            </span>
-          )}
-          <div className="bf-breeze-head-actions">
-            {messages.length > 0 && (
-              <button type="button" className="bf-breeze-iconbtn" aria-label="New chat" title="New chat" onClick={startNewChat}>
-                <Pencil size={16} />
-              </button>
-            )}
-            <button
-              type="button"
-              className="bf-breeze-iconbtn"
-              aria-label={expanded ? "Collapse the assistant" : "Expand the assistant"}
-              title={expanded ? "Collapse" : "Expand"}
-              onClick={onToggleExpand}
-            >
-              {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-            </button>
-            <button type="button" className="bf-breeze-iconbtn" aria-label="Close BuildFlow AI" title="Close" onClick={onClose}>
-              <X size={17} />
-            </button>
-          </div>
-        </header>
-
-        <div className="bf-breeze-body" ref={threadRef}>
-          {messages.length === 0 ? (
-            <div className="bf-breeze-hero">
-              <span className="bf-breeze-hero-mark" aria-hidden="true">
-                <Sparkles size={38} />
-              </span>
-              <h2>{expanded ? `Ask me anything, ${firstName}` : `What's on your mind, ${firstName}?`}</h2>
-            </div>
-          ) : (
-            <div className="bf-breeze-thread">
-              {messages.map((message) => (
-                <div key={message.id} className={`bf-breeze-msg ${message.role}`}>
-                  {message.role === "assistant" && (
-                    <span className="bf-breeze-msg-mark" aria-hidden="true">
-                      <Sparkles size={13} />
-                    </span>
-                  )}
-                  <div className="bf-breeze-msg-body">
-                    {message.text && <p>{message.text}</p>}
-                    {message.bullets && message.bullets.length > 0 && (
-                      <ul>
-                        {message.bullets.map((line, index) => (
-                          <li key={index}>{line}</li>
-                        ))}
-                      </ul>
-                    )}
-                    {/* A change the assistant wants to make waits here until it is accepted. */}
-                    {message.proposal && <AiProposalCard proposal={message.proposal} />}
-                    {message.suggestions && message.suggestions.length > 0 && (
-                      <div className="bf-breeze-chips">
-                        {message.suggestions.map((suggestion) => (
-                          <button type="button" key={suggestion} onClick={() => ask(suggestion)}>
-                            {suggestion}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {importedSomething && (
-                <button type="button" className="bf-breeze-link" onClick={() => onNavigate("schedule")}>
-                  Open the schedule <ArrowUpRight size={14} />
-                </button>
-              )}
-              {(thinking || importing) && (
-                <div className="bf-breeze-msg assistant is-thinking">
-                  <span className="bf-breeze-msg-mark" aria-hidden="true">
-                    <Sparkles size={13} />
-                  </span>
-                  <div className="bf-breeze-msg-body">
-                    <CloudLoader compact className="bf-breeze-cloud" />
-                    <TextShimmer as="span" className="bf-breeze-generating" duration={1.3} spread={1.4}>
-                      {importing ? importStep : "Thinking…"}
-                    </TextShimmer>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="bf-breeze-foot">
-          {messages.length === 0 && (
-            <>
-              <div className="bf-breeze-suggested">
-                <div className="bf-breeze-suggested-head">
-                  <Lightbulb size={16} /> Suggested
-                </div>
-                {suggested.map((item) => (
-                  <button key={item} type="button" onClick={() => ask(item)}>
-                    <ArrowRight size={15} />
-                    {item}
-                  </button>
-                ))}
-              </div>
-              <div className="bf-breeze-quick" role="group" aria-label="Quick actions">
-                {quickActions.map((action) => {
-                  const Icon = action.icon;
-                  return (
-                    <button key={action.id} type="button" onClick={action.run}>
-                      <Icon size={20} />
-                      <span>{action.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-
-          <form className="bf-breeze-composer" onSubmit={handleSubmit}>
-            {attachments.length > 0 && (
-              <div className="bf-breeze-attach" aria-label="Attached media">
-                {attachments.map((item) => (
-                  <div className={`bf-breeze-thumb${item.kind === "video" ? " is-video" : ""}`} key={item.id}>
-                    {item.kind === "video" ? (
-                      <video src={item.url} muted playsInline aria-label={item.name} />
-                    ) : (
-                      <img src={item.url} alt={item.name} />
-                    )}
-                    {item.kind === "video" && (
-                      <span className="bf-breeze-thumb-play" aria-hidden="true">
-                        <PlayCircle size={16} />
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      className="bf-breeze-thumb-remove"
-                      aria-label={`Remove ${item.name}`}
-                      onClick={() => removeAttachment(item.id)}
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask BuildFlow AI or @ mention a project"
-              rows={1}
-              aria-label="Ask BuildFlow AI"
-            />
-            {listening && (
-              <div className="bf-breeze-voice" aria-live="polite">
-                <span className="bf-breeze-voice-dot" aria-hidden="true" />
-                Listening… speak your question
-              </div>
-            )}
-            {voiceHint && !listening && (
-              <div className="bf-breeze-voice-hint" role="status">
-                {voiceHint}
-              </div>
-            )}
-            <div className="bf-breeze-composer-row">
-              <button
-                type="button"
-                className="bf-breeze-roundbtn"
-                aria-label="Add photo or video"
-                title="Attach a photo or video"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Plus size={17} />
-              </button>
-              <div className="bf-breeze-tools" ref={toolsRef}>
-                <button
-                  type="button"
-                  className={`bf-breeze-chip${toolsOpen ? " open" : ""}`}
-                  aria-haspopup="menu"
-                  aria-expanded={toolsOpen}
-                  onClick={() => setToolsOpen((value) => !value)}
-                >
-                  Tools <ChevronDown size={14} />
-                </button>
-                {toolsOpen && (
-                  <div className="bf-breeze-tools-menu" role="menu" aria-label="AI models by capability">
-                    <div className="bf-breeze-tools-head">
-                      <Sparkles size={13} /> AI models by capability
-                    </div>
-                    {AI_TOOLS.map((tool) => {
-                      const Icon = tool.icon;
-                      const on = enabledTools.includes(tool.id);
-                      return (
-                        <button
-                          type="button"
-                          key={tool.id}
-                          role="menuitemcheckbox"
-                          aria-checked={on}
-                          className={`bf-breeze-tool${on ? " on" : ""}`}
-                          onClick={() => toggleTool(tool.id)}
-                        >
-                          <span className="bf-breeze-tool-icon">
-                            <Icon size={16} />
-                          </span>
-                          <span className="bf-breeze-tool-body">
-                            <span className="bf-breeze-tool-name">{tool.label}</span>
-                            <span className="bf-breeze-tool-sub">
-                              {tool.desc} · <em>{tool.model}</em>
-                            </span>
-                          </span>
-                          <span className="bf-breeze-tool-check" aria-hidden="true">
-                            {on && <Check size={15} />}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-              {voiceSupported && (
-                <button
-                  type="button"
-                  className={`bf-breeze-chip icon${listening ? " listening" : ""}`}
-                  aria-label={listening ? "Stop voice input" : "Talk to BuildFlow AI"}
-                  aria-pressed={listening}
-                  onClick={toggleVoice}
-                >
-                  <Mic size={16} />
-                </button>
-              )}
-              <button type="submit" className="bf-breeze-send" aria-label="Send" disabled={thinking || importing || !input.trim()}>
-                <ArrowUp size={18} />
-              </button>
-            </div>
-          </form>
-          <p className="bf-breeze-note">AI-generated content may be inaccurate.</p>
-        </div>
-      </section>
-
-      <input ref={fileInputRef} type="file" accept="image/*,video/*" multiple className="bf-breeze-file" onChange={handleFileChange} />
-      <div className="bf-breeze-drop" aria-hidden="true">
-        <span>
-          <ImagePlus size={18} /> Drop a photo or video to attach
-        </span>
-      </div>
-    </div>,
-    document.body
-  );
-}
-
 /** The Dashboard's shape — greeting bar, status strip, the default two-column board — with nothing in it yet. */
 function DashboardSkeleton() {
   return (
@@ -24012,9 +22182,6 @@ function Dashboard({
   const kpiLayout = usePersistentOrder(`bf:dash:kpis:${activeUser.id}`, DASH_KPI_DEFAULT);
   const dragSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
-  // Arrived from an "Ask AI" launcher: bring the full "Ask BuildFlow AI" prompt
-  // into view and pulse it so the redirect clearly lands on the AI field.
-
   // Cursor parallax for the aurora background + cursor tint (matches welcome page).
   useEffect(() => {
     const root = rootRef.current;
@@ -24167,7 +22334,7 @@ function Dashboard({
   };
   const selectedFeed = activeFeed ? dashboardFeeds[activeFeed] : undefined;
 
-  // ---- BuildFlow AI Command Center — reference-style panels, derived from live data ----
+  // ---- Command Center — reference-style panels, derived from live data ----
   const projectsTotal = data.projects.length;
   const onTrackCount = data.projects.filter(
     (project) => project.scheduleHealth === "On Track" || project.scheduleHealth === "Complete"
@@ -24228,7 +22395,7 @@ function Dashboard({
       icon: Gauge,
       tone: "blue",
       name: "Schedule Intelligence",
-      desc: "AI-powered lookahead and risk detection.",
+      desc: "Lookahead and risk detection.",
       page: "schedule"
     },
     { id: "app-crew", icon: Users, tone: "green", name: "Crew Planner", desc: "Optimize crew allocation and demand.", page: "crews" },
@@ -24374,7 +22541,7 @@ function Dashboard({
     })
   );
 
-  // AI Recommendations are the early warnings: jobs trending behind and the trades they push.
+  // Recommendations are the early warnings: jobs trending behind and the trades they push.
   const ccRecommendations = (earlyWarning?.risks ?? []).slice(0, 4).map((risk: DelayRisk) => {
     const pushes = risk.downstream.slice(0, 2).map((item) => item.jobName);
     const more = risk.downstream.length - pushes.length;
@@ -24414,6 +22581,11 @@ function Dashboard({
     if (scope === "stats") statLayout.update(moveId(statLayout.order, activeId, overId));
     else if (scope === "kpis") kpiLayout.update(moveId(kpiLayout.order, activeId, overId));
   };
+  /** Bring a section into view, back on the board first if it was removed. */
+  const focusSection = (id: string) => {
+    panelLayout.show(id);
+    setAddedFocus({ id, nonce: Date.now() + Math.random() });
+  };
   const resetDashLayout = () => {
     panelLayout.reset();
     statLayout.reset();
@@ -24441,11 +22613,8 @@ function Dashboard({
                   setPage(action.page);
                   return;
                 }
-                if (action.id === "qa-weather") {
-                  requestDashboardAiAsk(
-                    "Check the weather outlook for my active jobsites this week and tell me which scheduled jobs are at risk from it. Recommend what to move or protect."
-                  );
-                }
+                // the week's forecast is a section of this board: put it back if it was removed, then go to it
+                if (action.id === "qa-weather") focusSection("weather");
               }}
             >
               <Icon size={16} />
@@ -24935,10 +23104,7 @@ function Dashboard({
           icon: DASH_SECTION_ICONS[id],
           onBoard: !panelLayout.hidden.includes(id)
         }))}
-        onAdd={(id) => {
-          panelLayout.show(id);
-          setAddedFocus({ id, nonce: Date.now() + Math.random() });
-        }}
+        onAdd={focusSection}
       />
 
       <div className="dx-inner">
@@ -24966,7 +23132,7 @@ function Dashboard({
             <TextReveal text={hsGreeting.text} />
           </h1>
           <div className="hs-home-subline">
-            <p className="hs-home-sub">Your AI-powered hub for construction scheduling, insights, and execution.</p>
+            <p className="hs-home-sub">Your hub for construction scheduling, insights, and execution.</p>
             {/* The layout controls, stacked: Reset layout on top — every section full width, one
                 under the next, removed ones back, saved to the account — then "+" and Customize
                 underneath. They sit beside the lede, level with its first line (moved down off the
@@ -27553,7 +25719,7 @@ function FieldUpdatesPage({
   const updatesWithPhotos = data.fieldUpdates.filter((update) => update.photos.length > 0).length;
   const fieldProjectJobs = data.jobs.filter((job) => job.projectId === fieldProjectId);
   const canSubmitFieldUpdate = fieldProjectId.trim().length > 0 && message.trim().length >= 3;
-  // The drop zone doubles as the working state: the BuildFlow AI particle cloud
+  // The drop zone doubles as the working state: the particle cloud
   // plays while chosen files are read and optimised, and again while a submit
   // carries them up to the server.
   const uploadingAttachments = isSubmittingFieldUpdate && attachments.length > 0;
@@ -29532,15 +27698,6 @@ function projectInitials(name: string) {
   const first = words[0]?.[0] ?? "";
   const second = words[1]?.[0] ?? words[0]?.[1] ?? "";
   return `${first}${second}`.toUpperCase();
-}
-
-function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  }).format(new Date(value));
 }
 
 function formatTime(value: string) {

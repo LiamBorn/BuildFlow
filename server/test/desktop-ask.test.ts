@@ -808,13 +808,12 @@ describe("demo mode", () => {
 /* ── the limit and the door ────────────────────────────────────────────────── */
 
 describe("the hourly limit", () => {
-  it("is the website assistant's forty, spent from either door", async () => {
+  it("is forty questions, and then it says when to come back", async () => {
     const app = await freshApp();
     const { owner } = await workspace(app);
     const key = await connectMac(app, owner);
 
-    for (let asked = 0; asked < 20; asked += 1) await owner.post("/api/ai/ask").send({ question: "What's next?" }).expect(200);
-    for (let asked = 0; asked < 20; asked += 1) {
+    for (let asked = 0; asked < 40; asked += 1) {
       const { events } = await ask(app, key, { text: "What's next?" });
       expect(events.at(-1)?.event).toBe("done");
     }
@@ -827,7 +826,6 @@ describe("the hourly limit", () => {
       }
     ]);
     expect(Number(res.headers["retry-after"])).toBeGreaterThan(0);
-    await owner.post("/api/ai/ask").send({ question: "And the website?" }).expect(429);
   });
 });
 

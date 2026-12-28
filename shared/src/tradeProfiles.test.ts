@@ -7,7 +7,7 @@
  * That last one is the reason this file exists. A trade is added by copying the one above it,
  * and forgetting to change `id` leaves a profile that looks right in the picker and resolves
  * to the wrong trade everywhere the id is the key: the seed, the DelayIQ categories, the units
- * and the AI's context. Nothing else in the codebase would notice.
+ * and the Mac voice's context. Nothing else in the codebase would notice.
  */
 import { describe, expect, it } from "vitest";
 import { businessTypeOptions } from "./index";
@@ -38,8 +38,7 @@ describe("the trade table", () => {
 describe("every profile is actually usable", () => {
   /**
    * Each of these drives something a person sees, and an empty one fails quietly: no crews
-   * in the Schedule filter, no phases to seed, a DelayIQ list with nothing in it, an AI that
-   * opens with no suggestions.
+   * in the Schedule filter, no phases to seed, a DelayIQ list with nothing in it.
    */
   it.each(entries)("%s carries the lists its consumers read", (key, profile) => {
     expect(profile.crewTypes.length, `${key} fields no crews`).toBeGreaterThan(0);
@@ -47,7 +46,6 @@ describe("every profile is actually usable", () => {
     expect(profile.readinessChecks.length, `${key} has nothing to check before rolling`).toBeGreaterThan(0);
     expect(profile.delayIQCategories.length, `${key} has no way to lose a day`).toBeGreaterThan(0);
     expect(profile.materialUnits.length, `${key} counts material in nothing`).toBeGreaterThan(0);
-    expect(profile.aiStarters.length, `${key} gives the AI nothing to open with`).toBeGreaterThan(0);
   });
 
   it.each(entries)("%s has no blank text where a sentence belongs", (key, profile) => {

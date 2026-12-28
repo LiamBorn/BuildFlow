@@ -107,7 +107,7 @@ describe("the Labeled sidebar", () => {
     expect(within(sidebar()).getByRole("button", { name: "Create" })).toHaveAttribute("aria-haspopup", "menu");
 
     const pages = within(sidebar()).getByRole("navigation", { name: "Pages" });
-    expect(rowNames(pages.querySelector(":scope > .lbl-list") as Element)).toEqual(["Inbox", "My time (add-on)", "Ask BuildFlow AI"]);
+    expect(rowNames(pages.querySelector(":scope > .lbl-list") as Element)).toEqual(["Inbox", "My time (add-on)"]);
     expect(rowNames(group("Workspace"))).toEqual(["Projects", "Crews", "More"]);
     // the team is the workspace itself, holding its home and the Schedule's pages, the + adding a workspace
     const team = group("Your team");
@@ -174,18 +174,13 @@ describe("the Labeled sidebar", () => {
     expect(JSON.parse(localStorage.getItem("bf:side:folds") ?? "{}")).toEqual({ "team:workspace-home": false, try: false });
   });
 
-  it("opens the bell's list from Inbox and BuildFlow AI from its row", async () => {
+  it("opens the bell's list from Inbox", async () => {
     chooseLabeledBeforehand();
     render(<App />);
     await enterDashboard();
 
     fireEvent.click(within(sidebar()).getByRole("button", { name: "Inbox" }));
     expect(await screen.findByRole("region", { name: "Recent BuildFlow activity" })).toBeInTheDocument();
-
-    const assistant = () => document.querySelector(".bf-breeze") as HTMLElement;
-    expect(assistant()).not.toHaveClass("is-open");
-    fireEvent.click(within(sidebar()).getByRole("button", { name: "Ask BuildFlow AI" }));
-    await waitFor(() => expect(assistant()).toHaveClass("is-open"));
   });
 
   it("sends the Try rows to the Settings categories that do them, and opens the newest update from its card", async () => {
@@ -215,7 +210,7 @@ describe("the Labeled sidebar", () => {
 
     dragDivider(300, 400);
     expect(divider()).toHaveAttribute("aria-valuenow", "344");
-    expect(userWidth(), "the column, the top bar and BuildFlow AI all read it").toBe("344px");
+    expect(userWidth(), "the column and the top bar both read it").toBe("344px");
     expect(localStorage.getItem("bf:side:width")).toBe("344");
     // mid-drag the page takes the resize cursor and the width goes straight onto the variable,
     // re-rendering nothing; let go, and the width is committed and the cursor given back
@@ -366,7 +361,6 @@ describe("the Labeled sidebar's sheet (skin section 86)", () => {
   });
 
   it("stands as its own section under the top bar, which keeps the BuildFlow name as it does over the rail", () => {
-    const open = `${S}:not(.sidebar-collapsed):not(.settings-shell)`;
     const side = decls(live.find(({ rule, media }) => media === null && norm(rule.selector) === `${S} .lbl-side`)!.rule);
     expect(side).toMatchObject({
       position: "fixed",
@@ -391,9 +385,6 @@ describe("the Labeled sidebar's sheet (skin section 86)", () => {
     };
     expect(Number(side["z-index"])).toBe(zIndexOf(".hs-shell .sidebar.hs-rail"));
     expect(Number(side["z-index"])).toBeLessThan(zIndexOf(".hs-shell .topbar.hs-topbar"));
-    // BuildFlow AI docks beside it, whatever its width
-    const breeze = live.find(({ rule, media }) => media === null && norm(rule.selector) === `body:has(${open}) > .bf-breeze`);
-    expect(decls(breeze!.rule).left).toBe("var(--lbl-user-w, 244px)");
   });
 
   it("makes the divider the handle: the resize cursor, the edge darkening, a tip that waits and never shows mid-drag", () => {

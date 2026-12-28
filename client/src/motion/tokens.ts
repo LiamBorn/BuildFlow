@@ -121,7 +121,7 @@ export const BEAT = {
   brand: 0.13, // the word BuildFlow
   navPill: 0.18, // the page you are on, in the rail
   navIcons: 0.22, // the rest of the rail
-  topbarRight: 0.3, // search, AI, plan, bookmarks, bell, account
+  topbarRight: 0.3, // search, plan, bookmarks, bell, account
   rail: 0.36, // Settings and the hide arrow, at the rail's foot
   title: 0.44, // the greeting — TextReveal
   controls: 0.56, // the lede and the board controls

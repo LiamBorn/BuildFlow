@@ -502,15 +502,6 @@ describe("the reduced-motion branches the suite cannot execute", () => {
     expect(hook).toMatch(/mutations\.observe\(root,\s*\{\s*childList:\s*true,\s*subtree:\s*true\s*\}\)/);
   });
 
-  it("stops the one infinite animation that no stylesheet can reach", () => {
-    // BUG 7: TextShimmer puts its animation shorthand in the INLINE style object, so no
-    // @media rule can override it without !important. It is live on the assistant's
-    // generating line, so the guard has to be in JavaScript.
-    const shimmer = read("components/ui/text-shimmer.tsx");
-    expect(shimmer).toContain("prefers-reduced-motion");
-    expect(shimmer).toMatch(/reduceMotion\s*\?/);
-  });
-
   it("leaves recharts' own reduced-motion gate in place", () => {
     // recharts 3.8.1 defaults isAnimationActive to 'auto', which READS AND SUBSCRIBES to
     // prefers-reduced-motion (es6/animation/JavascriptAnimate.js:37). Passing an explicit

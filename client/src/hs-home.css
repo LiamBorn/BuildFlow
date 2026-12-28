@@ -1,9 +1,9 @@
 /* ============================================================================
    hs-home.css — HubSpot "Home" treatment for the BuildFlow Dashboard
-   Re-expresses the AI Command Center in HubSpot Home's language: a plain
+   Re-expresses the Command Center in HubSpot Home's language: a plain
    light page (no aurora field), a date line with a Customize control, a big
    time-of-day greeting, and every section as a flat bordered widget with an
-   icon + title header. All content and behaviour (AI prompt, quick actions,
+   icon + title header. All content and behaviour (quick actions,
    performance stats, KPIs + feeds, apps, workflows, the approvals / alerts /
    recommendations rail, schedule band, TimeCard cards, production context
    panels, drag-to-rearrange) is unchanged. Colors are BuildFlow's own.
@@ -13,15 +13,14 @@
 
 /* ============================================================================
    Command center rules, folded in from command-center.css (PL-18, 2026-09-09).
-   Only the rules the Dashboard still renders survived the fold: the AI prompt,
+   Only the rules the Dashboard still renders survived the fold: the prompt,
    workflows and progress-ring blocks styled markup that no longer exists.
    ============================================================================ */
 
 /* ============================================================================
-   command-center.css — BuildFlow AI Command Center
-   Redesigns the Program HUD Dashboard to the modern AI-SaaS reference language:
-   sparkline stat cards, gradient AI prompt hero, quick actions, apps grid,
-   live AI workflows with progress rings, and a right rail of Approvals /
+   command-center.css — BuildFlow Command Center
+   Redesigns the Program HUD Dashboard to the modern SaaS reference language:
+   sparkline stat cards, quick actions, apps grid, and a right rail of Approvals /
    Alerts / Recommendations.
    Scoped entirely to `.dash-rx`; reuses the --wx-* tokens + motion hooks
    (data-reveal / dx-tilt / aurora) so every existing animation still runs.
@@ -47,7 +46,7 @@
   max-width: 1340px;
 }
 
-/* ============================ hero + AI prompt ========================== */
+/* ============================ hero ======================================= */
 .dash-rx .cc-hero {
   display: grid;
   gap: 14px;
@@ -1022,7 +1021,6 @@
 }
 
 /* ============================ flat bordered widgets ==================== */
-.dash-rx.hs-home .cc-ai,
 .dash-rx.hs-home .cc-stat,
 .dash-rx.hs-home .kpi-card,
 .dash-rx.hs-home .cc-app,
@@ -1051,10 +1049,6 @@
 .dash-rx.hs-home .kpi-card-button.active {
   border-color: rgba(47, 107, 255, 0.5);
   box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.12);
-}
-/* the AI prompt keeps its gradient rim, calmer */
-.dash-rx.hs-home .cc-ai::before {
-  opacity: 0.6;
 }
 /* quick actions → HubSpot's small gray buttons */
 .dash-rx.hs-home .cc-quick-btn {

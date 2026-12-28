@@ -1,7 +1,7 @@
 /* ============================================================================
    app-shell-hubspot.css — HubSpot-style app shell for BuildFlow
    Restructures the workspace chrome to HubSpot's layout: a full-width dark
-   top bar (brand · global search · AI · create / help / settings / alerts ·
+   top bar (brand · global search · create / help / settings / alerts ·
    account), a slim icon-only left rail whose hubs open hover flyouts of
    grouped sub-pages, and a light content area. Colors are BuildFlow's own
    (navy #14203a / blue #2f6bff / paper #f5f6fa) — no HubSpot palette.
@@ -148,27 +148,6 @@
   background: #eef0f4;
   border-color: #e2e5ee;
   color: #7b8698;
-}
-
-/* AI button — BuildFlow's blue→purple gradient sparkle */
-.hs-shell .hs-ai-button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #4285f4, #9b72cb);
-  color: var(--bf-on-accent);
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(66, 92, 244, 0.35);
-  transition:
-    transform 0.2s var(--hs-ease),
-    box-shadow 0.2s ease;
-}
-.hs-shell .hs-ai-button:hover {
-  transform: translateY(-1px) scale(1.04);
-  box-shadow: 0 10px 22px rgba(66, 92, 244, 0.45);
 }
 
 /* action cluster (create · help · settings · alerts · account) */
@@ -526,11 +505,10 @@
 /* ============================ top bar icon hover motion ================ */
 /* Each control moves the way it works: the create "+" spins (and turns into an
    × while its menu is open), the settings gear turns, the bell swings from its
-   crown with its badge hopping, the AI sparkle twinkles, and help / logo /
+   crown with its badge hopping, and help / logo /
    avatar spring — with the rail's stroke redraw on the line icons so the bar
    and the rail feel like one system. Hover / focus only; ease back on leave. */
 .hs-shell .hs-topbar .icon-button svg,
-.hs-shell .hs-ai-button svg,
 .hs-shell .hs-topbar-brand .brand-mark,
 .hs-shell .reports-user-button > *:first-child {
   transform-origin: 50% 50%;
@@ -565,12 +543,6 @@
 .hs-shell .hs-topbar .notification-center .icon-button:hover .bubble,
 .hs-shell .hs-topbar .notification-center .icon-button:focus-visible .bubble {
   animation: hs-top-badge 0.5s var(--hs-ease);
-}
-/* AI sparkle: twinkles */
-.hs-shell .hs-ai-button:hover svg,
-.hs-shell .hs-ai-button:focus-visible svg {
-  transform: scale(1.1);
-  animation: hs-top-twinkle 0.8s ease-in-out;
 }
 /* logo + avatar: spring */
 .hs-shell .hs-topbar-brand:hover .brand-mark,
@@ -622,26 +594,11 @@
     transform: translateY(0) scale(1);
   }
 }
-@keyframes hs-top-twinkle {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-  30% {
-    transform: scale(1.3) rotate(18deg);
-  }
-  60% {
-    transform: scale(0.92) rotate(-10deg);
-  }
-  100% {
-    transform: scale(1.1) rotate(0deg);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .hs-shell .hs-topbar .icon-button svg,
   .hs-shell .hs-topbar .icon-button:hover svg,
   .hs-shell .hs-topbar .icon-button:hover svg *,
   .hs-shell .hs-topbar .notification-center .icon-button:hover .bubble,
-  .hs-shell .hs-ai-button:hover svg,
   .hs-shell .hs-topbar-brand:hover .brand-mark,
   .hs-shell .reports-user-button:hover > *:first-child {
     animation: none;
@@ -910,7 +867,6 @@
   .hs-shell .hs-menu {
     animation: none;
   }
-  .hs-shell .hs-ai-button,
   .hs-shell .hs-rail-btn {
     transition: none;
   }

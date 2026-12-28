@@ -51,7 +51,7 @@ const SYSTEM = '[data-bf-mode="system"]';
 const DEFAULT_SET = ':is([data-bf-colors="default"], :not([data-bf-colors]))';
 /** The pop-ups' own classes: every selector in the section names one of them. */
 const POPUP_CLASS =
-  /\.(pdx|schedule-dialog|schedule-job-picker|hs-upd|bfsp|bf-breeze|bfai|bfsel|bfdate|gantt-menu|gantt-drawer|bfnt|cmdk|pref-|user-settings-menu|hs-menu|hs-flyout|bfws|sim-dialog|bftu|hc-assistant-fab|bffb)/;
+  /\.(pdx|schedule-dialog|schedule-job-picker|hs-upd|bfsp|bfsel|bfdate|gantt-menu|gantt-drawer|bfnt|cmdk|pref-|user-settings-menu|hs-menu|hs-flyout|bfws|sim-dialog|bftu|bffb)/;
 /** A colour written out; what an SVG says inside url() is a picture or a shape, not a colour. */
 const literal = (value: string) => /#[0-9a-f]{3,8}\b|rgba?\(\s*\d/i.test(value.replace(/url\([^)]*\)/g, ""));
 const lightFenced = ({ rule, media }: Found) =>
@@ -125,10 +125,10 @@ describe("the pop-ups' sheet (skin section 92)", () => {
     }
   });
 
-  it("dims the page under a dialog to navy, and gives the Ask AI button the banner's button on every page", () => {
+  it("dims the page under a dialog to navy, and gives the feedback tab the banner's button on every page", () => {
     const scrim = `body:has(${S}${LIGHT}) :is(.pdx, .schedule-dialog-backdrop, .hs-upd-backdrop, .gantt-drawer-backdrop, .bfsp-scrim, .cmdk-backdrop)`;
     expect(declsAt(scrim).background).toBe("rgba(27, 33, 80, 0.26)");
-    expect(declsAt(`${S}${LIGHT} :is(.hc-assistant-fab, .bffb-tab)`).background).toBe("var(--edl-cta)");
+    expect(declsAt(`${S}${LIGHT} .bffb-tab`).background).toBe("var(--edl-cta)");
   });
 
   it("gives the primary action the banner's button and rings a field with focus in the periwinkle", () => {
@@ -137,7 +137,6 @@ describe("the pop-ups' sheet (skin section 92)", () => {
       `${B} .pdx .pdx-actions .primary-button`,
       `${B} .hs-upd-backdrop .hs-upd-btn-primary`,
       `${B} .pref-menu .pref-full`,
-      `${B} .bf-breeze .bf-breeze-send`,
       `${B} :is(.schedule-dialog-backdrop, .gantt-drawer-layer) .primary-button`
     ]) {
       expect(declsAt(primary).background, primary).toBe("var(--edl-cta)");
@@ -150,12 +149,11 @@ describe("the pop-ups' sheet (skin section 92)", () => {
     for (const chosen of [
       `${B} .pdx .bffb-kind[aria-checked="true"]`,
       `${B} .bfdate .bfdate-day.is-chosen`,
-      `${B} .bfnt .bfnt-tab.is-active`,
-      `${B} .bf-breeze .bf-breeze-msg.user .bf-breeze-msg-body`
+      `${B} .bfnt .bfnt-tab.is-active`
     ]) {
       expect(declsAt(chosen).background, chosen).toBe("var(--bf-color-accent-fill)");
     }
-    for (const group of [`${B} .pref-menu .pref-segmented`, `${B} .bfnt .bfnt-tabs`, `${B} .bf-breeze .bf-breeze-nav`]) {
+    for (const group of [`${B} .pref-menu .pref-segmented`, `${B} .bfnt .bfnt-tabs`]) {
       expect(declsAt(group)["--bfm-pill-fill"], group).toBe("var(--bf-color-accent-fill)");
     }
     expect(declsAt(`${B} .bfsel .bfsel-item[aria-selected="true"]`).background).toBe("var(--bf-color-accent-wash)");
