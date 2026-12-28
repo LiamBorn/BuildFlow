@@ -690,7 +690,7 @@ export function SchedulePage({
         </>
       }
     >
-      <footer className="schedule-page-footer" data-reveal>
+      <footer className="schedule-page-footer">
         <span>© 2026 BuildFlow HUD, Inc. All rights reserved.</span>
         <nav aria-label="Schedule footer links">
           <button type="button" onClick={() => openFooterInfo("Privacy Policy")}>

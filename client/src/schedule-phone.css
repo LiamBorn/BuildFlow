@@ -56,6 +56,10 @@
     grid-column: 1 / -1;
     order: -1;
   }
+  /* four figures and a button need the row: in half of it the card was a tall column beside nothing */
+  .sched-rx .schedule-control-row .sched-cpm {
+    grid-column: 1 / -1;
+  }
   .sched-rx .schedule-control-row .filter-strip > button {
     justify-content: center;
   }
@@ -96,9 +100,6 @@
     font-size: 10px;
     letter-spacing: 0;
   }
-  .sched-rx .sched-holiday-tag {
-    font-size: 9px;
-  }
 }
 
 /* the shared filter row: two controls per line, the status panel full width */
@@ -112,13 +113,15 @@
      the reskin root clipped the excess on six pages, the Gantt's index layout showed it */
   .sched-filters .filter-strip > .select-box {
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr) 18px;
-    padding: 0 12px 0 14px;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    gap: 4px;
+    padding: 0 8px 0 12px;
   }
   /* the select inside keeps its longest option's width unless told otherwise; on the Gantt's narrower column it pushed the row past the edge */
   .sched-filters .filter-strip > .select-box select {
     width: 100%;
     min-width: 0;
+    text-overflow: ellipsis;
   }
   .sched-filters .filter-strip > button {
     justify-content: center;
@@ -135,7 +138,7 @@
    and the filter chips, the cell Add-job buttons, the rail's links and buttons,
    the Month's nav and "+N more", the Gantt's toolbar, the landing's footer links,
    and the drawer, picker and export menu when they are open. The Gantt's rows
-   grow through the chart's rowHeight prop (46 px rows, 40 px bars) — a bar
+   grow through the chart's rowHeight prop (50 px rows) — a bar
    narrower than 40 px is as wide as the job is long, and its sidebar row is the
    40 px target for the same job. The top bar and the rail belong to the app shell.
    ========================================================================== */
@@ -221,6 +224,37 @@
   }
   .gantt-page.gantt-chart .gantt-seg button {
     min-height: 40px;
+  }
+  /* the four ranges take a line of their own: in half of one, "Quarter" stood outside the pill */
+  .gantt-page.gantt-chart .gantt-range > .gantt-seg {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  /* the pane holds a name and how long the job takes: the name has two lines, a project's three */
+  .gantt-page.gantt-chart .gantt-sidebar-item {
+    gap: 0 7px;
+    padding: 0 6px 0 8px;
+  }
+  .gantt-page.gantt-chart .gantt-sidebar-item-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .gantt-page.gantt-chart .gantt-sidebar-item-trailing {
+    grid-column: 2;
+    line-height: 1.15;
+  }
+  .gantt-page.gantt-chart .gantt-sidebar-group-name {
+    padding: 0 6px 0 8px;
+    line-height: 1.1;
+  }
+  .gantt-page.gantt-chart .gantt-sidebar-group-title > span:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    white-space: normal;
   }
   .sched-rx .gantt-drawer-close,
   .gantt-page .gantt-drawer-close,

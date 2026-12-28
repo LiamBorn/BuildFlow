@@ -107,7 +107,9 @@
    approvals switch); the controls keep their own small-button styling */
 .bf-shell .dash-rx.hs-home .dash-block > .hs-widget-head .hs-widget-actions {
   display: inline-flex;
-  flex: 0 0 auto;
+  /* a sentence here (the Schedule's "keys 1–3 open a view") wraps before it leaves the panel */
+  flex: 0 1 auto;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;

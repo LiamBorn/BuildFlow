@@ -3609,6 +3609,8 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-close svg,
 }
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-legend {
   gap: 6px 8px;
+  /* the card's corners are round and it clips: its first chip and the note's lines were cut by them */
+  padding: 12px 14px;
   font-size: 11.5px;
   font-weight: 500;
   color: var(--bf-ink-muted);
@@ -3625,6 +3627,12 @@ body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-close svg,
 }
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .sched-cpm {
   margin: 0 0 12px;
+}
+.app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-note {
+  padding: 0 18px 16px;
+}
+.app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-cap-note {
+  padding: 0 14px;
 }
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-note,
 .app-shell.hs-shell.bf-shell .gantt-page.gantt-chart .gantt-cap-note {
@@ -14541,7 +14549,7 @@ body.bf-job-drawer-open .app-shell.hs-shell.bf-shell .hs-rail-show {
   letter-spacing: -0.005em;
   line-height: 1.35;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
 }
 .app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"] .lbl-foot-row {
   display: flex;
@@ -17694,6 +17702,54 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   background: var(--bf-color-accent-wash);
   color: var(--bf-color-accent);
 }
+/* a tablet's day is 80px across: the frames give their room to the words, and the trade's dot is the
+   chip's edge instead of a column of its own */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .app-shell.hs-shell.bf-shell .sched-rx .sched-cal-cell {
+    padding: 6px 3px;
+  }
+  .app-shell.hs-shell.bf-shell .sched-rx .sched-cal-cell .sched-act {
+    gap: 4px;
+    padding: 5px 3px 5px 4px;
+  }
+  .app-shell.hs-shell.bf-shell .sched-rx .sched-cal-cell .sched-act-dot {
+    align-self: stretch;
+    width: 3px;
+    height: auto;
+    border-radius: 2px;
+  }
+}
+/* A phone's day is 31px across, so a job is its dot (schedule-phone.css) and so is a holiday: the
+   chip's white box and its padding were drawn over the day's number, and "Christmas" ran out of
+   its day. The number stands in the middle and the dots under it. */
+@media (max-width: 640px) {
+  .app-shell.hs-shell.bf-shell .sched-rx .sched-cal-cell {
+    align-items: center;
+    padding: 4px 0;
+  }
+  .app-shell.hs-shell.bf-shell .sched-rx .sched-cal-cell .sched-cal-daynum {
+    align-self: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0;
+  }
+  .app-shell.hs-shell.bf-shell .sched-rx .sched-cal-cell .sched-act {
+    justify-content: center;
+    padding: 16px 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .app-shell.hs-shell.bf-shell .sched-rx .sched-cal-cell .sched-holiday-tag {
+    width: 8px;
+    height: 8px;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--bf-color-info);
+    color: transparent;
+    font-size: 0;
+  }
+}
 
 /* ---- 89l. THE KANBAN: pale lanes of white cards, a count pill in each lane's hue ---- */
 .app-shell.hs-shell.bf-shell .sched-rx .sched-kan-lane {
@@ -17742,7 +17798,10 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   font-style: normal;
 }
 .app-shell.hs-shell.bf-shell .sched-rx .sched-kan-card .sched-kan-phase {
-  border-radius: 999px;
+  /* the pill's own ends: without them its round corner was drawn over the first letter */
+  padding: 3px 9px;
+  border-radius: 12px;
+  line-height: 1.35;
   background: var(--edl-promo);
   color: var(--bf-ink-muted);
   font-weight: 600;

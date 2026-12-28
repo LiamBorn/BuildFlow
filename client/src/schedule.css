@@ -2143,24 +2143,28 @@
   flex: 1;
   line-height: 1.25;
 }
+/* A name takes up to three lines in its day before it is shortened: a day is as tall as it needs to be,
+   and "Riverside Offic…" over "Riverside Office B…" named neither the job nor the project. */
+.sched-rx .sched-act-text :is(strong, em) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  /* only a word longer than the day is wide ("Preconstruction" on a tablet) is divided */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 4;
+}
 .sched-rx .sched-act-text strong {
-  display: block;
   font-family: var(--cc-sans, Inter, sans-serif);
   font-size: 11.5px;
   font-weight: 650;
   color: var(--wx-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .sched-rx .sched-act-text em {
   font-size: 10.5px;
   font-style: normal;
   color: var(--wx-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: block;
 }
 .sched-rx .sched-act.is-milestone {
   background: color-mix(in srgb, var(--sc-milestone) 9%, var(--wx-card));
@@ -2288,9 +2292,8 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--wx-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* the crew's name wraps: on one line a long one pushed its own state and hours off a phone */
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-avail-badge {
   display: inline-flex;
@@ -2858,16 +2861,16 @@
   flex: none;
   background: var(--sc-tone, var(--sc-concrete));
 }
+/* the card grows with its words: a lane scrolls, so there is no reason to shorten a job's name */
 .sched-rx .sched-kan-card-top strong {
   flex: 1;
   min-width: 0;
   font-family: var(--cc-sans, Inter, sans-serif);
   font-size: 12.5px;
   font-weight: 650;
+  line-height: 1.3;
   color: var(--wx-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-kan-card > em {
   display: block;
@@ -2875,13 +2878,13 @@
   font-style: normal;
   font-size: 11.5px;
   font-weight: 500;
+  line-height: 1.35;
   color: var(--wx-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-kan-card footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
@@ -2891,16 +2894,15 @@
 .sched-rx .sched-kan-card footer .badge {
   flex: none;
 }
+/* whole, and on a line of its own when the status beside it leaves too little room */
 .sched-rx .sched-kan-phase {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   font-family: var(--cc-sans, Inter, sans-serif);
   font-size: 11px;
   font-weight: 600;
   color: var(--wx-mut);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-kan-meta {
   display: flex;
@@ -4016,11 +4018,15 @@
 .gantt-sidebar-items > * + * {
   border-top: 1px solid var(--hsx-line-soft);
 }
+/* Two lines: the job's name across the pane, then its crew and its dates. On one line the three of
+   them shared 300px and every name was cut to a few letters. */
 .gantt-sidebar-item {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 0 10px;
   box-sizing: border-box;
   height: var(--gantt-row-height);
   padding: 0 10px;
@@ -4045,22 +4051,26 @@
   border-radius: 999px;
 }
 .gantt-sidebar-item-body {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  align-items: baseline;
-  gap: 8px;
+  display: contents;
+}
+.gantt-sidebar-item .gantt-status-dot {
+  grid-row: 1 / 3;
 }
 .gantt-sidebar-item-name {
+  grid-row: 1;
+  grid-column: 2 / -1;
   min-width: 0;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
 }
 .gantt-sidebar-item-meta {
-  flex: none;
-  max-width: 45%;
+  grid-row: 2;
+  grid-column: 2;
+  min-width: 0;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4069,10 +4079,9 @@
   font-weight: 500;
 }
 .gantt-sidebar-item-trailing {
-  flex: none;
-  max-width: 46%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  grid-row: 2;
+  grid-column: 3;
+  line-height: 1.25;
   white-space: nowrap;
   color: var(--hsx-mut);
   font-size: 11.5px;
@@ -4110,6 +4119,9 @@
   box-sizing: border-box;
   width: 100%;
   height: var(--gantt-header-height);
+  /* the strip the flags stand in, under the months */
+  padding-bottom: var(--gantt-flag-strip, 0px);
+  border-bottom: 1px solid var(--hsx-line);
   background: rgba(var(--bf-surface-rgb), 0.92);
   backdrop-filter: blur(6px);
 }
@@ -4233,6 +4245,11 @@
   font-size: 11.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  /* in front of the flags' lines and the arrows, on the chart's own ground, so nothing is ruled
+     through the words */
+  z-index: 3;
+  padding-right: 4px;
+  background: rgba(var(--bf-surface-rgb), 0.9);
 }
 .gantt-group-summary-label strong {
   color: var(--hsx-ink);
@@ -4319,8 +4336,13 @@
   left: 100%;
   top: 50%;
   translate: 0 -50%;
-  max-width: 240px;
-  margin-left: 8px;
+  /* in front of the flags' lines and the arrows, as the group's label is */
+  z-index: 3;
+  max-width: 440px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(var(--bf-surface-rgb), 0.9);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4423,11 +4445,12 @@
 }
 
 /* markers */
+/* No z-index of its own: the pill stands over the header and the line runs behind the labels, which
+   one layer for the two of them could not do. */
 .gantt-marker {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4439,7 +4462,9 @@
 }
 .gantt-marker-pill {
   position: sticky;
-  top: 0;
+  top: var(--gantt-flag-top, 0px);
+  z-index: 21;
+  margin-top: var(--gantt-flag-top, 0px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4458,6 +4483,9 @@
   opacity: 0.8;
   font-weight: 500;
   transition: max-height 0.2s var(--hsx-ease);
+}
+.gantt-marker-pill:hover {
+  z-index: 22;
 }
 .gantt-marker-pill:hover .gantt-marker-date {
   max-height: 2rem;

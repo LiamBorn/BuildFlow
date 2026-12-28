@@ -227,7 +227,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     busy,
     saveBaseline
   } = page;
-  // on a phone the rows are tap-sized (46 px rows, 40 px bars) and the sidebar leaves the timeline room (P4.4)
+  // on a phone the rows are tap-sized (50 px rows) and the sidebar leaves the timeline room (P4.4)
   const phone = useNarrowViewport();
   const [scrollRequest, setScrollRequest] = useState<{ date: Date; nonce: number } | undefined>(undefined);
 
@@ -392,6 +392,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       })),
     [holidays]
   );
+  const flags = useMemo(() => [...markers, ...holidayMarkers], [markers, holidayMarkers]);
   const jobName = (id: string) => jobsById.get(id)?.name ?? id;
   const legend = useMemo(() => STATUSES.filter((status) => visibleJobs.some((job) => job.status === status)), [visibleJobs]);
 
@@ -570,18 +571,23 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
             span={span}
             initialDate={initialDate}
             scrollRequest={scrollRequest}
-            sidebarWidth={phone ? 104 : 300}
-            rowHeight={phone ? 46 : 36}
+            sidebarWidth={phone ? 124 : 336}
+            rowHeight={phone ? 50 : 36}
+            flags={flags}
             fit={fit}
           >
             {/* The reference's left pane is [name][date range], with the duration carried by
                 the summary rule over each group instead of a column of its own. */}
-            <GanttSidebar title="Jobs" trailing="Dates">
+            <GanttSidebar title="Jobs" trailing={phone ? "" : "Dates"}>
               <WindowedGroups
                 groups={groups}
                 layout={layout}
                 group={(group, children) => (
-                  <GanttSidebarGroup name={group.name} dot={groupColour(group.health)} trailing={String(group.rows.length)}>
+                  <GanttSidebarGroup
+                    name={group.name}
+                    dot={groupColour(group.health)}
+                    trailing={phone ? undefined : String(group.rows.length)}
+                  >
                     {children}
                   </GanttSidebarGroup>
                 )}
@@ -591,11 +597,15 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
                     feature={row.feature}
                     selected={row.job.id === selectedJob?.id}
                     onSelectItem={openJob}
+                    // a phone's pane has room for the name and how long the job takes; the rest is in the job itself
                     meta={
-                      [row.crews, row.critical ? "critical" : row.float != null ? `${row.float}d float` : ""].filter(Boolean).join(" · ") ||
-                      undefined
+                      phone
+                        ? undefined
+                        : [row.crews, row.critical ? "critical" : row.float != null ? `${row.float}d float` : ""]
+                            .filter(Boolean)
+                            .join(" · ") || undefined
                     }
-                    trailing={ganttRange(row.feature.startAt, row.feature.endAt)}
+                    trailing={phone ? undefined : ganttRange(row.feature.startAt, row.feature.endAt)}
                   />
                 )}
               />
@@ -675,11 +685,8 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
                 />
               </GanttFeatureList>
               <GanttDependencyLinks links={chartLinks} rows={linkRows} critical={criticalIds} />
-              {markers.map((marker) => (
-                <GanttMarker key={marker.id} {...marker} />
-              ))}
-              {holidayMarkers.map((marker) => (
-                <GanttMarker key={marker.id} {...marker} />
+              {flags.map((flag) => (
+                <GanttMarker key={flag.id} {...flag} />
               ))}
               <GanttToday />
             </GanttTimeline>
