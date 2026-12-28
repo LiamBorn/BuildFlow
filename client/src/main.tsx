@@ -48,7 +48,6 @@ import "./materials-readiness-redesign.css";
 import "./equipment-tracking-redesign.css";
 import "./production-reports-redesign.css";
 import "./delayiq.css";
-import "./ai-overview-redesign.css";
 import "./waitlist.css"; // waitlist (removable feature — safe to delete this line)
 import "./hs-index.css"; // HubSpot-style index (list/table) pages
 import "./hs-home.css"; // HubSpot "Home" treatment for the Dashboard

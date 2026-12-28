@@ -75,6 +75,9 @@ function navigationPairs(): { hash: string; view: string; from: string }[] {
 const table = routerTable();
 const pairs = navigationPairs();
 
+/** The AI pages came out on 2026-12-28; a link to one of them that is still out there must land. */
+const RETIRED = ["#ai-overview", "#schedule-ai", "#buildflow-ai"];
+
 describe("every page the app navigates to is also reachable by its URL", () => {
   it("reads both halves", () => {
     // If either extraction silently stops matching, everything below passes on nothing.
@@ -88,6 +91,18 @@ describe("every page the app navigates to is also reachable by its URL", () => {
       [...new Set(unrouted.map((p) => `${p.hash} -> ${p.view} (from ${p.from})`))],
       "navigable but not linkable: reachable by clicking, and the hero on reload"
     ).toEqual([]);
+  });
+
+  it("still lands an address that was retired, on a page that exists and is offered elsewhere", () => {
+    const offered = new Set(pairs.filter((p) => !RETIRED.includes(p.hash)).map((p) => p.view));
+    for (const hash of RETIRED) {
+      expect(table[hash], `${hash} should not fall back to the hero`).toBeDefined();
+      expect(offered, `${hash} -> ${table[hash]}`).toContain(table[hash]);
+      expect(
+        pairs.map((p) => p.hash),
+        `${hash} is retired: nothing should navigate to it`
+      ).not.toContain(hash);
+    }
   });
 
   it("sends each hash to the same view navigation sends it to", () => {

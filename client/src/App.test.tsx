@@ -32,7 +32,7 @@ describe("BuildFlow app", () => {
       await screen.findByRole("heading", { level: 1, name: "The construction scheduling system for crews and the field" })
     ).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
-    for (const category of ["Product", "AI", "Resources", "Company"]) {
+    for (const category of ["Product", "Automation", "Resources", "Company"]) {
       // one in the bar, one in the phone list; both closed
       for (const button of within(nav).getAllByRole("button", { name: category })) {
         expect(button).toHaveAttribute("aria-expanded", "false");
@@ -66,7 +66,7 @@ describe("BuildFlow app", () => {
     fireEvent.click(product);
     const panel = nav.querySelector<HTMLElement>('[data-panel="product"]')!;
     await waitFor(() => expect(panel).toHaveClass("is-active"));
-    for (const item of ["Crew Scheduling", "Schedule AI", "Map & Field Ops", "Production Reports", "Compare plans"]) {
+    for (const item of ["Crew Scheduling", "Map & Field Ops", "Production Reports", "Compare plans"]) {
       expect(within(panel).getByRole("link", { name: item })).toBeInTheDocument();
     }
     expect(product).toHaveAttribute("aria-expanded", "true");
@@ -112,7 +112,7 @@ describe("BuildFlow app", () => {
     // The Menu button is only shown by CSS under 834px; in the DOM it is always there.
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     expect(list).toHaveClass("is-active");
-    for (const category of ["Product", "AI", "Resources", "Company"]) {
+    for (const category of ["Product", "Automation", "Resources", "Company"]) {
       expect(within(list).getByRole("button", { name: category })).toBeInTheDocument();
     }
     expect(within(list).getByRole("link", { name: "Download" })).toHaveAttribute("href", "#mac");

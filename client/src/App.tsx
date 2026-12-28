@@ -336,13 +336,11 @@ type WelcomeView =
   | "plansOverview"
   | "resourcesOverview"
   | "companyOverview"
-  | "aiOverview"
   | "createAccount"
   | "resetPassword"
   | "verifyEmail"
   | "acceptInvite"
   | "inviteTeam"
-  | "scheduleAi"
   | "weatherIntegration"
   | "scheduleSuggestions"
   | "crewSuggestions"
@@ -392,7 +390,6 @@ type WelcomeHash =
   | "#plans-overview"
   | "#resources-overview"
   | "#company-overview"
-  | "#ai-overview"
   | "#create-account"
   | "#reset-password"
   | "#verify-email"
@@ -400,8 +397,6 @@ type WelcomeHash =
   | "#invite-team"
   | "#business-type"
   | "#additional-products"
-  | "#buildflow-ai"
-  | "#schedule-ai"
   | "#weather-integration"
   | "#schedule-suggestions"
   | "#crew-suggestions"
@@ -551,11 +546,8 @@ const welcomeRoutes: Record<string, WelcomeView> = {
   "#plans-overview": "plansOverview",
   "#resources-overview": "resourcesOverview",
   "#company-overview": "companyOverview",
-  "#ai-overview": "aiOverview",
   // product pages
   "#crew-scheduling": "crewScheduling",
-  "#schedule-ai": "scheduleAi",
-  "#buildflow-ai": "scheduleAi", // the AI menu's name for the same page
   "#map-field-ops": "mapFieldOps",
   "#field-updates-delayIQs": "fieldUpdatesDelayIQs",
   "#materials-readiness": "materialsReadiness",
@@ -577,7 +569,7 @@ const welcomeRoutes: Record<string, WelcomeView> = {
   "#solutions-startups": "businessStartups",
   "#solutions-small-businesses": "businessSmallBusinesses",
   "#solutions-enterprise": "businessEnterprise",
-  // what the AI does on its own
+  // the automation pages
   "#weather-integration": "weatherIntegration",
   "#schedule-suggestions": "scheduleSuggestions",
   "#crew-suggestions": "crewSuggestions",
@@ -594,7 +586,12 @@ const welcomeRoutes: Record<string, WelcomeView> = {
   "#customers": "customers",
   "#careers": "careers",
   "#apply": "apply",
-  "#contact-sales": "contactSales"
+  "#contact-sales": "contactSales",
+  // the pages that came out with the AI (2026-12-28): nothing links to these any more, but an old
+  // link or a bookmark still lands on the page nearest to what it named, not on the front page
+  "#ai-overview": "overview",
+  "#schedule-ai": "crewScheduling",
+  "#buildflow-ai": "crewScheduling"
 };
 
 /** The one title every page falls back to, and the tail of every specific one. */
@@ -624,9 +621,7 @@ const welcomeTitles: Partial<Record<WelcomeView, string>> = {
   plansOverview: "Plans overview",
   resourcesOverview: "Resources overview",
   companyOverview: "Company overview",
-  aiOverview: "AI overview",
   crewScheduling: "Crew Scheduling",
-  scheduleAi: "Schedule AI",
   mapFieldOps: "Map & Field Ops",
   fieldUpdatesDelayIQs: "Field Updates & DelayIQs",
   materialsReadiness: "Materials Readiness",
@@ -1003,27 +998,26 @@ const welcomeDemoScenes = [
 
 /* The landing page's side menu draws its section heads as interactive hover
    links (components/ui/interactive-hover-links.tsx): one line and one picture
-   per section. Product and AI use the site's own images. */
+   per section. Product uses the site's own image. */
 const WELCOME_MENU_BLURBS: Record<string, string> = {
   product: "Scheduling, field ops and reporting, built for crews",
   solutions: "Free to Enterprise — pick the plan that fits",
   resources: "Updates, reviews, help and integrations",
   company: "Who we are and how to reach us",
-  ai: "BuildFlow AI and the automations behind it"
+  automation: "Suggestions and early warnings from your own plan"
 };
 const WELCOME_MENU_IMAGES: Record<string, string> = {
   product: "/demo-poster.jpg",
   solutions: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=640&q=80",
   resources: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=640&q=80",
   company: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=640&q=80",
-  ai: "/ai-chat-composer.png"
+  automation: "https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=640&q=80"
 };
 /* The desktop dropdowns draw every item as a compact hover link, each with a line
    and a picture of its own (keyed by item title; a section's picture is the fallback). */
 const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=640&q=80`;
 const WELCOME_ITEM_BLURBS: Record<string, string> = {
   "Crew Scheduling": "Assign crews across the week",
-  "Schedule AI": "Suggestions that keep the plan moving",
   "Map & Field Ops": "Every job site, live",
   "Field Updates & DelayIQs": "Progress and delays straight from the field",
   "Materials Readiness": "Know what's on site before the crew is",
@@ -1050,7 +1044,6 @@ const WELCOME_ITEM_BLURBS: Record<string, string> = {
 };
 const WELCOME_ITEM_IMAGES: Record<string, string> = {
   "Crew Scheduling": unsplash("1504307651254-35680f356dfd"),
-  "Schedule AI": unsplash("1451187580459-43490279c0fa"),
   "Map & Field Ops": unsplash("1508450859948-4e04fabaa4ea"),
   "Field Updates & DelayIQs": unsplash("1541888946425-d81bb19240f5"),
   "Materials Readiness": unsplash("1503708928676-1cb796a0891e"),
@@ -1069,7 +1062,6 @@ const WELCOME_ITEM_IMAGES: Record<string, string> = {
   Careers: unsplash("1517048676732-d65bc937f952"),
   "Contact Sales": unsplash("1450101499163-c8848c66ca85"),
   "Partner Program": unsplash("1523240795612-9a054b0db644"),
-  "BuildFlow AI": "/ai-chat-composer.png",
   "Weather Integration": unsplash("1504608524841-42fe6f032b4b"),
   "Schedule Suggestions": unsplash("1531834685032-c34bf0d84c77"),
   "Crew Suggestions": unsplash("1581094794329-c8112a89af12"),
@@ -1086,7 +1078,6 @@ const welcomeNavMenus = [
         heading: "Products",
         items: [
           "Crew Scheduling",
-          "Schedule AI",
           "Map & Field Ops",
           "Field Updates & DelayIQs",
           "Materials Readiness",
@@ -1131,16 +1122,16 @@ const welcomeNavMenus = [
     ]
   },
   {
-    id: "ai",
-    label: "AI",
+    id: "automation",
+    label: "Automation",
     columns: [
       {
-        heading: "Assistants",
-        items: [{ title: "BuildFlow AI", detail: "AI tools for work" }]
+        heading: "Planning",
+        items: ["Schedule Suggestions", "Crew Suggestions", "Route Optimization"]
       },
       {
-        heading: "Automation",
-        items: ["Weather Integration", "Schedule Suggestions", "Crew Suggestions", "DelayIQ Detection", "Route Optimization"]
+        heading: "Early warnings",
+        items: ["Weather Integration", "DelayIQ Detection"]
       }
     ]
   }
@@ -1151,18 +1142,10 @@ const welcomeMenuIntros: Record<string, string> = {
   solutions: "Find the plan that fits your team",
   resources: "Guides, tools, and product news",
   company: "The team behind production scheduling",
-  ai: "AI that keeps the schedule moving"
+  automation: "The plan, watched for you"
 };
 
 type WelcomeMenuItem = (typeof welcomeNavMenus)[number]["columns"][number]["items"][number];
-
-function getWelcomeMenuItemTitle(item: WelcomeMenuItem) {
-  return typeof item === "string" ? item : item.title;
-}
-
-function getWelcomeMenuItemDetail(item: WelcomeMenuItem) {
-  return typeof item === "string" ? undefined : item.detail;
-}
 
 type ProductTone = "blue" | "orange" | "green" | "red" | "violet" | "teal" | "gray" | "yellow";
 
@@ -3749,7 +3732,7 @@ function WelcomePage({
   onAcceptInvite: (input: { token: string; name: string; password: string; acceptTerms: true; remember?: boolean }) => Promise<void>;
 }) {
   // Representative marketing figures for the welcome stats. The pre-login demo
-  // dataset is tiny (often empty), so floor these so the AI-section counters read
+  // dataset is tiny (often empty), so floor these so the overview counters read
   // as a real operation instead of collapsing toward "0".
   const activeJobs = Math.max(data?.jobs.length ?? 0, 124);
   const crewCount = Math.max(data?.crews.length ?? 0, 6);
@@ -3772,7 +3755,6 @@ function WelcomePage({
     Boolean(activePlanId) ||
     welcomeView === "tonnageTracking" ||
     welcomeView === "crewScheduling" ||
-    welcomeView === "scheduleAi" ||
     welcomeView === "mapFieldOps" ||
     welcomeView === "fieldUpdatesDelayIQs" ||
     welcomeView === "materialsReadiness" ||
@@ -3992,8 +3974,6 @@ function WelcomePage({
   const showContactSalesPage = () => showWelcomeSubpage("contactSales", "#contact-sales");
   const showIntegrationsPage = () => showWelcomeSubpage("integrations", "#integrations");
   const showPlanDetailPage = (planId: ProductPlanId) => showWelcomeSubpage(productPlanViews[planId], productPlanHashes[planId]);
-  const showBuildFlowAiPage = () => showWelcomeSubpage("scheduleAi", "#buildflow-ai");
-  const showScheduleAiPage = () => showWelcomeSubpage("scheduleAi", "#schedule-ai");
   // Sent here by the Mac's Connect page, the person has an account to sign in to, so the form opens on it.
   const [accountMode, setAccountMode] = useState<"login" | "signup">(() => (pendingDesktopConnect() ? "login" : "signup"));
   const showCreateAccountPage = () => {
@@ -4076,7 +4056,7 @@ function WelcomePage({
 
   const handleProductMenuItemClick = (event: MouseEvent<HTMLAnchorElement>, item: WelcomeMenuItem) => {
     event.preventDefault();
-    const itemTitle = getWelcomeMenuItemTitle(item);
+    const itemTitle: string = item;
     const planId = planIdByName[itemTitle];
     if (planId) {
       showPlanDetailPage(planId);
@@ -4088,10 +4068,6 @@ function WelcomePage({
     }
     if (itemTitle === "Crew Scheduling") {
       showCrewSchedulingPage();
-      return;
-    }
-    if (itemTitle === "Schedule AI") {
-      showScheduleAiPage();
       return;
     }
     if (itemTitle === "Map & Field Ops") {
@@ -4118,7 +4094,7 @@ function WelcomePage({
   };
 
   const handleMenuItemClick = (event: MouseEvent<HTMLAnchorElement>, menuId: string, item: WelcomeMenuItem) => {
-    const itemTitle = getWelcomeMenuItemTitle(item);
+    const itemTitle: string = item;
     const menuPlanId = planIdByName[itemTitle];
     if (menuPlanId) {
       event.preventDefault();
@@ -4149,14 +4125,9 @@ function WelcomePage({
       showIntegrationsPage();
       return;
     }
-    if (menuId === "ai" && itemTitle === "BuildFlow AI") {
+    if (menuId === "automation" && automationRoutes[itemTitle]) {
       event.preventDefault();
-      showBuildFlowAiPage();
-      return;
-    }
-    if (menuId === "ai" && aiAutomationRoutes[itemTitle]) {
-      event.preventDefault();
-      const route = aiAutomationRoutes[itemTitle];
+      const route = automationRoutes[itemTitle];
       showWelcomeSubpage(route.view, route.hash);
       return;
     }
@@ -4197,11 +4168,10 @@ function WelcomePage({
   };
 
   const getMenuItemHref = (menuId: string, item: WelcomeMenuItem) => {
-    const itemTitle = getWelcomeMenuItemTitle(item);
+    const itemTitle: string = item;
     if (planIdByName[itemTitle]) return productPlanHashes[planIdByName[itemTitle]];
     if (menuId === "product" && (itemTitle as string) === "Tonnage Tracking") return "#tonnage-tracking";
     if (menuId === "product" && itemTitle === "Crew Scheduling") return "#crew-scheduling";
-    if (menuId === "product" && itemTitle === "Schedule AI") return "#schedule-ai";
     if (menuId === "product" && itemTitle === "Map & Field Ops") return "#map-field-ops";
     if (menuId === "product" && itemTitle === "Field Updates & DelayIQs") return "#field-updates-delayIQs";
     if (menuId === "product" && itemTitle === "Materials Readiness") return "#materials-readiness";
@@ -4212,8 +4182,7 @@ function WelcomePage({
     if (menuId === "resources" && itemTitle === "Customer Reviews") return "#customer-reviews";
     if (menuId === "resources" && itemTitle === "Help Center") return "#help-center";
     if (menuId === "resources" && itemTitle === "Integrations") return "#integrations";
-    if (menuId === "ai" && itemTitle === "BuildFlow AI") return "#buildflow-ai";
-    if (menuId === "ai" && aiAutomationRoutes[itemTitle]) return aiAutomationRoutes[itemTitle].hash;
+    if (menuId === "automation" && automationRoutes[itemTitle]) return automationRoutes[itemTitle].hash;
     if (menuId === "company" && itemTitle === "About BuildFlow") return "#about";
     if (menuId === "company" && itemTitle === "Customers") return "#customers";
     if (menuId === "company" && itemTitle === "Careers") return "#careers";
@@ -4325,8 +4294,7 @@ function WelcomePage({
                           <section key={column.heading}>
                             <h4>{column.heading}</h4>
                             {column.items.map((item) => {
-                              const itemTitle = getWelcomeMenuItemTitle(item);
-                              const itemDetail = getWelcomeMenuItemDetail(item);
+                              const itemTitle: string = item;
                               return (
                                 <InteractiveHoverLink
                                   key={itemTitle}
@@ -4334,7 +4302,7 @@ function WelcomePage({
                                   role="menuitem"
                                   className="wx-mega-hover"
                                   heading={itemTitle}
-                                  subheading={itemDetail ?? WELCOME_ITEM_BLURBS[itemTitle] ?? column.heading}
+                                  subheading={WELCOME_ITEM_BLURBS[itemTitle] ?? column.heading}
                                   imgSrc={WELCOME_ITEM_IMAGES[itemTitle] ?? WELCOME_MENU_IMAGES[activeMenu.id] ?? "/demo-poster.jpg"}
                                   href={getMenuItemHref(activeMenu.id, item)}
                                   onClick={(event) => handleMenuItemClick(event as MouseEvent<HTMLAnchorElement>, activeMenu.id, item)}
@@ -4398,7 +4366,7 @@ function WelcomePage({
                             {menu.columns
                               .flatMap((column): readonly WelcomeMenuItem[] => column.items)
                               .map((item) => {
-                                const title = getWelcomeMenuItemTitle(item);
+                                const title: string = item;
                                 return (
                                   <a
                                     key={title}
@@ -4481,8 +4449,6 @@ function WelcomePage({
         <InviteTeamPage onDone={finishInviteStep} />
       ) : welcomeView === "crewScheduling" ? (
         <WelcomeCrewSchedulingPage onBack={showWelcomeHome} onOpenSchedule={onOpenSchedule} onGetStarted={showCreateAccountPage} />
-      ) : welcomeView === "scheduleAi" ? (
-        <WelcomeScheduleAiPage onBack={showWelcomeHome} onOpenSchedule={onOpenSchedule} onEnterDashboard={showCreateAccountPage} />
       ) : welcomeView === "mapFieldOps" ? (
         <WelcomeMapFieldOpsPage onBack={showWelcomeHome} onOpenMap={() => onOpenPage("dashboard")} onGetStarted={showCreateAccountPage} />
       ) : welcomeView === "fieldUpdatesDelayIQs" ? (
@@ -4959,7 +4925,7 @@ function WxRotatingHeadline({ prefix, phrases }: { prefix: string; phrases: stri
   );
 }
 
-const aiRecoveryPhrases = [
+const recoveryPhrases = [
   "Recovery suggested.",
   "Fixes proposed.",
   "Recovery planned.",
@@ -4971,10 +4937,6 @@ const aiRecoveryPhrases = [
 // Interchangeable closers for the Crew Scheduling hero — each matches "right job"
 // and fits "Put every crew on the ___" (stable ref for the rotator effect).
 const crewJobPhrases = ["right job.", "right work.", "best-fit job.", "ideal job.", "job that fits.", "right task."];
-
-// Interchangeable closers for the Schedule AI hero — each matches "a day ahead"
-// and fits "Schedule AI that thinks ___" (stable ref for the rotator effect).
-const scheduleAiPhrases = ["a day ahead.", "a week ahead.", "ahead of risk.", "before you do.", "one step ahead.", "ahead of delayIQs."];
 
 // Interchangeable closers for the Map & Field Ops hero — each matches "on one map"
 // and fits "See the whole field, ___" (stable ref for the rotator effect).
@@ -5006,7 +4968,7 @@ const productionReportsPhrases = ["by the numbers.", "in the data.", "measured."
 // Rotates a single trailing phrase in place (type → hold → delete → next) with
 // the same animation + timing as WxRotatingHeadline. A hidden ghost reserves the
 // longest phrase's width so a centered heading never shifts; `className` styles
-// the phrase (e.g. the wx-grad-ai gradient) and it reuses the shared .wx-caret.
+// the phrase (e.g. the wx-grad-band gradient) and it reuses the shared .wx-caret.
 function WxRotatingWord({ phrases, className }: { phrases: string[]; className?: string }) {
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const longest = phrases.reduce((a, b) => (b.length > a.length ? b : a), "");
@@ -5047,8 +5009,7 @@ function WxRotatingWord({ phrases, className }: { phrases: string[]; className?:
 }
 
 // Streams a line of copy in character-by-character. Each character fades in on a
-// small stagger, so the leading edge reads as a soft gradient (the "AI streaming
-// text" look) rather than a hard caret.
+// small stagger, so the leading edge reads as a soft gradient rather than a hard caret.
 //
 // It runs ONCE: the observer disconnects on the first intersection, so scrolling
 // back up never retypes it. A page refresh — or leaving this view and returning,
@@ -5104,17 +5065,9 @@ type OverviewModule = {
   icon: OverviewIcon;
   page?: Page;
   hash?: WelcomeHash;
-  // showcase layout only: a real product shot for the card instead of the
-  // generic icon + skeleton-rows placeholder.
-  image?: string;
-  imageAlt?: string;
 };
 type OverviewGalleryCard = { title: string; theme: string; stat: string; label: string; text: string };
 type OverviewVariant = {
-  // "showcase" swaps everything ABOVE the closing CTA band for the media-card
-  // showcase layout (currently the AI overview only). Every other overview keeps
-  // the shared "classic" sections. The CTA band and footer are common to both.
-  layout?: "classic" | "showcase";
   eyebrow: string;
   titleNormal: string;
   titleEm: string;
@@ -5212,12 +5165,12 @@ const productOverview: OverviewVariant = {
       icon: LineChart
     }
   ],
-  bandEyebrow: "BuildFlow AI",
+  bandEyebrow: "Early warnings",
   bandLead: "Conflicts spotted.",
   bandGrad: "Recovery suggested.",
-  bandGradPhrases: aiRecoveryPhrases,
+  bandGradPhrases: recoveryPhrases,
   bandText:
-    "Schedule AI ranks ready work, flags double-booked crews, and turns weather and delayIQ signals into recovery plans before the morning meeting.",
+    "BuildFlow flags double-booked crews, warns when the weather or a late delivery will stop a job, and shows what a slip pushes before the morning meeting.",
   galleryEyebrow: "Built for the field",
   galleryTitleNormal: "See what teams ",
   galleryTitleEm: "run on BuildFlow.",
@@ -5310,7 +5263,7 @@ const plansOverview: OverviewVariant = {
     {
       kicker: "Modular",
       title: "Add modules anytime",
-      text: "Turn on map ops, reporting, or AI as your operation needs them.",
+      text: "Turn on map ops or reporting as your operation needs them.",
       icon: Boxes
     },
     {
@@ -5320,10 +5273,10 @@ const plansOverview: OverviewVariant = {
       icon: RefreshCcw
     }
   ],
-  bandEyebrow: "BuildFlow AI, included",
+  bandEyebrow: "Included in every plan",
   bandLead: "Smarter schedules.",
   bandGrad: "Every plan.",
-  bandText: "Schedule AI ships in every tier — conflict detection and recovery suggestions from day one, never a paid add-on.",
+  bandText: "Conflict detection and early warnings ship in every tier from day one, never as a paid add-on.",
   galleryEyebrow: "Trusted at every size",
   galleryTitleNormal: "Teams grow ",
   galleryTitleEm: "on BuildFlow.",
@@ -5525,124 +5478,12 @@ const companyOverview: OverviewVariant = {
   accentInk: "#d1592e"
 };
 
-const aiOverview: OverviewVariant = {
-  layout: "showcase",
-  eyebrow: "AI overview",
-  titleNormal: "Intelligence that keeps ",
-  titleEm: "crews moving.",
-  sub: "BuildFlow AI reads your schedule, weather, and field signals to flag risk early and suggest the recovery before the morning meeting.",
-  introA: "Schedules break for predictable reasons — weather, missing materials, overbooked crews. BuildFlow AI watches for all of them.",
-  introB: "Instead of another dashboard, you get ranked, ready-to-act suggestions right where you plan the week.",
-  stageCap: "AI, working inside your schedule",
-  modulesEyebrow: "What the AI does",
-  modulesTitleNormal: "Signals in. ",
-  modulesTitleEm: "Recovery out.",
-  modules: [
-    {
-      hash: "#buildflow-ai",
-      kicker: "The core",
-      title: "Schedule AI",
-      text: "Ranks ready work and flags conflicts before dispatch.",
-      icon: Sparkles,
-      image: "/ai-chat-composer.png",
-      imageAlt: "The BuildFlow AI composer: ask anything, with quick prompts for risk, crew capacity, and material shortages."
-    },
-    {
-      hash: "#weather-integration",
-      kicker: "See it coming",
-      title: "Weather risk",
-      text: "Turns forecastIQs into schedule risk on the jobs it affects.",
-      icon: CloudSun
-    },
-    {
-      hash: "#schedule-suggestions",
-      kicker: "Plan smarter",
-      title: "Schedule suggestions",
-      text: "Recommends the sequence that keeps crews and trades flowing.",
-      icon: CalendarDays
-    },
-    {
-      hash: "#crew-suggestions",
-      kicker: "Right crew, right job",
-      title: "Crew suggestions",
-      text: "Matches crews to work by capacity, skill, and location.",
-      icon: Users
-    },
-    {
-      hash: "#delayIQ-detection",
-      kicker: "Catch it early",
-      title: "DelayIQ detection",
-      text: "Spots slipping milestones and blocked tasks automatically.",
-      icon: AlertTriangle
-    },
-    {
-      hash: "#route-optimization",
-      kicker: "Less windshield time",
-      title: "Route optimization",
-      text: "Groups jobs and plans routes by travel time.",
-      icon: Route
-    },
-    {
-      kicker: "Start what can start",
-      title: "Readiness scoring",
-      text: "Ranks jobs by prerequisites so crews skip blocked work.",
-      icon: Gauge
-    },
-    {
-      kicker: "Fix it fast",
-      title: "Recovery plans",
-      text: "Suggests the moves that get a slipping schedule back on track.",
-      icon: TrendingUp
-    }
-  ],
-  bandEyebrow: "BuildFlow AI",
-  bandLead: "Conflicts spotted.",
-  bandGrad: "Recovery suggested.",
-  bandText:
-    "Weather, delayIQs, and field signals become ranked recovery plans — right where you plan the week, before the morning meeting.",
-  galleryEyebrow: "AI in the field",
-  galleryTitleNormal: "What the AI ",
-  galleryTitleEm: "catches for you.",
-  gallery: [
-    {
-      title: "Weather delayIQs",
-      theme: "office-building",
-      stat: "3 days",
-      label: "earlier warning",
-      text: "Rain on a pour day flagged before the crew rolls."
-    },
-    {
-      title: "Double-bookings",
-      theme: "apartments",
-      stat: "0",
-      label: "surprise conflicts",
-      text: "Overbooked crews caught before dispatch."
-    },
-    {
-      title: "Missing materials",
-      theme: "warehouse",
-      stat: "100%",
-      label: "readiness checks",
-      text: "Blocked work flagged before crews arrive."
-    },
-    {
-      title: "Missed milestones",
-      theme: "parking-garage",
-      stat: "-40%",
-      label: "fewer slips",
-      text: "Recovery suggested the moment a task slips."
-    }
-  ],
-  accentBg: "#efe9fb",
-  accentInk: "#7b3ff4"
-};
-
 const overviewMenuRoutes: Record<string, { view: Exclude<WelcomeView, "home">; hash: WelcomeHash }> = {
   product: { view: "overview", hash: "#overview" },
   solutions: { view: "plansOverview", hash: "#plans-overview" },
   resources: { view: "resourcesOverview", hash: "#resources-overview" },
   company: { view: "companyOverview", hash: "#company-overview" },
-  ai: { view: "aiOverview", hash: "#ai-overview" }
+  automation: { view: "overview", hash: "#overview" }
 };
 
 /** The six most recent product updates, newest first, for the overview page. */
@@ -5692,11 +5533,11 @@ const OVERVIEW_FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "Do we have to buy every product?",
-    a: "No. The core schedule is one product (Equipment Tracking comes with it), and Map & Field Ops, Time Cards and Schedule AI are add-ons you turn on when you need them. Each one is priced per user per month, and some are included with Business."
+    a: "No. The core schedule is one product (Equipment Tracking comes with it), and Map & Field Ops and Time Cards are add-ons you turn on when you need them. Each one is priced per user per month, and some are included with Business."
   },
   {
     q: "How long does it take to get running?",
-    a: "Most teams have a week on the board the first day. Import a Primavera P6 or Microsoft Project file, start from a template, or let BuildFlow AI read a photo of last week's whiteboard — you check the mapping before anything is created."
+    a: "Most teams have a week on the board the first day. Import a Primavera P6 or Microsoft Project file, or start from a template — you check the mapping before anything is created."
   },
   {
     q: "Will the schedule change on its own?",
@@ -5813,8 +5654,35 @@ function WelcomeProductOverviewPage({
 
   const latest = UPDATE_ENTRIES.slice(0, OVERVIEW_LATEST_COUNT);
 
-  /** The featured product board — the same suggested week Schedule AI leads with. */
-  const featuredBoard: CsRow[] = SCHEDULE_AI_PAGE_CONTENT.hero.board;
+  /** The featured product's board: the week after a slab moved a day and rain took one. */
+  const featuredBoard: CsRow[] = [
+    {
+      crew: "Concrete 1",
+      dot: "#4285f4",
+      days: [
+        { t: "Deck pour", c: "blue" },
+        { t: "Deck pour", c: "blue" },
+        { t: "Slab (moved)", ghost: true },
+        { t: "Slab", c: "blue" },
+        null
+      ]
+    },
+    {
+      crew: "Framing 2",
+      dot: "#9b72cb",
+      days: [null, { t: "Level 3", c: "purple" }, { t: "Level 3", c: "purple" }, { t: "Level 4", c: "purple" }, null]
+    },
+    {
+      crew: "Utility 1",
+      dot: "#4bb17a",
+      days: [{ t: "Trench", c: "green" }, { t: "Rain day", c: "amber" }, { t: "Tie-in", c: "green" }, null, { t: "Backfill", c: "green" }]
+    },
+    {
+      crew: "Finish 3",
+      dot: "#e0808a",
+      days: [null, { t: "Punch", c: "coral" }, null, { t: "Punch", c: "coral" }, { t: "Handover", c: "amber" }]
+    }
+  ];
 
   const reasons: Array<{ subtitle: string; title: string; text: string; image: string }> = [
     {
@@ -5836,10 +5704,10 @@ function WelcomeProductOverviewPage({
       image: WELCOME_ITEM_IMAGES["Field Updates & DelayIQs"]
     },
     {
-      subtitle: "BuildFlow AI",
-      title: "AI that reads your jobs",
-      text: "Schedule AI drafts the week, flags the slips and prices the recovery options from your live schedule — not from a generic model that has never seen your yard.",
-      image: WELCOME_ITEM_IMAGES["Schedule AI"]
+      subtitle: "Early warning",
+      title: "Slips show up early",
+      text: "DelayIQ measures every job against its planned production rate, names the ones trending late and shows the work waiting behind them, while there is still time to act.",
+      image: WELCOME_ITEM_IMAGES["DelayIQ Detection"]
     },
     {
       subtitle: "Built for the field",
@@ -5850,7 +5718,7 @@ function WelcomeProductOverviewPage({
     {
       subtitle: "Switch in minutes",
       title: "Switching takes minutes",
-      text: "Import Primavera P6 and Microsoft Project files, or let BuildFlow AI read a photo of last week's whiteboard, and check the mapping before anything is created.",
+      text: "Import Primavera P6 and Microsoft Project files, and check the mapping before anything is created.",
       image: WELCOME_ITEM_IMAGES["Equipment Tracking"]
     }
   ];
@@ -5901,39 +5769,6 @@ function WelcomeProductOverviewPage({
   ];
 
   const alsoCards: Array<{ title: string; text: string; cta: string; action: () => void; mock: CsMockSpec }> = [
-    {
-      title: "BuildFlow AI",
-      text: "Ask the schedule a question in plain language, and get an answer drawn from your live jobs.",
-      cta: "Explore BuildFlow AI",
-      action: () => onOpenHash("#buildflow-ai"),
-      mock: {
-        kind: "list",
-        title: "Ask BuildFlow AI",
-        items: [
-          {
-            icon: Sparkles,
-            title: "\u201cWhat is at risk this week?\u201d",
-            sub: "3 jobs trending late \u00b7 1 blocked on locates",
-            badge: "ANSWER",
-            tone: "ready"
-          },
-          {
-            icon: Users,
-            title: "\u201cWho is free Thursday?\u201d",
-            sub: "Utility 1 and Finish 3 \u00b7 both under 70%",
-            badge: "ANSWER",
-            tone: "ready"
-          },
-          {
-            icon: Clock,
-            title: "\u201cWhat if the deck pour slips?\u201d",
-            sub: "Handover moves to the 24th",
-            badge: "WHAT-IF",
-            tone: "wait"
-          }
-        ]
-      }
-    },
     {
       title: "Integrations",
       text: "QuickBooks, Procore, calendars and weather, connected to the same schedule your crews run.",
@@ -6035,24 +5870,28 @@ function WelcomeProductOverviewPage({
         </div>
       </section>
 
-      {/* 2 · The newest product */}
+      {/* 2 · The early warnings */}
       <section className="cpx-section pov-featured" id="pov-featured" tabIndex={-1} aria-labelledby="pov-featured-title" data-reveal>
         <div className="pov-featured-bg" aria-hidden="true">
           <WxBloomField seed={31} />
         </div>
         <div className="cpx-inner">
           <div className="cpx-inner-narrow">
-            <span className="pov-tag">New</span>
+            <span className="pov-tag">DelayIQ</span>
             <h2 className="cpx-statement" id="pov-featured-title">
-              Schedule AI drafts the week for you.
+              See the slip before the field does.
             </h2>
             <p className="cpx-body">
-              The newest product in BuildFlow reads capacity, readiness and weather, then hands you the moves that keep the plan intact
-              &mdash; before a slip ever reaches the field.
+              DelayIQ measures every job against its planned production rate, names the ones trending late and shows the work waiting behind
+              them &mdash; while there is still float left to spend.
             </p>
             <div className="cpx-hero-actions">
-              <WxMagnetic className="wx-btn wx-btn-ink" onClick={() => onOpenHash("#schedule-ai")} ariaLabel="Explore Schedule AI">
-                Explore Schedule AI <ArrowRight size={18} />
+              <WxMagnetic
+                className="wx-btn wx-btn-ink"
+                onClick={() => onOpenHash("#delayIQ-detection")}
+                ariaLabel="Explore DelayIQ Detection"
+              >
+                Explore DelayIQ Detection <ArrowRight size={18} />
               </WxMagnetic>
               <WxMagnetic className="wx-btn wx-btn-line" onClick={onGetStarted} ariaLabel="Get BuildFlow">
                 Get BuildFlow
@@ -6061,7 +5900,7 @@ function WelcomeProductOverviewPage({
           </div>
           <div className="pov-featured-stage">
             <div className="cs-panel cs-hero-panel">
-              <CsBoard title="Suggested plan · week of Jun 15" rows={featuredBoard} />
+              <CsBoard title="Slab moved a day · week of Jun 15" rows={featuredBoard} />
             </div>
           </div>
         </div>
@@ -6178,7 +6017,7 @@ function WelcomeProductOverviewPage({
             <h2 className="cpx-statement-sm" id="pov-more-title">
               More that works with BuildFlow.
             </h2>
-            <p className="cpx-body">The assistants, connections and programs that sit alongside the products.</p>
+            <p className="cpx-body">The connections and programs that sit alongside the products.</p>
           </div>
           <div className="cpx-viewer pov-also-viewer">
             <div className="cpx-tabs" role="tablist" aria-orientation="vertical" aria-label="More that works with BuildFlow">
@@ -6327,7 +6166,7 @@ function WelcomeProductOverviewPage({
  * The Apple-style layout the Products overview uses, carrying the plansOverview
  * variant's own copy: every string on the classic layout is still here — hero,
  * both intro paragraphs, the CTA pair and platform line, the four plan tiers,
- * the four pricing principles, the stage caption and demo, the BuildFlow AI
+ * the four pricing principles, the stage caption and demo, the included-in-every-plan
  * band, the four audience cards and the three live metrics.
  */
 const PLANS_TIER_SHOTS: Record<string, string> = {
@@ -6621,7 +6460,7 @@ function WelcomePlansOverviewPage({
         </div>
       </section>
 
-      {/* 2 · BuildFlow AI is in every tier, over the live command center */}
+      {/* 2 · What every tier includes, over the live command center */}
       <section className="cpx-section pov-featured" id="plx-featured" tabIndex={-1} aria-labelledby="plx-featured-title" data-reveal>
         <div className="pov-featured-bg" aria-hidden="true">
           <WxBloomField seed={31} />
@@ -6875,220 +6714,7 @@ function overviewVariantForView(view: WelcomeView): OverviewVariant | null {
   if (view === "plansOverview") return plansOverview;
   if (view === "resourcesOverview") return resourcesOverview;
   if (view === "companyOverview") return companyOverview;
-  if (view === "aiOverview") return aiOverview;
   return null;
-}
-
-// Everything ABOVE the closing CTA band for `layout: "showcase"` overviews (the
-// AI overview). Same content as the classic layout — hero copy, intro, stage,
-// modules, band, gallery, metrics — re-laid-out as media-card showcase blocks:
-// a big visual on top, then title / description / links underneath.
-function OverviewShowcaseSections({
-  variant,
-  data,
-  activeJobs,
-  crewCount,
-  materialReady,
-  onLogin,
-  onGetStarted,
-  runModule
-}: {
-  variant: OverviewVariant;
-  data?: BootstrapPayload;
-  activeJobs: number;
-  crewCount: number;
-  materialReady: number;
-  onLogin: () => void;
-  onGetStarted: () => void;
-  runModule: (mod: OverviewModule) => void;
-}) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const scrollRail = (dir: number) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    rail.scrollBy({ left: dir * Math.min(rail.clientWidth * 0.85, 560), behavior: "smooth" });
-  };
-
-  return (
-    <>
-      {/* hero — left-aligned headline over a drifting dot field */}
-      <section className="aix-hero">
-        <div className="aix-dots" aria-hidden="true" />
-        <div className="aix-hero-copy">
-          <div className="wx-eyebrow">
-            <span className="wx-dot" /> {variant.eyebrow}
-          </div>
-          <h1 className="aix-title">
-            <WxTypewriter normal={variant.titleNormal} em={variant.titleEm} />
-          </h1>
-          <p className="aix-sub">{variant.sub}</p>
-          <div className="aix-hero-cta">
-            <WxMagnetic
-              className="wx-btn wx-btn-ink"
-              onClick={() => {
-                track(EVENTS.ctaClick, { cta: "join_waitlist", location: "ai_overview_hero" });
-                if (typeof window !== "undefined") window.location.hash = "#waitlist";
-              }}
-              ariaLabel="Join the waitlist"
-            >
-              <Sparkles size={18} /> Join the waitlist
-            </WxMagnetic>
-            <button
-              type="button"
-              className="wx-hero-demo"
-              onClick={() => {
-                track(EVENTS.ctaClick, { cta: "preview_demo", location: "ai_overview_hero" });
-                onLogin();
-              }}
-            >
-              <PlayCircle size={17} /> Preview the live demo
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* lead story — the stage as one large media card, copy underneath */}
-      <section className="aix-lead" data-reveal>
-        <div className="aix-lead-media">
-          <span className="aix-media-glow" aria-hidden="true" />
-          <div className="aix-lead-frame">
-            <WelcomeDemoPlayer data={data} />
-          </div>
-        </div>
-        <div className="aix-lead-copy">
-          <h2>{variant.stageCap}</h2>
-          <p>{variant.introA}</p>
-          <p>{variant.introB}</p>
-          <div className="aix-links">
-            <button type="button" onClick={onGetStarted}>
-              Get started <ChevronRight size={16} />
-            </button>
-            <button type="button" onClick={onLogin}>
-              Preview the demo <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* showcase grid — one media card per capability */}
-      <section className="wx-section aix-showcase" id="overview-modules">
-        <div className="wx-sec-head" data-reveal>
-          <span className="wx-eyebrow-2">{variant.modulesEyebrow}</span>
-          <h2 className="wx-h2">
-            {variant.modulesTitleNormal} <em>{variant.modulesTitleEm}</em>
-          </h2>
-        </div>
-        <div className="aix-grid">
-          {variant.modules.map((mod, index) => {
-            const Icon = mod.icon;
-            return (
-              <article className="aix-item" data-reveal style={{ "--i": index % 2 } as CSSProperties} key={mod.title}>
-                <div className="aix-media" data-shot={mod.image ? "1" : undefined} aria-hidden={mod.image ? undefined : true}>
-                  <span className="aix-media-glow" />
-                  {mod.image ? (
-                    <img className="aix-media-shot" src={mod.image} alt={mod.imageAlt ?? mod.title} decoding="async" />
-                  ) : (
-                    <>
-                      <span className="aix-media-ic">
-                        <Icon size={22} />
-                      </span>
-                      <span className="aix-media-rows">
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                    </>
-                  )}
-                </div>
-                <span className="aix-kicker">{mod.kicker}</span>
-                <h3>{mod.title}</h3>
-                <p>{mod.text}</p>
-                <div className="aix-links">
-                  <button type="button" onClick={() => runModule(mod)}>
-                    Learn more <ChevronRight size={16} />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* statement band */}
-      <section className="wx-band" data-reveal>
-        <span className="wx-eyebrow-2">{variant.bandEyebrow}</span>
-        <h2 className="wx-h2">
-          {variant.bandLead}{" "}
-          {variant.bandGradPhrases ? (
-            <WxRotatingWord phrases={variant.bandGradPhrases} className="wx-grad-ai" />
-          ) : (
-            <span className="wx-grad-ai">{variant.bandGrad}</span>
-          )}
-        </h2>
-        <p>{variant.bandText}</p>
-      </section>
-
-      {/* gallery rail */}
-      <section className="wx-section aix-rail-sec" id="overview-gallery" style={{ paddingTop: 0 }}>
-        <div className="aix-rail-head" data-reveal>
-          <div>
-            <span className="wx-eyebrow-2">{variant.galleryEyebrow}</span>
-            <h2 className="wx-h2">
-              {variant.galleryTitleNormal} <em>{variant.galleryTitleEm}</em>
-            </h2>
-          </div>
-          <div className="aix-rail-arrows">
-            <button type="button" aria-label="Previous" onClick={() => scrollRail(-1)}>
-              <ChevronLeft size={20} />
-            </button>
-            <button type="button" aria-label="Next" onClick={() => scrollRail(1)}>
-              <ChevronRight size={20} />
-            </button>
-          </div>
-        </div>
-        <div className="aix-rail" ref={railRef} data-reveal>
-          {variant.gallery.map((card) => (
-            <article className="aix-rail-card" key={card.title}>
-              <div className="aix-rail-art" style={{ background: imageThemes[card.theme] }} aria-hidden="true" />
-              <strong>{card.title}</strong>
-              <p>{card.text}</p>
-              <div className="aix-rail-stat">
-                <b>{card.stat}</b>
-                <em>{card.label}</em>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* metrics — same numbers the classic layout shows */}
-      <section className="wx-section wx-ov-metrics" style={{ paddingTop: 0 }}>
-        <div className="wx-stats" data-reveal>
-          <div className="wx-stat">
-            <div className="wx-stat-num">
-              <WxCounter value={activeJobs} />
-            </div>
-            <div className="wx-stat-label">Active jobs</div>
-            <p>Live visibility across field work, inspections, weather, and backlog.</p>
-          </div>
-          <div className="wx-stat">
-            <div className="wx-stat-num">
-              <WxCounter value={crewCount * 9} />
-            </div>
-            <div className="wx-stat-label">Crew slots</div>
-            <p>Plan the week by crew capacity and spot overbooking early.</p>
-          </div>
-          <div className="wx-stat">
-            <div className="wx-stat-num">
-              <WxCounter value={materialReady} />
-            </div>
-            <div className="wx-stat-label">Ready items</div>
-            <p>Rank work by prerequisites so crews land on jobs that can start.</p>
-          </div>
-        </div>
-      </section>
-    </>
-  );
 }
 
 function WelcomeOverviewPage({
@@ -7183,8 +6809,6 @@ function WelcomeOverviewPage({
     else onGetStarted();
   };
 
-  const isShowcase = variant.layout === "showcase";
-
   return (
     <div
       className="wx wx-overview"
@@ -7199,185 +6823,172 @@ function WelcomeOverviewPage({
       <div className="wx-cursor" aria-hidden="true" />
 
       <main className="wx-main">
-        {isShowcase ? (
-          <OverviewShowcaseSections
-            variant={variant}
-            data={data}
-            activeJobs={activeJobs}
-            crewCount={crewCount}
-            materialReady={materialReady}
-            onLogin={onLogin}
-            onGetStarted={onGetStarted}
-            runModule={runModule}
-          />
-        ) : (
-          <>
-            <section className="wx-hero">
-              <div className="wx-eyebrow">
-                <span className="wx-dot" /> {variant.eyebrow}
-              </div>
-              <h1 className="wx-title">
-                {variant.titleEmPhrases ? (
-                  <WxRotatingHeadline prefix={variant.titleNormal} phrases={variant.titleEmPhrases} />
-                ) : (
-                  <WxTypewriter normal={variant.titleNormal} em={variant.titleEm} />
-                )}
-              </h1>
-              <p className="wx-sub">{variant.sub}</p>
-              <div className="wx-logo-draw" aria-hidden="true">
-                <svg viewBox="0 0 100 110" fill="none">
-                  <path className="wld-p" d="M50 9 L87 30.5 L87 73.5 L50 95 L13 73.5 L13 30.5 Z" pathLength={1} />
-                  <path className="wld-p" d="M50 52 L50 9" pathLength={1} />
-                  <path className="wld-p" d="M50 52 L13 73.5" pathLength={1} />
-                  <path className="wld-p" d="M50 52 L87 73.5" pathLength={1} />
-                  <path className="wld-p" d="M50 24 L69 35 L50 46 L31 35 Z" pathLength={1} />
-                </svg>
-              </div>
-              <div className="wx-cta-row">
-                {/* waitlist (removable feature): primary pre-launch CTA. At go-live, swap
-                this back to the "Get BuildFlow" / "Login" pair and drop the demo link. */}
-                <WxMagnetic
-                  className="wx-btn wx-btn-ink"
-                  onClick={() => {
-                    track(EVENTS.ctaClick, { cta: "join_waitlist", location: "hero" });
-                    if (typeof window !== "undefined") window.location.hash = "#waitlist";
-                  }}
-                  ariaLabel="Join the waitlist"
-                >
-                  <Sparkles size={18} /> Join the waitlist
-                </WxMagnetic>
-                <button
-                  type="button"
-                  className="wx-hero-demo"
-                  onClick={() => {
-                    track(EVENTS.ctaClick, { cta: "preview_demo", location: "hero" });
-                    onLogin();
-                  }}
-                >
-                  <PlayCircle size={17} /> Preview the live demo
-                </button>
-              </div>
-              <p className="wx-platform">
-                Early access &amp; founding-member pricing for waitlist members &middot; built for general contractors, concrete, roofing,
-                utilities, and more.
-              </p>
-            </section>
-
-            <section className="wx-ov-intro" data-reveal>
-              <p>{variant.introA}</p>
-              <p>{variant.introB}</p>
-            </section>
-
-            <section className="wx-hero-video wx-ov-stage" data-reveal>
-              <p className="wx-video-cap">{variant.stageCap}</p>
-              <div className="wx-demo-frame">
-                <WelcomeDemoPlayer data={data} />
-              </div>
-            </section>
-
-            <div className="wx-scroll-cue" aria-hidden="true">
-              <span />
-              Scroll
+        <>
+          <section className="wx-hero">
+            <div className="wx-eyebrow">
+              <span className="wx-dot" /> {variant.eyebrow}
             </div>
+            <h1 className="wx-title">
+              {variant.titleEmPhrases ? (
+                <WxRotatingHeadline prefix={variant.titleNormal} phrases={variant.titleEmPhrases} />
+              ) : (
+                <WxTypewriter normal={variant.titleNormal} em={variant.titleEm} />
+              )}
+            </h1>
+            <p className="wx-sub">{variant.sub}</p>
+            <div className="wx-logo-draw" aria-hidden="true">
+              <svg viewBox="0 0 100 110" fill="none">
+                <path className="wld-p" d="M50 9 L87 30.5 L87 73.5 L50 95 L13 73.5 L13 30.5 Z" pathLength={1} />
+                <path className="wld-p" d="M50 52 L50 9" pathLength={1} />
+                <path className="wld-p" d="M50 52 L13 73.5" pathLength={1} />
+                <path className="wld-p" d="M50 52 L87 73.5" pathLength={1} />
+                <path className="wld-p" d="M50 24 L69 35 L50 46 L31 35 Z" pathLength={1} />
+              </svg>
+            </div>
+            <div className="wx-cta-row">
+              {/* waitlist (removable feature): primary pre-launch CTA. At go-live, swap
+                this back to the "Get BuildFlow" / "Login" pair and drop the demo link. */}
+              <WxMagnetic
+                className="wx-btn wx-btn-ink"
+                onClick={() => {
+                  track(EVENTS.ctaClick, { cta: "join_waitlist", location: "hero" });
+                  if (typeof window !== "undefined") window.location.hash = "#waitlist";
+                }}
+                ariaLabel="Join the waitlist"
+              >
+                <Sparkles size={18} /> Join the waitlist
+              </WxMagnetic>
+              <button
+                type="button"
+                className="wx-hero-demo"
+                onClick={() => {
+                  track(EVENTS.ctaClick, { cta: "preview_demo", location: "hero" });
+                  onLogin();
+                }}
+              >
+                <PlayCircle size={17} /> Preview the live demo
+              </button>
+            </div>
+            <p className="wx-platform">
+              Early access &amp; founding-member pricing for waitlist members &middot; built for general contractors, concrete, roofing,
+              utilities, and more.
+            </p>
+          </section>
 
-            <section className="wx-section" id="overview-modules">
-              <div className="wx-sec-head" data-reveal>
-                <span className="wx-eyebrow-2">{variant.modulesEyebrow}</span>
-                <h2 className="wx-h2">
-                  {variant.modulesTitleNormal} <em>{variant.modulesTitleEm}</em>
-                </h2>
-              </div>
-              <div className="wx-ov-modules">
-                {variant.modules.map((mod, index) => {
-                  const Icon = mod.icon;
-                  return (
-                    <button
-                      type="button"
-                      className="wx-ov-module"
-                      data-reveal
-                      style={{ "--d": `${(index % 4) * 55}ms` } as CSSProperties}
-                      key={mod.title}
-                      onClick={() => runModule(mod)}
-                    >
-                      <span className="wx-ov-module-ic">
-                        <Icon size={20} />
-                      </span>
-                      <span className="wx-ov-module-kicker">{mod.kicker}</span>
-                      <h3>{mod.title}</h3>
-                      <p>{mod.text}</p>
-                      <span className="wx-ov-module-link">
-                        Explore <ArrowRight size={15} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
+          <section className="wx-ov-intro" data-reveal>
+            <p>{variant.introA}</p>
+            <p>{variant.introB}</p>
+          </section>
 
-            <section className="wx-band" data-reveal>
-              <span className="wx-eyebrow-2">{variant.bandEyebrow}</span>
+          <section className="wx-hero-video wx-ov-stage" data-reveal>
+            <p className="wx-video-cap">{variant.stageCap}</p>
+            <div className="wx-demo-frame">
+              <WelcomeDemoPlayer data={data} />
+            </div>
+          </section>
+
+          <div className="wx-scroll-cue" aria-hidden="true">
+            <span />
+            Scroll
+          </div>
+
+          <section className="wx-section" id="overview-modules">
+            <div className="wx-sec-head" data-reveal>
+              <span className="wx-eyebrow-2">{variant.modulesEyebrow}</span>
               <h2 className="wx-h2">
-                {variant.bandLead}{" "}
-                {variant.bandGradPhrases ? (
-                  <WxRotatingWord phrases={variant.bandGradPhrases} className="wx-grad-ai" />
-                ) : (
-                  <span className="wx-grad-ai">{variant.bandGrad}</span>
-                )}
+                {variant.modulesTitleNormal} <em>{variant.modulesTitleEm}</em>
               </h2>
-              <p>{variant.bandText}</p>
-            </section>
+            </div>
+            <div className="wx-ov-modules">
+              {variant.modules.map((mod, index) => {
+                const Icon = mod.icon;
+                return (
+                  <button
+                    type="button"
+                    className="wx-ov-module"
+                    data-reveal
+                    style={{ "--d": `${(index % 4) * 55}ms` } as CSSProperties}
+                    key={mod.title}
+                    onClick={() => runModule(mod)}
+                  >
+                    <span className="wx-ov-module-ic">
+                      <Icon size={20} />
+                    </span>
+                    <span className="wx-ov-module-kicker">{mod.kicker}</span>
+                    <h3>{mod.title}</h3>
+                    <p>{mod.text}</p>
+                    <span className="wx-ov-module-link">
+                      Explore <ArrowRight size={15} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-            <section className="wx-section" id="overview-gallery" style={{ paddingTop: 0 }}>
-              <div className="wx-sec-head" data-reveal>
-                <span className="wx-eyebrow-2">{variant.galleryEyebrow}</span>
-                <h2 className="wx-h2">
-                  {variant.galleryTitleNormal} <em>{variant.galleryTitleEm}</em>
-                </h2>
-              </div>
-              <div className="wx-ov-gallery" data-reveal>
-                {variant.gallery.map((card) => (
-                  <article className="wx-ov-card" key={card.title}>
-                    <div className="wx-ov-card-art" style={{ background: imageThemes[card.theme] }} aria-hidden="true" />
-                    <div className="wx-ov-card-body">
-                      <strong>{card.title}</strong>
-                      <p>{card.text}</p>
-                      <div className="wx-ov-card-stat">
-                        <b>{card.stat}</b>
-                        <em>{card.label}</em>
-                      </div>
+          <section className="wx-band" data-reveal>
+            <span className="wx-eyebrow-2">{variant.bandEyebrow}</span>
+            <h2 className="wx-h2">
+              {variant.bandLead}{" "}
+              {variant.bandGradPhrases ? (
+                <WxRotatingWord phrases={variant.bandGradPhrases} className="wx-grad-band" />
+              ) : (
+                <span className="wx-grad-band">{variant.bandGrad}</span>
+              )}
+            </h2>
+            <p>{variant.bandText}</p>
+          </section>
+
+          <section className="wx-section" id="overview-gallery" style={{ paddingTop: 0 }}>
+            <div className="wx-sec-head" data-reveal>
+              <span className="wx-eyebrow-2">{variant.galleryEyebrow}</span>
+              <h2 className="wx-h2">
+                {variant.galleryTitleNormal} <em>{variant.galleryTitleEm}</em>
+              </h2>
+            </div>
+            <div className="wx-ov-gallery" data-reveal>
+              {variant.gallery.map((card) => (
+                <article className="wx-ov-card" key={card.title}>
+                  <div className="wx-ov-card-art" style={{ background: imageThemes[card.theme] }} aria-hidden="true" />
+                  <div className="wx-ov-card-body">
+                    <strong>{card.title}</strong>
+                    <p>{card.text}</p>
+                    <div className="wx-ov-card-stat">
+                      <b>{card.stat}</b>
+                      <em>{card.label}</em>
                     </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
 
-            <section className="wx-section wx-ov-metrics" style={{ paddingTop: 0 }}>
-              <div className="wx-stats" data-reveal>
-                <div className="wx-stat">
-                  <div className="wx-stat-num">
-                    <WxCounter value={activeJobs} />
-                  </div>
-                  <div className="wx-stat-label">Active jobs</div>
-                  <p>Live visibility across field work, inspections, weather, and backlog.</p>
+          <section className="wx-section wx-ov-metrics" style={{ paddingTop: 0 }}>
+            <div className="wx-stats" data-reveal>
+              <div className="wx-stat">
+                <div className="wx-stat-num">
+                  <WxCounter value={activeJobs} />
                 </div>
-                <div className="wx-stat">
-                  <div className="wx-stat-num">
-                    <WxCounter value={crewCount * 9} />
-                  </div>
-                  <div className="wx-stat-label">Crew slots</div>
-                  <p>Plan the week by crew capacity and spot overbooking early.</p>
-                </div>
-                <div className="wx-stat">
-                  <div className="wx-stat-num">
-                    <WxCounter value={materialReady} />
-                  </div>
-                  <div className="wx-stat-label">Ready items</div>
-                  <p>Rank work by prerequisites so crews land on jobs that can start.</p>
-                </div>
+                <div className="wx-stat-label">Active jobs</div>
+                <p>Live visibility across field work, inspections, weather, and backlog.</p>
               </div>
-            </section>
-          </>
-        )}
+              <div className="wx-stat">
+                <div className="wx-stat-num">
+                  <WxCounter value={crewCount * 9} />
+                </div>
+                <div className="wx-stat-label">Crew slots</div>
+                <p>Plan the week by crew capacity and spot overbooking early.</p>
+              </div>
+              <div className="wx-stat">
+                <div className="wx-stat-num">
+                  <WxCounter value={materialReady} />
+                </div>
+                <div className="wx-stat-label">Ready items</div>
+                <p>Rank work by prerequisites so crews land on jobs that can start.</p>
+              </div>
+            </div>
+          </section>
+        </>
       </main>
 
       <footer className="wx-footer">
@@ -8123,7 +7734,7 @@ const automationConfigs: Partial<Record<WelcomeView, AutomationConfig>> = {
   }
 };
 
-const aiAutomationRoutes: Record<string, { view: Exclude<WelcomeView, "home">; hash: WelcomeHash }> = Object.entries(
+const automationRoutes: Record<string, { view: Exclude<WelcomeView, "home">; hash: WelcomeHash }> = Object.entries(
   automationConfigs
 ).reduce(
   (acc, [view, cfg]) => {
@@ -8567,7 +8178,7 @@ const CREW_PAGE_MEDIA: Record<CrewMediaSlot, CrewMediaEntry> = {
     note: "Card 4 · Switch in minutes — a P6 / MS Project file flowing into BuildFlow",
     alt: "Switch in minutes"
   },
-  "reason-5": { aspect: "4:3", note: "Card 5 · BuildFlow AI — an early-warning card with a recovery suggestion", alt: "BuildFlow AI" },
+  "reason-5": { aspect: "4:3", note: "Card 5 · Early warning — a card naming a job that is trending late", alt: "Early warning" },
   "reason-6": { aspect: "4:3", note: "Card 6 · Your data, your rules — roles, invites and backups", alt: "Your data, your rules" },
   "reason-7": { aspect: "4:3", note: "Card 7 · Start free — the Free plan card", alt: "Start free" }
 };
@@ -8627,9 +8238,9 @@ function CsMedia({
 }
 
 /* ── Product page content ────────────────────────────────────────────────
-   Crew Scheduling and Schedule AI are the same page with different words.
-   Everything a page says lives in one ProductPageContent object, so the two
-   share a single implementation and neither can drift from the other. */
+   The product pages are the Crew Scheduling page with different words.
+   Everything a page says lives in one ProductPageContent object, so they all
+   share a single implementation and none can drift from the others. */
 type CsListItem = { icon: typeof Grid2X2; title: string; sub: string; badge: string; tone: "risk" | "wait" | "ready"; alert?: boolean };
 type CsMockSpec =
   | { kind: "bars"; title: string; rows: Array<{ label: string; pct: number; cls: string }> }
@@ -8776,7 +8387,6 @@ function WxMock({ spec }: { spec: WxMockSpec }) {
 /** Every BuildFlow product, in landing-menu order, for the "Products" sheet. */
 const CREW_SHEET_PRODUCTS: Array<{ label: string; hash: string }> = [
   { label: "Crew Scheduling", hash: "#crew-scheduling" },
-  { label: "Schedule AI", hash: "#schedule-ai" },
   { label: "Map & Field Ops", hash: "#map-field-ops" },
   { label: "Field Updates & DelayIQs", hash: "#field-updates-delayIQs" },
   { label: "Materials Readiness", hash: "#materials-readiness" },
@@ -9023,15 +8633,15 @@ const CREW_PAGE_CONTENT: ProductPageContent = {
       slot: "reason-4",
       label: "Switch in minutes",
       title: "Bring your old schedule with you.",
-      text: "Import Primavera P6 and Microsoft Project files, or let BuildFlow AI read a photo of last week's plan.",
+      text: "Import Primavera P6 and Microsoft Project files, and pick up where the old plan stopped.",
       more: "The import previews projects, jobs, and crews before anything is created, so you can check the mapping first."
     },
     {
       slot: "reason-5",
-      label: "BuildFlow AI",
+      label: "Early warning",
       title: "Slips spotted before they spread.",
-      text: "DelayIQ watches for jobs trending behind and shows the downstream chain with a recovery suggestion.",
-      more: "Ask BuildFlow AI about the week in plain language; weather is folded into the forecast so a rain day is planned, not discovered."
+      text: "DelayIQ watches for jobs trending behind and shows the downstream chain each one is about to push.",
+      more: "Weather is folded into the forecast too, so a rain day is planned, not discovered."
     },
     {
       slot: "reason-6",
@@ -9076,326 +8686,6 @@ const CREW_PAGE_CONTENT: ProductPageContent = {
     {
       q: "Can we keep using our current scheduler?",
       a: "For a while, yes. Schedules import from Primavera P6 and Microsoft Project, so you can plan a week here against what you already have before you commit to moving."
-    }
-  ]
-};
-
-const SCHEDULE_AI_PAGE_CONTENT: ProductPageContent = {
-  id: "schedule-ai",
-  hash: "#schedule-ai",
-  name: "Schedule AI",
-  photoKey: "Schedule AI",
-  hero: {
-    eyebrow: "Schedule AI",
-    prefix: "Scheduling that thinks ",
-    phrases: scheduleAiPhrases,
-    sub: (
-      <>
-        Let BuildFlow draft the week for you. Schedule AI reads <b>capacity, readiness, and weather</b>, then hands you the moves that keep
-        the plan intact &mdash; <b>before a slip ever reaches the field</b>.
-      </>
-    ),
-    liveLabel: "See Schedule AI live",
-    boardTitle: "Suggested plan · week of Jun 15",
-    board: [
-      {
-        crew: "Concrete 1",
-        dot: "#4285f4",
-        days: [
-          { t: "Deck pour", c: "blue" },
-          { t: "Deck pour", c: "blue" },
-          { t: "Slab (moved)", ghost: true },
-          { t: "Slab", c: "blue" },
-          null
-        ]
-      },
-      {
-        crew: "Framing 2",
-        dot: "#9b72cb",
-        days: [null, { t: "Level 3", c: "purple" }, { t: "Level 3", c: "purple" }, { t: "Level 4", c: "purple" }, null]
-      },
-      {
-        crew: "Utility 1",
-        dot: "#4bb17a",
-        days: [{ t: "Trench", c: "green" }, { t: "Rain day", c: "amber" }, { t: "Tie-in", c: "green" }, null, { t: "Backfill", c: "green" }]
-      },
-      {
-        crew: "Finish 3",
-        dot: "#e0808a",
-        days: [null, { t: "Punch", c: "coral" }, null, { t: "Punch", c: "coral" }, { t: "Handover", c: "amber" }]
-      }
-    ]
-  },
-  features: [
-    {
-      slot: "capacity",
-      short: "Suggestions",
-      icon: Sparkles,
-      title: "Start the week with a plan, not a blank board",
-      text: "Schedule AI drafts next week from the work that is ready, the crews that are free, and the sequence the job actually runs in.",
-      mock: {
-        kind: "list",
-        title: "Suggested moves · this week",
-        items: [
-          {
-            icon: Sparkles,
-            title: "Slab → Concrete 3, Thursday",
-            sub: "Clears Wednesday · keeps the pour date",
-            badge: "APPLY",
-            tone: "ready"
-          },
-          {
-            icon: Users,
-            title: "Split Level 3 across Framing 2 and 4",
-            sub: "Framing 2 is at 118% · evens the week",
-            badge: "APPLY",
-            tone: "ready"
-          },
-          { icon: Clock, title: "Pull Tech Ridge utilities forward", sub: "Locates cleared this morning", badge: "REVIEW", tone: "wait" }
-        ]
-      }
-    },
-    {
-      slot: "conflicts",
-      short: "DelayIQ",
-      icon: TrendingUp,
-      title: "See the slip while there is still time to fix it",
-      text: "DelayIQ watches production rates against the plan and flags the jobs trending late, with the downstream work they are about to take with them.",
-      mock: {
-        kind: "list",
-        title: "DelayIQ · early warning",
-        items: [
-          {
-            icon: AlertTriangle,
-            title: "Parking deck pour trending 2 days late",
-            sub: "Rate is 62% of plan · 3 jobs downstream",
-            badge: "AT RISK",
-            tone: "risk",
-            alert: true
-          },
-          { icon: TrendingUp, title: "Harborview framing holding", sub: "Ahead of plan since Tuesday", badge: "ON TRACK", tone: "ready" },
-          { icon: CheckCircle2, title: "Add a second crew Thursday", sub: "Recovers the promised finish date", badge: "FIX", tone: "ready" }
-        ]
-      }
-    },
-    {
-      slot: "trades",
-      short: "Weather",
-      icon: CalendarDays,
-      title: "Plan around the weather, not after it",
-      text: "The forecast is folded into the schedule, so wet-weather work moves before the rain arrives instead of being rediscovered at 6am.",
-      mock: {
-        kind: "list",
-        title: "Forecast · next 5 days",
-        tabs: ["All", "Concrete", "Framing", "Utility", "Finish"],
-        items: [
-          {
-            icon: AlertTriangle,
-            title: "Wednesday · 1.2in rain",
-            sub: "Pours and trenching not advised",
-            badge: "MOVE",
-            tone: "risk",
-            alert: true
-          },
-          { icon: CheckCircle2, title: "Thursday · clear, 71°", sub: "Deck pour window reopens", badge: "GOOD", tone: "ready" },
-          { icon: Clock, title: "Friday · wind 22mph", sub: "Crane picks flagged for review", badge: "WATCH", tone: "wait" }
-        ]
-      }
-    },
-    {
-      slot: "ready",
-      short: "Ask AI",
-      icon: PackageCheck,
-      title: "Ask the schedule a question in plain language",
-      text: "Ask what is at risk, who is free on Thursday, or what happens if a pour slips, and get an answer drawn from your live schedule.",
-      mock: {
-        kind: "list",
-        title: "Ask BuildFlow AI",
-        items: [
-          {
-            icon: Sparkles,
-            title: "“What is at risk this week?”",
-            sub: "3 jobs trending late · 1 blocked on locates",
-            badge: "ANSWER",
-            tone: "ready"
-          },
-          { icon: Users, title: "“Who is free Thursday?”", sub: "Utility 1 and Finish 3 · both under 70%", badge: "ANSWER", tone: "ready" },
-          { icon: Clock, title: "“What if the deck pour slips a day?”", sub: "Handover moves to the 24th", badge: "WHAT-IF", tone: "wait" }
-        ]
-      }
-    }
-  ],
-  rows: [
-    {
-      kicker: "Suggested schedules",
-      title: "A first draft of the week, in seconds.",
-      text: "Schedule AI reads ready work, crew capacity and the job sequence, then lays out a week you can accept, edit, or ignore. Nothing is booked until you say so.",
-      ctaLabel: "Open the schedule",
-      seed: 21,
-      mock: {
-        kind: "board",
-        title: "Suggested week",
-        meta: "4 crews · 11 jobs",
-        cols: ["MON", "TUE", "WED", "THU"],
-        rows: [
-          { label: "Concrete 1", cells: ["f1", "f1", null, "f1"] },
-          { label: "Framing 2", cells: [null, "f3", "f3", "f3"] },
-          { label: "Utility 1", cells: ["f2", null, "f2", "f2"] }
-        ]
-      }
-    },
-    {
-      kicker: "DelayIQ",
-      title: "Slips are caught before they spread.",
-      text: "Every job is measured against its planned production rate. When one drifts, DelayIQ names it, shows the work waiting behind it, and tells you how much of the float is gone.",
-      ctaLabel: "See early warnings",
-      tab: 1,
-      seed: 22,
-      mock: {
-        kind: "bars",
-        title: "Progress vs plan",
-        meta: "This week",
-        rows: [
-          { label: "Deck pour", pct: 62 },
-          { label: "Level 3 framing", pct: 104 },
-          { label: "Wet utilities", pct: 88 },
-          { label: "Punch list", pct: 45 }
-        ]
-      }
-    },
-    {
-      kicker: "Weather aware",
-      title: "The forecast is part of the plan.",
-      text: "Pours, trenching and crane picks are matched against the forecast for each site. A rain day becomes a planned move on Monday instead of a scramble on Wednesday.",
-      ctaLabel: "See the forecast",
-      tab: 2,
-      seed: 23,
-      mock: {
-        kind: "list",
-        title: "Weather watch",
-        meta: "Austin, TX",
-        items: [
-          { icon: AlertTriangle, text: "Wed · 1.2in rain · move the pour", tag: "Move", tone: "warn" },
-          { icon: CheckCircle2, text: "Thu · clear · pour window", tag: "Good" },
-          { icon: Clock, text: "Fri · wind 22mph · review picks", tag: "Watch", tone: "warn" }
-        ]
-      }
-    },
-    {
-      kicker: "Recovery options",
-      title: "Every delay arrives with a way out.",
-      text: "When the plan slips, Schedule AI prices the options — move the crew, split the task, add a day — and shows what each one does to the promised date before you commit.",
-      ctaLabel: "See recovery options",
-      tab: 0,
-      seed: 24,
-      mock: {
-        kind: "list",
-        title: "Recovery options",
-        meta: "Parking deck",
-        items: [
-          { icon: Users, text: "Add Concrete 3 Thursday", tag: "−2 days" },
-          { icon: CalendarDays, text: "Split the pour over two days", tag: "−1 day" },
-          { icon: AlertTriangle, text: "Do nothing", tag: "+2 days", tone: "warn" }
-        ]
-      }
-    },
-    {
-      kicker: "Ask BuildFlow AI",
-      title: "The schedule answers in plain language.",
-      text: "Ask what is at risk, who is free, or what a slip costs, and the answer comes from your live schedule — not a generic model. Switching over is a photo of last week's plan away.",
-      ctaLabel: "See it live",
-      seed: 25,
-      mock: {
-        kind: "list",
-        title: "BuildFlow AI",
-        meta: "Today",
-        items: [
-          { icon: Sparkles, text: "What is at risk this week?", tag: "3 jobs" },
-          { icon: Users, text: "Who is free Thursday?", tag: "2 crews" },
-          { icon: Clock, text: "What if the pour slips?", tag: "Jun 24" }
-        ]
-      }
-    }
-  ],
-  reasons: [
-    {
-      slot: "reason-1",
-      label: "Built on your schedule",
-      title: "Answers from your jobs, not a generic model.",
-      text: "Schedule AI reads the live plan — your crews, your jobs, your production rates — so every suggestion fits the work you actually have.",
-      more: "Nothing is invented. A suggestion names the job, the crew and the day it came from, so you can check the reasoning before you accept it."
-    },
-    {
-      slot: "reason-2",
-      label: "You stay in charge",
-      title: "It suggests. You decide.",
-      text: "Every move is a proposal. Accept it, edit it, or ignore it — the schedule never changes itself behind your back.",
-      more: "Field progress raises a priced variance a planner accepts or rejects; dates only move when a person says so."
-    },
-    {
-      slot: "reason-3",
-      label: "Early warning",
-      title: "Two days of notice beats a day of overtime.",
-      text: "DelayIQ watches production rates and flags the jobs trending late while there is still float left to spend.",
-      more: "The warning carries the downstream chain with it, so you can see which promised dates are on the line before you choose a fix."
-    },
-    {
-      slot: "reason-4",
-      label: "Weather included",
-      title: "Rain days are planned, not discovered.",
-      text: "Forecasts for each site are folded into the schedule, so weather-sensitive work is moved before the crew rolls out.",
-      more: "Pours, trenching and crane picks each have their own thresholds, so only the work that actually cares about the weather gets moved."
-    },
-    {
-      slot: "reason-5",
-      label: "Switch in minutes",
-      title: "Bring last week's plan with you.",
-      text: "Import Primavera P6 and Microsoft Project files, or let BuildFlow AI read a photo of the whiteboard and build the schedule from it.",
-      more: "The import previews projects, jobs and crews before anything is created, so you can check the mapping first."
-    },
-    {
-      slot: "reason-6",
-      label: "One schedule",
-      title: "The AI and the field see the same plan.",
-      text: "Suggestions, field updates and material readiness all land on the one schedule the crews are booked against.",
-      more: "No second system to reconcile: accept a suggestion and the week board, the crew sheets and the calendar feeds all update at once."
-    },
-    {
-      slot: "reason-7",
-      label: "Start free",
-      title: "Free for one crew. Grow when you do.",
-      text: "Start on the Free plan, then move to Pro or Business when the team needs more crews, more automation and reporting.",
-      more: "Plans are priced per user per month with a discount for yearly billing, and a trial of Pro is on when you sign up."
-    }
-  ],
-  cta: {
-    title: "Let the schedule watch itself.",
-    text: "Suggestions, early warnings and recovery options on the plan your crews already run. Start free, and see next week drafted in minutes."
-  },
-  faqs: [
-    {
-      q: "Does the AI change the schedule on its own?",
-      a: "No. Every suggestion, warning and recovery option is a proposal you accept, edit or ignore. Nothing is booked and no date moves until a planner says so."
-    },
-    {
-      q: "What does it read to draft a week?",
-      a: "The work that is ready, the crews that are free, the sequence the job runs in, and the forecast for each site. It is your live schedule, not a generic template."
-    },
-    {
-      q: "How does DelayIQ know a job is slipping?",
-      a: "It measures each job against its planned production rate. When one drifts, it names the job, shows the work waiting behind it, and says how much of the float is gone."
-    },
-    {
-      q: "How far ahead does the weather planning look?",
-      a: "Five days. Pours, trenching and crane picks are matched against the forecast for each site, so a rain day becomes a planned move on Monday rather than a scramble on Wednesday."
-    },
-    {
-      q: "What can I ask BuildFlow AI?",
-      a: "Anything you would ask a planner. What is at risk this week, who is free on Thursday, what happens if a pour slips a day. Answers are drawn from your live jobs, and the what-if leaves the plan untouched."
-    },
-    {
-      q: "Does our data train the model?",
-      a: "No. Your schedule is used to answer your questions and nothing else. It is not used to train a shared model and it is not visible to other companies."
     }
   ]
 };
@@ -10991,7 +10281,7 @@ function WelcomeCrewSchedulingPage({
   onBack: () => void;
   onOpenSchedule: () => void;
   onGetStarted: () => void;
-  /** Everything this page says. Crew Scheduling by default; Schedule AI passes its own. */
+  /** Everything this page says. Crew Scheduling by default; the other product pages pass their own. */
   content?: ProductPageContent;
 }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -11214,7 +10504,7 @@ function WelcomeCrewSchedulingPage({
     setDemoPlaying(true);
   };
   // "Why you should choose BuildFlow" carousel: one raised card in the middle, neighbours faded either side,
-  // auto-rotating with a slide tween (HubSpot "AI agents" pattern). Pauses off-screen and under reduced motion.
+  // auto-rotating with a slide tween. Pauses off-screen and under reduced motion.
   const [reasonIndex, setReasonIndex] = useState(0);
   const [reasonsPlaying, setReasonsPlaying] = useState(true);
   const [reasonsInView, setReasonsInView] = useState(false);
@@ -11839,27 +11129,8 @@ function WelcomeCrewSchedulingPage({
   );
 }
 
-/* Schedule AI is the Crew Scheduling page with Schedule AI's words: same layout,
-   same motion, its own content object. One implementation, so the two cannot drift. */
-function WelcomeScheduleAiPage({
-  onBack,
-  onOpenSchedule,
-  onEnterDashboard
-}: {
-  onBack: () => void;
-  onOpenSchedule: () => void;
-  onEnterDashboard: () => void;
-}) {
-  return (
-    <WelcomeCrewSchedulingPage
-      onBack={onBack}
-      onOpenSchedule={onOpenSchedule}
-      onGetStarted={onEnterDashboard}
-      content={SCHEDULE_AI_PAGE_CONTENT}
-    />
-  );
-}
-
+/* Every product page from here is the Crew Scheduling page with its own words: same layout,
+   same motion, its own content object. One implementation, so they cannot drift. */
 function WelcomeMapFieldOpsPage({
   onBack,
   onOpenMap,
@@ -13753,7 +13024,7 @@ function WelcomeIntegrationsPage({
         "Auto-suggested reschedules when conditions turn"
       ],
       sync: "Live feed",
-      link: { label: "Explore Weather AI", href: "#weather-integration" }
+      link: { label: "Explore Weather Integration", href: "#weather-integration" }
     }
   ];
 
@@ -14820,9 +14091,9 @@ const businessSizePages: Record<BusinessSizePageId, BusinessSizePageConfig> = {
     useCasesCopy: "Start lean, keep the team aligned, and add structure only where the work needs it.",
     useCases: [
       {
-        icon: Sparkles,
-        title: "Use AI to speed up planning",
-        text: "Draft weekly job packets, summarize blockers, and turn field notes into schedule-ready tasks."
+        icon: CalendarDays,
+        title: "Plan the week in one place",
+        text: "Start from the jobs that are ready, see what is blocked, and book crews on the same board the field reads."
       },
       {
         icon: ClipboardList,
@@ -17400,8 +16671,8 @@ const aboutTimeline: Array<{ year: string; title: string; text: string }> = [
   },
   {
     year: "2024",
-    title: "Maps, field ops, and AI",
-    text: "Route planning, map ops, and AI schedule suggestions turned the board into a true production command center."
+    title: "Maps and field ops",
+    text: "Route planning, map ops, and schedule suggestions turned the board into a true production command center."
   },
   {
     year: "Today",
@@ -18161,7 +17432,7 @@ const helpFaqs: Array<{ q: string; a: string }> = [
   },
   {
     q: "How long does it take to get started?",
-    a: "Minutes. Import your current schedule — even a photo of a whiteboard or spreadsheet — and BuildFlow turns it into real projects, crews, and assignments you can start optimizing right away."
+    a: "Minutes. Import your current schedule from Primavera P6 or Microsoft Project, and BuildFlow turns it into real projects, crews, and assignments you can start planning with right away."
   },
   {
     q: "Can we undo a change or recover a schedule?",
@@ -18375,7 +17646,7 @@ function WelcomeHelpCenterPage({
           <p className="hc-roi-note">
             <strong>BuildFlow catches it before the field does.</strong> The moment you assign a job to a crew that is already committed,
             the conflict is flagged inline &mdash; before the week is published.{" "}
-            <a href="#schedule-ai">See how Schedule AI spots conflicts &rarr;</a>
+            <a href="#crew-scheduling">See how Crew Scheduling spots conflicts &rarr;</a>
           </p>
         </div>
       </section>
@@ -18551,12 +17822,12 @@ function WelcomeDemoPlayer({ data }: { data?: BootstrapPayload }) {
             ))}
           </nav>
           <div className="demo-side-agents">
-            <span>Field assistants</span>
+            <span>Field tools</span>
             <p>
-              <Timer size={15} /> Dispatch watcher
+              <Timer size={15} /> Dispatch board
             </p>
             <p>
-              <PackageCheck size={15} /> Readiness agent
+              <PackageCheck size={15} /> Readiness checks
             </p>
             <p>
               <Route size={15} /> Route planner

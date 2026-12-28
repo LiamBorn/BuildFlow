@@ -236,7 +236,7 @@ function PlaybackToggle({ className, label, wanted, onToggle }: { className: str
 const HERO_PLAY_RATIO = 0.45;
 
 const HERO_LABEL =
-  "A walk through BuildFlow: the Dashboard, a job dragged from Ready to In Progress on the Kanban, and BuildFlow AI answering which materials still need chasing";
+  "A walk through BuildFlow: the Dashboard, then a job dragged from Ready to In Progress on the Kanban";
 
 /**
  * The hero's video of someone using BuildFlow (LANDING_MEDIA.hero). It plays muted and on a loop,
@@ -691,11 +691,11 @@ function SectionVisual({ section }: { section: LandingSection }) {
           <Media slot="field-chart" className="lp-frame lp-frame-float" />
         </div>
       );
-    case "agents":
+    case "cards":
       return (
-        <div className="lp-visual lp-visual-agents">
+        <div className="lp-visual lp-visual-cards">
           {[1, 2, 3, 4].map((n) => (
-            <Media key={n} slot={`ai-${n}`} className="lp-frame lp-frame-card" />
+            <Media key={n} slot={`automation-${n}`} className="lp-frame lp-frame-card" />
           ))}
         </div>
       );

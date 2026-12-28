@@ -16,6 +16,24 @@ import { enterDashboard, installAppHarness, state } from "../test/appHarness";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+/** What a file says with its comments taken out: the comments may tell the history. */
+const wording = (name: string) =>
+  readFileSync(join(SRC, name), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|\s)\/\/.*$/gm, "");
+
+describe("the front page without the AI", () => {
+  it("promises it nowhere: not in the landing's words, nor on any page App.tsx draws", () => {
+    for (const name of ["landing/content.ts", "landing/LandingPage.tsx", "App.tsx"]) {
+      // (the retired addresses stay in the router, so an old link still lands)
+      const said = wording(name)
+        .split("\n")
+        .filter((line) => /\bAI\b|\bassistants?\b/i.test(line) && !/^\s*"#[\w-]+": "\w+",?$/.test(line));
+      expect(said, name).toEqual([]);
+    }
+  });
+});
+
 describe("the program without the AI", () => {
   installAppHarness();
 
