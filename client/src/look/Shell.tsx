@@ -32,6 +32,8 @@ export type LookProps = {
   page: string;
   mode: string;
   colors: string;
+  /** The font picked in Preferences, as a family list; null while it is the look's own. */
+  font: string | null;
   pages: LookPage[];
   counts: Record<string, number>;
   bookmarks: string[];
@@ -386,7 +388,7 @@ function Tabs(props: LookProps) {
 export function LookFrame(props: LookProps) {
   const [drawer, setDrawer] = useState(false);
   const [edge, setEdge] = useState(() => window.innerWidth - 8);
-  useLayoutEffect(() => dressLook(props.mode, props.colors), [props.mode, props.colors]);
+  useLayoutEffect(() => dressLook(props.mode, props.colors, props.font), [props.mode, props.colors, props.font]);
   useEffect(() => {
     const open = () => setDrawer(true);
     window.addEventListener(OPEN_DRAWER, open);

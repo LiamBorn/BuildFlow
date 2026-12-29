@@ -151,6 +151,17 @@ describe("the new look's frame", () => {
     await waitFor(() => expect(document.activeElement).toBe(gear));
   });
 
+  it("sets the program in the font picked in Settings, and goes back to its own with Inter", async () => {
+    const family = () => document.documentElement.style.getPropertyValue("--rc-font");
+    expect(family(), "tokens.css decides until somebody picks").toBe("");
+    fireEvent.click(document.querySelector<HTMLButtonElement>('.hs-rail-btn[aria-label="Settings"]')!);
+    const fonts = within(await screen.findByRole("dialog", { name: "Settings" })).getByLabelText("Fonts");
+    fireEvent.change(fonts, { target: { value: "lora" } });
+    await waitFor(() => expect(family()).toMatch(/^"Lora", Georgia/));
+    fireEvent.change(fonts, { target: { value: "inter" } });
+    await waitFor(() => expect(family()).toBe(""));
+  });
+
   it("turns the Schedule pages with the pill's arrow keys, round and round", async () => {
     act(() => {
       window.location.hash = "#schedule";

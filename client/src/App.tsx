@@ -284,7 +284,7 @@ import { useLastActive } from "./lastActive";
 import { FeedbackTab } from "./FeedbackTab";
 import { SectionPicker, type SectionOption } from "./SectionPicker";
 import { useRecordFocus, type RecordFocusRequest } from "./recordFocus";
-import { PREFERENCES_SETTING, preferenceAttributes, usePreferences } from "./preferences";
+import { DEFAULT_PREFERENCES, fontStack, PREFERENCES_SETTING, preferenceAttributes, usePreferences } from "./preferences";
 import { buildReportSeries, laborHoursWorked, PERIOD_LABEL, type ReportPeriod } from "./reports/series";
 import { REPORT_CSV_COLUMNS, reportCsvRows, reportFilename } from "./reports/export";
 import { downloadCsv, toCsv } from "./schedule/export";
@@ -3288,6 +3288,7 @@ function App() {
         page: shown.page,
         mode: appPreferences.preferences.mode,
         colors: appPreferences.preferences.colors,
+        font: appPreferences.preferences.font === DEFAULT_PREFERENCES.font ? null : fontStack(appPreferences.preferences.font),
         pages: navHubs.flatMap((hub) => hub.pages.map((id) => ({ id, label: navItemByPage[id].label, icon: navItemByPage[id].icon }))),
         counts: {
           projects: data.projects.length,
