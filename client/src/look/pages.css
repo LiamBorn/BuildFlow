@@ -693,3 +693,34 @@ html[data-look="recastable"] .is-mine .tc-table :is(th, td):last-child {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* ---- a finger's room: on a touch screen the small links and row buttons are at least 40 px tall ---- */
+@media (pointer: coarse) {
+  html[data-look="recastable"] :is(.hs-row-action, .sched-icon-btn, .sched-iconbtn) {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  html[data-look="recastable"] :is(.cc-link, .sched-rail-link, .hs-qf-link, .hs-panel-link, .hs-table .hs-link, .hs-table thead th button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  /* a name in a row takes its room from the lines around it, so the row looks the same */
+  html[data-look="recastable"] .hs-table .hs-link {
+    margin-block: -10px;
+  }
+  html[data-look="recastable"] :is(.hs-qf, .hs-qf select, .wiq-site, .wiq-site select) {
+    height: 40px;
+    min-height: 40px;
+  }
+  /* the whole square around a row's tick box picks the row */
+  html[data-look="recastable"] .hs-cell-check input {
+    position: relative;
+  }
+  html[data-look="recastable"] .hs-cell-check input::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}
