@@ -2390,6 +2390,8 @@
 /* upcoming milestones rows */
 .sched-rx .sched-miles-list {
   display: grid;
+  /* as wide as its card, or the longest name set the width and pushed the dates out of it */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .sched-rx .sched-mile-row {
@@ -2421,9 +2423,7 @@
   font-size: 13px;
   font-weight: 650;
   color: var(--wx-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-mile-body span {
   font-size: 12px;
