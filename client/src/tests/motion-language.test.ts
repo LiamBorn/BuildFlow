@@ -184,7 +184,19 @@ describe("app-shell-daylight.css keeps the redesign's motion contract", () => {
        a modal must not move, and nothing is ever scrolled THROUGH a dialog to reach the page. */
     /* `.schedule-job-picker-content` joined on 2026-09-18, when the add-job form became a right
        panel on a backdrop that closes it (skin section 69) — the same case as the dialog bodies. */
-    const OVERLAYS = [".bfsel-menu", ".bfsp-grid", ".gantt-drawer-body", ".pdx-form", ".pdx-body", ".schedule-job-picker-content"];
+    /* The front page's menu joined with the rebuilt page (2026-09-28): `.drawer .sheet .panel` drops
+       over the page with a curtain behind it that closes it, and on a phone it is a modal
+       (landing/drawerNav.ts sets `aria-modal` and locks the page). Closed, the panel is
+       `visibility: hidden; pointer-events: none`, so a wheel over the page never meets it. */
+    const OVERLAYS = [
+      ".bfsel-menu",
+      ".bfsp-grid",
+      ".gantt-drawer-body",
+      ".pdx-form",
+      ".pdx-body",
+      ".schedule-job-picker-content",
+      "[data-drawer-nav] .drawer .sheet .panel"
+    ];
     const trapping: string[] = [];
     for (const sheet of loadOrder) {
       parse(sheet).walkDecls((decl: Declaration) => {

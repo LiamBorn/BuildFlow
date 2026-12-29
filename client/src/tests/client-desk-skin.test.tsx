@@ -877,8 +877,9 @@ describe("the Client Desk skin", () => {
       ).toBe("#1b1b19");
     }
     const uncovered = [...portalRoots].filter((root) => {
-      // the marketing page renders OUTSIDE the shell and is light-only by design
-      if (root.split(/\s+/).includes("welcome-rx")) return false;
+      // the marketing pages render OUTSIDE the shell and are light-only by design: `.welcome-rx`, and
+      // since 2026-09-28 the front page's own sheets, which carry landing.css's palette (`.lp-portal`)
+      if (root.split(/\s+/).some((cls) => cls === "welcome-rx" || cls === "lp-portal")) return false;
       return !root.split(/\s+/).some((cls) => darkened.includes("." + cls));
     });
     expect(uncovered, "a body portal with no dark palette").toEqual([]);
@@ -902,10 +903,9 @@ describe("the Client Desk skin", () => {
         .some((tail) => /^\s*\.pdx\b/.test(tail)),
       "no .pdx rule may go back behind the light-mode fence"
     ).toBe(false);
-    // the one value in them that WAS a light literal is a token mix now, so the ring shows on either ground
-    expect(declsOf(`body:has(${S}) .pdx .labor-mix-row input:focus`)["box-shadow"]).toBe(
-      "0 0 0 3px color-mix(in srgb, var(--bf-ink) 16%, transparent)"
-    );
+    // the one value in them that WAS a light literal is the pop-ups' shared ring (section 92i, 2026-09-28),
+    // made of the accent's tokens, so it shows on either ground; popups-design.test.ts holds what it is
+    expect(declsOf(`body:has(${S}) .pdx .labor-mix-row input:focus`)["box-shadow"]).toBe("var(--edl-focus)");
     /* (6) The frame group owns the surface and the ink: `.schedule-dialog` paints a hard `#fff` in
        styles.css, so the add-job form stayed white while its own token already said #1b1b19. */
     const frame = declsOf(`body:has(${S}) .pdx .pdx-dialog:not(.pdx-confirm)`);
