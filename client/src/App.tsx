@@ -20729,7 +20729,7 @@ function SettingsPage({
               {profileImage ? <img src={profileImage} alt="" className="settings-avatar-img" /> : (data.activeUser?.avatar ?? "?")}
             </span>
             <div>
-              <strong>Liam Santos</strong>
+              <strong>{data.activeUser?.name ?? "Your account"}</strong>
               <em>
                 {data.activeUser?.permission ? permissionLevelLabels[data.activeUser.permission] : (data.activeUser?.title ?? "Teammate")}
               </em>

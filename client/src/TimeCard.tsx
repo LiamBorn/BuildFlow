@@ -828,7 +828,14 @@ function TeamTimeCard({ data, week: askedWeek }: { data: BootstrapPayload; week?
         {tab === "cost" && <LaborCostTab model={model} entries={entries} />}
         {tab === "crew" && <CrewTab model={model} entries={entries} />}
         {tab === "approvals" && (
-          <ApprovalsTab model={model} timecards={timecards} setTimecards={setTimecards} audit={audit} setAudit={setAudit} />
+          <ApprovalsTab
+            model={model}
+            timecards={timecards}
+            setTimecards={setTimecards}
+            audit={audit}
+            setAudit={setAudit}
+            approver={data.activeUser?.name ?? "You"}
+          />
         )}
         {tab === "integrations" && <IntegrationsTab model={model} data={data} />}
         {tab === "reporting" && <ReportingTab model={model} entries={entries} timecards={timecards} />}
@@ -3178,18 +3185,21 @@ function ApprovalsTab({
   timecards,
   setTimecards,
   audit,
-  setAudit
+  setAudit,
+  approver
 }: {
   model: Model;
   timecards: TcTimecard[];
   setTimecards: (updater: (prev: TcTimecard[]) => TcTimecard[]) => void;
   audit: Model["audit"];
+  /** Whose name goes on what is approved or sent back here: the person signed in. */
+  approver: string;
   setAudit: (updater: (prev: Model["audit"]) => Model["audit"]) => void;
 }) {
   const [filter, setFilter] = useState<ApprovalFilter>("pending");
 
   const logAudit = (action: string, detail: string, tone: Model["audit"][number]["tone"]) => {
-    setAudit((prev) => [{ id: `a-${Date.now()}`, at: "Just now", actor: "liam santos", action, detail, tone }, ...prev]);
+    setAudit((prev) => [{ id: `a-${Date.now()}`, at: "Just now", actor: approver, action, detail, tone }, ...prev]);
   };
 
   const approve = (card: TcTimecard) => {
@@ -3200,7 +3210,7 @@ function ApprovalsTab({
         const nextIndex = item.chain.findIndex((step) => step.state === "Pending");
         if (nextIndex === -1) return item;
         const chain = item.chain.map((step, index) => {
-          if (index === nextIndex) return { ...step, state: "Approved" as TcApprovalState, by: "liam santos", at: "Just now" };
+          if (index === nextIndex) return { ...step, state: "Approved" as TcApprovalState, by: approver, at: "Just now" };
           if (index === nextIndex + 1 && step.state === "Awaiting") return { ...step, state: "Pending" as TcApprovalState };
           return step;
         });
@@ -3218,7 +3228,7 @@ function ApprovalsTab({
         const nextIndex = item.chain.findIndex((step) => step.state === "Pending");
         if (nextIndex === -1) return item;
         const chain = item.chain.map((step, index) =>
-          index === nextIndex ? { ...step, state: "Rejected" as TcApprovalState, by: "liam santos", at: "Just now" } : step
+          index === nextIndex ? { ...step, state: "Rejected" as TcApprovalState, by: approver, at: "Just now" } : step
         );
         return { ...item, chain, flagged: true, flagReason: "Correction requested by approver" };
       })

@@ -503,7 +503,7 @@ export function breakdownByWorker(entries: TcEntry[], workers: TcWorker[], worke
 const approverNames: Record<TcApprovalLevel, string> = {
   "Crew Lead": "Crew lead",
   Superintendent: "M. Alvarez",
-  "Project Manager": "liam santos",
+  "Project Manager": "J. Parker",
   Accounting: "Payroll"
 };
 
@@ -554,7 +554,7 @@ export function buildAuditTrail(): TcAuditEvent[] {
     {
       id: "a1",
       at: "Jun 19 · 5:04 PM",
-      actor: "liam santos",
+      actor: "J. Parker",
       action: "Approved timecard",
       detail: "Framing Crew 2 · week of Jun 15",
       tone: "green"

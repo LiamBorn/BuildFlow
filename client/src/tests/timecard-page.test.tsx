@@ -96,6 +96,26 @@ describe("the TimeCard page keeps everything it showed", () => {
     const payroll = screen.getByRole("region", { name: "Payroll export" });
     for (const format of ["ADP", "Paychex", "QuickBooks", "CSV"]) expect(within(payroll).getByText(format)).toBeInTheDocument();
   });
+
+  /* Until 2026-12-29 the maker's own name was written into the sample week and into the buttons, so
+     every workspace saw it approve timecards. The sample's people are made up, and what is pressed
+     here carries the name of whoever is signed in. */
+  it("signs an approval with the person signed in, and the sample week with nobody real", () => {
+    render(<TimeCardPage data={bootstrapFixture} />);
+    fireEvent.click(tab("Approvals"));
+    const trail = screen.getByRole("region", { name: "Audit trail" });
+    const newest = () => within(trail).getAllByRole("listitem")[0];
+    const me = bootstrapFixture.activeUser!.name;
+    expect(screen.getByRole("tabpanel")).not.toHaveTextContent(new RegExp(`${me}|santos`, "i"));
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Approve" }).find((button) => !(button as HTMLButtonElement).disabled)!);
+    expect(newest()).toHaveTextContent(`${me} · Just now`);
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Request correction" }).find((button) => !(button as HTMLButtonElement).disabled)!
+    );
+    expect(newest()).toHaveTextContent(/^Requested correction/);
+    expect(newest()).toHaveTextContent(`${me} · Just now`);
+  });
 });
 
 describe("what the redesign made work", () => {
