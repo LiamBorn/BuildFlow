@@ -4131,7 +4131,8 @@ button:disabled {
 .solution-schedule-phone {
   position: absolute;
   right: max(0px, 1vw);
-  bottom: -34px;
+  /* low enough to leave the words of the last day's card clear */
+  bottom: -104px;
   display: grid;
   align-content: start;
   gap: 10px;
@@ -10882,9 +10883,9 @@ button:disabled {
 
   .solution-schedule-phone {
     right: 18px;
-    bottom: -48px;
+    bottom: -112px;
     width: 188px;
-    min-height: 284px;
+    min-height: 246px;
   }
 
   .solution-mini-doc {

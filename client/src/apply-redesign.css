@@ -325,9 +325,7 @@
 .careers-apply-page .apply-file-name {
   font-size: 13px;
   color: var(--wx-faint);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .careers-apply-page .apply-submit {

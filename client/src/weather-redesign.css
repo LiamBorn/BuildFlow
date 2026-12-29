@@ -84,10 +84,12 @@
 
 /* shared head */
 .automation-page .wi-head {
-  max-width: 28ch;
   margin-bottom: clamp(28px, 4vw, 48px);
 }
+/* the measure counts the heading's own characters; on the block around it, it counted the small
+   text's, and the heading broke after every word or two */
 .automation-page .wi-head h2 {
+  max-width: 28ch;
   margin: 0;
   font-family: var(--wx-serif);
   font-size: clamp(28px, 4vw, 48px);
@@ -241,13 +243,15 @@
 }
 .automation-page .wi-forecastIQ-days {
   display: grid;
-  gap: 9px;
+  /* the first column was as wide as "Mon"; these lists also name jobs and crews */
+  grid-template-columns: minmax(34px, auto) 12px minmax(40px, auto) 1fr;
+  gap: 9px 10px;
 }
 .automation-page .wi-forecastIQ-day {
   display: grid;
-  grid-template-columns: 34px 12px 40px 1fr;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 10px;
   font-size: 12.5px;
 }
 .automation-page .wi-fd-day {
@@ -425,7 +429,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 11px 16px;
+  /* the window runs off the card's right edge; what it says stops before that */
+  padding: 11px calc(16px + 11%) 11px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 12.5px;
 }
@@ -753,7 +758,7 @@
   margin: 10px 0 0;
   padding: 0 clamp(12px, 2vw, 34px);
   font-weight: 500;
-  font-size: 22vw;
+  font-size: 21.5cqi;
   line-height: 0.82;
   letter-spacing: -0.03em;
   color: var(--wx-ink);
@@ -827,9 +832,6 @@
   .automation-page .wx-footer-links {
     grid-template-columns: repeat(2, 1fr);
   }
-  .automation-page .wx-footer-word {
-    font-size: 23vw;
-  }
 }
 
 /* ============================================================
@@ -855,8 +857,5 @@
 @media (max-width: 560px) {
   .automation-page .wi-feature-grid {
     grid-template-columns: 1fr;
-  }
-  .automation-page .wx-footer-word {
-    font-size: 26vw;
   }
 }

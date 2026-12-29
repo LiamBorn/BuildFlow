@@ -642,7 +642,7 @@
   margin: 10px 0 0;
   padding: 0 clamp(12px, 2vw, 34px);
   font-weight: 500;
-  font-size: 22vw;
+  font-size: 21.5cqi;
   line-height: 0.82;
   letter-spacing: -0.03em;
   color: var(--wx-ink);
@@ -717,9 +717,6 @@
   .careers-page .wx-footer-links {
     grid-template-columns: repeat(2, 1fr);
   }
-  .careers-page .wx-footer-word {
-    font-size: 23vw;
-  }
 }
 
 /* ============================================================
@@ -750,8 +747,5 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-  }
-  .careers-page .wx-footer-word {
-    font-size: 26vw;
   }
 }
