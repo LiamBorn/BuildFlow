@@ -12,7 +12,7 @@
  * size, so they are crisp on a retina display. The Dashboard's greeting was captured as
  * "Good morning" without the demo user's name: a stranger's name in a signup preview reads
  * as a bug. Recapture when the product's look changes; a picture of the program is a claim
- * about it.
+ * about it. All four were taken again on 2026-12-28, when the AI came out of the program.
  *
  * WHAT STAYS LIVE. The reference redraws its card from what is typed, and that is kept where
  * it is honest: the Dashboard's account row carries the name and initials as they are typed
