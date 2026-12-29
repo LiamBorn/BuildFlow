@@ -211,7 +211,7 @@ Steps 5 to 9 can come in any order. If you want to use it early, the switch can 
 
 New tests, all written: `look-switch` (the switch off changes nothing), `look-frame` (every section is reachable from the rail, from the side list and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
 
-The whole suite runs with the look off and on: `npx vitest run` and `VITE_LOOK=recastable npx vitest run`. Five tests describe only today's layout and are skipped with the look on; their new versions are in `look-home` and `look-frame`.
+The whole suite runs with the look off and on: `npx vitest run` and `VITE_LOOK=recastable npx vitest run`. Six tests describe only today's layout and are skipped with the look on; their new versions are in `look-home` and `look-frame`.
 
 ## 6. Where the AI could come back
 
@@ -268,22 +268,31 @@ To look around yourself, open `http://localhost:5200/?look=recastable`. `?look=o
 
 ## 10. What was checked, and what wasn't
 
-Checked on 28 and 29 December 2026, in Chrome on this Mac, with the demo workspace.
+Checked on 29 December 2026 on the finished build, in Chrome on this Mac, with the demo workspace and test accounts.
 
 | What | Result |
 |---|---|
-| Text contrast, all 14 sections, Light and Dark, at 1470×920, 1280×800, 1920×1080, 1024×768, 768×1024 and 390×844 | No text under 4.5:1 |
-| Cut text and sideways scrolling, same sections and sizes | None. The Gantt, wide tables and the phone's Settings tabs scroll inside their own box |
-| Shapes (icons, field edges, bars) | 3:1 or more, except the empty part of switches and progress bars, which is pale in Recastable too |
+| Text contrast, every section, Light and Dark, in all four color sets | No text under 4.5:1 |
+| Cut text and sideways scrolling, 390, 768, 1024, 1280, 1470 and 1920 px wide | None. The Gantt, wide tables and rows of tabs scroll inside their own box |
+| Touch screens | Links, row buttons, sort headings and lists are at least 40 px high |
+| Every form and window | Opened, filled in, saved and closed by hand, on a computer and a phone |
+| Settings | The same 14 sections and every control; each Save sends the same as today |
+| Setup, all 15 steps of the tour, invite, confirm, sign in, forgotten password | Walked through with test accounts at 390, 768, 1024 and 1470 px |
+| TimeCard | As a Member and as an Owner: put in, refuse an overlap, remove, approve, reopen, export |
+| Keyboard | Panels take the focus and give it back; Escape closes; arrow keys turn the Schedule pages |
 | Less motion switched on | Every movement ends at once |
-| Rows and cards against today's look | Same number in every section |
-| Today's look with the switch off, before and after this work: 14 screens, Light, Dark and phone | The same picture. At most 8 of 1.35 million pixels differ |
-| All 14 videos | Watched frame by frame. Found and fixed on the way: Gantt bars that flew when a panel opened, a Save bar that faded over the rows, a cut "See what's new" |
-| Types, lint, style check | Clean (2 old lint warnings in `App.tsx`) |
-| Client tests | 1,143 of 1,145 pass. The 2 others failed before this work too, see below |
-| Server tests (nothing changed there) | 668 pass, 2 failed, 2 skipped, see below |
+| A workspace with 400 jobs, 120 projects and 120 crews (Home and the ten pages that list them) | Each opens and scrolls without a stutter |
+| Opening a page | As quick as today |
+| Printing the crews' week | A page of its own, the same as today |
+| Today's look with the switch off: 14 screens in Light, Dark and on a phone | The same picture. At most 15 of 1.35 million pixels differ |
+| The front page and its 41 sub-pages at 1280 px wide, with the switch on | Keep their own look: the same picture, apart from faint scaling noise inside photos and logos |
+| Client tests, switch off | 1,184 of 1,186 pass. Four of them ran out of time while the computer was overloaded, and passed when run again |
+| Client tests, switch on | 1,178 pass, 6 skipped (they describe only today's layout) |
+| Types, lint, style, production build | No errors. The new look adds one file of 126 KB, fetched only when it is on |
 
-**Not checked:** Safari and Firefox, a real phone or tablet (only their sizes in Chrome), a workspace with hundreds of jobs, printing, a screen reader, and the other color sets from Preferences on every page. These belong to the build steps.
+The 2 failing tests are the same with the switch off and on, and failed before this work (below). The server was not changed.
+
+**Not checked:** Safari and Firefox, a real phone or tablet (only their sizes in Chrome), and a screen reader.
 
 **Seen on the way, not part of this** (none of it is changed):
 
