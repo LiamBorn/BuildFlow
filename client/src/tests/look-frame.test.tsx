@@ -4,7 +4,8 @@
  */
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { enterDashboard, installAppHarness } from "../test/appHarness";
+import { enterDashboard, installAppHarness, state } from "../test/appHarness";
+import { bootstrapFixture } from "../test/fixture";
 
 vi.hoisted(() => window.localStorage.setItem("buildflow.look", "recastable"));
 import App from "../App";
@@ -30,7 +31,9 @@ describe("the new look's frame", () => {
   // jsdom lays nothing out, and the focus only goes to what is on screen
   let phone = false;
   const real = window.matchMedia;
-  beforeAll(() => {
+  beforeAll(async () => {
+    // loaded on demand; settle it first, as dashboard-entrance.test.tsx explains
+    await import("../TimeCard");
     window.matchMedia = (query) => ({ ...real(query), matches: phone && query === "(max-width: 767px)" });
     vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
   });
@@ -40,6 +43,8 @@ describe("the new look's frame", () => {
   beforeEach(async ({ task }) => {
     phone = /phone/.test(task.name);
     window.localStorage.setItem("buildflow.look", "recastable");
+    // TimeCard is an add-on: without it the frame offers the add-on instead of opening the page
+    state.bootstrapPayload = { ...bootstrapFixture, selectedProducts: ["time-cards"] };
     render(<App />);
     await enterDashboard();
   });
