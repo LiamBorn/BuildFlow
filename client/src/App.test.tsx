@@ -1279,8 +1279,11 @@ describe("BuildFlow app", () => {
     const sessionReads = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/api/auth/me")).length;
 
     // coming back to the tab before confirming: asked, still unconfirmed, still there
-    window.dispatchEvent(new Event("focus"));
-    await waitFor(() => expect(sessionReads()).toBe(1));
+    // (the pill starts listening just after it is drawn, so the first return may come too early to be heard)
+    await waitFor(() => {
+      if (!sessionReads()) window.dispatchEvent(new Event("focus"));
+      expect(sessionReads()).toBe(1);
+    });
     expect(pill()).toBeInTheDocument();
 
     // confirmed in the other tab; coming back again takes it down, no reload
