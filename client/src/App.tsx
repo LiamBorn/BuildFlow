@@ -15130,8 +15130,8 @@ type UpdateEntryData = {
   dateLabel: string;
   month: number;
   year: number;
+  /** Who signs the note, under its details. */
   creator?: string;
-  position?: string;
   title: string;
   description: string;
   quote?: { text: string; cite?: string };
@@ -15153,8 +15153,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "September 8, 2026",
     month: 8,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Month and Kanban: the Schedule's views, each on its own page",
     description:
       "Two new pages under Schedule. Month is the calendar, with every job on its start day alongside milestones and holidays; Kanban sorts every job by status into five lanes. Drag a chip to another day to move a job, or a card into another lane to change its status.",
@@ -15183,8 +15182,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "September 6, 2026",
     month: 8,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Gantt Chart: the whole schedule on one wall",
     description:
       "A new Gantt Chart page under Schedule lays every job out as a bar on a shared timeline, grouped by project and coloured by status. Drag a bar to move a job, drag an edge to change its dates, and the plan updates in place.",
@@ -15214,8 +15212,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "June 16, 2026",
     month: 5,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Readiness rules now shape the weekly board",
     description:
       "Readiness checks now sit directly inside schedule decisions, so unready work stays visible without landing on a crew that cannot start.",
@@ -15249,8 +15246,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "May 26, 2026",
     month: 4,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "More updates your field teams will love",
     description: "A batch of field-first improvements that keep crew leads, managers, and the daily plan working from the same page.",
     sections: [
@@ -15275,8 +15271,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "April 21, 2026",
     month: 3,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Materials and delivery tracking, refreshed",
     description: "Materials now carry delivery windows and low-stock signals, so schedule decisions account for what is actually on site.",
     sections: [
@@ -15300,8 +15295,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "March 3, 2026",
     month: 2,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Crew utilization and labor cost visibility",
     description: "The schedule now surfaces crew hours, overbooking, and estimated labor cost as you build the week.",
     sections: [
@@ -15325,8 +15319,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "December 12, 2025",
     month: 11,
     year: 2025,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "BuildFlow launches for early construction teams",
     description:
       "The first BuildFlow release brings scheduling, crews, equipment, materials, field updates, and reporting into one command center.",
@@ -15633,12 +15626,7 @@ function WelcomeUpdatesPage({ initialAnchor }: { initialAnchor?: string | null }
                           </ul>
                         </div>
                       ))}
-                      {release.entry.creator ? (
-                        <p className="upd-detail-by">
-                          {release.entry.creator}
-                          {release.entry.position ? ` \u00b7 ${release.entry.position}` : ""}
-                        </p>
-                      ) : null}
+                      {release.entry.creator ? <p className="upd-detail-by">{release.entry.creator}</p> : null}
                     </div>
                   </details>
                 </article>
