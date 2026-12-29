@@ -1301,6 +1301,7 @@ html[data-look="recastable"]
   > :is(.active, .is-active, .on, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) {
   background: none;
   box-shadow: none;
+  color: var(--rc-ink);
 }
 /* the Settings list: its lit row slides the way Recastable's side list does */
 html[data-look="recastable"] .rc-window .settings-rail {
@@ -1429,4 +1430,15 @@ html[data-look="recastable"] body:has(.sched-link) .gantt-drawer-layer {
 }
 html[data-look="recastable"] .sched-feed-row strong {
   color: var(--rc-ink);
+}
+
+/* a long form scrolls under its buttons: they stand on the panel's own ground */
+html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) .pdx-actions {
+  border-top: 1px solid var(--rc-line);
+  background: var(--rc-bg);
+}
+@media (max-width: 1279px) {
+  html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) .pdx-actions {
+    background: var(--rc-card);
+  }
 }

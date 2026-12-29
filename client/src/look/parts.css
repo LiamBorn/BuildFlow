@@ -632,12 +632,27 @@ html[data-look="recastable"]
     .gantt-content-header-title p,
     .tc-title-tag,
     .tc-datestamp-month,
-    .tc-day-dow,
+    .tc-week-crew,
+    .tc-week-total,
+    .tc-week-approval,
     .bm-group h2,
-    .proj-health-center span
+    .proj-health-center span,
+    .crew-size-preview span,
+    .hs-upd-eyebrow,
+    .onb-mock-invites-head
   ) {
   text-transform: none;
   letter-spacing: 0;
+}
+
+/* the days are written MON, TUE in the page itself */
+html[data-look="recastable"] :is(.tc-day-dow, .tc-week-dow) {
+  display: block;
+  text-transform: lowercase;
+  letter-spacing: 0;
+}
+html[data-look="recastable"] :is(.tc-day-dow, .tc-week-dow)::first-letter {
+  text-transform: uppercase;
 }
 
 /* an alert is a row on the panel, not a box with a frame of its own */

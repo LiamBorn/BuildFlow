@@ -672,3 +672,24 @@ html[data-look="recastable"] .schedule-board .gantt-status-live:has(.gantt-statu
     box-shadow: none;
   }
 }
+
+/* three lines of text in a row keep clear of the row's lines */
+html[data-look="recastable"] .delayIQ-rx table tbody td {
+  padding-block: 10px;
+}
+/* your own entries fit their card with Remove in sight */
+html[data-look="recastable"] .is-mine .tc-table :is(th, td) {
+  padding-inline: 7px;
+}
+html[data-look="recastable"] .is-mine .tc-table :is(th, td):first-child {
+  padding-left: 12px;
+}
+html[data-look="recastable"] .is-mine .tc-table :is(th, td):last-child {
+  padding-right: 8px;
+}
+/* two figures a row on a phone, as on every other page */
+@media (max-width: 767px) {
+  html[data-look="recastable"] .tc-page .hs-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

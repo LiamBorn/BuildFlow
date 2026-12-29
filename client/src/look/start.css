@@ -370,3 +370,52 @@ html[data-look="recastable"] .onb-aside .onb-mock-chip {
   background: var(--rc-field);
   color: var(--rc-ink);
 }
+
+/* The tour asks for real work in a form, so it stays in front of one: beside it on a wide window, */
+html[data-look="recastable"] .buildflow-tutorial-overlay {
+  z-index: 97;
+}
+/* and on a phone as a strip under it, so the form, its buttons and the tour can all be reached */
+@media (max-width: 767px) {
+  /* what a step points at is brought into the part of the page above its card */
+  html[data-look="recastable"] body:has(.buildflow-tutorial-overlay) .content-scroll {
+    scroll-padding: 120px 0 490px;
+  }
+  html[data-look="recastable"] body:has(.buildflow-tutorial-overlay):has(.pdx-dialog, .schedule-dialog) {
+    --rc-tour: 116px;
+  }
+  html[data-look="recastable"] body:has(.buildflow-tutorial-overlay) :is(.pdx-dialog:not(.pdx-confirm), .schedule-dialog:not(.sched-ask)) {
+    bottom: var(--rc-tour);
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .buildflow-tutorial-panel.is-stage {
+    inset: auto 0 0;
+    width: auto;
+    height: var(--rc-tour);
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-panel {
+    width: auto;
+    height: 100%;
+    border-radius: 0;
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .buildflow-tutorial-spotlight,
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) :is(.bftu-media, .bftu-copy > :not(h2, h3)) {
+    display: none;
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-band {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    height: auto;
+    padding: 0;
+    background: none;
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-close {
+    color: var(--rc-ink);
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-copy {
+    padding: 12px 56px 0 16px;
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-foot {
+    padding: 8px 16px 14px;
+  }
+}
