@@ -127,7 +127,7 @@ html[data-look="recastable"] .bfws-menu {
 /* ---- the panel on the right: its own page in the black frame, 352 px, and the page makes room ---- */
 @media (min-width: 1280px) {
   html[data-look="recastable"]
-    body:has(:is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer))
+    body:has(:is(.bfnt, .gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer))
     .app-shell {
     --rc-right: calc(var(--rc-panel-w) + var(--rc-edge) * 2);
   }
@@ -141,7 +141,7 @@ html[data-look="recastable"] .bfws-menu {
     background: none;
     backdrop-filter: none;
   }
-  html[data-look="recastable"] .schedule-dialog-backdrop {
+  html[data-look="recastable"] .schedule-dialog-backdrop:not(:has(.sched-ask)) {
     background: none;
     backdrop-filter: none;
   }
@@ -152,7 +152,8 @@ html[data-look="recastable"] .bfws-menu {
     z-index: 5;
   }
 }
-html[data-look="recastable"] :is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
+html[data-look="recastable"]
+  :is(.bfnt, .gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
   position: fixed;
   top: 0;
   right: var(--rc-edge);
@@ -177,7 +178,8 @@ html[data-look="recastable"] :is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-d
   z-index: 30;
 }
 @media (min-width: 768px) and (max-width: 1279px) {
-  html[data-look="recastable"] :is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
+  html[data-look="recastable"]
+    :is(.bfnt, .gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
     top: 8px;
     right: 16px;
     bottom: 8px;
@@ -187,7 +189,8 @@ html[data-look="recastable"] :is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-d
   }
 }
 @media (max-width: 767px) {
-  html[data-look="recastable"] :is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
+  html[data-look="recastable"]
+    :is(.bfnt, .gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
     inset: 12px 0 0;
     width: auto;
     border-radius: 24px 24px 0 0;
@@ -1062,15 +1065,38 @@ html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) {
   }
 }
 /* a dialog written inside a page comes out over the frame */
-html[data-look="recastable"] .main-panel:has(.sim-dialog, .wiq-location-dialog, .hs-addon-dialog, .crew-dialog, .inventory-dialog) {
+html[data-look="recastable"]
+  .main-panel:has(.sim-dialog, .wiq-location-dialog, .hs-addon-dialog, .crew-dialog, .inventory-dialog, .schedule-dialog) {
   z-index: 90;
   clip-path: none;
 }
-html[data-look="recastable"] .content-scroll:has(.sim-dialog, .wiq-location-dialog, .hs-addon-dialog, .crew-dialog, .inventory-dialog) {
+html[data-look="recastable"]
+  .content-scroll:has(.sim-dialog, .wiq-location-dialog, .hs-addon-dialog, .crew-dialog, .inventory-dialog, .schedule-dialog) {
   z-index: 30;
 }
-html[data-look="recastable"] .bfm-page:has(.sim-dialog, .wiq-location-dialog, .crew-dialog, .inventory-dialog) {
+html[data-look="recastable"] .bfm-page:has(.sim-dialog, .wiq-location-dialog, .crew-dialog, .inventory-dialog, .schedule-dialog) {
   transform: none;
+}
+/* "Book anyway?" is a question, so it stands in the middle like the others, not at the side */
+html[data-look="recastable"] .schedule-dialog-backdrop:has(.sched-ask) {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 0.5);
+  animation: rc-fade 120ms linear both;
+}
+html[data-look="recastable"] .sched-ask {
+  position: static;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: var(--rc-card);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-pop);
+  animation: rc-dialog-in 180ms var(--rc-out) both;
 }
 
 html[data-look="recastable"] .gantt-drawer-row {
@@ -1202,10 +1228,13 @@ html[data-look="recastable"] body .bf-panel-exit.bfsel .bfsel-menu {
   animation: rc-pop-out 100ms var(--rc-in) both;
 }
 html[data-look="recastable"] body .bf-panel-exit.bfnt,
-html[data-look="recastable"] body .bf-panel-exit :is(.gantt-drawer, .schedule-dialog, .bfsp-drawer, .pdx-dialog:not(.pdx-confirm)) {
+html[data-look="recastable"]
+  body
+  .bf-panel-exit
+  :is(.gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .pdx-dialog:not(.pdx-confirm)) {
   animation: rc-side-out 120ms var(--rc-in) both;
 }
-html[data-look="recastable"] body .bf-panel-exit :is(.pdx-dialog.pdx-confirm, .sim-dialog, .project-dialog:not(.pdx-dialog)) {
+html[data-look="recastable"] body .bf-panel-exit :is(.pdx-dialog.pdx-confirm, .sched-ask, .sim-dialog, .project-dialog:not(.pdx-dialog)) {
   animation: rc-dialog-out 120ms var(--rc-in) both;
 }
 html[data-look="recastable"] body .bf-panel-exit.rc-window-layer .rc-scrim {
@@ -1245,7 +1274,10 @@ html[data-look="recastable"] body .bf-panel-exit.rc-window-layer .rc-window {
 }
 @media (max-width: 767px) {
   html[data-look="recastable"] body .bf-panel-exit.bfnt,
-  html[data-look="recastable"] body .bf-panel-exit :is(.gantt-drawer, .schedule-dialog, .bfsp-drawer, .pdx-dialog:not(.pdx-confirm)) {
+  html[data-look="recastable"]
+    body
+    .bf-panel-exit
+    :is(.gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .pdx-dialog:not(.pdx-confirm)) {
     animation: rc-sheet-out 160ms var(--rc-in) both;
   }
   @keyframes rc-sheet-out {
@@ -1316,4 +1348,85 @@ html[data-look="recastable"] .gantt-drawer-body > .gantt-drawer-form {
 }
 html[data-look="recastable"] .gantt-drawer-form > :not(.gantt-drawer-actions) {
   animation: rc-up 180ms var(--rc-move) 230ms backwards;
+}
+
+/* the link form and the feeds list keep the panel's 16 px at both sides */
+html[data-look="recastable"] .sched-link > :is(.form-field, .form-grid-two, .sched-ask-actions, .form-error) {
+  margin-inline: 16px;
+}
+html[data-look="recastable"] .sched-link > :is(.form-field, .form-grid-two) {
+  margin-top: 12px;
+}
+html[data-look="recastable"] .sched-link > .sched-ask-actions {
+  margin-top: auto;
+  padding: 12px 0 16px;
+}
+
+/* on a phone a panel or window stands over the tabs at the foot, never under them */
+@media (max-width: 767px) {
+  html[data-look="recastable"]
+    :is(
+      .schedule-dialog-backdrop,
+      .gantt-drawer-layer,
+      .project-dialog-backdrop,
+      .crew-dialog-backdrop,
+      .inventory-dialog-backdrop,
+      .bfsp
+    ) {
+    z-index: 90;
+  }
+}
+
+/* the double-booking question and the link form come up while a job's panel is still open: they stand above it */
+html[data-look="recastable"] .main-panel:has(.sched-ask, .sched-link) {
+  z-index: 95;
+}
+html[data-look="recastable"] .sched-ask ul {
+  display: grid;
+  gap: 4px;
+  margin: 4px 16px 12px;
+  padding: 0;
+  list-style: none;
+}
+html[data-look="recastable"] .sched-ask li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--rc-field);
+  color: var(--rc-ink);
+  font: 400 13px/18px var(--rc-font);
+}
+html[data-look="recastable"] .sched-ask .sched-ask-actions {
+  padding: 0 16px 16px;
+}
+html[data-look="recastable"] .sched-feed-list {
+  margin: 0;
+  padding: 4px 16px 8px;
+}
+html[data-look="recastable"] .sched-feeds > .helper-text {
+  margin: 0;
+  padding: 4px 16px 16px;
+}
+/* the link form takes the open job panel's place until it is done with */
+html[data-look="recastable"] body:has(.sched-link) .gantt-drawer-layer {
+  z-index: 40;
+}
+
+/* beside the page the panel needs no lift, and the page keeps its round buttons in front */
+@media (min-width: 1280px) {
+  html[data-look="recastable"] .content-scroll:has(.schedule-dialog:not(.sched-ask)) {
+    z-index: 1;
+  }
+  html[data-look="recastable"] body:has(.main-panel .schedule-dialog:not(.sched-ask)) :is(.topbar-actions, .rc-pill) {
+    z-index: 96;
+  }
+}
+/* where a panel covers the page, the page behind it goes dark, not lavender */
+@media (max-width: 1279px) {
+  html[data-look="recastable"] :is(.schedule-dialog-backdrop, .gantt-drawer-backdrop, .bfsp-scrim, .pdx) {
+    background: rgb(0 0 0 / 0.5);
+    backdrop-filter: none;
+  }
+}
+html[data-look="recastable"] .sched-feed-row strong {
+  color: var(--rc-ink);
 }

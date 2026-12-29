@@ -659,3 +659,16 @@ html[data-look="recastable"] .dash-placeholder {
   background: color-mix(in srgb, var(--rc-accent) 14%, var(--rc-bg));
   box-shadow: none;
 }
+
+/* what just happened on the chart: inside the card's rounded corner, not under it */
+html[data-look="recastable"] .schedule-board .gantt-status-live:has(.gantt-status:not(:empty)) {
+  padding: 14px 18px 0;
+}
+
+/* a phone's calendar shows a job as its dot: the touch area around it reaches over the day's number, so it has no ground */
+@media (max-width: 767px) {
+  html[data-look="recastable"] .sched-cal-cell .sched-act {
+    background: none;
+    box-shadow: none;
+  }
+}

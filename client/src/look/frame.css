@@ -770,14 +770,30 @@ html[data-look="recastable"] .rc-side {
 @media (min-width: 1280px) and (max-width: 1799px) {
   html[data-look="recastable"]
     body:has(
-      :is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer, .pdx-dialog:not(.pdx-confirm))
+      :is(
+        .bfnt,
+        .gantt-drawer,
+        .schedule-dialog:not(.sched-ask),
+        .bfsp-drawer,
+        .sv-drawer:not(.is-headless),
+        .wiq-drawer,
+        .pdx-dialog:not(.pdx-confirm)
+      )
     )
     .rc-side {
     display: none;
   }
   html[data-look="recastable"]
     body:has(
-      :is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer, .pdx-dialog:not(.pdx-confirm))
+      :is(
+        .bfnt,
+        .gantt-drawer,
+        .schedule-dialog:not(.sched-ask),
+        .bfsp-drawer,
+        .sv-drawer:not(.is-headless),
+        .wiq-drawer,
+        .pdx-dialog:not(.pdx-confirm)
+      )
     )
     .main-panel:has(> .rc-side)
     .content-scroll {
@@ -785,7 +801,15 @@ html[data-look="recastable"] .rc-side {
   }
   html[data-look="recastable"]
     body:has(
-      :is(.bfnt, .gantt-drawer, .schedule-dialog, .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer, .pdx-dialog:not(.pdx-confirm))
+      :is(
+        .bfnt,
+        .gantt-drawer,
+        .schedule-dialog:not(.sched-ask),
+        .bfsp-drawer,
+        .sv-drawer:not(.is-headless),
+        .wiq-drawer,
+        .pdx-dialog:not(.pdx-confirm)
+      )
     )
     .main-panel:has(> .rc-side)
     .rc-top-row {
