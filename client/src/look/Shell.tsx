@@ -370,7 +370,7 @@ function Tabs(props: LookProps) {
             <button
               type="button"
               className="rc-more-row"
-              onClick={() => close(() => document.querySelector<HTMLButtonElement>(".bffb-tab")?.click())}
+              onClick={() => close(() => [...document.querySelectorAll<HTMLButtonElement>(".bffb-tab")].at(-1)?.click())}
             >
               <MessageSquareText size={20} aria-hidden="true" />
               <span>Give feedback</span>

@@ -3530,6 +3530,12 @@ function App() {
       </div>
       {look && topBar}
       {lookProps && <LookFrame {...lookProps} />}
+      {/* Home has its own; this one is what "Give feedback" in the phone's More sheet opens on every other page */}
+      {look && page !== "dashboard" && (
+        <div className="rc-feedback">
+          <FeedbackTab data={data} page={page} />
+        </div>
+      )}
       {look && page === "settings" && <LookWindow onClose={closeSettingsPage}>{settingsPage}</LookWindow>}
       {addOnPrompt && (
         <AddOnPrompt

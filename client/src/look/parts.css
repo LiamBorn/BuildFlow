@@ -639,7 +639,10 @@ html[data-look="recastable"]
     .proj-health-center span,
     .crew-size-preview span,
     .hs-upd-eyebrow,
-    .onb-mock-invites-head
+    .onb-mock-invites-head,
+    .settings-team-kicker,
+    .acct-field label,
+    .sx-plan-feat-head
   ) {
   text-transform: none;
   letter-spacing: 0;

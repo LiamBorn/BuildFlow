@@ -67,6 +67,20 @@ describe("the new look's frame", () => {
     await waitFor(() => expect(document.activeElement).toBe(more));
   });
 
+  it("opens the feedback form from the phone's More sheet, whatever page is showing", async () => {
+    for (const page of ["Dashboard", "Projects"]) {
+      fireEvent.click(moreTab());
+      fireEvent.click([...document.querySelectorAll<HTMLElement>(".rc-more-row")].find((row) => row.textContent?.startsWith(page))!);
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "More" })).toBeNull());
+      fireEvent.click(moreTab());
+      fireEvent.click([...document.querySelectorAll<HTMLElement>(".rc-more-row")].find((row) => row.textContent === "Give feedback")!);
+      const form = await screen.findByRole("dialog", { name: /feedback|BuildFlow better/i });
+      expect(within(form).getByRole("button", { name: /Send feedback/ })).toBeInTheDocument();
+      fireEvent.click(within(form).getByRole("button", { name: "Close Give feedback" }));
+      await waitFor(() => expect(screen.queryByRole("button", { name: /Send feedback/ })).toBeNull());
+    }
+  });
+
   it("reaches every page from the rail and its menus", () => {
     const hubs = within(screen.getByRole("navigation", { name: "Hubs" }));
     const found: string[] = [];

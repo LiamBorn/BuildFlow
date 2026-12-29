@@ -411,6 +411,10 @@ html[data-look="recastable"] .bfnt-search input {
   outline: 0;
   font-size: 14px;
 }
+html[data-look="recastable"] .bfnt-search input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
 html[data-look="recastable"] .bfnt-search:focus-within {
   box-shadow: 0 0 0 2px var(--rc-accent-line);
 }
@@ -574,6 +578,9 @@ html[data-look="recastable"] .bffb-kind:is(.is-active, .active, [aria-checked="t
   border-color: transparent;
   background: var(--rc-select);
   color: var(--rc-select-ink);
+}
+html[data-look="recastable"] .rc-feedback .bffb-tab {
+  display: none;
 }
 /* the feedback tab: black, out of the frame's edge, like the pill's */
 html[data-look="recastable"] .bffb-tab {
@@ -902,7 +909,35 @@ html[data-look="recastable"] .rc-window .pref-menu {
   html[data-look="recastable"] .rc-window .settings-rail {
     height: auto;
     flex: none;
-    padding: 16px 12px 0;
+    padding: 12px 0 0;
+    border: 0;
+  }
+  /* the sections are one row of tabs that slides sideways, so the setting itself gets the screen */
+  html[data-look="recastable"] .rc-window .settings-nav-groups {
+    display: flex;
+    flex-flow: row nowrap;
+    gap: 4px;
+    padding: 8px 16px 10px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    scroll-padding-inline: 48px;
+    border-bottom: 1px solid var(--rc-line);
+  }
+  html[data-look="recastable"] .rc-window .settings-nav-group {
+    display: contents;
+  }
+  html[data-look="recastable"] .rc-window .settings-nav-group h2 {
+    display: none;
+  }
+  html[data-look="recastable"] .rc-window .settings-nav-item {
+    flex: none;
+    width: auto;
+    height: 44px;
+    padding-inline: 14px;
+    white-space: nowrap;
+  }
+  html[data-look="recastable"] .rc-window .settings-account-card {
+    padding-inline: 16px;
   }
   html[data-look="recastable"] .rc-window .settings-panel {
     flex: 1;
@@ -1440,5 +1475,14 @@ html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) .pdx-actions {
 @media (max-width: 1279px) {
   html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) .pdx-actions {
     background: var(--rc-card);
+  }
+}
+/* on a phone the row of tabs slides, so the lit one carries its own ground instead of the moving one */
+@media (max-width: 767px) {
+  html[data-look="recastable"] .rc-window .settings-rail[data-bfm-pill]::before {
+    display: none;
+  }
+  html[data-look="recastable"] .rc-window .settings-rail[data-bfm-pill] .settings-nav-item.active {
+    background: var(--rc-field);
   }
 }
