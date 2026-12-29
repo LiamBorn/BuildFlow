@@ -15507,6 +15507,8 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
 /* a phone: the header is a column, so the banner is the header's own ground */
 @media (max-width: 700px) {
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head {
+    /* as wide as the screen gives it; left to itself it grew with a long company's name */
+    grid-template-columns: minmax(0, 1fr);
     padding: 22px 20px 24px;
     border-radius: var(--edl-hero-radius);
     background: var(--edl-hero);
@@ -15514,6 +15516,15 @@ body.bf-side-resizing:has(.app-shell.hs-shell.bf-shell[data-bf-sidebar="labeled"
   }
   .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head > :is(.hs-home-art, .hs-home-quote) {
     display: none;
+  }
+  /* a workspace's name that does not fit beside its label goes under it before it is shortened */
+  .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head .bfws {
+    flex-wrap: wrap;
+    max-width: 100%;
+    row-gap: 6px;
+  }
+  .app-shell.hs-shell.bf-shell .dash-rx.hs-home:not(.sched-board-host) .hs-home-head .bfws-trigger {
+    max-width: 100%;
   }
 }
 
