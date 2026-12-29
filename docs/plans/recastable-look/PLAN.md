@@ -179,7 +179,7 @@ After every step the program works, all tests run, and you get pictures.
 
 | Step | What | Checked with |
 |---|---|---|
-| 1. Take in the other chat's work | Its later fixes (`cf5df81`, `36879f7`, `2df7ecf`, `75435ca`: sign-up, owner's pages, front page). **I ask you before I merge.** They touch the same `App.tsx` | all tests, every section by eye |
+| 1. Take in the other chat's work | Its later fixes (`cf5df81`, `36879f7`, `2df7ecf`, `75435ca`: sign-up, owner's pages, front page). **I ask you before I merge.** They touch the same `App.tsx`; a dry run on 29 December found no clash | all tests, every section by eye |
 | 2. Switch into the program | The small part that puts today's styles under the new ones moves from my launcher into `vite.config.ts`. The switch stays off | today's look pixel for pixel the same |
 | 3. Colors, type, parts | tokens, buttons, fields, chips, tables, menus, tips | contrast of every pair, Dark and Light, all color sets |
 | 4. Frame | rail, both sidebars, round buttons, side list, pill, skies, page change, rolling numbers | six window sizes, keyboard, less motion |
