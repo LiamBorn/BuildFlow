@@ -286,12 +286,12 @@ Checked on 29 December 2026 on the finished build, in Chrome on this Mac, with t
 | Printing the crews' week | A page of its own, the same as today |
 | Today's look with the switch off: 14 screens in Light, Dark and on a phone | The same picture. At most 15 of 1.35 million pixels differ |
 | The front page and its 41 sub-pages at 1280 px wide, with the switch on | Keep their own look: the same picture, apart from faint scaling noise inside photos and logos |
-| Client tests, switch off | 1,184 of 1,186 pass. Four of them ran out of time while the computer was overloaded, and passed when run again |
-| Client tests, switch on | 1,178 pass, 6 skipped (they describe only today's layout) |
+| Client tests after switching on, new look | 1,180 of 1,188 pass, 6 skipped (they describe only the look before), 2 fail |
+| Client tests after switching on, the look before (`VITE_LOOK=off`) | 1,186 of 1,188 pass, 2 fail |
 | Types, lint, style, production build | No errors. Since step 11 the new styles are part of the one style file: 1.46 MB before, 1.59 MB now (230 KB packed), until step 12 takes the old ones out |
 | After switching on: a browser that never chose a look, on the built program | All 14 pages wear it; sign-up and emailed links too; the front page and its sub-pages don't. `?look=off` goes back and `?look=recastable` returns |
 
-The 2 failing tests are the same with the switch off and on, and failed before this work (below). The server was not changed.
+The 2 failing tests are the same in both looks, and failed before this work (below). The server was not changed.
 
 **Not checked:** Safari and Firefox, a real phone or tablet (only their sizes in Chrome), and a screen reader.
 
