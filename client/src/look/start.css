@@ -375,12 +375,8 @@ html[data-look="recastable"] .onb-aside .onb-mock-chip {
 html[data-look="recastable"] .buildflow-tutorial-overlay {
   z-index: 97;
 }
-/* and on a phone as a strip under it, so the form, its buttons and the tour can all be reached */
-@media (max-width: 767px) {
-  /* what a step points at is brought into the part of the page above its card */
-  html[data-look="recastable"] body:has(.buildflow-tutorial-overlay) .content-scroll {
-    scroll-padding: 120px 0 490px;
-  }
+/* and where there is no room beside it, a strip under it, so the form, its buttons and the tour can all be reached */
+@media (max-width: 1000px) {
   html[data-look="recastable"] body:has(.buildflow-tutorial-overlay):has(.pdx-dialog, .schedule-dialog) {
     --rc-tour: 116px;
   }
@@ -388,7 +384,8 @@ html[data-look="recastable"] .buildflow-tutorial-overlay {
     bottom: var(--rc-tour);
   }
   html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .buildflow-tutorial-panel.is-stage {
-    inset: auto 0 0;
+    /* the page places the card by hand from 721px */
+    inset: auto 0 0 !important;
     width: auto;
     height: var(--rc-tour);
   }
@@ -417,5 +414,11 @@ html[data-look="recastable"] .buildflow-tutorial-overlay {
   }
   html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-foot {
     padding: 8px 16px 14px;
+  }
+}
+@media (max-width: 767px) {
+  /* what a step points at is brought into the part of the page above its card */
+  html[data-look="recastable"] body:has(.buildflow-tutorial-overlay) .content-scroll {
+    scroll-padding: 120px 0 490px;
   }
 }

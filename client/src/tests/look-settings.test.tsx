@@ -4,10 +4,11 @@
  */
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type * as Switch from "../look/switch";
 import { enterDashboard, installAppHarness } from "../test/appHarness";
 
 const look = vi.hoisted(() => ({ on: false }));
-vi.mock("../look/switch", async (original) => ({ ...(await original<typeof import("../look/switch")>()), lookOn: () => look.on }));
+vi.mock("../look/switch", async (original) => ({ ...(await original<typeof Switch>()), lookOn: () => look.on }));
 import App from "../App";
 
 const nameOf = (el: Element) => {
