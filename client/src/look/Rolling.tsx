@@ -3,6 +3,7 @@
  * with a touch of blur half way; up when the number grows, down when it drops. When its shape changes too ("9" to "12") the
  * old number lifts away as the new one rises. One thing differs on purpose: a figure also rolls when its page opens, from
  * zeros, because that is where BuildFlow has always counted its figures up. With less motion the number is simply there.
+ * The digits on their way out are drawn by the sheet (data-old), so the page's text is only ever the number itself.
  */
 import { useEffect, useState, type CSSProperties } from "react";
 import { still } from "./motion";
@@ -34,9 +35,7 @@ export function Rolling({ text }: { text: string }) {
   if (!same)
     return (
       <span className="rc-roll">
-        <span key={`old${change.n}`} className="rc-roll-old" aria-hidden="true">
-          {from}
-        </span>
+        <span key={`old${change.n}`} className="rc-roll-old" data-old={from} aria-hidden="true" />
         <span key={`new${change.n}`} className="rc-roll-new">
           {change.text}
         </span>
@@ -52,9 +51,7 @@ export function Rolling({ text }: { text: string }) {
         return (
           <span key={`${change.n}:${i}`} className="rc-roll-col" data-dir={dir}>
             <span style={delay}>{ch}</span>
-            <span style={delay} aria-hidden="true">
-              {from[i]}
-            </span>
+            <span style={delay} data-old={from[i]} aria-hidden="true" />
           </span>
         );
       })}

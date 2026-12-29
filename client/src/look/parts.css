@@ -188,6 +188,7 @@ html[data-look="recastable"] :is(input:not([type="checkbox"], [type="radio"], [t
 }
 html[data-look="recastable"] :is(input[type="checkbox"], input[type="radio"]) {
   accent-color: var(--rc-accent);
+  background-color: transparent;
 }
 
 /* ---- cards: 16 px corners, no border, no shadow ---- */
@@ -455,7 +456,7 @@ html[data-look="recastable"]
 }
 
 /* ---- progress ---- */
-html[data-look="recastable"] :is(.ss-project-track, .hs-progress, .progress-track, .cc-bar) {
+html[data-look="recastable"] :is(.ss-project-track, .progress-track, .cc-bar) {
   border-radius: 999px;
   background: var(--rc-control);
   overflow: hidden;
@@ -506,16 +507,9 @@ html[data-look="recastable"] .hs-table td.hs-cell-wrap {
 }
 
 /* ---- rolling numbers (look/Rolling.tsx): Recastable's .rc-roll, value for value ---- */
-/* a page may style any span on its cards; the digits only ever look like the figure they are */
+/* a page may style any span on its cards (Reports makes them 8 px bars); the digits take nothing but the figure they are */
 html[data-look="recastable"] :is(.rc-roll, .rc-roll span) {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: none;
-  color: inherit;
+  all: unset;
 }
 html[data-look="recastable"] .rc-roll {
   display: inline-block;
@@ -544,6 +538,9 @@ html[data-look="recastable"] .rc-roll-old {
 }
 html[data-look="recastable"] .rc-roll-new {
   display: inline-block;
+}
+html[data-look="recastable"] .rc-roll [data-old]::before {
+  content: attr(data-old);
 }
 @keyframes rc-roll-down-in {
   from {
@@ -619,4 +616,38 @@ html[data-look="recastable"] :is(.reports-kpi-card strong, .reports-efficiency-r
 }
 html[data-look="recastable"] .ss-facts dd em {
   font-size: 12px;
+}
+
+/* ---- small labels are plain words: no capitals, no letters pulled apart ---- */
+html[data-look="recastable"]
+  :is(
+    .bfws-eyebrow,
+    .sched-cpm-stat em,
+    .sched-views-label,
+    .sched-datestamp-month,
+    .sched-cal-dow span,
+    .diq-kicker,
+    .reports-chart-window,
+    .gantt-sidebar-header p,
+    .gantt-content-header-title p,
+    .tc-title-tag,
+    .tc-datestamp-month,
+    .tc-day-dow,
+    .bm-group h2,
+    .proj-health-center span
+  ) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* an alert is a row on the panel, not a box with a frame of its own */
+html[data-look="recastable"] .sched-alert2 {
+  border: 0;
+  border-radius: 12px;
+}
+html[data-look="recastable"] .sched-alert2:not(:hover, :focus-visible) {
+  background: none;
+}
+html[data-look="recastable"] .sched-alert2:hover {
+  background: var(--bf-hover);
 }

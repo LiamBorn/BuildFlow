@@ -555,3 +555,107 @@ html[data-look="recastable"] .sched-month :is(.sched-act, .sched-act *, .sched-c
   hyphens: auto;
   overflow-wrap: break-word;
 }
+
+/* Home: the TimeCard panel's six cards stand three by three, and an app's icon keeps to the top however long its name is */
+@media (min-width: 1081px) {
+  html[data-look="recastable"] .tc-dash-card:is(.wide, .pending) {
+    grid-column: span 2;
+  }
+}
+html[data-look="recastable"] .dash-rx .cc-app:not(.add) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+html[data-look="recastable"] .dash-rx .cc-app:not(.add) .cc-app-badge {
+  margin-top: auto;
+}
+
+/* two things that were only ever drawn for white cards */
+html[data-look="recastable"] .bfmt-preview-next {
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .recharts-sector {
+  stroke: var(--rc-card);
+}
+html[data-look="recastable"] .crew-card-header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* ---- a page with nothing on it yet shows its own picture (the one that used to stand beside its title) ---- */
+html[data-look="recastable"] {
+  --rc-empty-art: url("/dashboard/operations-art.svg");
+}
+html[data-look="recastable"] .inventory-page {
+  --rc-empty-art: url("/dashboard/resources-art.svg");
+}
+html[data-look="recastable"] :is(.field-updates-page, .delayIQ-rx) {
+  --rc-empty-art: url("/dashboard/field-art.svg");
+}
+html[data-look="recastable"] .bookmarks-page {
+  --rc-empty-art: url("/dashboard/bookmarks-art.svg");
+}
+html[data-look="recastable"] .schedule-page {
+  --rc-empty-art: url("/dashboard/schedule-art.svg");
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty, .gantt-empty, .schedule-empty-state) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 32px 24px 40px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  font: 400 14px/20px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty, .gantt-empty, .schedule-empty-state)::before {
+  content: "";
+  width: 240px;
+  height: 136px;
+  margin-bottom: 12px;
+  background: var(--rc-empty-art) center / contain no-repeat;
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty) > svg {
+  display: none;
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty, .gantt-empty, .schedule-empty-state) strong {
+  display: block;
+  font: 600 16px/24px var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty, .schedule-empty-state) span {
+  max-width: 420px;
+}
+
+/* ---- Bookmarks: "All pages" is the title of a card, not of the page ---- */
+html[data-look="recastable"] .bookmarks-page .bm-groups {
+  margin-top: 16px;
+}
+html[data-look="recastable"] #bookmarks-all-title {
+  font: 600 18px/24px var(--rc-font);
+  letter-spacing: 0;
+}
+
+/* the grid that shows while a panel is carried: a shade off the page, in either mode */
+html[data-look="recastable"] .dash-cell {
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-field);
+  box-shadow: none;
+}
+html[data-look="recastable"] .crew-legend-footer {
+  border: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] .dash-placeholder {
+  border: 2px dashed var(--rc-accent-line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--rc-accent) 14%, var(--rc-bg));
+  box-shadow: none;
+}

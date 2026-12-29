@@ -3,7 +3,7 @@
  * More sheet; the drawer, More and Settings take the keyboard and give it back; the pill turns with the arrow keys.
  */
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { enterDashboard, installAppHarness } from "../test/appHarness";
 
 vi.hoisted(() => window.localStorage.setItem("buildflow.look", "recastable"));
@@ -28,10 +28,17 @@ const PAGES = [
 describe("the new look's frame", () => {
   installAppHarness();
   // jsdom lays nothing out, and the focus only goes to what is on screen
+  let phone = false;
+  const real = window.matchMedia;
   beforeAll(() => {
+    window.matchMedia = (query) => ({ ...real(query), matches: phone && query === "(max-width: 767px)" });
     vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
   });
-  beforeEach(async () => {
+  afterAll(() => {
+    window.matchMedia = real;
+  });
+  beforeEach(async ({ task }) => {
+    phone = /phone/.test(task.name);
     window.localStorage.setItem("buildflow.look", "recastable");
     render(<App />);
     await enterDashboard();
@@ -75,8 +82,7 @@ describe("the new look's frame", () => {
   });
 
   it("puts the list down the side of the list pages, with the page you are on lit", async () => {
-    fireEvent.click(moreTab());
-    fireEvent.click(within(screen.getByRole("dialog", { name: "More" })).getByText("Projects"));
+    fireEvent.click(screen.getByRole("button", { name: /^Operations/ }));
     const side = await screen.findByRole("complementary", { name: "Pages" });
     for (const page of ["Projects", "Crews", "Inventory", "Field Updates", "DelayIQs", "Reports", "TimeCard"])
       expect(within(side).getByRole("button", { name: new RegExp(`^${page}`) })).toBeInTheDocument();
@@ -100,6 +106,7 @@ describe("the new look's frame", () => {
     fireEvent.click(gear);
     const box = await screen.findByRole("dialog", { name: "Settings" });
     expect(box.contains(document.activeElement)).toBe(true);
+    expect(document.querySelector<HTMLElement>(".hs-body")!.closest("[aria-hidden='true']")).not.toBeNull();
     expect(document.querySelector(".content-scroll")!.textContent).toMatch(/Good\s*(morning|afternoon|evening)/);
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());

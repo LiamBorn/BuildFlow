@@ -2,7 +2,7 @@
  * The parts around every page in the new look: the list down the side, the drawer behind the page, the pill, the phone's tabs
  * and the window Settings opens in. The rail is BuildFlow's own Sidebar, dressed by frame.css, so nothing it does is lost.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   CalendarDays,
   CalendarRange,
@@ -50,6 +50,15 @@ export type LookProps = {
 
 const OPEN_DRAWER = "bf:look-drawer";
 export const openDrawer = () => window.dispatchEvent(new CustomEvent(OPEN_DRAWER));
+/** The phone's own parts (the tabs, the row of Schedule pages) are only in the page on a phone. */
+const PHONE = "(max-width: 767px)";
+const onPhone = () => window.matchMedia?.(PHONE).matches ?? false;
+function watchPhone(tell: () => void) {
+  const query = window.matchMedia?.(PHONE);
+  query?.addEventListener?.("change", tell);
+  return () => query?.removeEventListener?.("change", tell);
+}
+const usePhone = () => useSyncExternalStore(watchPhone, onPhone, () => false);
 const shell = () => document.querySelector<HTMLElement>(".app-shell.hs-shell");
 
 /** Each Schedule page has its own sky, as each of Recastable's skills has. */
@@ -73,6 +82,7 @@ export const hasSideList = (page: string) => GROUPS.some((group) => group.pages.
 function SideList(props: LookProps) {
   const list = useRef<HTMLDivElement>(null);
   const light = useRef<HTMLSpanElement>(null);
+  const names = useId();
   useLayoutEffect(() => {
     const on = list.current?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
     if (!light.current) return;
@@ -88,8 +98,10 @@ function SideList(props: LookProps) {
       <div className="rc-side-list" ref={list}>
         <span className="rc-side-light" ref={light} aria-hidden="true" />
         {GROUPS.map((group) => (
-          <section key={group.title}>
-            <h2>{group.title}</h2>
+          <section key={group.title} role="group" aria-labelledby={`${names}${group.title}`}>
+            <p className="rc-side-title" id={`${names}${group.title}`}>
+              {group.title}
+            </p>
             {group.pages.map((id) => {
               const page = props.pages.find((entry) => entry.id === id);
               if (!page) return null;
@@ -137,6 +149,7 @@ export function LookSky({ page }: { page: string }) {
 /** Inside the page's frame, behind and beside the page itself. */
 export function LookInside(props: LookProps) {
   const sky = SKY_OF[props.page];
+  const phone = usePhone();
   const starred = props.bookmarks.length + props.links.length;
   return (
     <>
@@ -149,7 +162,7 @@ export function LookInside(props: LookProps) {
         </button>
         <div className="rc-top-slot" id="rc-top-slot" />
       </div>
-      {sky && (
+      {sky && phone && (
         <div className="rc-phone-pages" role="radiogroup" aria-label="Schedule pages">
           {PILL.map((item) => (
             <button key={item.id} type="button" role="radio" aria-checked={item.id === props.page} onClick={() => props.onOpen(item.id)}>
@@ -202,7 +215,7 @@ function Drawer({ open, onClose, ...props }: LookProps & { open: boolean; onClos
   const here = props.pages.find((entry) => entry.id === props.page);
   const hereOn = here ? props.bookmarks.includes(here.id) : false;
   return (
-    <aside className="rc-drawer" aria-label="Bookmarks" inert={!open} ref={panel}>
+    <aside className="rc-drawer" aria-label="Bookmarks" inert={!open} aria-hidden={!open} ref={panel}>
       <div className="rc-drawer-head">
         <h2>Bookmarks</h2>
         <button type="button" className="rc-round" aria-label="Close" onClick={onClose}>
@@ -407,6 +420,7 @@ export function LookFrame(props: LookProps) {
     if (el) el.dataset.rcPill = state;
   }, []);
   const pill = SKY_OF[props.page] && !drawer ? props.page : null;
+  const phone = usePhone();
   return (
     <>
       <Drawer {...props} open={drawer} onClose={() => setDrawer(false)} />
@@ -419,15 +433,33 @@ export function LookFrame(props: LookProps) {
         onClick={() => setDrawer(false)}
       />
       <Pill items={PILL} current={pill} onPick={props.onOpen} edge={edge} onState={onState} />
-      <Tabs {...props} />
+      {phone && <Tabs {...props} />}
     </>
   );
 }
 
 /** Settings opens as a window over the page you were on. */
 export function LookWindow({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const layer = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  // the page behind the window is there to be seen, not to be read out or tabbed into
+  useLayoutEffect(() => {
+    const behind = [...(layer.current?.parentElement?.children ?? [])].filter(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement && el !== layer.current && !el.inert && !el.matches("[role='dialog'], [aria-modal]")
+    );
+    for (const el of behind) {
+      el.inert = true;
+      el.setAttribute("aria-hidden", "true");
+    }
+    return () => {
+      for (const el of behind) {
+        el.inert = false;
+        el.removeAttribute("aria-hidden");
+      }
+    };
+  }, []);
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     const sheet = window.innerWidth < 768;
@@ -472,7 +504,7 @@ export function LookWindow({ onClose, children }: { onClose: () => void; childre
     return () => window.removeEventListener("keydown", onKey);
   }, [close]);
   return (
-    <div className="rc-window-layer">
+    <div className="rc-window-layer" ref={layer}>
       <div className="rc-scrim" ref={scrim} onClick={close} />
       <div
         className="rc-window"

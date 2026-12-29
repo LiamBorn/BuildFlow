@@ -18287,8 +18287,8 @@ function BookmarksPage({
               <Star size={22} />
               <strong>No bookmarks yet</strong>
               <span>
-                Star any page below, or hover a category in the sidebar and use the star there. Bookmarks show up in the star menu at the
-                top of every screen.
+                Star any page below, or hover a category in the sidebar and use the star there. Bookmarks show up{" "}
+                {lookOn() ? "behind the Bookmarks button" : "in the star menu"} at the top of every screen.
               </span>
             </div>
           )}
@@ -20783,6 +20783,7 @@ function SettingsPage({
                 isDefault={appearance.isDefault}
                 onOpenSettings={noClose}
                 onClose={noClose}
+                inSettings
               />
             )}
             {renderSettingsSections(activeContent.sections)}

@@ -4,7 +4,7 @@
  *
  * The bar opens BuildFlow's search. It is also where an assistant could come back, when its owner wants it to.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, ArrowUp, Search } from "lucide-react";
 import { EASE, play } from "./motion";
@@ -94,9 +94,12 @@ export function LookHero({
       {slot ? createPortal(<div className="dash-rx hs-home">{top}</div>, slot) : <div className="rc-hero-top">{top}</div>}
       <h1 className="rc-hero-title hs-home-greeting" aria-label={greeting}>
         {words.map((word, i) => (
-          <span key={i} className={`rc-hero-word${i <= comma ? " is-sky" : ""}`} aria-hidden="true">
-            <span>{word}</span>
-          </span>
+          <Fragment key={i}>
+            {i > 0 && " "}
+            <span className={`rc-hero-word${i <= comma ? " is-sky" : ""}`} aria-hidden="true">
+              <span>{word}</span>
+            </span>
+          </Fragment>
         ))}
       </h1>
       <p className="rc-hero-sub hs-home-sub" data-rise="">

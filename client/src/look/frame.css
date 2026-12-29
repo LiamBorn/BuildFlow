@@ -817,7 +817,7 @@ html[data-look="recastable"] .rc-side-list {
   min-height: 0;
   overflow: auto;
 }
-html[data-look="recastable"] .rc-side h2 {
+html[data-look="recastable"] .rc-side .rc-side-title {
   margin: 0;
   padding: 18px 10px 8px;
   font: 500 13px/18px var(--rc-font);
