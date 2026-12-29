@@ -2,14 +2,18 @@
  * The new look's switch and its layers (client/look-layers.ts, look/switch.ts): off changes nothing, and on it never reaches
  * the front page. A browser decides the pixels; these are the rules the pixels rest on.
  */
-import fs from "node:fs";
-import path from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { floorText, wrapSheet } from "../../look-layers";
 
-const src = path.resolve(__dirname, "..");
-const lookSheets = fs.readdirSync(path.join(src, "look")).filter((name) => name.endsWith(".css"));
+const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
+const sheets = readdirSync(SRC, { recursive: true }).filter((rel) => rel.endsWith(".css"));
+const isLook = (rel: string) => /^look[\\/]/.test(rel);
+const lookSheets = sheets.filter(isLook);
+const read = (rel: string) => readFileSync(join(SRC, rel), "utf8");
 
 describe("the layers the program is built with", () => {
   it("puts an old sheet in the legacy layer, whole, and leaves the new ones above it", () => {
@@ -25,26 +29,17 @@ describe("the layers the program is built with", () => {
     expect(floorText(".a { font: 600 11px/16px Inter; }")).toBe(".a { font: 600 max(11px, var(--rc-least, 0px))/16px Inter; }");
     for (const same of [".a { font-size: 12px; }", ".a { font-size: 0.5em; }", ".a { padding: 9px; }", ".a { font: 600 14px/11px Inter; }"])
       expect(floorText(same)).toBe(same);
-    const tokens = fs.readFileSync(path.join(src, "look/tokens.css"), "utf8");
+    const tokens = read(join("look", "tokens.css"));
     expect(tokens).toMatch(/html\[data-look="recastable"\] \{[^}]*--rc-least: 12px/);
   });
 
   it("leaves no old sheet with a size the floor missed", () => {
     const left: string[] = [];
-    const walk = (dir: string) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const file = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          if (entry.name !== "look") walk(file);
-        } else if (entry.name.endsWith(".css")) {
-          postcss.parse(floorText(fs.readFileSync(file, "utf8"))).walkDecls(/^font(-size)?$/, (decl) => {
-            const size = /(?<![\d.\w-])((?:\d|1[01])(?:\.\d+)?)px/.exec(decl.value.split("/")[0])?.[1];
-            if (size && Number(size) > 0 && !decl.value.includes("--rc-least")) left.push(`${entry.name}: ${decl.value}`);
-          });
-        }
-      }
-    };
-    walk(src);
+    for (const rel of sheets.filter((name) => !isLook(name)))
+      postcss.parse(floorText(read(rel))).walkDecls(/^font(-size)?$/, (decl) => {
+        const size = /(?<![\d.\w-])((?:\d|1[01])(?:\.\d+)?)px/.exec(decl.value.split("/")[0])?.[1];
+        if (size && Number(size) > 0 && !decl.value.includes("--rc-least")) left.push(`${rel}: ${decl.value}`);
+      });
     expect(left).toEqual([]);
   });
 
@@ -52,7 +47,7 @@ describe("the layers the program is built with", () => {
     expect(lookSheets.length).toBeGreaterThan(4);
     const loose: string[] = [];
     for (const name of lookSheets)
-      postcss.parse(fs.readFileSync(path.join(src, "look", name), "utf8")).walkRules((rule) => {
+      postcss.parse(read(name)).walkRules((rule) => {
         const parent = rule.parent;
         if (parent?.type === "atrule" && /keyframes$/.test((parent as postcss.AtRule).name)) return;
         for (const selector of rule.selectors)
@@ -64,7 +59,7 @@ describe("the layers the program is built with", () => {
   it("writes nothing under 12 px in the new sheets either", () => {
     const small: string[] = [];
     for (const name of lookSheets)
-      postcss.parse(fs.readFileSync(path.join(src, "look", name), "utf8")).walkDecls(/^font(-size)?$/, (decl) => {
+      postcss.parse(read(name)).walkDecls(/^font(-size)?$/, (decl) => {
         const size = /(?<![\d.\w-])([\d.]+)px/.exec(decl.value)?.[1];
         if (size && Number(size) > 0 && Number(size) < 12) small.push(`${name}: ${decl.value}`);
       });
