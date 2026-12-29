@@ -288,6 +288,9 @@ import { PREFERENCES_SETTING, preferenceAttributes, usePreferences } from "./pre
 import { buildReportSeries, laborHoursWorked, PERIOD_LABEL, type ReportPeriod } from "./reports/series";
 import { REPORT_CSV_COLUMNS, reportCsvRows, reportFilename } from "./reports/export";
 import { downloadCsv, toCsv } from "./schedule/export";
+import { lookOn } from "./look/switch"; // the new look, off by default (docs/plans/recastable-look)
+import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
+import { LookHero } from "./look/Hero";
 
 /*
  * Time cards load when someone opens them, not when the landing page does.
@@ -3196,13 +3199,18 @@ function App() {
     );
   }
 
+  // In the new look Settings is a window over the page you were on, so that page stays on screen behind it.
+  const look = lookOn();
+  const shown: { page: Page } = {
+    page: look && page === "settings" ? (["welcome", "settings"].includes(settingsReturnPage) ? "dashboard" : settingsReturnPage) : page
+  };
   const shellClassName = [
     "app-shell",
     BF_SCOPE,
-    page === "schedule" ? "schedule-shell" : "",
-    page === "reports" ? "reports-shell" : "",
-    page === "settings" ? "settings-shell" : "",
-    page !== "settings" && isSidebarCollapsed ? "sidebar-collapsed" : ""
+    shown.page === "schedule" ? "schedule-shell" : "",
+    shown.page === "reports" ? "reports-shell" : "",
+    shown.page === "settings" ? "settings-shell" : "",
+    shown.page !== "settings" && isSidebarCollapsed ? "sidebar-collapsed" : ""
   ]
     .filter(Boolean)
     .join(" ");
@@ -3225,6 +3233,72 @@ function App() {
     }
     setPage(target);
   };
+
+  const topBar = (
+    <TopBar
+      onOpenSearch={() => setPaletteOpen(true)}
+      data={data}
+      reportsMode={page === "reports"}
+      onOpenSettings={openSettingsPage}
+      onOpenBilling={() => openSettingsView("billing")}
+      preferences={appPreferences}
+      onEmailVerified={markEmailVerified}
+      onLogout={handleLogout}
+      setPage={setPage}
+      bookmarks={bookmarks}
+      currentPage={page}
+      onToggleBookmark={toggleBookmark}
+      links={linkBookmarks}
+      onToggleLink={toggleLinkBookmark}
+      scheduleLink={() => (isSchedulePage(page) ? scheduleLinkFor(page, readScheduleContext(data.activeUser.id), data) : null)}
+      onOpenNotificationTarget={openNotificationTarget}
+    />
+  );
+  const settingsPage = (
+    <SettingsPage
+      key={pageEntrance}
+      onClose={closeSettingsPage}
+      initialView={settingsInitialView ?? undefined}
+      focusAddOn={settingsFocusAddOn}
+      selectedProductIds={selectedProductIds}
+      selectedPlanId={selectedPlanId}
+      onAddProduct={addProductToWorkspace}
+      data={data}
+      reload={reload}
+      onChangeBusinessType={changeBusinessType}
+      appearance={look ? appPreferences : undefined}
+    />
+  );
+  const lookProps: LookProps | null = look
+    ? {
+        page: shown.page,
+        mode: appPreferences.preferences.mode,
+        colors: appPreferences.preferences.colors,
+        pages: navHubs.flatMap((hub) => hub.pages.map((id) => ({ id, label: navItemByPage[id].label, icon: navItemByPage[id].icon }))),
+        counts: {
+          projects: data.projects.length,
+          crews: data.crews.length,
+          inventory: data.equipment.length + data.materials.length,
+          field: data.fieldUpdates.length,
+          delayIQs: data.delayIQs.length
+        },
+        bookmarks,
+        links: linkBookmarks,
+        viewLink: () => (isSchedulePage(shown.page) ? scheduleLinkFor(shown.page, readScheduleContext(data.activeUser.id), data) : null),
+        locked: (target) => lockedAddOnForPage(target as Page) !== null,
+        tag: (target) => pageReleaseTag(target as Page),
+        onOpen: (target) => navigateFromSidebar(target as Page),
+        onLocked: (target) => setAddOnPrompt(lockedAddOnForPage(target as Page)),
+        onSearch: () => setPaletteOpen(true),
+        onSettings: openSettingsPage,
+        onToggleBookmark: (target) => toggleBookmark(target as Page),
+        onOpenLink: (link) => {
+          openScheduleLink(link as ScheduleLink);
+          setPage(link.page as Page);
+        },
+        onToggleLink: (link) => toggleLinkBookmark(link as ScheduleLink)
+      }
+    : null;
 
   return (
     <div className={`${shellClassName} hs-shell`} {...preferenceAttributes(appPreferences.preferences)}>
@@ -3249,26 +3323,9 @@ function App() {
           control. The RAIL stays gated below, deliberately: Settings uses the full
           width for its own 14-category rail and two nav rails side by side is what
           the original gate was avoiding. */}
-      <TopBar
-        onOpenSearch={() => setPaletteOpen(true)}
-        data={data}
-        reportsMode={page === "reports"}
-        onOpenSettings={openSettingsPage}
-        onOpenBilling={() => openSettingsView("billing")}
-        preferences={appPreferences}
-        onEmailVerified={markEmailVerified}
-        onLogout={handleLogout}
-        setPage={setPage}
-        bookmarks={bookmarks}
-        currentPage={page}
-        onToggleBookmark={toggleBookmark}
-        links={linkBookmarks}
-        onToggleLink={toggleLinkBookmark}
-        scheduleLink={() => (isSchedulePage(page) ? scheduleLinkFor(page, readScheduleContext(data.activeUser.id), data) : null)}
-        onOpenNotificationTarget={openNotificationTarget}
-      />
+      {!look && topBar}
       <div className="hs-body">
-        {page !== "settings" &&
+        {(page !== "settings" || look) &&
           /* Preferences › Sidebar Style › Labeled (2026-09-27): every page by name, in groups that
              fold, instead of the icon rail — shell/LabeledSidebar.tsx, skin §86 */
           (appPreferences.preferences.sidebar === "labeled" ? (
@@ -3332,9 +3389,11 @@ function App() {
               bookmarks={bookmarks}
               onToggleBookmark={toggleBookmark}
               scheduleViews={<SavedViewsFlyout data={data} onOpenPage={openAppPage} />}
+              onSearch={look ? () => setPaletteOpen(true) : undefined}
             />
           ))}
-        <main className={page === "settings" ? "main-panel settings-main-panel" : "main-panel"}>
+        <main className={shown.page === "settings" ? "main-panel settings-main-panel" : "main-panel"}>
+          {lookProps && <LookInside {...lookProps} />}
           {/* Said before anything is clicked, not after a refusal. Everyone who opens BuildFlow
               without signing in shares this one workspace, so the server refuses its writes
               (server/src/permissions.ts) — and a program that only tells you that on the third
@@ -3352,14 +3411,16 @@ function App() {
               </span>
             </p>
           )}
-          <section className={page === "settings" ? "settings-content-scroll" : "content-scroll"}>
+          <section className={shown.page === "settings" ? "settings-content-scroll" : "content-scroll"}>
+            {look && <LookSky page={shown.page} />}
             {/* the page you are leaving goes rather than vanishing (docs/motion-spec.md §4).
                 The children below are untouched: PageSwap only keys them by page. */}
-            <PageSwap page={page}>
-              {page === "dashboard" && (
+            <PageSwap page={shown.page}>
+              {shown.page === "dashboard" && (
                 <Dashboard
                   key={pageEntrance}
                   onOpenBilling={() => openSettingsView("billing")}
+                  onOpenSearch={() => setPaletteOpen(true)}
                   data={data}
                   activeUser={activeUser}
                   setPage={setPage}
@@ -3375,7 +3436,7 @@ function App() {
                   workspaceError={workspaceError}
                 />
               )}
-              {page === "bookmarks" && (
+              {shown.page === "bookmarks" && (
                 <BookmarksPage
                   key={pageEntrance}
                   bookmarks={bookmarks}
@@ -3388,8 +3449,8 @@ function App() {
                   onToggleLink={toggleLinkBookmark}
                 />
               )}
-              {page === "schedule" && <SchedulePage key={pageEntrance} data={data} reload={reload} onOpenPage={openAppPage} />}
-              {page === "gantt" && (
+              {shown.page === "schedule" && <SchedulePage key={pageEntrance} data={data} reload={reload} onOpenPage={openAppPage} />}
+              {shown.page === "gantt" && (
                 <GanttPage
                   data={data}
                   reload={reload}
@@ -3398,7 +3459,7 @@ function App() {
                   releaseTag={<PageReleaseTag page="gantt" />}
                 />
               )}
-              {page === "kanban" && (
+              {shown.page === "kanban" && (
                 <KanbanPage
                   data={data}
                   reload={reload}
@@ -3407,7 +3468,7 @@ function App() {
                   releaseTag={<PageReleaseTag page="kanban" />}
                 />
               )}
-              {page === "month" && (
+              {shown.page === "month" && (
                 <MonthPage
                   data={data}
                   reload={reload}
@@ -3416,7 +3477,7 @@ function App() {
                   releaseTag={<PageReleaseTag page="month" />}
                 />
               )}
-              {page === "projects" && (
+              {shown.page === "projects" && (
                 <ProjectsPage
                   key={pageEntrance}
                   data={data}
@@ -3426,8 +3487,8 @@ function App() {
                   setSelectedProjectId={setSelectedProjectId}
                 />
               )}
-              {page === "crews" && <CrewsPage key={pageEntrance} data={data} reload={reload} />}
-              {page === "inventory" && (
+              {shown.page === "crews" && <CrewsPage key={pageEntrance} data={data} reload={reload} />}
+              {shown.page === "inventory" && (
                 <InventoryPage
                   key={pageEntrance}
                   data={data}
@@ -3436,36 +3497,26 @@ function App() {
                   quantityHint={materialQuantityHint()}
                 />
               )}
-              {page === "field" && (
+              {shown.page === "field" && (
                 <FieldUpdatesPage key={pageEntrance} data={data} activeUser={activeUser} reload={reload} focus={recordFocusFor("field")} />
               )}
-              {page === "delayIQs" && (
+              {shown.page === "delayIQs" && (
                 <DelayIQsPage key={pageEntrance} data={data} activeUser={activeUser} reload={reload} focus={recordFocusFor("delayIQs")} />
               )}
-              {page === "reports" && <ReportsPage key={pageEntrance} data={data} />}
-              {page === "timecard" && (
+              {shown.page === "reports" && <ReportsPage key={pageEntrance} data={data} />}
+              {shown.page === "timecard" && (
                 <Suspense fallback={null}>
                   <TimeCardPage key={`${pageEntrance}:${timecardFocus?.nonce ?? 0}`} data={data} week={timecardFocus?.week} />
                 </Suspense>
               )}
-              {page === "settings" && (
-                <SettingsPage
-                  key={pageEntrance}
-                  onClose={closeSettingsPage}
-                  initialView={settingsInitialView ?? undefined}
-                  focusAddOn={settingsFocusAddOn}
-                  selectedProductIds={selectedProductIds}
-                  selectedPlanId={selectedPlanId}
-                  onAddProduct={addProductToWorkspace}
-                  data={data}
-                  reload={reload}
-                  onChangeBusinessType={changeBusinessType}
-                />
-              )}
+              {shown.page === "settings" && settingsPage}
             </PageSwap>
           </section>
         </main>
       </div>
+      {look && topBar}
+      {lookProps && <LookFrame {...lookProps} />}
+      {look && page === "settings" && <LookWindow onClose={closeSettingsPage}>{settingsPage}</LookWindow>}
       {addOnPrompt && (
         <AddOnPrompt
           productId={addOnPrompt}
@@ -18277,7 +18328,8 @@ function Sidebar({
   onRequestAddOn,
   bookmarks,
   onToggleBookmark,
-  scheduleViews
+  scheduleViews,
+  onSearch
 }: {
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -18293,6 +18345,8 @@ function Sidebar({
   onToggleBookmark: (target: Page) => void;
   /** The Schedule flyout's extra rows: the person's saved views. */
   scheduleViews?: ReactNode;
+  /** The new look only: its rail has the logo at the head and Search among the hubs. */
+  onSearch?: () => void;
 }) {
   const highlightedPages = new Set(selectedProductIds.flatMap(programPages));
   // The add-on a page belongs to when that add-on isn't in the workspace yet.
@@ -18335,6 +18389,11 @@ function Sidebar({
         {/* the collapse control sits at the rail's HEAD, under the logo — and the Show arrow that
           brings the rail back stands in exactly this spot (skin §45) */}
         <div className="hs-rail-top">
+          {onSearch && (
+            <button type="button" className="rc-rail-logo" aria-label="BuildFlow home" onClick={() => setPage("dashboard")}>
+              <img src="/buildflow-logo.png" alt="" width={44} height={44} />
+            </button>
+          )}
           <button
             type="button"
             className="hs-rail-btn hs-rail-hide"
@@ -18346,6 +18405,13 @@ function Sidebar({
           </button>
         </div>
         <nav className="hs-rail-list" aria-label="Hubs">
+          {onSearch && (
+            <div className="hs-rail-slot rc-rail-search" onMouseEnter={() => setOpenHubId(null)}>
+              <button type="button" className="hs-rail-btn" aria-label="Search" title="Search (⌘K)" onClick={onSearch}>
+                <Search size={20} />
+              </button>
+            </div>
+          )}
           {navHubs.map((hub) => {
             const Icon = hub.icon;
             const isActive = hub.id === activeHubId;
@@ -18354,7 +18420,7 @@ function Sidebar({
             const isSingle = hub.pages.length === 1;
             const hubTag = hub.pages.map((hubPage) => pageReleaseTag(hubPage)).find((tag): tag is PageReleaseTag => tag !== null) ?? null;
             return (
-              <div key={hub.id} className="hs-rail-slot" onMouseEnter={(event) => openHub(hub.id, event.currentTarget)}>
+              <div key={hub.id} className="hs-rail-slot" data-hub={hub.id} onMouseEnter={(event) => openHub(hub.id, event.currentTarget)}>
                 <button
                   type="button"
                   className={["hs-rail-btn", isActive ? "active" : "", isOpen ? "open" : "", isRecommended ? "recommended" : ""]
@@ -20116,6 +20182,9 @@ type SettingsView =
   | "security"
   | "billing";
 
+/** The appearance choices sit in the page there, so there is nothing for them to close. */
+const noClose = () => undefined;
+
 function SettingsPage({
   onClose,
   initialView,
@@ -20125,9 +20194,12 @@ function SettingsPage({
   onAddProduct,
   data,
   reload,
-  onChangeBusinessType
+  onChangeBusinessType,
+  appearance
 }: {
   onClose: () => void;
+  /** The new look only: the layout choices that used to sit behind the top bar's gear. */
+  appearance?: ReturnType<typeof usePreferences>;
   /** Open on a specific view (Billing when arriving from an add-on prompt). */
   initialView?: SettingsView;
   focusAddOn?: OnboardingProductId | null;
@@ -20682,6 +20754,17 @@ function SettingsPage({
               </div>
             </header>
             {activeContent.feature}
+            {appearance && activeSettingsView === "preferences" && (
+              <PreferencesMenu
+                preferences={appearance.preferences}
+                onUpdate={appearance.update}
+                onApplyColors={appearance.applyColors}
+                onRestoreDefaults={appearance.restoreDefaults}
+                isDefault={appearance.isDefault}
+                onOpenSettings={noClose}
+                onClose={noClose}
+              />
+            )}
             {renderSettingsSections(activeContent.sections)}
           </div>
         </div>
@@ -21326,8 +21409,11 @@ function Dashboard({
   onSwitchWorkspace,
   onCreateWorkspace,
   workspaceBusy = false,
-  workspaceError = null
+  workspaceError = null,
+  onOpenSearch
 }: {
+  /** The ⌘K search, for the new look's big bar (look/Hero.tsx). */
+  onOpenSearch?: () => void;
   /** Opens Settings › Billing; the dashboard shows the way there when a trial has ended. */
   onOpenBilling?: () => void;
   data: BootstrapPayload;
@@ -22352,6 +22438,79 @@ function Dashboard({
     ])
   );
 
+  // the banner's parts, shared by the present header and the new look's (look/Hero.tsx), so both say the same words
+  const heroSwitcher = workspaces && onSwitchWorkspace && onCreateWorkspace && (
+    <WorkspaceSwitcher
+      workspaces={workspaces}
+      onSwitch={onSwitchWorkspace}
+      onCreate={onCreateWorkspace}
+      busy={workspaceBusy}
+      error={workspaceError}
+    />
+  );
+  const heroControls = !stackedBoard && (
+    <BoardLayoutControls
+      customizing={customizing}
+      pickerOpen={pickerOpen}
+      onToggleCustomize={() => setCustomizing((current) => !current)}
+      onReset={resetDashLayout}
+      onAdd={() => setPickerOpen(true)}
+    />
+  );
+  const heroMeta = (
+    <p className="hs-home-meta" aria-label="Selected BuildFlow setup" data-tutorial-id="dashboard-setup-banner">
+      {[
+        selectedBusinessType ? `${selectedBusinessType} workspace` : "BuildFlow workspace",
+        selectedPlanName ? `${selectedPlanName} plan` : "",
+        data.seats ? `${data.seats} ${data.seats === 1 ? "seat" : "seats"}` : "",
+        data.billingStatus === "trial" && data.trialEndsAt ? `Trial ends ${formatDate(data.trialEndsAt)}` : "",
+        selectedProductsText ? `Selected products: ${selectedProductsText}` : ""
+      ]
+        .filter(Boolean)
+        .map((fact, index) => (
+          <span key={fact}>
+            {index > 0 && <i aria-hidden="true"> · </i>}
+            {fact}
+          </span>
+        ))}
+    </p>
+  );
+  const heroExtras = (
+    <>
+      {customizing && <BoardCustomizeHint />}
+      {customizing && panelLayout.hidden.length > 0 && (
+        <HiddenPanelChips hidden={panelLayout.hidden} titles={panelTitles} onShow={panelLayout.show} />
+      )}
+      {promoOpen && data.billingStatus !== "trial_expired" && (
+        <section className="hs-home-promo" aria-label="Product announcement">
+          <h2>Try the new Gantt Chart</h2>
+          <p>Every job on one timeline, grouped by project. Drag a bar to move a job or an edge to change its dates.</p>
+          <button type="button" className="hs-home-promo-action" onClick={() => setPage("gantt")}>
+            Open the Gantt Chart
+            <ArrowRight size={15} />
+          </button>
+          <button type="button" className="hs-home-promo-close" aria-label="Dismiss this announcement" onClick={dismissPromo}>
+            <X size={16} />
+          </button>
+        </section>
+      )}
+      {data.billingStatus === "trial_expired" && (
+        <p className="business-context-verify is-billing" role="status">
+          <CreditCard size={15} aria-hidden="true" />
+          <span>
+            Your {data.selectedPlan ? (planById[data.selectedPlan as ProductPlanId]?.name ?? "paid") : "paid"} trial has ended. Add a
+            payment method or switch to Free to keep going.
+          </span>
+          {onOpenBilling && (
+            <button type="button" onClick={onOpenBilling}>
+              Choose a plan
+            </button>
+          )}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <div
       className={`dash-rx hs-home${customizing ? " is-customizing" : ""}${dashActiveId || boardEditing ? " is-rearranging" : ""}`}
@@ -22382,94 +22541,54 @@ function Dashboard({
       <div className="dx-inner">
         {/* two-column command center: main flow (left) + approvals / alerts / recs rail (right).
             One DndContext wraps both columns so panels reorder within either one. */}
-        <header className="cc-hero hs-home-head" data-reveal>
-          <div className="hs-home-topline">
-            <span className="hs-home-date">
-              <span className="dx-dot" />
-              {hsHomeDate}
-            </span>
-            {/* The workspace switcher (2026-09-15): the person's BuildFlow programs, by trade. */}
-            {workspaces && onSwitchWorkspace && onCreateWorkspace && (
-              <WorkspaceSwitcher
-                workspaces={workspaces}
-                onSwitch={onSwitchWorkspace}
-                onCreate={onCreateWorkspace}
-                busy={workspaceBusy}
-                error={workspaceError}
-              />
-            )}
-          </div>
-          <h1 className="hs-home-greeting">
-            {/* the title sharpens character by character — docs/motion-spec.md §2.4 */}
-            <TextReveal text={hsGreeting.text} />
-          </h1>
-          <div className="hs-home-subline">
-            <p className="hs-home-sub">Your hub for construction scheduling, insights, and execution.</p>
-            {/* The layout controls, stacked: Reset layout on top — every section full width, one
-                under the next, removed ones back, saved to the account — then "+" and Customize
-                underneath. They sit beside the lede, level with its first line (moved down off the
-                date line on 2026-09-15). None show on a phone, where the board is already a column.
-                The same controls stand on the Schedule page (board/panelBoard.tsx). */}
-            {!stackedBoard && (
-              <BoardLayoutControls
-                customizing={customizing}
-                pickerOpen={pickerOpen}
-                onToggleCustomize={() => setCustomizing((current) => !current)}
-                onReset={resetDashLayout}
-                onAdd={() => setPickerOpen(true)}
-              />
-            )}
-          </div>
-          <p className="hs-home-meta" aria-label="Selected BuildFlow setup" data-tutorial-id="dashboard-setup-banner">
-            {[
-              selectedBusinessType ? `${selectedBusinessType} workspace` : "BuildFlow workspace",
-              selectedPlanName ? `${selectedPlanName} plan` : "",
-              data.seats ? `${data.seats} ${data.seats === 1 ? "seat" : "seats"}` : "",
-              data.billingStatus === "trial" && data.trialEndsAt ? `Trial ends ${formatDate(data.trialEndsAt)}` : "",
-              selectedProductsText ? `Selected products: ${selectedProductsText}` : ""
-            ]
-              .filter(Boolean)
-              .map((fact, index) => (
-                <span key={fact}>
-                  {index > 0 && <i aria-hidden="true"> · </i>}
-                  {fact}
-                </span>
-              ))}
-          </p>
-          {/* the banner's button, still life and quote: a trial (2026-09-28, skin §87) */}
-          <DashboardHeroArt onOpenSchedule={() => setPage("schedule")} />
-          {customizing && <BoardCustomizeHint />}
-          {customizing && panelLayout.hidden.length > 0 && (
-            <HiddenPanelChips hidden={panelLayout.hidden} titles={panelTitles} onShow={panelLayout.show} />
-          )}
-          {promoOpen && data.billingStatus !== "trial_expired" && (
-            <section className="hs-home-promo" aria-label="Product announcement">
-              <h2>Try the new Gantt Chart</h2>
-              <p>Every job on one timeline, grouped by project. Drag a bar to move a job or an edge to change its dates.</p>
-              <button type="button" className="hs-home-promo-action" onClick={() => setPage("gantt")}>
-                Open the Gantt Chart
-                <ArrowRight size={15} />
-              </button>
-              <button type="button" className="hs-home-promo-close" aria-label="Dismiss this announcement" onClick={dismissPromo}>
-                <X size={16} />
-              </button>
-            </section>
-          )}
-          {data.billingStatus === "trial_expired" && (
-            <p className="business-context-verify is-billing" role="status">
-              <CreditCard size={15} aria-hidden="true" />
-              <span>
-                Your {data.selectedPlan ? (planById[data.selectedPlan as ProductPlanId]?.name ?? "paid") : "paid"} trial has ended. Add a
-                payment method or switch to Free to keep going.
+        {lookOn() ? (
+          <LookHero
+            date={hsHomeDate}
+            switcher={heroSwitcher}
+            greeting={hsGreeting.text}
+            sub="Your hub for construction scheduling, insights, and execution."
+            meta={heroMeta}
+            quote="“Plan the work, then work the plan.”"
+            cta={{ label: "Open the Schedule", onClick: () => setPage("schedule") }}
+            chips={ccQuickActions.slice(0, 4).map((action) => ({
+              id: action.id,
+              label: action.label,
+              onClick: () => (action.page ? setPage(action.page) : focusSection("weather"))
+            }))}
+            controls={heroControls}
+            onSearch={onOpenSearch ?? (() => undefined)}
+          >
+            {heroExtras}
+          </LookHero>
+        ) : (
+          <header className="cc-hero hs-home-head" data-reveal>
+            <div className="hs-home-topline">
+              <span className="hs-home-date">
+                <span className="dx-dot" />
+                {hsHomeDate}
               </span>
-              {onOpenBilling && (
-                <button type="button" onClick={onOpenBilling}>
-                  Choose a plan
-                </button>
-              )}
-            </p>
-          )}
-        </header>
+              {/* The workspace switcher (2026-09-15): the person's BuildFlow programs, by trade. */}
+              {heroSwitcher}
+            </div>
+            <h1 className="hs-home-greeting">
+              {/* the title sharpens character by character — docs/motion-spec.md §2.4 */}
+              <TextReveal text={hsGreeting.text} />
+            </h1>
+            <div className="hs-home-subline">
+              <p className="hs-home-sub">Your hub for construction scheduling, insights, and execution.</p>
+              {/* The layout controls, stacked: Reset layout on top — every section full width, one
+                  under the next, removed ones back, saved to the account — then "+" and Customize
+                  underneath. They sit beside the lede, level with its first line (moved down off the
+                  date line on 2026-09-15). None show on a phone, where the board is already a column.
+                  The same controls stand on the Schedule page (board/panelBoard.tsx). */}
+              {heroControls}
+            </div>
+            {heroMeta}
+            {/* the banner's button, still life and quote: a trial (2026-09-28, skin §87) */}
+            <DashboardHeroArt onOpenSchedule={() => setPage("schedule")} />
+            {heroExtras}
+          </header>
+        )}
 
         <ScheduleStatusBand onOpenProjects={() => setPage("projects")} projects={data.projects} />
 

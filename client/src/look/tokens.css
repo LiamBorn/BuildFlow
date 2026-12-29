@@ -1,0 +1,721 @@
+/* ============================================================================
+   THE NEW LOOK: colours, sizes and type, off Recastable's own sheet (~/UIProgram/web/app/globals.css).
+   Everything here is scoped to html[data-look="recastable"], so with the switch off none of it applies.
+   1. Recastable's names (--rc-*), Dark first because Dark is how Recastable starts, then Light.
+   2. The seven theme colours.
+   3. BuildFlow's own names (--bf-*, --cc-*, …) re-pointed at them, on every element that sets its own copy.
+   ========================================================================== */
+
+html[data-look="recastable"] {
+  color-scheme: dark;
+  /* surfaces */
+  --rc-bg: #181818;
+  --rc-canvas: #121212;
+  --rc-panel: #1e1e1e;
+  --rc-panel-rgb: 30, 30, 30;
+  --rc-panel-hover: #232323;
+  --rc-raised: #262626;
+  --rc-field: #323232;
+  --rc-field-hover: #3a3a3a;
+  --rc-card: #28282b;
+  --rc-card-rgb: 40, 40, 43;
+  --rc-control: #404344;
+  --rc-control-hover: #4a4d4e;
+  --rc-drawer: #37393b;
+  --rc-drawer-muted: #b3b3b3;
+  --rc-nav-active: #232423;
+  --rc-switch-off: #404344;
+  --rc-tip: #404344;
+  --rc-line: #333433;
+  --rc-line-strong: #404344;
+  --rc-line-dashed: #4a4b4d;
+  --rc-line-rgb: 255, 255, 255;
+  /* words */
+  --rc-ink: #f2f2f2;
+  --rc-ink-soft: #d0d0d0;
+  --rc-muted: #9b9b9b;
+  --rc-faint: #6e6e6e;
+  --rc-inverse: #ffffff;
+  --rc-on-inverse: #111111;
+  /* good, careful, bad */
+  --rc-ok: #7ee2a4;
+  --rc-ok-bg: #17291f;
+  --rc-warn: #f5c46b;
+  --rc-warn-bg: #33281a;
+  --rc-err: #ff9a9a;
+  --rc-err-bg: #361c1e;
+  --rc-err-hover: #45242a;
+  --rc-err-line: #6b2a2f;
+  --rc-ok-solid: #1fa653;
+  --rc-warn-solid: #e0a23c;
+  --rc-err-solid: #e5484d;
+  /* BuildFlow's two extra meanings, taken from Recastable's Animate sky and its Orange theme */
+  --rc-info: #a4acff;
+  --rc-info-bg: #23253f;
+  --rc-info-solid: #7b86ff;
+  --rc-orange: #ffa15e;
+  --rc-orange-bg: #3a2210;
+  --rc-orange-solid: #e0661c;
+  --rc-inner: #262626; /* a card on a card */
+  --rc-wash: rgb(255 255 255 / 0.1);
+  --rc-wash-soft: rgb(255 255 255 / 0.06);
+  --rc-pop: 0 16px 48px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
+  /* the frame is black in both modes */
+  --rc-rail: #0b0b0c;
+  --rc-lens: #2c2c30;
+  --rc-rail-on: #ffffff;
+  --rc-rail-off: #a1a1aa;
+  --rc-rail-hover: #e4e4e7;
+  --rc-rail-icon: #d4d4d8;
+  --rc-rail-w: 72px;
+  --rc-edge: 8px;
+  --rc-frame-r: 20px;
+  --rc-panel-w: 352px;
+  /* Recastable's own blue, "Default" */
+  --rc-accent: #0064d2;
+  --rc-accent-rgb: 0, 100, 210;
+  --rc-accent-hover: #0a70de;
+  --rc-accent-bright: #1892fc;
+  --rc-accent-line: #378ee1;
+  --rc-link: #47a8fd;
+  --rc-select: #16324f;
+  --rc-select-ink: #dcebff;
+  /* the skies */
+  --sky-auto: #ff6f97;
+  --sky-auto-top: #ff92b1;
+  --sky-auto-deep: #c0164e;
+  --sky-auto-bright: #ff8fb0;
+  --sky-ui: #63bffe;
+  --sky-ui-top: #80cfff;
+  --sky-ui-deep: #0a62bd;
+  --sky-ui-bright: #7fcbff;
+  --sky-gfx: #ffbc62;
+  --sky-gfx-top: #ffcd84;
+  --sky-gfx-deep: #975200;
+  --sky-gfx-bright: #ffc776;
+  --sky-animate: #7b86ff;
+  --sky-animate-top: #98a1ff;
+  --sky-animate-deep: #4352e3;
+  --sky-animate-bright: #a4acff;
+  /* the seven trades: Recastable's theme colours, bright enough to tell apart as small marks on either ground */
+  --rc-trade-1: #9b9b9b;
+  --rc-trade-2: #f2802f;
+  --rc-trade-3: #1892fc;
+  --rc-trade-4: #35b968;
+  --rc-trade-5: #c99a5c;
+  --rc-trade-6: #a47cf7;
+  --rc-trade-7: #f2f2f2;
+  --rc-trade-8: #6e6e6e;
+  --rc-out: cubic-bezier(0.2, 0, 0, 1);
+  --rc-in: cubic-bezier(0.4, 0, 1, 1);
+  --rc-move: cubic-bezier(0.2, 0, 0.2, 1);
+  --rc-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  --rc-font: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rc-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+html[data-look="recastable"][data-rc-mode="light"] {
+  color-scheme: light;
+  --rc-bg: #ffffff;
+  --rc-canvas: #eeeff1;
+  --rc-panel: #f5f5f6;
+  --rc-panel-rgb: 245, 245, 246;
+  --rc-panel-hover: #ececee;
+  --rc-raised: #f0f0f2;
+  --rc-field: #f0f0f2;
+  --rc-field-hover: #e6e6e9;
+  --rc-card: #ffffff;
+  --rc-card-rgb: 255, 255, 255;
+  --rc-control: #e4e4e7;
+  --rc-control-hover: #d9d9de;
+  --rc-drawer: #ffffff;
+  --rc-drawer-muted: #5f5f66;
+  --rc-nav-active: #ececee;
+  --rc-switch-off: #c4c4ca;
+  --rc-tip: #2b2b2f;
+  --rc-line: #e4e4e7;
+  --rc-line-strong: #d4d4d8;
+  --rc-line-dashed: #c4c4ca;
+  --rc-line-rgb: 0, 0, 0;
+  --rc-ink: #18181b;
+  --rc-ink-soft: #3f3f46;
+  --rc-muted: #5c5c64;
+  --rc-faint: #85858d;
+  --rc-inverse: #000000;
+  --rc-on-inverse: #ffffff;
+  --rc-ok: #137a3c;
+  --rc-ok-bg: #e3f5e9;
+  --rc-warn: #8a5a00;
+  --rc-warn-bg: #fbf0d7;
+  --rc-err: #b42318;
+  --rc-err-bg: #fde8e7;
+  --rc-err-hover: #fbd6d4;
+  --rc-err-line: #f0b4ae;
+  --rc-ok-solid: #137a3c;
+  --rc-warn-solid: #a56b00;
+  --rc-err-solid: #b42318;
+  --rc-info: #4352e3;
+  --rc-info-bg: #e9ebfd;
+  --rc-info-solid: #4352e3;
+  --rc-orange: #a63a0b;
+  --rc-orange-bg: #ffe8d6;
+  --rc-orange-solid: #c2410c;
+  --rc-inner: #ffffff;
+  --rc-wash: rgb(0 0 0 / 0.06);
+  --rc-wash-soft: rgb(0 0 0 / 0.04);
+  --rc-pop: 0 12px 36px rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.08);
+  --rc-accent-hover: #0057b7;
+  --rc-accent-line: #0064d2;
+  --rc-link: #0060c9;
+  --rc-select: #dbe9fb;
+  --rc-select-ink: #0b3d75;
+  --rc-trade-1: #71717a;
+  --rc-trade-2: #c2410c;
+  --rc-trade-3: #0064d2;
+  --rc-trade-4: #13773a;
+  --rc-trade-5: #86653a;
+  --rc-trade-6: #7c3aed;
+  --rc-trade-7: #18181b;
+  --rc-trade-8: #85858d;
+}
+
+/* BuildFlow's colour sets, on Recastable's themes: Default and Blue are its Default, Red its Crimson, Green its Green, Yellow its Bronze */
+html[data-look="recastable"][data-rc-theme="red"] {
+  --rc-accent: #c41e4a;
+  --rc-accent-rgb: 196, 30, 74;
+  --rc-accent-hover: #cf2a57;
+  --rc-accent-bright: #f0487a;
+  --rc-accent-line: #f0517a;
+  --rc-link: #ff7a9a;
+  --rc-select: #4a1426;
+  --rc-select-ink: #ffdce6;
+}
+html[data-look="recastable"][data-rc-theme="red"][data-rc-mode="light"] {
+  --rc-accent-hover: #a8183f;
+  --rc-accent-line: #c41e4a;
+  --rc-link: #b01b43;
+  --rc-select: #fde0e8;
+  --rc-select-ink: #6e0f2b;
+}
+html[data-look="recastable"][data-rc-theme="green"] {
+  --rc-accent: #13773a;
+  --rc-accent-rgb: 19, 119, 58;
+  --rc-accent-hover: #16803f;
+  --rc-accent-bright: #1fa653;
+  --rc-accent-line: #35b968;
+  --rc-link: #5ddc8b;
+  --rc-select: #12361f;
+  --rc-select-ink: #d4f6df;
+}
+html[data-look="recastable"][data-rc-theme="green"][data-rc-mode="light"] {
+  --rc-accent-hover: #10652f;
+  --rc-accent-line: #13773a;
+  --rc-link: #116a33;
+  --rc-select: #dcf5e5;
+  --rc-select-ink: #0d4423;
+}
+html[data-look="recastable"][data-rc-theme="yellow"] {
+  --rc-accent: #86653a;
+  --rc-accent-rgb: 134, 101, 58;
+  --rc-accent-hover: #8e6c41;
+  --rc-accent-bright: #b5864a;
+  --rc-accent-line: #c99a5c;
+  --rc-link: #e2b77c;
+  --rc-select: #3a2c18;
+  --rc-select-ink: #f7e8d2;
+}
+html[data-look="recastable"][data-rc-theme="yellow"][data-rc-mode="light"] {
+  --rc-accent-hover: #735630;
+  --rc-accent-line: #86653a;
+  --rc-link: #74572f;
+  --rc-select: #f5ead9;
+  --rc-select-ink: #4a3519;
+}
+
+/* ---- BuildFlow's names, wherever the present sheets set a copy of their own ---- */
+html[data-look="recastable"]
+  :is(
+    body,
+    .app-shell,
+    .bf-shell,
+    .dash-rx,
+    .hs-home,
+    .proj-rx,
+    .crew-rx,
+    .inv-rx,
+    .field-rx,
+    .delayIQ-rx,
+    .settings-rx,
+    .sched-rx,
+    .tc-rx,
+    .tc-page,
+    .hs-index,
+    .gantt,
+    .gantt-page,
+    .gantt-chart,
+    .gantt-menu,
+    .gantt-drawer-layer,
+    .bookmarks-page,
+    .reports-page,
+    .sched-board-host,
+    .lm-card,
+    .acct-split,
+    .pdx,
+    .schedule-dialog-backdrop,
+    .hs-upd-backdrop,
+    .bfsel,
+    .bfdate,
+    .bfsp,
+    .bfnt,
+    .bftu-panel,
+    .bffb-tab,
+    .bfws-menu,
+    .cmdk-backdrop,
+    .pref-menu,
+    .user-settings-menu,
+    .hs-menu,
+    .hs-flyout,
+    .hs-record-layer,
+    .hs-record,
+    .qc-loader,
+    .ss-band,
+    .ss-facts,
+    .kpi-card,
+    .dash-board,
+    .dash-block,
+    .bm-group,
+    .welcome-rx,
+    .welcome-page
+  ) {
+  --bf-ui-scale: 1;
+  --bf-surface: var(--rc-panel);
+  --bf-surface-rgb: var(--rc-panel-rgb);
+  --bf-surface-raised: var(--rc-inner);
+  --bf-ground: var(--rc-bg);
+  --bf-hover: var(--rc-panel-hover);
+  --bf-ink: var(--rc-ink);
+  --bf-ink-muted: var(--rc-muted);
+  --bf-ink-faint: var(--rc-muted);
+  --bf-line-rgb: var(--rc-line-rgb);
+  --bf-line-solid: var(--rc-line);
+  --bf-line-soft: var(--rc-line);
+  --bf-on-accent: #fff;
+  --bf-accent: var(--rc-link);
+  --bf-accent-rgb: var(--rc-accent-rgb);
+  --bf-accent-fill: var(--rc-accent);
+  --bf-accent-dark: var(--rc-link);
+  --bf-focus-ink: var(--rc-accent-line);
+  --bf-chrome: var(--rc-bg);
+  --bf-chrome-ink: var(--rc-ink);
+  --bf-chrome-muted: var(--rc-muted);
+  --bf-chrome-line-rgb: var(--rc-line-rgb);
+  --bf-rail-fill: var(--rc-lens);
+  --bf-rail-ink: #fff;
+  --bf-shadow-card: none;
+  --bf-shadow-card-hover: none;
+  --bf-shadow-pill: none;
+  --bf-shadow-raised: none;
+  --bf-shadow-float: var(--rc-pop);
+  --bf-shadow-stage: var(--rc-pop);
+  --bf-focus-ring: 0 0 0 2px var(--rc-accent-line);
+  --bf-color-accent: var(--rc-link);
+  --bf-color-accent-rgb: var(--rc-accent-rgb);
+  --bf-color-accent-fill: var(--rc-accent);
+  --bf-color-accent-fill-rgb: var(--rc-accent-rgb);
+  --bf-color-accent-fill-2: var(--rc-accent-hover);
+  --bf-color-accent-gradient: var(--rc-accent);
+  --bf-color-on-accent: #fff;
+  --bf-color-accent-wash: var(--rc-select);
+  --bf-color-accent-wash-2: var(--rc-select);
+  --bf-color-accent-wash-3: var(--rc-select);
+  --bf-color-info: var(--rc-info);
+  --bf-color-info-wash: var(--rc-info-bg);
+  --bf-color-info-edge: transparent;
+  --bf-info-ink: var(--rc-info);
+  --bf-info-wash: var(--rc-info-bg);
+  --bf-info-edge: transparent;
+  --bf-color-ok: var(--rc-ok);
+  --bf-color-ok-wash: var(--rc-ok-bg);
+  --bf-color-ok-edge: transparent;
+  --bf-color-warn: var(--rc-warn);
+  --bf-color-warn-wash: var(--rc-warn-bg);
+  --bf-color-warn-edge: transparent;
+  --bf-color-bad: var(--rc-err);
+  --bf-color-bad-wash: var(--rc-err-bg);
+  --bf-color-bad-edge: transparent;
+  --bf-color-orange: var(--rc-orange);
+  --bf-color-orange-wash: var(--rc-orange-bg);
+  --bf-color-face-1: #86653a;
+  --bf-color-face-2: #7c3aed;
+  --bf-color-face-3: #13773a;
+  --bf-color-face-4: #c0185d;
+  --bf-color-face-5: #c2410c;
+  --bf-color-tile: var(--rc-raised);
+  --bf-color-tile-edge: var(--rc-line);
+  --bf-color-selection: var(--rc-select);
+  --bf-color-series-1: var(--rc-accent-bright);
+  --bf-color-series-2: var(--rc-info-solid);
+  --bf-color-trade-concrete: var(--rc-trade-1);
+  --bf-color-trade-framing: var(--rc-trade-2);
+  --bf-color-trade-mep: var(--rc-trade-3);
+  --bf-color-trade-finishes: var(--rc-trade-4);
+  --bf-color-trade-sitework: var(--rc-trade-5);
+  --bf-color-trade-inspections: var(--rc-trade-6);
+  --bf-color-trade-milestone: var(--rc-trade-7);
+  --bf-color-trade-holiday: var(--rc-trade-8);
+  --sc-concrete: var(--rc-trade-1);
+  --sc-framing: var(--rc-trade-2);
+  --sc-mep: var(--rc-trade-3);
+  --sc-finishes: var(--rc-trade-4);
+  --sc-sitework: var(--rc-trade-5);
+  --sc-inspections: var(--rc-trade-6);
+  --sc-milestone: var(--rc-trade-7);
+  --sc-holiday: var(--rc-trade-8);
+  --bf-scrim: rgb(0 0 0 / 0.5);
+  --bf-scrim-blur: 0px;
+  /* older names */
+  --navy: var(--rc-ink);
+  --navy-2: var(--rc-ink);
+  --orange: var(--rc-orange);
+  --blue: var(--rc-link);
+  --green: var(--rc-ok);
+  --red: var(--rc-err);
+  --yellow: var(--rc-warn);
+  --violet: var(--rc-info);
+  --line: var(--rc-line);
+  --line-soft: var(--rc-line);
+  --muted: var(--rc-muted);
+  --panel: var(--rc-panel);
+  --soft: var(--rc-inner);
+  --ink-strong: var(--rc-ink);
+  --ink-soft: var(--rc-muted);
+  --focus: var(--rc-accent-line);
+  --shadow-xs: none;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-pop: var(--rc-pop);
+  --shadow-accent: none;
+  --r-sm: 10px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --tc-green: var(--rc-ok);
+  --tc-green-soft: var(--rc-ok-bg);
+  --tc-blue: var(--rc-link);
+  --tc-blue-soft: var(--rc-select);
+  --tc-amber: var(--rc-warn);
+  --tc-amber-soft: var(--rc-warn-bg);
+  --tc-red: var(--rc-err);
+  --tc-red-soft: var(--rc-err-bg);
+  --tc-violet: var(--rc-info);
+  --tc-violet-soft: var(--rc-info-bg);
+  --tc-slate: var(--rc-muted);
+  --tc-slate-soft: var(--rc-raised);
+  --wx-bg: var(--rc-bg);
+  --wx-bg-2: var(--rc-panel);
+  --wx-ink: var(--rc-ink);
+  --wx-mut: var(--rc-muted);
+  --wx-faint: var(--rc-muted);
+  --wx-line: var(--rc-line);
+  --wx-line-soft: var(--rc-line);
+  --wx-card: var(--rc-panel);
+  --wx-blue: var(--rc-link);
+  --wx-g-blue: var(--rc-link);
+  --wx-g-purple: var(--rc-info);
+  --wx-g-coral: var(--rc-err);
+  --wx-green: var(--rc-ok);
+  --wx-amber: var(--rc-warn);
+  --wx-red: var(--rc-err);
+  --wx-radius: 16px;
+  --cc-blue: var(--rc-link);
+  --cc-blue-soft: var(--rc-select);
+  --cc-green: var(--rc-ok);
+  --cc-green-soft: var(--rc-ok-bg);
+  --cc-amber: var(--rc-warn);
+  --cc-amber-soft: var(--rc-warn-bg);
+  --cc-red: var(--rc-err);
+  --cc-red-soft: var(--rc-err-bg);
+  --cc-violet: var(--rc-info);
+  --cc-violet-soft: var(--rc-info-bg);
+  --cc-orange: var(--rc-orange);
+  --cc-orange-soft: var(--rc-orange-bg);
+  --hsx-ink: var(--rc-ink);
+  --hsx-blue: var(--rc-link);
+  --hsx-blue-soft: var(--rc-select);
+  --hsx-green: var(--rc-ok);
+  --hsx-green-soft: var(--rc-ok-bg);
+  --hsx-amber: var(--rc-warn);
+  --hsx-amber-soft: var(--rc-warn-bg);
+  --hsx-red: var(--rc-err);
+  --hsx-red-soft: var(--rc-err-bg);
+  --hsx-violet: var(--rc-info);
+  --hsx-violet-soft: var(--rc-info-bg);
+  --hsh-line: var(--rc-line);
+  --hsh-line-soft: var(--rc-line);
+  --hsh-ink: var(--rc-ink);
+  --hsh-mut: var(--rc-muted);
+  --hsh-faint: var(--rc-muted);
+  --hsh-blue: var(--rc-link);
+  --hsh-blue-soft: var(--rc-select);
+  --hsh-hover: var(--rc-panel-hover);
+  --hsh-green: var(--rc-ok);
+  --hsh-green-soft: var(--rc-ok-bg);
+  --hsh-amber: var(--rc-warn);
+  --hsh-amber-soft: var(--rc-warn-bg);
+  --hsh-red: var(--rc-err);
+  --hsh-red-soft: var(--rc-err-bg);
+  --hs-navy: var(--rc-ink);
+  --hs-navy-2: var(--rc-ink);
+  --hs-navy-3: var(--rc-muted);
+  --hs-blue: var(--rc-link);
+  --hs-paper: var(--rc-bg);
+  --hs-card: var(--rc-panel);
+  --hs-ink: var(--rc-ink);
+  --hs-line: var(--rc-line);
+  --hs-hover: var(--rc-panel-hover);
+  --hsc-blue: var(--rc-link);
+  --hsc-ink: var(--rc-ink);
+  --hsc-navy: var(--rc-ink);
+  --lm-accent: var(--rc-ink);
+  --qc-red: var(--rc-err);
+  --qc-blue: var(--rc-link);
+  --qc-yellow: var(--rc-warn);
+  --qc-green: var(--rc-ok);
+  --cd-ground: var(--rc-bg);
+  --cd-panel: var(--rc-bg);
+  --cd-sh-1: none;
+  --cd-sh-2: none;
+  --cd-sh-3: none;
+  --cd-sh-4: var(--rc-pop);
+  --edl-title: var(--rc-ink);
+  --edl-track: var(--rc-field);
+  --edl-card-shadow: none;
+  --edl-chip-shadow: none;
+  --edl-lift: none;
+  --edl-soft: var(--rc-inner);
+  --edl-card-radius: 16px;
+  --edl-tile-radius: 12px;
+  --edl-hero-radius: 0px;
+  --edl-blue: var(--rc-link);
+  --edl-blue-wash: var(--rc-select);
+  --edl-green: var(--rc-ok);
+  --edl-green-wash: var(--rc-ok-bg);
+  --edl-amber: var(--rc-warn);
+  --edl-amber-wash: var(--rc-warn-bg);
+  --edl-orange: var(--rc-orange);
+  --edl-orange-wash: var(--rc-orange-bg);
+  --edl-red: var(--rc-err);
+  --edl-red-wash: var(--rc-err-bg);
+  --edl-violet: var(--rc-info);
+  --edl-violet-wash: var(--rc-info-bg);
+  --edl-link: var(--rc-link);
+  --edl-bar: var(--rc-accent-bright);
+  --edl-bar-2: var(--rc-accent-bright);
+  --edl-hero: none;
+  --edl-hero-shadow: none;
+  --edl-cta: var(--rc-accent);
+  --edl-cta-hover: var(--rc-accent-hover);
+  --edl-cta-ink: #fff;
+  --edl-cta-shadow: none;
+  --edl-promo: var(--rc-panel);
+  --edl-promo-line: var(--rc-line);
+  --edlc-bar: transparent;
+  --edlc-line: var(--rc-line);
+  --edlc-search: var(--rc-field);
+  --edlc-ink: var(--rc-ink);
+  --edlc-muted: var(--rc-muted);
+  --edlc-row-ink: var(--rc-ink-soft);
+  --edlc-icon: var(--rc-ink-soft);
+  --edlc-hover: var(--rc-panel-hover);
+  --edlc-active: var(--rc-ink);
+  --edlc-active-wash: var(--rc-nav-active);
+  --edlc-tag: var(--rc-select);
+  --edlc-tag-ink: var(--rc-select-ink);
+  --edlc-cta: var(--rc-accent);
+  --edlc-cta-hover: var(--rc-accent-hover);
+  --edlc-cta-ink: #fff;
+  --edlc-cta-shadow: none;
+  --edlc-promo: var(--rc-panel);
+  --edlc-promo-line: var(--rc-line);
+  --edlc-avatar: #7c3aed;
+  --edlc-badge: #e5484d;
+  /* type and shape */
+  --bf-font-sans: var(--rc-font);
+  --bf-font-active: var(--rc-font);
+  --bf-font-display: var(--rc-font);
+  --bf-font-mono: var(--rc-mono);
+  --wx-serif: var(--rc-font);
+  --wx-sans: var(--rc-font);
+  --cc-sans: var(--rc-font);
+  --hsx-sans: var(--rc-font);
+  --hsh-sans: var(--rc-font);
+  --hs-sans: var(--rc-font);
+  --bf-radius-stage: 20px;
+  --bf-radius-card: 16px;
+  --bf-radius-panel: 12px;
+  --bf-radius-control: 12px;
+  --bf-radius-chip: 999px;
+  --bf-app-title: 34px;
+  --bf-app-title-lead: 1.176;
+  --bf-app-section: 18px;
+  --bf-app-panel: 15px;
+  --bf-app-figure: 28px;
+  --bf-app-lede: 15px;
+  --bf-app-row-strong: 14px;
+  --bf-app-row: 14px;
+  --bf-app-meta: 13px;
+  --bf-app-eyebrow: 13px;
+  --bf-app-eyebrow-track: 0;
+  --bf-app-micro: 12px;
+  --bf-app-badge: 13px;
+  --bf-weight-body: 400;
+  --bf-weight-medium: 500;
+  --bf-weight-bold: 600;
+  --bf-weight-heavy: 700;
+  --bf-page-display: 34px;
+  --bf-page-display-track: -0.02em;
+  --bf-page-display-weight: 700;
+  --bf-page-display-lead: 1.176;
+  /* movement: BuildFlow's own names take Recastable's lengths */
+  --bf-ease: var(--rc-out);
+  --bf-ease-size: var(--rc-move);
+  --bf-ease-spring: var(--rc-out);
+  --hs-ease: var(--rc-out);
+  --bf-dur-press: 80ms;
+  --bf-dur-hover: 100ms;
+  --bf-dur-move: 200ms;
+  --bf-dur-panel: 180ms;
+  --bf-dur-enter: 280ms;
+  --bf-lift: -2px;
+  --bf-lift-dense: -2px;
+  --bf-press-scale: 0.97;
+  --bf-tilt-max: 0deg;
+}
+/* what floats over a page sits on the card colour, not the page's */
+html[data-look="recastable"]
+  :is(
+    .pdx,
+    .schedule-dialog-backdrop,
+    .hs-upd-backdrop,
+    .bfsel,
+    .bfdate,
+    .bfsp,
+    .bftu-panel,
+    .bfws-menu,
+    .cmdk-backdrop,
+    .user-settings-menu,
+    .hs-menu,
+    .hs-flyout,
+    .hs-record-layer,
+    .gantt-menu
+  ) {
+  --bf-surface: var(--rc-card);
+  --bf-surface-rgb: var(--rc-card-rgb);
+  --bf-surface-raised: var(--rc-raised);
+  --bf-hover: var(--rc-control);
+  --panel: var(--rc-card);
+}
+html[data-look="recastable"][data-rc-mode="light"]
+  :is(
+    .pdx,
+    .schedule-dialog-backdrop,
+    .hs-upd-backdrop,
+    .bfsel,
+    .bfdate,
+    .bfsp,
+    .bftu-panel,
+    .bfws-menu,
+    .cmdk-backdrop,
+    .user-settings-menu,
+    .hs-menu,
+    .hs-flyout,
+    .hs-record-layer,
+    .gantt-menu
+  ) {
+  --bf-hover: var(--rc-panel-hover);
+}
+
+/* On a gray card in Light, what is pressed or typed in is white, the way Recastable's gray fields sit on its white windows */
+html[data-look="recastable"][data-rc-mode="light"]
+  :is(
+    .panel,
+    .kpi-card,
+    .hs-index-card,
+    .hs-panel,
+    .ss-band,
+    .dash-block,
+    .crew-directory-card,
+    .reports-chart-card,
+    .tc-panel,
+    .tc-preview,
+    .tc-board,
+    .schedule-board,
+    .diq-panel,
+    .sched-cpm,
+    .sched-kan-lane
+  ) {
+  --rc-field: #ffffff;
+  --rc-field-hover: #ececee;
+  --rc-raised: #ffffff;
+}
+
+/* the browser's own marks */
+html[data-look="recastable"] :focus-visible {
+  outline: 2px solid var(--rc-accent-line);
+  outline-offset: 2px;
+}
+html[data-look="recastable"] ::selection {
+  background: var(--rc-select);
+  color: var(--rc-select-ink);
+}
+html[data-look="recastable"] * {
+  scrollbar-color: color-mix(in srgb, var(--rc-muted) 40%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+/* the sky's colours can be blended when they are declared as colours: 380 ms on a sine */
+@property --sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff6f97;
+}
+@property --sky-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff92b1;
+}
+@property --sky-word {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff8fb0;
+}
+html[data-look="recastable"] [data-sky="auto"] {
+  --sky: var(--sky-auto);
+  --sky-top: var(--sky-auto-top);
+  --sky-word: var(--sky-auto-bright);
+}
+html[data-look="recastable"] [data-sky="ui"] {
+  --sky: var(--sky-ui);
+  --sky-top: var(--sky-ui-top);
+  --sky-word: var(--sky-ui-bright);
+}
+html[data-look="recastable"] [data-sky="gfx"] {
+  --sky: var(--sky-gfx);
+  --sky-top: var(--sky-gfx-top);
+  --sky-word: var(--sky-gfx-bright);
+}
+html[data-look="recastable"] [data-sky="animate"] {
+  --sky: var(--sky-animate);
+  --sky-top: var(--sky-animate-top);
+  --sky-word: var(--sky-animate-bright);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="auto"] {
+  --sky-word: var(--sky-auto-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="ui"] {
+  --sky-word: var(--sky-ui-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="gfx"] {
+  --sky-word: var(--sky-gfx-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="animate"] {
+  --sky-word: var(--sky-animate-deep);
+}

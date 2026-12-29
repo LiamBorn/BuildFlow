@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { initAnalytics } from "./analytics";
+import { startLook } from "./look/switch";
 import "./design-tokens.css"; // the redesign's scale: additive --bf-* tokens, read by everything, overridden by nothing
 import "./styles.css";
 import "./redesign.css";
@@ -76,6 +77,7 @@ import "./schedule-board.css"; // the Schedule page's sections on the Dashboard'
 import "./app-shell-client-desk.css"; // the whole product on the Client Desk language: tokens, the frame, the top row, the rail — loads LAST so it wins ties
 
 initAnalytics();
+startLook(); // the new look, off unless this browser asked for it (docs/plans/recastable-look)
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

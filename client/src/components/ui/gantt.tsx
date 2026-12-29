@@ -1112,6 +1112,18 @@ export const GanttProvider: FC<GanttProviderProps> = ({
   const columnWidth =
     fit && fitWidth > 0 ? (fitWidth / fitDays) * (100 / zoom) : range === "monthly" ? 150 : range === "quarterly" ? 100 : 50;
 
+  // when the columns get another width, every place on the timeline moves at once; the mark lets a look
+  // set the bars straight down there instead of gliding them in from their old place far away
+  const columnsRef = useRef(columnWidth);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || columnsRef.current === columnWidth) return;
+    columnsRef.current = columnWidth;
+    el.dataset.refitting = "true";
+    const timer = window.setTimeout(() => delete el.dataset.refitting, 200);
+    return () => window.clearTimeout(timer);
+  }, [columnWidth]);
+
   const { flagTops, strip } = useMemo(() => {
     if (!flags) return { flagTops: {}, strip: 0 };
     const dates = { zoom, range, columnWidth, timelineData } as GanttContextProps;
