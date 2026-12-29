@@ -44,6 +44,7 @@ import type { ScheduleTarget } from "../links";
 import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../page";
 import { callOffSentence, callOffTag, jobCallOffs } from "../callOffs";
 import { narrowViewport, useNarrowViewport } from "../hooks";
+import { lookOn } from "../../look/switch";
 
 /** The chart's own ranges plus "week": a fitted seven-day window on the shared schedule week. */
 type PageRange = Range | "week";
@@ -571,7 +572,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
             span={span}
             initialDate={initialDate}
             scrollRequest={scrollRequest}
-            sidebarWidth={phone ? 124 : 336}
+            sidebarWidth={phone ? 124 : lookOn() ? 356 : 336}
             rowHeight={phone ? 50 : 36}
             flags={flags}
             fit={fit}

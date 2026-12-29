@@ -504,3 +504,108 @@ html[data-look="recastable"] .hs-table td.hs-cell-wrap {
   padding-block: 10px;
   padding-right: 12px;
 }
+
+/* ---- rolling numbers (look/Rolling.tsx): Recastable's .rc-roll, value for value ---- */
+html[data-look="recastable"] .rc-roll {
+  display: inline-block;
+  position: relative;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+html[data-look="recastable"] .rc-roll-col {
+  display: inline-block;
+  position: relative;
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+html[data-look="recastable"] .rc-roll-col > span {
+  display: inline-block;
+}
+html[data-look="recastable"] .rc-roll-col > span + span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+}
+html[data-look="recastable"] .rc-roll-old {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+html[data-look="recastable"] .rc-roll-new {
+  display: inline-block;
+}
+@keyframes rc-roll-down-in {
+  from {
+    transform: translateY(-100%);
+  }
+  45% {
+    filter: blur(0.8px);
+  }
+}
+@keyframes rc-roll-down-out {
+  45% {
+    filter: blur(0.8px);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes rc-roll-up-in {
+  from {
+    transform: translateY(100%);
+  }
+  45% {
+    filter: blur(0.8px);
+  }
+}
+@keyframes rc-roll-up-out {
+  45% {
+    filter: blur(0.8px);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes rc-roll-lift {
+  to {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+@keyframes rc-roll-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look="recastable"] .rc-roll-col[data-dir="down"] > span:first-child {
+    animation: rc-roll-down-in 420ms var(--rc-out) both;
+  }
+  html[data-look="recastable"] .rc-roll-col[data-dir="down"] > span + span {
+    animation: rc-roll-down-out 420ms var(--rc-out) both;
+  }
+  html[data-look="recastable"] .rc-roll-col[data-dir="up"] > span:first-child {
+    animation: rc-roll-up-in 420ms var(--rc-out) both;
+  }
+  html[data-look="recastable"] .rc-roll-col[data-dir="up"] > span + span {
+    animation: rc-roll-up-out 420ms var(--rc-out) both;
+  }
+  html[data-look="recastable"] .rc-roll-old {
+    animation: rc-roll-lift 180ms var(--rc-in) both;
+  }
+  html[data-look="recastable"] .rc-roll-new {
+    animation: rc-roll-rise 220ms var(--rc-out) both;
+  }
+}
+
+/* ---- nothing under 12 px: the sizes that are a share of the figure beside them (fixed sizes get their floor from look-layers.ts) ---- */
+html[data-look="recastable"] .af-unit {
+  font-size: max(0.5em, 12px);
+}
+html[data-look="recastable"] :is(.reports-kpi-card strong, .reports-efficiency-row em) .af-unit {
+  font-size: max(0.55em, 12px);
+}
+html[data-look="recastable"] .ss-facts dd em {
+  font-size: 12px;
+}
