@@ -13,6 +13,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import App from "../App";
 import { enterDashboard, installAppHarness, state } from "../test/appHarness";
+import { lookOn } from "../look/switch";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -50,7 +51,8 @@ describe("the program without the AI", () => {
     expect(document.body.textContent).not.toMatch(/\bAI\b/);
   });
 
-  it("brings the weather panel up from Check Weather", async () => {
+  // today's look; the new look's side of this is in look-home.test.tsx
+  it.skipIf(lookOn())("brings the weather panel up from Check Weather", async () => {
     render(<App />);
     await enterDashboard();
     fireEvent.click(await screen.findByRole("button", { name: "Check Weather" }));

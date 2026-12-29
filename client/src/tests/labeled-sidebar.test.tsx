@@ -25,6 +25,7 @@ import App from "../App";
 import { DEFAULT_PREFERENCES } from "../preferences";
 import { bootstrapFixture } from "../test/fixture";
 import { enterDashboard, installAppHarness, state } from "../test/appHarness";
+import { lookOn } from "../look/switch";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -287,7 +288,8 @@ describe("the Labeled sidebar", () => {
     expect(await screen.findByRole("complementary", { name: "Primary navigation" })).toBeInTheDocument();
   });
 
-  it("gives the Dashboard's own workspace switcher back when the rail is the style again", async () => {
+  // today's look; the new look's side of this is in look-home.test.tsx
+  it.skipIf(lookOn())("gives the Dashboard's own workspace switcher back when the rail is the style again", async () => {
     state.bootstrapPayload = bootstrapFixture;
     render(<App />);
     await enterDashboard();

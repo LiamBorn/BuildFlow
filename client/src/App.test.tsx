@@ -17,6 +17,7 @@ import {
   signUp,
   state
 } from "./test/appHarness";
+import { lookOn } from "./look/switch";
 
 // The clock is pinned to 2026-06-16 in src/test/setup.ts, inside the week the
 // fixtures are dated in — see the comment there for why it has to happen that early.
@@ -1579,7 +1580,8 @@ describe("BuildFlow app", () => {
    * the lede ("Your hub for construction scheduling…"). The lede and the stack share one row, so the controls
    * cannot drift back up to the date, and the stack keeps its order: Reset, then + and Customize.
    */
-  it("keeps the layout controls beside the lede, off the date line", async () => {
+  // today's look; the new look's side of this is in tests/look-home.test.tsx
+  it.skipIf(lookOn())("keeps the layout controls beside the lede, off the date line", async () => {
     vi.stubGlobal("fetch", dashboardFetch());
     render(<App />);
     await enterDashboard();

@@ -1,6 +1,6 @@
 # BuildFlow in Recastable's look: the plan
 
-28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. A plan with a moving model. Nobody sees the new look unless a hidden switch is on.
+28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built** (steps 1 to 10 of section 5). Nobody sees it yet: the switch is still off, and turning it on is step 11, after your yes.
 
 **With the videos, as a private page:** https://claude.ai/artifact/HZv5uP9DthJfLnAnVuxR4N
 
@@ -173,6 +173,8 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 
 ## 5. How it gets built
 
+**Done: steps 1 to 10.** Left: 11 (switch on, after your yes) and 12 (clear out).
+
 The model already holds most of it: `client/src/look/` (about 6,300 lines) and small hooks in five files. Building means making it the real look, not a coat on top. **No new packages.** Inter comes from Google Fonts, like today.
 
 After every step the program works, all tests run, and you get pictures.
@@ -207,7 +209,9 @@ Steps 5 to 9 can come in any order. If you want to use it early, the switch can 
 | `css-integrity` | Stays and also reads the new sheets: every name exists, every animation exists |
 | `dark-mode-gaps` | Stays; its four checks point at the new Dark |
 
-New tests: the switch off changes nothing; every section is reachable from the rail, from the side list and on the phone; no setting is missing from the window; less motion stops everything.
+New tests, all written: `look-switch` (the switch off changes nothing), `look-frame` (every section is reachable from the rail, from the side list and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
+
+The whole suite runs with the look off and on: `npx vitest run` and `VITE_LOOK=recastable npx vitest run`. Five tests describe only today's layout and are skipped with the look on; their new versions are in `look-home` and `look-frame`.
 
 ## 6. Where the AI could come back
 
@@ -230,7 +234,7 @@ Nothing of this is in the model.
 
 ## 8. Your picks
 
-★ is my recommendation, and what the videos show.
+You took all nine recommended ones on 29 December 2026. ★ is what got built.
 
 | | ★ Recommended | Or |
 |---|---|---|
