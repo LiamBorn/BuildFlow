@@ -659,7 +659,9 @@
   font-size: 13px;
   font-weight: 500;
 }
-.hs-index .hs-cell-wrap {
+/* named through the table: the cells' own nowrap (.hs-index .hs-table td) is the stronger rule, and
+   under it a long update ran on over the status beside it */
+.hs-index .hs-table .hs-cell-wrap {
   white-space: normal;
   min-width: 260px;
   max-width: 420px;

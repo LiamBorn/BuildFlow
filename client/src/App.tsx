@@ -4382,85 +4382,90 @@ function WelcomePage({
                 <button className="welcome-link-button" onClick={showLoginPage} aria-label="Login from welcome navigation">
                   Log in
                 </button>
-                <button
-                  type="button"
-                  className={`welcome-nav-burger${mobileMenuOpen ? " is-open" : ""}`}
-                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                  aria-expanded={mobileMenuOpen}
-                  aria-controls="welcome-mobile-menu"
-                  onClick={() => setMobileMenuOpen((open) => !open)}
-                >
-                  <span />
-                  <span />
-                  <span />
-                </button>
+                {/* the menu and its button are drawn by the .welcome-rx rules on every front page */}
+                <div className="welcome-rx" style={{ display: "contents" }}>
+                  <button
+                    type="button"
+                    className={`welcome-nav-burger${mobileMenuOpen ? " is-open" : ""}`}
+                    aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="welcome-mobile-menu"
+                    onClick={() => setMobileMenuOpen((open) => !open)}
+                  >
+                    <span />
+                    <span />
+                    <span />
+                  </button>
+                </div>
               </div>
             </header>
             {mobileMenuOpen && (
-              <div className="welcome-mobile-menu" id="welcome-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
-                <nav className="welcome-mobile-menu-scroll" aria-label="Mobile navigation">
-                  {welcomeNavMenus.map((menu) => {
-                    const open = mobileMenuSection === menu.id;
-                    return (
-                      <div className={`wmm-section${open ? " open" : ""}`} key={menu.id}>
-                        <InteractiveHoverLink
-                          heading={menu.label}
-                          subheading={WELCOME_MENU_BLURBS[menu.id] ?? ""}
-                          imgSrc={WELCOME_MENU_IMAGES[menu.id] ?? "/demo-poster.jpg"}
-                          expanded={open}
-                          controlsId={`wmm-body-${menu.id}`}
-                          className="wmm-hover-head"
-                          onClick={() => setMobileMenuSection((current) => (current === menu.id ? null : menu.id))}
-                        />
-                        <div className="wmm-body" id={`wmm-body-${menu.id}`}>
-                          <div className="wmm-body-inner">
-                            {menu.columns
-                              .flatMap((column): readonly WelcomeMenuItem[] => column.items)
-                              .map((item) => {
-                                const title: string = item;
-                                return (
-                                  <a
-                                    key={title}
-                                    href={getMenuItemHref(menu.id, item)}
-                                    onClick={(event) => {
-                                      handleMenuItemClick(event, menu.id, item);
-                                      setMobileMenuOpen(false);
-                                      setMobileMenuSection(null);
-                                    }}
-                                  >
-                                    {title}
-                                  </a>
-                                );
-                              })}
+              <div className="welcome-rx" style={{ display: "contents" }}>
+                <div className="welcome-mobile-menu" id="welcome-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+                  <nav className="welcome-mobile-menu-scroll" aria-label="Mobile navigation">
+                    {welcomeNavMenus.map((menu) => {
+                      const open = mobileMenuSection === menu.id;
+                      return (
+                        <div className={`wmm-section${open ? " open" : ""}`} key={menu.id}>
+                          <InteractiveHoverLink
+                            heading={menu.label}
+                            subheading={WELCOME_MENU_BLURBS[menu.id] ?? ""}
+                            imgSrc={WELCOME_MENU_IMAGES[menu.id] ?? "/demo-poster.jpg"}
+                            expanded={open}
+                            controlsId={`wmm-body-${menu.id}`}
+                            className="wmm-hover-head"
+                            onClick={() => setMobileMenuSection((current) => (current === menu.id ? null : menu.id))}
+                          />
+                          <div className="wmm-body" id={`wmm-body-${menu.id}`}>
+                            <div className="wmm-body-inner">
+                              {menu.columns
+                                .flatMap((column): readonly WelcomeMenuItem[] => column.items)
+                                .map((item) => {
+                                  const title: string = item;
+                                  return (
+                                    <a
+                                      key={title}
+                                      href={getMenuItemHref(menu.id, item)}
+                                      onClick={(event) => {
+                                        handleMenuItemClick(event, menu.id, item);
+                                        setMobileMenuOpen(false);
+                                        setMobileMenuSection(null);
+                                      }}
+                                    >
+                                      {title}
+                                    </a>
+                                  );
+                                })}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                  <div className="wmm-cta-row">
-                    {/* waitlist (removable feature): pre-launch mobile CTA */}
-                    <button
-                      type="button"
-                      className="welcome-blue-button wmm-waitlist"
-                      onClick={() => {
-                        if (typeof window !== "undefined") window.location.hash = "#waitlist";
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Join the waitlist
-                    </button>
-                    <button
-                      type="button"
-                      className="wmm-login"
-                      onClick={() => {
-                        onOpenSchedule();
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Login to the demo
-                    </button>
-                  </div>
-                </nav>
+                      );
+                    })}
+                    <div className="wmm-cta-row">
+                      {/* waitlist (removable feature): pre-launch mobile CTA */}
+                      <button
+                        type="button"
+                        className="welcome-blue-button wmm-waitlist"
+                        onClick={() => {
+                          if (typeof window !== "undefined") window.location.hash = "#waitlist";
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        Join the waitlist
+                      </button>
+                      <button
+                        type="button"
+                        className="wmm-login"
+                        onClick={() => {
+                          onOpenSchedule();
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        Login to the demo
+                      </button>
+                    </div>
+                  </nav>
+                </div>
               </div>
             )}
           </>

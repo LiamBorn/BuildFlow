@@ -36,6 +36,8 @@
 /* ---- the job site, and where it is -------------------------------------- */
 .dash-rx .wiq-top {
   display: flex;
+  /* on a phone "Change location" goes under the site's name, which it used to cut short */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -184,6 +186,15 @@
 }
 .dash-rx .wiq-day.is-hold {
   background: var(--bf-color-bad-wash);
+}
+/* a phone's card: the five days close up, so the last one's sky is not cut at the edge */
+@container wiq (max-width: 280px) {
+  .dash-rx .wiq-days {
+    gap: 3px;
+  }
+  .dash-rx .wiq-day {
+    padding-inline: 1px;
+  }
 }
 .dash-rx .wiq-day-name {
   color: var(--bf-ink-muted);

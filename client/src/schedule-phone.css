@@ -199,6 +199,14 @@
     padding-left: 8px;
     padding-right: 8px;
   }
+  /* The page is pulled out over the scroller's padding (schedule.css: margin -28px), so with 8px there
+     it has only 8 to cross: at 28 it lay 18px under the rail and 18px off the screen's other side. */
+  .hs-shell .content-scroll .gantt-page.gantt-chart.sched-rx {
+    margin-right: -8px;
+    margin-left: -8px;
+    padding-right: 9px;
+    padding-left: 9px;
+  }
   /* the chart's own week stepper carries four controls; on a phone they wrap instead of pushing the page wide */
   .gantt-page.gantt-chart .gantt-toolbar .gantt-week {
     flex-wrap: wrap;

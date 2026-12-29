@@ -231,10 +231,11 @@
    Shared section head
    ============================================================ */
 .customers-page .cust-section-head {
-  max-width: 26ch;
   margin-bottom: clamp(28px, 4vw, 48px);
 }
+/* the measure counts the heading's own characters, not the small text's */
 .customers-page .cust-section-head h2 {
+  max-width: 26ch;
   margin: 0;
   font-family: var(--wx-serif);
   font-size: clamp(28px, 4vw, 48px);
@@ -671,7 +672,7 @@
   margin: 10px 0 0;
   padding: 0 clamp(12px, 2vw, 34px);
   font-weight: 500;
-  font-size: 22vw;
+  font-size: 21.5cqi;
   line-height: 0.82;
   letter-spacing: -0.03em;
   color: var(--wx-ink);
@@ -746,9 +747,6 @@
   .customers-page .wx-footer-links {
     grid-template-columns: repeat(2, 1fr);
   }
-  .customers-page .wx-footer-word {
-    font-size: 23vw;
-  }
 }
 
 /* ============================================================
@@ -780,8 +778,5 @@
   }
   .customers-page .cust-hero-cluster {
     grid-template-columns: repeat(3, 1fr);
-  }
-  .customers-page .wx-footer-word {
-    font-size: 26vw;
   }
 }
