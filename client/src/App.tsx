@@ -18,6 +18,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import LandingPage, { type LandingUpdate } from "./landing/LandingPage";
+import { landingHidden } from "./landing/landingVisibility";
 import {
   DndContext,
   DragOverlay,
@@ -3037,6 +3038,38 @@ function App() {
     }
   };
 
+  /* The landing page's address opens the program while the landing page is hidden
+     (landing/landingVisibility.ts): the page a schedule or record link names, or the Dashboard. A
+     workspace that is not set up yet goes to its onboarding first. */
+  const [, setLandingVisits] = useState(0);
+  const noticeLanding = () => setLandingVisits((count) => count + 1);
+  const atHiddenLanding = page === "welcome" && landingHidden() && getWelcomeViewFromHash() === "home";
+  useEffect(() => {
+    if (!atHiddenLanding || isLoading || error) return;
+    if (!data) {
+      runBootstrap();
+      return;
+    }
+    if (!data.onboardingCompletedAt) {
+      showOnboarding();
+      noticeLanding(); // only the hash changed, and what shows is read from it
+      return;
+    }
+    noteScheduleDeepLink();
+    if (followOpenLink(data)) return;
+    openAppPage("dashboard", data);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the functions are new every render; these four say when to act
+  }, [atHiddenLanding, isLoading, error, data]);
+
+  /* With the landing page hidden, leaving the program goes to the login form: the landing's address
+     would only open the program again. A page already asked for in the address (sign-up) stays. */
+  const [openOnLogin, setOpenOnLogin] = useState(false);
+  const showLoginInsteadOfLanding = () => {
+    const toLogin = landingHidden() && getWelcomeViewFromHash() === "home";
+    setOpenOnLogin(toLogin);
+    if (toLogin) window.location.hash = "#create-account";
+  };
+
   const handleLogout = async () => {
     try {
       await apiLogout();
@@ -3044,6 +3077,7 @@ function App() {
       /* clear locally regardless */
     }
     setData(null);
+    showLoginInsteadOfLanding();
     setPage("welcome");
   };
 
@@ -3060,6 +3094,7 @@ function App() {
 
   const returnToWelcome = () => {
     setError(null);
+    showLoginInsteadOfLanding();
     setPage("welcome");
   };
 
@@ -3228,10 +3263,12 @@ function App() {
     setPendingUpdate(null);
   };
 
-  if (page === "welcome") {
+  if (page === "welcome" && !atHiddenLanding) {
     return (
       <WelcomePage
         data={data ?? undefined}
+        openOnLogin={openOnLogin}
+        onHiddenLanding={noticeLanding}
         onEnterDashboard={() => openAppPage("dashboard")}
         onCompleteOnboarding={completeOnboarding}
         onOpenPage={openAppPage}
@@ -3246,10 +3283,10 @@ function App() {
     );
   }
 
-  if (isLoading) {
+  if (isLoading || (atHiddenLanding && !error)) {
     // Heading for the Dashboard: show its shape while the data loads, so the
     // first paint is the page rather than a spinner that becomes the page.
-    if (page === "dashboard") return <DashboardSkeleton />;
+    if (page === "dashboard" || atHiddenLanding) return <DashboardSkeleton />;
     return (
       <div className="loading-screen">
         <Loader2 className="spin" />
@@ -3801,6 +3838,8 @@ function AddOnPrompt({
 
 function WelcomePage({
   data,
+  openOnLogin = false,
+  onHiddenLanding,
   onEnterDashboard,
   onCompleteOnboarding,
   onOpenPage,
@@ -3812,6 +3851,10 @@ function WelcomePage({
   onAcceptInvite
 }: {
   data?: BootstrapPayload;
+  /** Open the account page on the login form rather than sign-up. */
+  openOnLogin?: boolean;
+  /** Someone went "home" while the landing page is hidden: App opens the program. */
+  onHiddenLanding: () => void;
   onEnterDashboard: () => void;
   onCompleteOnboarding: (selections: OnboardingSelections) => Promise<void> | void;
   onOpenPage: (page: Page) => void;
@@ -3924,6 +3967,12 @@ function WelcomePage({
   useEffect(() => {
     trackPageView(welcomeView);
   }, [welcomeView]);
+
+  const hiddenLanding = welcomeView === "home" && landingHidden();
+  useEffect(() => {
+    if (hiddenLanding) onHiddenLanding();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per arrival; the callback is new every render
+  }, [hiddenLanding]);
 
   // The tab, the history entry and the bookmark name. Same reason as the pageview above: a hash
   // SPA changes route without the browser noticing, so nothing updates the title unless we do.
@@ -4070,7 +4119,7 @@ function WelcomePage({
   const showBuildFlowAiPage = () => showWelcomeSubpage("scheduleAi", "#buildflow-ai");
   const showScheduleAiPage = () => showWelcomeSubpage("scheduleAi", "#schedule-ai");
   // Sent here by the Mac's Connect page, the person has an account to sign in to, so the form opens on it.
-  const [accountMode, setAccountMode] = useState<"login" | "signup">(() => (pendingDesktopConnect() ? "login" : "signup"));
+  const [accountMode, setAccountMode] = useState<"login" | "signup">(() => (openOnLogin || pendingDesktopConnect() ? "login" : "signup"));
   const showCreateAccountPage = () => {
     setAccountMode("signup");
     showWelcomeSubpage("createAccount", "#create-account");
@@ -4297,6 +4346,8 @@ function WelcomePage({
     if (menuId === "solutions" && businessSizePagesByMenuLabel[itemTitle]) return businessSizePagesByMenuLabel[itemTitle].hash;
     return `#${menuId}`;
   };
+
+  if (hiddenLanding) return <DashboardSkeleton />;
 
   // The landing page itself (2026-09-27: linear.app's homepage, rebuilt in light mode), with
   // nothing of the marketing shell around it: it brings its own header and footer.
