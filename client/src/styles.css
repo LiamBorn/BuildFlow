@@ -7433,7 +7433,9 @@ button:disabled {
 }
 
 .schedule-filter-panel header button {
+  flex: none;
   padding: 0 12px;
+  white-space: nowrap;
 }
 
 .schedule-filter-chips {

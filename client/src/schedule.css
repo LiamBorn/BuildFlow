@@ -1316,6 +1316,50 @@
   gap: 10px;
   margin-top: 16px;
 }
+.sched-rx .sched-ask-actions button {
+  white-space: nowrap;
+}
+
+/* "Link … to another job": its fields had no rules of their own, so each label ran into its box
+   and the next one's. The measures are Add job's (.schedule-job-create-form). */
+.sched-link,
+.sched-link .form-field {
+  display: grid;
+  min-width: 0;
+}
+.sched-link {
+  gap: 14px;
+}
+.sched-link .form-field {
+  gap: 7px;
+}
+.sched-link .form-field span {
+  color: var(--bf-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.sched-link .form-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--bf-radius-control);
+  background: var(--bf-hover);
+  color: var(--bf-ink);
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.sched-link .form-field :is(input, select):focus {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--bf-color-accent-fill, var(--bf-accent));
+}
+.sched-link .form-grid-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 14px 12px;
+}
 
 /* ============================ the export menu ========================= */
 .sched-export {
@@ -1339,6 +1383,22 @@
   border-radius: 12px;
   background: var(--bf-surface);
   box-shadow: 0 14px 34px rgba(20, 32, 58, 0.14);
+}
+/* Month and Kanban keep Export in the board's own footer, and the board cuts what leaves it: the
+   menu opened downward and nothing but its top edge could be seen */
+.schedule-board-footer .sched-export-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+/* on a phone Export stands at the page's left, so the menu grows to the right */
+@media (max-width: 760px) {
+  .sched-export-menu {
+    right: auto;
+    left: 0;
+    width: max-content;
+    min-width: 0;
+    max-width: calc(100vw / var(--bf-ui-scale, 1) - 150px);
+  }
 }
 .sched-export-menu button {
   display: grid;

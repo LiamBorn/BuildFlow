@@ -230,7 +230,7 @@ export function NotificationsPanel({ id, items, data, onClose, onOpenSettings, o
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search notifications by project, crew and more…"
+            placeholder="Search by project, crew and more…"
             aria-label="Search notifications"
           />
         </span>

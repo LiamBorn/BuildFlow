@@ -483,7 +483,8 @@
 }
 .pdx .labor-mix-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 96px 40px;
+  /* the category is never narrower than its longest word: "Operator" read "Opera" */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.4fr) 84px 40px;
   align-items: end;
   gap: 12px;
   padding: 14px;

@@ -292,6 +292,8 @@
   .bf-shell .dash-rx.hs-home .bfws-menu {
     right: auto;
     left: 0;
+    /* as wide as the banner's column: the rail stands beside it, so the window's width is too much */
+    width: min(340px, 100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {

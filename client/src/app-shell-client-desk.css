@@ -19686,6 +19686,35 @@ body:has(.app-shell.hs-shell.bf-shell)
 body:has(.app-shell.hs-shell.bf-shell) .sim-dialog {
   border-radius: 22px;
 }
+/* it is drawn inside the page, and the page lies under the rail (30), the top bar (40) and the
+   Gantt's job panel (95): while it is open the page comes in front of them, or on a phone the rail
+   covers the dialog's first words, and "Link to another job" opens behind the panel it is in.
+   The Schedule's own dialogs (calendar feeds, a link, a confirmation) are drawn the same way. */
+.app-shell.hs-shell.bf-shell .bfm-page:has(.sim-dialog, .schedule-dialog-backdrop) {
+  z-index: 96;
+}
+/* the notifications are wider than the room left of the bell on a tablet as well
+   (what holds the bell lets go of the panel in notifications-panel.css) */
+@media (max-width: 900px) {
+  .app-shell.hs-shell.bf-shell .topbar.hs-topbar .bfnt {
+    right: 12px;
+    max-width: calc(100% - 24px);
+  }
+}
+/* On a phone a top bar menu hangs from the bar, not from its own button: the buttons sit mid-bar,
+   so a menu as wide as the screen ran off its left edge (and the account's off its right).
+   What holds each button lets go of its menu in plan-upgrade.css. */
+@media (max-width: 760px) {
+  .app-shell.hs-shell.bf-shell .topbar.hs-topbar :is(.hs-upgrade-menu, .hs-bookmarks-menu, .pref-menu) {
+    left: auto;
+    right: 12px;
+    max-width: calc(100% - 24px);
+  }
+  .app-shell.hs-shell.bf-shell .topbar.hs-topbar .user-settings-menu {
+    left: auto;
+    right: 0;
+  }
+}
 
 /* ---- 92h. the heads: an eyebrow in the accent on a lilac pill, the title bold and navy ---- */
 body:has(.app-shell.hs-shell.bf-shell) .pdx .pdx-eyebrow,
