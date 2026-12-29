@@ -76,7 +76,13 @@ export function KanbanPage({ data: liveData, reload, onOpenSchedule, onOpenPage,
   const onDragOver = (event: DragOverEvent) => {
     const dragged = event.active.data.current as { jobId?: string; lane?: string } | undefined;
     const dropped = event.over?.data.current as { jobId?: string; status?: Status; lane?: string } | undefined;
-    trackHover({ itemId: dragged?.jobId, section: laneUnder(dropped), overId: dropped?.jobId ?? null, ownSection: dragged?.lane });
+    trackHover({
+      itemId: dragged?.jobId,
+      section: laneUnder(dropped),
+      overId: dropped?.jobId ?? null,
+      ownSection: dragged?.lane,
+      at: event.delta
+    });
   };
 
   // the live announcements name the job and the lane

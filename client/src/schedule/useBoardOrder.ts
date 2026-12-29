@@ -74,8 +74,23 @@ export function useBoardOrder({ settingKey, raw }: { settingKey: string; raw: st
    * That last one is only trusted until a preview is up — from then on the preview's `from` is the
    * only thing that still knows where the item started, because the item is being drawn elsewhere.
    */
+  /* ONE ANSWER PER PLACE OF THE HAND (2026-12-29). Drawing the item where it would land moves the items under a hand that is
+     holding still, so what is "under it" changes, the preview changes with it, and the two chase each other until React stops
+     the page ("Maximum update depth exceeded": a card let go exactly on another). `at` is how far the hand has come; a preview
+     that was just drawn only changes again once that has. */
+  const drawnAt = useRef<string | null>(null);
   const trackHover = useCallback(
-    (read: { itemId?: string; section?: string; overId?: string | null; ownSection?: string }) => {
+    (read: {
+      itemId?: string;
+      section?: string;
+      overId?: string | null;
+      ownSection?: string;
+      /** The drag's own distance (event.delta). */
+      at?: { x: number; y: number };
+    }) => {
+      const at = read.at ? `${read.at.x},${read.at.y}` : null;
+      if (at !== null && at === drawnAt.current) return;
+      const before = hoverRef.current;
       setHover((current) => {
         const from = current?.from ?? read.ownSection;
         if (!read.itemId || !read.section || !from) return null;
@@ -86,10 +101,14 @@ export function useBoardOrder({ settingKey, raw }: { settingKey: string; raw: st
         const same = current?.itemId === read.itemId && current.section === read.section && current.overId === overId;
         return same ? current : { itemId: read.itemId, section: read.section, overId, from };
       });
+      if (hoverRef.current !== before) drawnAt.current = at;
     },
     [setHover]
   );
-  const clearHover = useCallback(() => setHover(() => null), [setHover]);
+  const clearHover = useCallback(() => {
+    drawnAt.current = null;
+    setHover(() => null);
+  }, [setHover]);
 
   /** What the drop rule reads — no subscription, so asking costs nothing. */
   const readHover = useCallback(() => hoverRef.current, []);
