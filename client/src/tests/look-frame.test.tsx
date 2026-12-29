@@ -1,0 +1,123 @@
+/**
+ * The frame of the new look, with the switch on: every page is reachable from the rail, the list down the side and the phone's
+ * More sheet; the drawer, More and Settings take the keyboard and give it back; the pill turns with the arrow keys.
+ */
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { enterDashboard, installAppHarness } from "../test/appHarness";
+
+vi.hoisted(() => window.localStorage.setItem("buildflow.look", "recastable"));
+import App from "../App";
+
+const PAGES = [
+  "Dashboard",
+  "Bookmarks",
+  "Schedule",
+  "Month",
+  "Kanban",
+  "Gantt Chart",
+  "Projects",
+  "Crews",
+  "Inventory",
+  "Field Updates",
+  "DelayIQs",
+  "Reports",
+  "TimeCard"
+];
+
+describe("the new look's frame", () => {
+  installAppHarness();
+  // jsdom lays nothing out, and the focus only goes to what is on screen
+  beforeAll(() => {
+    vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
+  });
+  beforeEach(async () => {
+    window.localStorage.setItem("buildflow.look", "recastable");
+    render(<App />);
+    await enterDashboard();
+  });
+  const moreTab = () => within(screen.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "More" });
+  const drawer = () => document.querySelector<HTMLElement>(".rc-drawer")!;
+
+  it("wears the look, and keeps the rail, Settings and the person where they are", () => {
+    expect(document.documentElement.dataset.look).toBe("recastable");
+    expect(screen.getByRole("navigation", { name: "Hubs" })).toBeInTheDocument();
+    expect(document.querySelector('.hs-rail-btn[aria-label="Settings"]')).toBeInTheDocument();
+    expect(document.querySelector(".reports-user-button")).toBeInTheDocument();
+  });
+
+  it("reaches every page from the phone's More sheet, and gives the focus back", async () => {
+    const more = moreTab();
+    more.focus();
+    fireEvent.click(more);
+    const sheet = screen.getByRole("dialog", { name: "More" });
+    const rows = [...sheet.querySelectorAll(".rc-more-row > span:first-of-type")].map((el) => el.textContent);
+    expect(PAGES.filter((page) => !rows.includes(page))).toEqual([]);
+    expect(rows).toContain("Settings");
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "More" })).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(more));
+  });
+
+  it("reaches every page from the rail and its menus", () => {
+    const hubs = within(screen.getByRole("navigation", { name: "Hubs" }));
+    const found: string[] = [];
+    for (const hub of ["Home", "Bookmarks", "Schedule", "Operations", "Resources", "Field", "Reporting", "TimeCard"]) {
+      const button = hubs.getByRole("button", { name: new RegExp(`^${hub}`) });
+      const own = button.getAttribute("data-tutorial-id");
+      if (own) found.push(own.replace("nav-", ""));
+      fireEvent.mouseEnter(button.parentElement!);
+      document.querySelectorAll(".hs-flyout [data-tutorial-id]").forEach((el) => found.push(el.getAttribute("data-tutorial-id")!.slice(4)));
+    }
+    const ids = "dashboard bookmarks schedule month kanban gantt projects crews inventory field delayIQs reports timecard".split(" ");
+    expect(ids.filter((id) => !found.includes(id))).toEqual([]);
+  });
+
+  it("puts the list down the side of the list pages, with the page you are on lit", async () => {
+    fireEvent.click(moreTab());
+    fireEvent.click(within(screen.getByRole("dialog", { name: "More" })).getByText("Projects"));
+    const side = await screen.findByRole("complementary", { name: "Pages" });
+    for (const page of ["Projects", "Crews", "Inventory", "Field Updates", "DelayIQs", "Reports", "TimeCard"])
+      expect(within(side).getByRole("button", { name: new RegExp(`^${page}`) })).toBeInTheDocument();
+    expect(within(side).getByRole("button", { name: /^Projects/ })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("opens the bookmarks drawer with the focus inside, and Escape puts it back", async () => {
+    const opener = document.querySelector<HTMLButtonElement>(".rc-top-left")!;
+    opener.focus();
+    fireEvent.click(opener);
+    expect(document.querySelector<HTMLElement>(".app-shell")!.dataset.rcDrawer).toBe("open");
+    expect(drawer().contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(document.querySelector<HTMLElement>(".app-shell")!.dataset.rcDrawer).toBe("shut");
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it("opens Settings as a window over the page, which stays where it was", async () => {
+    const gear = document.querySelector<HTMLButtonElement>('.hs-rail-btn[aria-label="Settings"]')!;
+    gear.focus();
+    fireEvent.click(gear);
+    const box = await screen.findByRole("dialog", { name: "Settings" });
+    expect(box.contains(document.activeElement)).toBe(true);
+    expect(document.querySelector(".content-scroll")!.textContent).toMatch(/Good\s*(morning|afternoon|evening)/);
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(gear));
+  });
+
+  it("turns the Schedule pages with the pill's arrow keys, round and round", async () => {
+    act(() => {
+      window.location.hash = "#schedule";
+    });
+    const pill = document.querySelector<HTMLElement>(".rc-pill")!;
+    const lit = () => pill.querySelector('[aria-checked="true"]')?.textContent;
+    await waitFor(() => expect(lit()).toBe("Schedule"));
+    fireEvent.keyDown(pill.querySelector('[aria-checked="true"]')!, { key: "ArrowDown" });
+    await waitFor(() => expect(lit()).toBe("Month"));
+    fireEvent.keyDown(pill.querySelector('[aria-checked="true"]')!, { key: "ArrowUp" });
+    await waitFor(() => expect(lit()).toBe("Schedule"));
+    fireEvent.keyDown(pill.querySelector('[aria-checked="true"]')!, { key: "ArrowUp" });
+    await waitFor(() => expect(lit()).toBe("Gantt"));
+  });
+});

@@ -392,7 +392,7 @@ export function LookFrame(props: LookProps) {
   }, [drawer]);
   // the page scrolls inside its frame now, not in the window: another page starts at its top
   useLayoutEffect(() => {
-    document.querySelector(".content-scroll")?.scrollTo({ top: 0, behavior: "instant" });
+    document.querySelector(".content-scroll")?.scrollTo?.({ top: 0, behavior: "instant" });
   }, [props.page]);
   // the pill sits in the frame's right edge, wherever a panel has pushed it
   useEffect(() => {
