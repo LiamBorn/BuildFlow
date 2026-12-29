@@ -1,6 +1,6 @@
 # BuildFlow in Recastable's look: the plan
 
-28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built** (steps 1 to 10 of section 5). Nobody sees it yet: the switch is still off, and turning it on is step 11, after your yes.
+28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built and switched on** (steps 1 to 11 of section 5) on this branch, after your yes on 29 December 2026. Left: step 12, clearing out the old style files.
 
 **With the videos, as a private page:** https://claude.ai/artifact/HZv5uP9DthJfLnAnVuxR4N
 
@@ -173,7 +173,7 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 
 ## 5. How it gets built
 
-**Done: steps 1 to 10.** Left: 11 (switch on, after your yes) and 12 (clear out).
+**Done: steps 1 to 11.** Left: 12 (clear out).
 
 The model already holds most of it: `client/src/look/` (about 6,300 lines) and small hooks in five files. Building means making it the real look, not a coat on top. **No new packages.** Inter comes from Google Fonts, like today.
 
@@ -191,27 +191,27 @@ After every step the program works, all tests run, and you get pictures.
 | 8. Settings, windows, search, notifications | with Preferences inside Settings | every setting saves like before |
 | 9. Getting in | sign in, sign up, setup, emailed links, tutorial | every step once with a test account |
 | 10. Phone and tablet | tabs, sheets, touch sizes | 390, 768 and 1024 px |
-| 11. Switch on | the new look becomes the only one, after your yes | everything once more |
+| 11. Switch on | the new look becomes the normal one, after your yes. Its styles are now part of the program's one style file | everything once more |
 | 12. Clear out | the old style files go, one section at a time | today 73 files, 2.3 MB before packing; the size before and after |
 
 Steps 5 to 9 can come in any order. If you want to use it early, the switch can go on after step 8.
 
-**Going back** is one line until step 12: the switch.
+**Going back** is one line until step 12: `ON_FOR_EVERYONE` in `client/src/look/switch.ts`. One browser can go back by itself with `?look=off` behind the address, and return with `?look=recastable`.
 
 ### The tests that guard today's design
 
 | Test | What happens to it |
 |---|---|
-| `client-desk-skin` | Describes today's look rule by rule (56 checks). Stays as it is while the switch is off. In step 12 its checks move to a new `look` test with the new numbers, or go with the style they describe. What it says about behavior (focus ring, status colors on their washes, scaling) moves over |
+| `client-desk-skin` | Describes today's look rule by rule (56 checks). Stays as it is until step 12, because it reads the old style files. Its checks then move to a new `look` test with the new numbers, or go with the style they describe. What it says about behavior (focus ring, status colors on their washes, scaling) moves over |
 | `popups-design`, `pages-design` | Same: today's periwinkle and pastel discs. New versions say: panels, dialogs and menus use Recastable's colors in both modes, every page has its title and buttons above the figures |
 | `design-language` | Stays, with new numbers: every text color holds 4.5 to 1 on every ground, trades can't be mistaken for a status, focus is visible. The new sheets join the list it reads |
 | `motion-language`, `page-openings` | Stay. The program's motion names (`--bfm-…`) are kept and only get Recastable's numbers. The rule "no number written by hand" also covers the new sheets |
 | `css-integrity` | Stays and also reads the new sheets: every name exists, every animation exists |
 | `dark-mode-gaps` | Stays; its four checks point at the new Dark |
 
-New tests, all written: `look-switch` (the switch off changes nothing), `look-frame` (every section is reachable from the rail, from the side list and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
+New tests, all written: `look-switch` (on for everyone; off changes nothing), `look-frame` (every section is reachable from the rail, from the side list and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
 
-The whole suite runs with the look off and on: `npx vitest run` and `VITE_LOOK=recastable npx vitest run`. Six tests describe only today's layout and are skipped with the look on; their new versions are in `look-home` and `look-frame`.
+The whole suite runs in both looks: `npx vitest run` for the new one and `VITE_LOOK=off npx vitest run` for the one before. Six tests describe only today's layout and are skipped with the look on; their new versions are in `look-home` and `look-frame`.
 
 ## 6. Where the AI could come back
 
@@ -288,7 +288,8 @@ Checked on 29 December 2026 on the finished build, in Chrome on this Mac, with t
 | The front page and its 41 sub-pages at 1280 px wide, with the switch on | Keep their own look: the same picture, apart from faint scaling noise inside photos and logos |
 | Client tests, switch off | 1,184 of 1,186 pass. Four of them ran out of time while the computer was overloaded, and passed when run again |
 | Client tests, switch on | 1,178 pass, 6 skipped (they describe only today's layout) |
-| Types, lint, style, production build | No errors. The new look adds one file of 126 KB, fetched only when it is on |
+| Types, lint, style, production build | No errors. Since step 11 the new styles are part of the one style file: 1.46 MB before, 1.59 MB now (230 KB packed), until step 12 takes the old ones out |
+| After switching on: a browser that never chose a look, on the built program | All 14 pages wear it; sign-up and emailed links too; the front page and its sub-pages don't. `?look=off` goes back and `?look=recastable` returns |
 
 The 2 failing tests are the same with the switch off and on, and failed before this work (below). The server was not changed.
 

@@ -1,12 +1,13 @@
 /**
- * The switch for the new look (docs/plans/recastable-look/PLAN.md). Off unless this browser asked for it, so the program
- * everyone sees is unchanged. On: localStorage "buildflow.look" = "recastable", or once with ?look=recastable (?look=off undoes it).
+ * The switch for the look (docs/plans/recastable-look/PLAN.md). On for everyone since step 11. One browser can still go back
+ * to the look before it with ?look=off (kept in localStorage "buildflow.look"; ?look=recastable undoes it) until step 12
+ * takes the old style files out.
  */
 import { useLayoutEffect } from "react";
 
 export const LOOK_KEY = "buildflow.look";
-/** What a browser that never chose gets. Step 11 of the plan makes this true; a build or a test run can ask for it early. */
-const ON_FOR_EVERYONE = import.meta.env.VITE_LOOK === "recastable";
+/** What a browser that never chose gets. A build or a test run can still ask for the look before it: VITE_LOOK=off. */
+const ON_FOR_EVERYONE = import.meta.env.VITE_LOOK !== "off";
 
 function read(): boolean {
   if (typeof window === "undefined") return false;
@@ -32,12 +33,10 @@ function remembered(): string | null {
 const on = read();
 export const lookOn = () => on;
 
-/** Called once from main.tsx, before the first paint. The new sheets are only fetched when the look is on. */
-export async function startLook() {
-  if (!on) return;
+/** Called once from main.tsx, before the first paint. */
+export function startLook() {
   // before sign-in: the mode last used in this browser, else Dark, which is how Recastable starts
-  document.documentElement.dataset.rcMode = remembered() ?? "dark";
-  await import("./sheets");
+  if (on) document.documentElement.dataset.rcMode = remembered() ?? "dark";
 }
 
 /**

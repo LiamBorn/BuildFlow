@@ -1,6 +1,6 @@
 /**
- * The new look's switch and its layers (client/look-layers.ts, look/switch.ts): off changes nothing, and on it never reaches
- * the front page. A browser decides the pixels; these are the rules the pixels rest on.
+ * The new look's switch and its layers (client/look-layers.ts, look/switch.ts): on for everyone, off changes nothing, and on
+ * it never reaches the front page. A browser decides the pixels; these are the rules the pixels rest on.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -74,14 +74,29 @@ describe("the switch", () => {
     vi.resetModules();
   });
 
-  it("is off until this browser asks for it", async () => {
+  const look = async () => {
+    vi.resetModules();
+    return (await import("../look/switch")).lookOn();
+  };
+
+  it("is on for everyone, and one browser can go back to the look before it", async () => {
     vi.stubEnv("VITE_LOOK", "");
-    vi.resetModules();
-    const { lookOn } = await import("../look/switch");
-    expect(lookOn()).toBe(false);
+    expect(await look()).toBe(true);
+    window.localStorage.setItem("buildflow.look", "off");
+    expect(await look()).toBe(false);
     window.localStorage.setItem("buildflow.look", "recastable");
-    vi.resetModules();
-    expect((await import("../look/switch")).lookOn()).toBe(true);
+    expect(await look()).toBe(true);
     vi.unstubAllEnvs();
+  });
+
+  it("still lets a test run ask for the look before it", async () => {
+    vi.stubEnv("VITE_LOOK", "off");
+    expect(await look()).toBe(false);
+    vi.unstubAllEnvs();
+  });
+
+  it("comes with the program's own style sheet, last, so the program never opens half dressed", () => {
+    const imports = [...read("main.tsx").matchAll(/^import "(.*?)";/gm)].map((one) => one[1]);
+    expect(imports.at(-1)).toBe("./look/sheets");
   });
 });

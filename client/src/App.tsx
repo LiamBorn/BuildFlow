@@ -288,7 +288,7 @@ import { PREFERENCES_SETTING, preferenceAttributes, usePreferences } from "./pre
 import { buildReportSeries, laborHoursWorked, PERIOD_LABEL, type ReportPeriod } from "./reports/series";
 import { REPORT_CSV_COLUMNS, reportCsvRows, reportFilename } from "./reports/export";
 import { downloadCsv, toCsv } from "./schedule/export";
-import { lookOn, useLook } from "./look/switch"; // the new look, off by default (docs/plans/recastable-look)
+import { lookOn, useLook } from "./look/switch"; // the look the program wears (docs/plans/recastable-look)
 import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
 import { LookHero } from "./look/Hero";
 

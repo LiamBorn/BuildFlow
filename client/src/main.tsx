@@ -75,14 +75,13 @@ import "./section-picker.css"; // the Dashboard's "+": the Add-a-section drawer,
 import "./workspace-switcher.css"; // the Dashboard's workspace switcher: one login, several BuildFlow programs
 import "./schedule-board.css"; // the Schedule page's sections on the Dashboard's panel board — after the panel sheets it leans on
 import "./app-shell-client-desk.css"; // the whole product on the Client Desk language: tokens, the frame, the top row, the rail — loads LAST so it wins ties
+import "./look/sheets"; // the look the program wears (docs/plans/recastable-look), over all of the above, which sit in a layer under it
 
 initAnalytics();
 
-// the new look, off unless this browser asked for it (docs/plans/recastable-look); its sheets are there before the first paint
-void startLook().finally(() =>
-  createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <App />
-    </StrictMode>
-  )
+startLook();
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
 );
