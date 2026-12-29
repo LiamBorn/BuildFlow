@@ -81,6 +81,25 @@ describe("the new look's frame", () => {
     }
   });
 
+  it("opens every page with its title above its figures, from the phone's More sheet", async () => {
+    const figures = ".cc-stat-grid, .sched-cpm-stat, .kpi-grid, .hs-kpis, .reports-kpi-grid";
+    for (const page of PAGES) {
+      fireEvent.click(moreTab());
+      fireEvent.click(
+        [...document.querySelectorAll<HTMLElement>(".rc-more-row")].find((row) => row.querySelector("span")?.textContent === page)!
+      );
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "More" })).toBeNull());
+      const scroll = document.querySelector<HTMLElement>(".content-scroll")!;
+      const words = page === "Dashboard" ? /Good\s*(morning|afternoon|evening)/ : page === "Schedule" ? /The whole plan/ : new RegExp(page);
+      await waitFor(() => expect(scroll.querySelector("h1")?.textContent, page).toMatch(words), { timeout: 8000 });
+      // Bookmarks has always headed its second list, "All pages", the same way
+      expect(scroll.querySelectorAll("h1"), page).toHaveLength(page === "Bookmarks" ? 2 : 1);
+      const first = scroll.querySelector(figures);
+      if (page !== "Bookmarks") expect(first, page).not.toBeNull();
+      if (first) expect(scroll.querySelector("h1")!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING, page).toBeTruthy();
+    }
+  });
+
   it("reaches every page from the rail and its menus", () => {
     const hubs = within(screen.getByRole("navigation", { name: "Hubs" }));
     const found: string[] = [];

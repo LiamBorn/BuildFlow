@@ -108,7 +108,28 @@ html[data-look="recastable"] {
   --rc-trade-6: #a47cf7;
   --rc-trade-7: #f2f2f2;
   --rc-trade-8: #6e6e6e;
+  /* how long things take: Recastable's own numbers, each written once */
+  --rc-t-palette-wait: 50ms;
+  --rc-t-press: 80ms;
+  --rc-t-tint: 100ms;
+  --rc-t-quick: 120ms;
+  --rc-t-palette: 130ms;
+  --rc-t-pop: 150ms;
+  --rc-t-leave: 160ms;
+  --rc-t-panel: 180ms;
+  --rc-t-move: 200ms;
+  --rc-t-sheet: 220ms;
+  --rc-t-row-wait: 230ms;
+  --rc-t-palette-out: 250ms;
+  --rc-t-drawer-fade: 350ms;
+  --rc-t-sky: 380ms;
+  --rc-t-roll: 420ms;
+  --rc-t-drawer: 510ms;
+  --rc-t-recess: 800ms;
+  --rc-t-bob: 1700ms;
+  --rc-t-twinkle: 2.5s;
   --rc-out: cubic-bezier(0.2, 0, 0, 1);
+  --rc-power: cubic-bezier(0.17, 0.84, 0.44, 1);
   --rc-in: cubic-bezier(0.4, 0, 1, 1);
   --rc-move: cubic-bezier(0.2, 0, 0.2, 1);
   --rc-sine: cubic-bezier(0.37, 0, 0.63, 1);
@@ -171,7 +192,7 @@ html[data-look="recastable"][data-rc-mode="light"] {
   --rc-select: #dbe9fb;
   --rc-select-ink: #0b3d75;
   --rc-trade-1: #71717a;
-  --rc-trade-2: #c2410c;
+  --rc-trade-2: #e0661c;
   --rc-trade-3: #0064d2;
   --rc-trade-4: #13773a;
   --rc-trade-5: #86653a;

@@ -43,9 +43,9 @@ html[data-look="recastable"]
   transform: none;
   filter: none;
   transition:
-    background-color 100ms,
-    opacity 100ms,
-    transform 120ms var(--rc-out);
+    background-color var(--rc-t-tint),
+    opacity var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
 }
 html[data-look="recastable"]
   :is(
@@ -115,7 +115,7 @@ html[data-look="recastable"]
     .tc-btn
   ):active:not(:disabled) {
   transform: scale(0.97);
-  transition-duration: 100ms, 100ms, 80ms;
+  transition-duration: var(--rc-t-tint), var(--rc-t-tint), var(--rc-t-press);
 }
 html[data-look="recastable"]
   :is(.hs-btn, .primary-button, .secondary-button, .outline-button, .sched-new-activity, .hs-home-customize, .settings-action-button)
@@ -155,7 +155,7 @@ html[data-look="recastable"] :is(.hs-search, .select-box, .bfsel-trigger, .selec
   background: var(--rc-field);
   color: var(--rc-ink);
   box-shadow: none;
-  transition: background-color 100ms;
+  transition: background-color var(--rc-t-tint);
 }
 html[data-look="recastable"] :is(.hs-search, .select-box, .bfsel-trigger, .select-shell):hover {
   background: var(--rc-field-hover);
@@ -345,7 +345,7 @@ html[data-look="recastable"] :is(.hs-view, .gantt-seg button, .hs-home-seg butto
   box-shadow: none;
   color: var(--rc-muted);
   font: 500 14px/20px var(--rc-font);
-  transition: color 100ms;
+  transition: color var(--rc-t-tint);
 }
 html[data-look="recastable"] :is(.hs-view, .gantt-seg button, .hs-home-seg button):hover {
   color: var(--rc-ink);
@@ -374,8 +374,8 @@ html[data-look="recastable"] :is(.hs-chip, .hs-qf, .tc-quick-chip) {
   box-shadow: none;
   font: 500 13px/18px var(--rc-font);
   transition:
-    background-color 100ms,
-    border-color 100ms;
+    background-color var(--rc-t-tint),
+    border-color var(--rc-t-tint);
 }
 html[data-look="recastable"] :is(.hs-chip, .hs-qf, .tc-quick-chip):hover {
   background: var(--rc-panel-hover);
@@ -421,7 +421,7 @@ html[data-look="recastable"] .hs-table tbody td {
   color: var(--rc-ink);
 }
 html[data-look="recastable"] .hs-table tbody tr {
-  transition: background-color 100ms;
+  transition: background-color var(--rc-t-tint);
   background: none;
 }
 html[data-look="recastable"] .hs-table tbody tr:hover {
@@ -588,22 +588,22 @@ html[data-look="recastable"] .rc-roll [data-old]::before {
 }
 @media (prefers-reduced-motion: no-preference) {
   html[data-look="recastable"] .rc-roll-col[data-dir="down"] > span:first-child {
-    animation: rc-roll-down-in 420ms var(--rc-out) both;
+    animation: rc-roll-down-in var(--rc-t-roll) var(--rc-out) both;
   }
   html[data-look="recastable"] .rc-roll-col[data-dir="down"] > span + span {
-    animation: rc-roll-down-out 420ms var(--rc-out) both;
+    animation: rc-roll-down-out var(--rc-t-roll) var(--rc-out) both;
   }
   html[data-look="recastable"] .rc-roll-col[data-dir="up"] > span:first-child {
-    animation: rc-roll-up-in 420ms var(--rc-out) both;
+    animation: rc-roll-up-in var(--rc-t-roll) var(--rc-out) both;
   }
   html[data-look="recastable"] .rc-roll-col[data-dir="up"] > span + span {
-    animation: rc-roll-up-out 420ms var(--rc-out) both;
+    animation: rc-roll-up-out var(--rc-t-roll) var(--rc-out) both;
   }
   html[data-look="recastable"] .rc-roll-old {
-    animation: rc-roll-lift 180ms var(--rc-in) both;
+    animation: rc-roll-lift var(--rc-t-panel) var(--rc-in) both;
   }
   html[data-look="recastable"] .rc-roll-new {
-    animation: rc-roll-rise 220ms var(--rc-out) both;
+    animation: rc-roll-rise var(--rc-t-sheet) var(--rc-out) both;
   }
 }
 

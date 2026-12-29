@@ -26,7 +26,7 @@ html[data-look="recastable"]
 html[data-look="recastable"]
   :is(.hs-menu, .user-settings-menu, .bfws-menu, .bfnt-more-menu, .sched-export-menu, .bfmc-new-menu, .lbl-create-menu, .gantt-menu) {
   padding: 6px;
-  animation: rc-pop-in 150ms var(--rc-out) both;
+  animation: rc-pop-in var(--rc-t-pop) var(--rc-out) both;
 }
 html[data-look="recastable"] :is(.hs-menu, .bfnt-more-menu, .sched-export-menu) {
   transform-origin: 100% 0;
@@ -52,7 +52,7 @@ html[data-look="recastable"]
   color: var(--rc-ink);
   font: 400 15px/22px var(--rc-font);
   text-align: left;
-  transition: background-color 100ms;
+  transition: background-color var(--rc-t-tint);
 }
 html[data-look="recastable"]
   :is(
@@ -174,7 +174,7 @@ html[data-look="recastable"]
   display: flex;
   flex-direction: column;
   transform: none;
-  animation: rc-side-in 180ms var(--rc-out) both;
+  animation: rc-side-in var(--rc-t-panel) var(--rc-out) both;
   z-index: 30;
 }
 @media (min-width: 768px) and (max-width: 1279px) {
@@ -195,7 +195,7 @@ html[data-look="recastable"]
     width: auto;
     border-radius: 24px 24px 0 0;
     background: var(--rc-card);
-    animation: rc-sheet 220ms var(--rc-out) both;
+    animation: rc-sheet var(--rc-t-sheet) var(--rc-out) both;
     z-index: 90;
   }
   html[data-look="recastable"] .app-shell:has(.bfnt) .topbar-actions {
@@ -247,8 +247,8 @@ html[data-look="recastable"]
   display: grid;
   place-items: center;
   transition:
-    background-color 100ms,
-    transform 120ms var(--rc-out);
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
 }
 html[data-look="recastable"]
   :is(
@@ -428,7 +428,7 @@ html[data-look="recastable"] .bfnt-row {
   border-radius: 12px;
   background: none;
   box-shadow: none;
-  transition: background-color 100ms;
+  transition: background-color var(--rc-t-tint);
 }
 html[data-look="recastable"] .bfnt-row:hover {
   background: var(--rc-panel-hover);
@@ -462,14 +462,14 @@ html[data-look="recastable"] :is(.bfnt-foot, .bfnt-promo, .bfnt-mac) {
 
 /* ---- switches: 40 by 24 ---- */
 html[data-look="recastable"] :is(.bfnt-toggle-track, .settings-toggle) {
-  transition: background-color 150ms;
+  transition: background-color var(--rc-t-pop);
 }
 
 /* ---- dialogs ---- */
 html[data-look="recastable"] :is(.project-dialog-backdrop, .crew-dialog-backdrop, .hs-upd-backdrop) {
   background: rgb(0 0 0 / 0.5);
   backdrop-filter: none;
-  animation: rc-fade 120ms linear both;
+  animation: rc-fade var(--rc-t-quick) linear both;
 }
 html[data-look="recastable"]
   :is(
@@ -488,7 +488,7 @@ html[data-look="recastable"]
   background: var(--rc-card);
   box-shadow: var(--rc-pop);
   color: var(--rc-ink);
-  animation: rc-dialog-in 180ms var(--rc-out) both;
+  animation: rc-dialog-in var(--rc-t-panel) var(--rc-out) both;
 }
 @keyframes rc-dialog-in {
   from {
@@ -543,8 +543,8 @@ html[data-look="recastable"] :is(.pdx-cancel, .pdx-save) {
   box-shadow: none;
   font: 600 14px/20px var(--rc-font);
   transition:
-    background-color 100ms,
-    transform 120ms var(--rc-out);
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
 }
 html[data-look="recastable"] .pdx-cancel {
   background: var(--rc-field);
@@ -594,9 +594,9 @@ html[data-look="recastable"] .bffb-tab {
   box-shadow: none;
   font: 500 13px/18px var(--rc-font);
   transition:
-    background-color 100ms,
-    color 100ms,
-    right 180ms var(--rc-out);
+    background-color var(--rc-t-tint),
+    color var(--rc-t-tint),
+    right var(--rc-t-panel) var(--rc-out);
 }
 html[data-look="recastable"] .bffb-tab:hover {
   background: var(--rc-rail);
@@ -614,7 +614,7 @@ html[data-look="recastable"] .cmdk-backdrop {
   background: rgb(0 0 0 / 0.35);
   backdrop-filter: blur(12px);
   display: block;
-  animation: rc-fade 120ms linear both;
+  animation: rc-fade var(--rc-t-quick) linear both;
 }
 html[data-look="recastable"] .cmdk {
   position: absolute;
@@ -628,7 +628,7 @@ html[data-look="recastable"] .cmdk {
   background: var(--rc-card);
   box-shadow: var(--rc-pop);
   overflow: hidden;
-  animation: rc-palette-in 130ms 50ms var(--rc-out) both;
+  animation: rc-palette-in var(--rc-t-palette) var(--rc-t-palette-wait) var(--rc-out) both;
 }
 @keyframes rc-palette-in {
   from {
@@ -767,7 +767,7 @@ html[data-look="recastable"] .rc-window .settings-nav-item {
   box-shadow: none;
   color: var(--rc-ink);
   font: 400 15px/22px var(--rc-font);
-  transition: background-color 100ms;
+  transition: background-color var(--rc-t-tint);
 }
 html[data-look="recastable"] .rc-window .settings-nav-item::before,
 html[data-look="recastable"] .rc-window .settings-nav-item::after {
@@ -973,8 +973,8 @@ html[data-look="recastable"] .pref-menu [role="radiogroup"] :is(button, label) {
   color: var(--rc-muted);
   font: 500 14px/20px var(--rc-font);
   transition:
-    background-color 200ms var(--rc-move),
-    color 100ms;
+    background-color var(--rc-t-move) var(--rc-move),
+    color var(--rc-t-tint);
 }
 html[data-look="recastable"] .pref-menu [role="radiogroup"] :is([aria-checked="true"], .is-active, .active) {
   background: var(--rc-control);
@@ -1055,8 +1055,8 @@ html[data-look="recastable"] .pref-seg {
   color: var(--rc-muted);
   font: 500 14px/20px var(--rc-font);
   transition:
-    background-color 200ms var(--rc-move),
-    color 100ms;
+    background-color var(--rc-t-move) var(--rc-move),
+    color var(--rc-t-tint);
 }
 html[data-look="recastable"] .pref-seg::before,
 html[data-look="recastable"] .pref-seg::after {
@@ -1096,7 +1096,7 @@ html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) {
     border-radius: 24px 24px 0 0;
     background: var(--rc-card);
     animation-name: rc-sheet;
-    animation-duration: 220ms;
+    animation-duration: var(--rc-t-sheet);
   }
 }
 /* a dialog written inside a page comes out over the frame */
@@ -1118,7 +1118,7 @@ html[data-look="recastable"] .schedule-dialog-backdrop:has(.sched-ask) {
   place-items: center;
   padding: 24px;
   background: rgb(0 0 0 / 0.5);
-  animation: rc-fade 120ms linear both;
+  animation: rc-fade var(--rc-t-quick) linear both;
 }
 html[data-look="recastable"] .sched-ask {
   position: static;
@@ -1131,7 +1131,7 @@ html[data-look="recastable"] .sched-ask {
   background: var(--rc-card);
   color: var(--rc-ink);
   box-shadow: var(--rc-pop);
-  animation: rc-dialog-in 180ms var(--rc-out) both;
+  animation: rc-dialog-in var(--rc-t-panel) var(--rc-out) both;
 }
 
 html[data-look="recastable"] .gantt-drawer-row {
@@ -1213,7 +1213,7 @@ html[data-look="recastable"] .rc-window :is(.settings-action-button) {
   color: var(--rc-ink);
   font: 600 13px/18px var(--rc-font);
   box-shadow: none;
-  transition: background-color 100ms;
+  transition: background-color var(--rc-t-tint);
 }
 html[data-look="recastable"] .rc-window .settings-action-button:hover {
   background: var(--rc-control-hover);
@@ -1245,38 +1245,38 @@ html[data-look="recastable"]
   transition: none !important;
 }
 html[data-look="recastable"] body .bf-panel-exit:is(.pdx, .schedule-dialog-backdrop, .bfsp, .project-dialog-backdrop, .cmdk-backdrop) {
-  animation: rc-out 120ms linear both;
+  animation: rc-out var(--rc-t-quick) linear both;
 }
 html[data-look="recastable"] body .bf-panel-exit.cmdk-backdrop {
-  animation-duration: 250ms;
+  animation-duration: var(--rc-t-palette-out);
 }
 html[data-look="recastable"] body .bf-panel-exit.cmdk-backdrop .cmdk {
-  animation: rc-palette-out 250ms var(--rc-in) both;
+  animation: rc-palette-out var(--rc-t-palette-out) var(--rc-in) both;
 }
 html[data-look="recastable"] body .bf-panel-exit:is(.hs-menu, .user-settings-menu, .bfws-menu, .hs-flyout) {
-  animation: rc-pop-out 100ms var(--rc-in) both;
+  animation: rc-pop-out var(--rc-t-tint) var(--rc-in) both;
 }
 html[data-look="recastable"] body .bf-panel-exit.bfsel {
   animation: none;
 }
 html[data-look="recastable"] body .bf-panel-exit.bfsel .bfsel-menu {
-  animation: rc-pop-out 100ms var(--rc-in) both;
+  animation: rc-pop-out var(--rc-t-tint) var(--rc-in) both;
 }
 html[data-look="recastable"] body .bf-panel-exit.bfnt,
 html[data-look="recastable"]
   body
   .bf-panel-exit
   :is(.gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .pdx-dialog:not(.pdx-confirm)) {
-  animation: rc-side-out 120ms var(--rc-in) both;
+  animation: rc-side-out var(--rc-t-quick) var(--rc-in) both;
 }
 html[data-look="recastable"] body .bf-panel-exit :is(.pdx-dialog.pdx-confirm, .sched-ask, .sim-dialog, .project-dialog:not(.pdx-dialog)) {
-  animation: rc-dialog-out 120ms var(--rc-in) both;
+  animation: rc-dialog-out var(--rc-t-quick) var(--rc-in) both;
 }
 html[data-look="recastable"] body .bf-panel-exit.rc-window-layer .rc-scrim {
-  animation: rc-out 120ms linear both;
+  animation: rc-out var(--rc-t-quick) linear both;
 }
 html[data-look="recastable"] body .bf-panel-exit.rc-window-layer .rc-window {
-  animation: rc-dialog-out 120ms var(--rc-in) both;
+  animation: rc-dialog-out var(--rc-t-quick) var(--rc-in) both;
 }
 @keyframes rc-out {
   to {
@@ -1313,7 +1313,7 @@ html[data-look="recastable"] body .bf-panel-exit.rc-window-layer .rc-window {
     body
     .bf-panel-exit
     :is(.gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .pdx-dialog:not(.pdx-confirm)) {
-    animation: rc-sheet-out 160ms var(--rc-in) both;
+    animation: rc-sheet-out var(--rc-t-leave) var(--rc-in) both;
   }
   @keyframes rc-sheet-out {
     to {
@@ -1383,7 +1383,7 @@ html[data-look="recastable"] .gantt-drawer-body > .gantt-drawer-form {
   animation-name: none;
 }
 html[data-look="recastable"] .gantt-drawer-form > :not(.gantt-drawer-actions) {
-  animation: rc-up 180ms var(--rc-move) 230ms backwards;
+  animation: rc-up var(--rc-t-panel) var(--rc-move) var(--rc-t-row-wait) backwards;
 }
 
 /* the link form and the feeds list keep the panel's 16 px at both sides */

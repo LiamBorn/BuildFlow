@@ -59,7 +59,7 @@ html[data-look="recastable"] .onb-brand {
   color: var(--rc-ink);
   font: 600 15px/22px var(--rc-font);
   gap: 8px;
-  transition: background-color 100ms;
+  transition: background-color var(--rc-t-tint);
 }
 html[data-look="recastable"] .onb-brand:hover {
   background: var(--rc-wash);
@@ -86,7 +86,7 @@ html[data-look="recastable"] .onb-input {
   color: var(--rc-ink);
   font: 400 15px/22px var(--rc-font);
   box-shadow: none;
-  transition: background-color 100ms;
+  transition: background-color var(--rc-t-tint);
 }
 html[data-look="recastable"] .onb-input:hover {
   background: var(--rc-field-hover);
@@ -112,12 +112,12 @@ html[data-look="recastable"] .onb-btn {
   box-shadow: none;
   font: 600 15px/22px var(--rc-font);
   transition:
-    background-color 100ms,
-    transform 120ms var(--rc-out);
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
 }
 html[data-look="recastable"] .onb-btn:active:not(:disabled) {
   transform: scale(0.97);
-  transition-duration: 100ms, 80ms;
+  transition-duration: var(--rc-t-tint), var(--rc-t-press);
 }
 html[data-look="recastable"] .onb-btn-primary {
   background: var(--rc-accent);
@@ -152,8 +152,8 @@ html[data-look="recastable"] .onb :is(.onb-tile, .onb-chip) {
   color: var(--rc-ink);
   box-shadow: none;
   transition:
-    background-color 100ms,
-    border-color 100ms;
+    background-color var(--rc-t-tint),
+    border-color var(--rc-t-tint);
 }
 html[data-look="recastable"] .onb .onb-tile {
   border-radius: 16px;
@@ -187,8 +187,8 @@ html[data-look="recastable"] .onb > .onb-aside {
   display: grid;
   place-items: center;
   transition:
-    --sky 380ms var(--rc-sine),
-    --sky-top 380ms var(--rc-sine);
+    --sky var(--rc-t-sky) var(--rc-sine),
+    --sky-top var(--rc-t-sky) var(--rc-sine);
   background:
     radial-gradient(
       ellipse 820px 66% at 50% 49.6%,

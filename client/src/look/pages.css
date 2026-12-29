@@ -87,7 +87,7 @@ html[data-look="recastable"] .rc-hero-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: box-shadow 100ms;
+  transition: box-shadow var(--rc-t-tint);
 }
 html[data-look="recastable"] .rc-hero-bar:focus-within {
   box-shadow: 0 0 0 2px var(--rc-accent-line);
@@ -126,8 +126,8 @@ html[data-look="recastable"] .rc-hero-go {
   place-items: center;
   cursor: pointer;
   transition:
-    background-color 100ms,
-    transform 120ms var(--rc-out);
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
 }
 html[data-look="recastable"] .rc-hero-go:hover {
   background: var(--rc-accent-hover);
@@ -155,8 +155,8 @@ html[data-look="recastable"] .rc-chip {
   gap: 8px;
   cursor: pointer;
   transition:
-    background-color 100ms,
-    transform 120ms var(--rc-out);
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
 }
 html[data-look="recastable"] .rc-chip:hover {
   background: var(--rc-panel-hover);
@@ -336,8 +336,8 @@ html[data-look="recastable"] .sched-kan-card {
   background: var(--rc-inner);
   box-shadow: none;
   transition:
-    background-color 100ms,
-    transform 150ms var(--rc-out);
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-pop) var(--rc-out);
 }
 html[data-look="recastable"] .sched-kan-card:hover {
   transform: translateY(-2px);
