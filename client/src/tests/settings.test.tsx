@@ -113,6 +113,15 @@ describe("Settings", () => {
     await waitFor(() => expect(screen.queryByLabelText("Settings categories")).not.toBeInTheDocument());
   });
 
+  /* The card at the top of the rail had one name written into it, so everybody's Settings said it. */
+  it("names the person signed in at the top of the rail, whoever that is", async () => {
+    render(<App />);
+    await enterDashboard();
+    fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    const card = (await screen.findByLabelText("Settings categories")).querySelector(".settings-account-card");
+    expect(card?.querySelector("strong")).toHaveTextContent(bootstrapFixture.activeUser!.name);
+  });
+
   // replaces "shows the same account settings button on every app category"
   it("keeps the account menu and the Settings controls on every rail hub", async () => {
     state.bootstrapPayload = liamWorkspace();

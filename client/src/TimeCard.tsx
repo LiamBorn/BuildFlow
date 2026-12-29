@@ -391,6 +391,9 @@ const TABS: Array<{ id: TabId; label: string; icon: typeof Clock; about: string 
   }
 ];
 
+/** "1 entry", "2 entries". */
+const entryCount = (count: number) => `${count} ${count === 1 ? "entry" : "entries"}`;
+
 /** Today, as the Month page's date stamp prints it. */
 function todayStamp() {
   const now = new Date();
@@ -452,12 +455,8 @@ function TeamTimeCard({ data, week: askedWeek }: { data: BootstrapPayload; week?
     integrations: INTEGRATION_COUNT
   };
   const meta: Record<TabId, string> = {
-    team: team.entries
-      ? `${team.entries.length} ${team.entries.length === 1 ? "entry" : "entries"} · ${hoursText(rosterHours.total)}`
-      : team.problem
-        ? "Not loaded"
-        : "Loading…",
-    entry: `${entries.length} entries this week`,
+    team: team.entries ? `${entryCount(team.entries.length)} · ${hoursText(rosterHours.total)}` : team.problem ? "Not loaded" : "Loading…",
+    entry: `${entryCount(entries.length)} this week`,
     cost: `${formatCurrency(totals.burdenedCost, true)} burdened`,
     crew: `${model.crews.length} crews · ${model.workers.length} workers`,
     approvals: `${pendingApprovals} awaiting approval`,
@@ -828,7 +827,14 @@ function TeamTimeCard({ data, week: askedWeek }: { data: BootstrapPayload; week?
         {tab === "cost" && <LaborCostTab model={model} entries={entries} />}
         {tab === "crew" && <CrewTab model={model} entries={entries} />}
         {tab === "approvals" && (
-          <ApprovalsTab model={model} timecards={timecards} setTimecards={setTimecards} audit={audit} setAudit={setAudit} />
+          <ApprovalsTab
+            model={model}
+            timecards={timecards}
+            setTimecards={setTimecards}
+            audit={audit}
+            setAudit={setAudit}
+            approver={data.activeUser?.name ?? "You"}
+          />
         )}
         {tab === "integrations" && <IntegrationsTab model={model} data={data} />}
         {tab === "reporting" && <ReportingTab model={model} entries={entries} timecards={timecards} />}
@@ -1707,7 +1713,7 @@ function MyTimeCard({ data }: { data: BootstrapPayload }) {
               <p>{active.about}</p>
             </div>
             <span className="hs-count-pill tc-board-meta">
-              {tab === "log" ? `${thisWeek.length} entries this week` : `${mine.length} entries in all`}
+              {tab === "log" ? `${entryCount(thisWeek.length)} this week` : `${entryCount(mine.length)} in all`}
             </span>
           </div>
           <div className="hs-views tc-views" role="tablist" aria-label="Your TimeCard">
@@ -2702,7 +2708,7 @@ function TimeEntryTab({
             {unsynced.length ? <WifiOff size={16} /> : <CheckCircle2 size={16} />}
           </span>
           <div className="tc-sync-text">
-            <strong>{unsynced.length ? `${unsynced.length} entries stored offline` : "All entries synced"}</strong>
+            <strong>{unsynced.length ? `${entryCount(unsynced.length)} stored offline` : "All entries synced"}</strong>
             <span>
               {unsynced.length ? "Captured on the jobsite — will sync when connected." : "Local device is up to date with BuildFlow."}
             </span>
@@ -3178,18 +3184,21 @@ function ApprovalsTab({
   timecards,
   setTimecards,
   audit,
-  setAudit
+  setAudit,
+  approver
 }: {
   model: Model;
   timecards: TcTimecard[];
   setTimecards: (updater: (prev: TcTimecard[]) => TcTimecard[]) => void;
   audit: Model["audit"];
   setAudit: (updater: (prev: Model["audit"]) => Model["audit"]) => void;
+  /** Whose name goes on what is approved or sent back here: the person signed in. */
+  approver: string;
 }) {
   const [filter, setFilter] = useState<ApprovalFilter>("pending");
 
   const logAudit = (action: string, detail: string, tone: Model["audit"][number]["tone"]) => {
-    setAudit((prev) => [{ id: `a-${Date.now()}`, at: "Just now", actor: "liam santos", action, detail, tone }, ...prev]);
+    setAudit((prev) => [{ id: `a-${Date.now()}`, at: "Just now", actor: approver, action, detail, tone }, ...prev]);
   };
 
   const approve = (card: TcTimecard) => {
@@ -3200,7 +3209,7 @@ function ApprovalsTab({
         const nextIndex = item.chain.findIndex((step) => step.state === "Pending");
         if (nextIndex === -1) return item;
         const chain = item.chain.map((step, index) => {
-          if (index === nextIndex) return { ...step, state: "Approved" as TcApprovalState, by: "liam santos", at: "Just now" };
+          if (index === nextIndex) return { ...step, state: "Approved" as TcApprovalState, by: approver, at: "Just now" };
           if (index === nextIndex + 1 && step.state === "Awaiting") return { ...step, state: "Pending" as TcApprovalState };
           return step;
         });
@@ -3218,7 +3227,7 @@ function ApprovalsTab({
         const nextIndex = item.chain.findIndex((step) => step.state === "Pending");
         if (nextIndex === -1) return item;
         const chain = item.chain.map((step, index) =>
-          index === nextIndex ? { ...step, state: "Rejected" as TcApprovalState, by: "liam santos", at: "Just now" } : step
+          index === nextIndex ? { ...step, state: "Rejected" as TcApprovalState, by: approver, at: "Just now" } : step
         );
         return { ...item, chain, flagged: true, flagReason: "Correction requested by approver" };
       })

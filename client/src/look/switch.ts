@@ -52,9 +52,13 @@ export function useLook(wears: boolean | null) {
   }, [wears]);
 }
 
-/** Writes the person's own choice (Light, Dark or System, and the colour set) on <html>, where the new sheets read it. */
-export function dressLook(mode: string, colors: string) {
+/**
+ * Writes the person's own choice (Light, Dark or System, the colour set and the font) on <html>, where the new sheets read it.
+ * `font` is the family list to set the program in; null leaves the look its own, which is tokens.css's --rc-font.
+ */
+export function dressLook(mode: string, colors: string, font: string | null) {
   const root = document.documentElement;
+  if (font) root.style.setProperty("--rc-font", font);
   const system = window.matchMedia?.("(prefers-color-scheme: light)");
   const set = () => {
     root.dataset.rcMode = mode === "system" ? (system?.matches ? "light" : "dark") : mode;
@@ -67,5 +71,8 @@ export function dressLook(mode: string, colors: string) {
   };
   set();
   system?.addEventListener?.("change", set);
-  return () => system?.removeEventListener?.("change", set);
+  return () => {
+    system?.removeEventListener?.("change", set);
+    root.style.removeProperty("--rc-font"); // signing in and up are never in one person's font
+  };
 }

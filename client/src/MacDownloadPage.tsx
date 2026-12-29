@@ -177,7 +177,7 @@ export function MacDownloadPage({ footer }: { footer?: ReactNode }) {
               <span className="mdl-menubar-right">8:12 AM</span>
             </div>
             <div className="mdl-notch" aria-hidden="true">
-              <p className="mdl-hello">Good morning, Liam</p>
+              <p className="mdl-hello">Good morning, Maria</p>
               <p className="mdl-day">3 jobs today · Standup at 9:30 · Rain after 2 PM</p>
               <ul className="mdl-rows">
                 <li>

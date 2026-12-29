@@ -71,6 +71,29 @@ beforeAll(async () => {
   await import("../TimeCard");
 });
 
+describe("a figure's unit on Reports", () => {
+  /* "0.3 days" read "0.3days": styles.css set every <em> in the card as a flex box, for the line under
+     the figure, and a flex box drops the space its text starts with. The unit has to stay plain text. */
+  it("stays in the line of text, so the space in front of it is kept", () => {
+    document.body.innerHTML = `<div class="app-shell hs-shell bf-shell"><main class="reports-page"><section class="reports-kpi-grid">
+      <article class="reports-kpi-card"><strong>0<em class="af-frac">.3</em><em class="af-unit"> days</em></strong><em class="reports-kpi-basis">ahead</em></article>
+    </section></main></div>`;
+    const unit = document.querySelector(".af-unit")!;
+    const boxed: string[] = [];
+    const sheets = [...readFileSync(join(SRC, "main.tsx"), "utf8").matchAll(/import\s+"\.\/([\w./-]+\.css)"/g)].map((m) => m[1]);
+    expect(sheets).toContain("styles.css");
+    for (const sheet of sheets) {
+      postcss.parse(readFileSync(join(SRC, sheet), "utf8")).walkDecls("display", (decl) => {
+        const rule = decl.parent as Rule;
+        if (decl.value === "inline" || !rule.selector || !/\b(em|af-unit)\b|\*/.test(rule.selector)) return;
+        if (rule.selectors.some((one) => !one.includes("::") && unit.matches(one))) boxed.push(`${sheet}: ${rule.selector}`);
+      });
+    }
+    document.body.innerHTML = "";
+    expect(boxed).toEqual([]);
+  });
+});
+
 describe("the index pages' banner (the Dashboard's design)", () => {
   installAppHarness();
 

@@ -1027,16 +1027,20 @@ describe("a gated route reaches the caller's own workspace, not the shared store
     const phases = boot.body.phases as Array<{ id: string; endDate: string; startDate: string }>;
     const phase = phases.find((one) => one.endDate);
     expect(phase, "a seeded workspace has phases to drag").toBeTruthy();
+    /* Two weeks after the phase's own finish, never a date written in: the seed moves with the
+       calendar, so a fixed day (it was 24 December 2026) ends up before the phase has started, and
+       the server is right to refuse that. */
+    const finish = new Date(Date.parse(`${phase!.endDate}T12:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
 
     const moved = await owner
       .patch(`/api/phases/${encodeURIComponent(phase!.id)}`)
-      .send({ endDate: "2026-12-24" })
+      .send({ endDate: finish })
       .expect(200);
-    expect(moved.body).toMatchObject({ id: phase!.id, endDate: "2026-12-24" });
+    expect(moved.body).toMatchObject({ id: phase!.id, endDate: finish });
 
     // and it landed in the caller's own workspace, not somewhere else
     const again = await owner.get("/api/bootstrap").expect(200);
-    expect(again.body.phases.find((one: { id: string }) => one.id === phase!.id).endDate).toBe("2026-12-24");
+    expect(again.body.phases.find((one: { id: string }) => one.id === phase!.id).endDate).toBe(finish);
   });
 
   it("binds the tenant store for every route that reads or writes one", () => {
