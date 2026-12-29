@@ -77,10 +77,12 @@ import "./schedule-board.css"; // the Schedule page's sections on the Dashboard'
 import "./app-shell-client-desk.css"; // the whole product on the Client Desk language: tokens, the frame, the top row, the rail — loads LAST so it wins ties
 
 initAnalytics();
-startLook(); // the new look, off unless this browser asked for it (docs/plans/recastable-look)
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
+// the new look, off unless this browser asked for it (docs/plans/recastable-look); its sheets are there before the first paint
+void startLook().finally(() =>
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  )
 );

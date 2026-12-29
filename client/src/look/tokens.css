@@ -8,6 +8,8 @@
 
 html[data-look="recastable"] {
   color-scheme: dark;
+  /* the smallest text: client/look-layers.ts lifts every older size under it */
+  --rc-least: 12px;
   /* surfaces */
   --rc-bg: #181818;
   --rc-canvas: #121212;

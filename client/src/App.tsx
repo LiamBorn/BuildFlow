@@ -288,7 +288,7 @@ import { PREFERENCES_SETTING, preferenceAttributes, usePreferences } from "./pre
 import { buildReportSeries, laborHoursWorked, PERIOD_LABEL, type ReportPeriod } from "./reports/series";
 import { REPORT_CSV_COLUMNS, reportCsvRows, reportFilename } from "./reports/export";
 import { downloadCsv, toCsv } from "./schedule/export";
-import { lookOn } from "./look/switch"; // the new look, off by default (docs/plans/recastable-look)
+import { lookOn, useLook } from "./look/switch"; // the new look, off by default (docs/plans/recastable-look)
 import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
 import { LookHero } from "./look/Hero";
 
@@ -676,6 +676,17 @@ function getWelcomeViewFromHash(): WelcomeView {
   // a deep link may carry its own query or anchor after the route
   return welcomeRoutes[hash.split("?")[0]] ?? "home";
 }
+
+/** The way in: the views that wear the new look with the program. The front page and its sub-pages keep their own. */
+const GETTING_IN: WelcomeView[] = [
+  "createAccount",
+  "businessType",
+  "additionalProducts",
+  "inviteTeam",
+  "resetPassword",
+  "verifyEmail",
+  "acceptInvite"
+];
 
 const navItems: Array<{ page: Page; label: string; icon: typeof Grid2X2 }> = [
   { page: "dashboard", label: "Dashboard", icon: Grid2X2 },
@@ -3134,6 +3145,9 @@ function App() {
     openAppPage(settingsReturnPage === "welcome" || settingsReturnPage === "settings" ? "dashboard" : settingsReturnPage);
   };
 
+  // the program wears the new look when it is on; on the front page's side WelcomePage decides
+  useLook(page === "welcome" ? null : true);
+
   // ---- "What's new" on login: surface the newest product update this user has
   // not acknowledged yet. Acknowledgement is stored per user on this device. ----
   const [pendingUpdate, setPendingUpdate] = useState<UpdateEntryData | null>(null);
@@ -3792,6 +3806,7 @@ function WelcomePage({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuSection, setMobileMenuSection] = useState<string | null>(null);
   const [welcomeView, setWelcomeView] = useState<WelcomeView>(getWelcomeViewFromHash);
+  useLook(GETTING_IN.includes(welcomeView));
   const [applyRole, setApplyRole] = useState<CareerRole | null>(null);
   const [updatesAnchor, setUpdatesAnchor] = useState<string | null>(readUpdatesAnchorFromHash);
   const [pendingBusinessType, setPendingBusinessType] = useState<BusinessTypeId | "">(readStoredBusinessType);
