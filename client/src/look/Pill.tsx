@@ -4,7 +4,7 @@
  * names travel through it, and the same three springs. One thing differs on purpose: the wheel does not turn it, because a
  * flick over a board must scroll the board.
  */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { springAt, still } from "./motion";
 
@@ -289,8 +289,18 @@ export function Pill({
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
   }, [edge]);
+  // the arrows turn it one page at a time, round and round, as they do in any set of radio buttons
+  const turn = (event: KeyboardEvent<HTMLDivElement>) => {
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (!by || index < 0 || !(event.target as HTMLElement).closest(".rc-pill-one")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const next = (index + by + items.length) % items.length;
+    ref.current?.querySelectorAll<HTMLElement>(".rc-pill-one")[next].focus({ preventScroll: true });
+    onPick(items[next].id);
+  };
   return (
-    <div className="rc-pill" ref={ref} role="radiogroup" aria-label="Schedule pages">
+    <div className="rc-pill" ref={ref} role="radiogroup" aria-label="Schedule pages" onKeyDown={turn}>
       <svg className="rc-pill-shape" aria-hidden="true">
         <path d="" />
       </svg>
@@ -304,6 +314,7 @@ export function Pill({
               className="rc-pill-one"
               role="radio"
               aria-checked={i === index}
+              tabIndex={i === index ? 0 : -1}
               onClick={() => i !== index && onPick(item.id)}
             >
               <span className="rc-pill-disc" data-sky={item.sky}>

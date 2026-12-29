@@ -664,6 +664,10 @@ html[data-look="recastable"] :focus-visible {
   outline: 2px solid var(--rc-accent-line);
   outline-offset: 2px;
 }
+/* a panel holding the focus itself needs no ring: the panel is what you see */
+html[data-look="recastable"] :is(.rc-window, .rc-more, .rc-drawer):focus {
+  outline: 0;
+}
 html[data-look="recastable"] ::selection {
   background: var(--rc-select);
   color: var(--rc-select-ink);

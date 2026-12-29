@@ -20,6 +20,7 @@ import {
   X,
   type LucideIcon
 } from "lucide-react";
+import { useHoldFocus } from "./focus";
 import { EASE, play, still } from "./motion";
 import { Pill, type PillItem, type PillState } from "./Pill";
 import { Sky, type SkyKind } from "./Sky";
@@ -163,6 +164,7 @@ export function LookInside(props: LookProps) {
 
 // ---------- the drawer behind the page ----------
 function Drawer({ open, onClose, ...props }: LookProps & { open: boolean; onClose: () => void }) {
+  const panel = useRef<HTMLElement>(null);
   const block = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLSpanElement>(null);
   const anims = useRef<Array<Animation | null>>([]);
@@ -190,6 +192,7 @@ function Drawer({ open, onClose, ...props }: LookProps & { open: boolean; onClos
       })
     ];
   }, [open]);
+  useHoldFocus(panel, open, { first: ".rc-round", back: ".rc-top-left" });
   const go = (action: () => void) => () => {
     onClose();
     action();
@@ -199,7 +202,7 @@ function Drawer({ open, onClose, ...props }: LookProps & { open: boolean; onClos
   const here = props.pages.find((entry) => entry.id === props.page);
   const hereOn = here ? props.bookmarks.includes(here.id) : false;
   return (
-    <aside className="rc-drawer" aria-label="Bookmarks" inert={!open}>
+    <aside className="rc-drawer" aria-label="Bookmarks" inert={!open} ref={panel}>
       <div className="rc-drawer-head">
         <h2>Bookmarks</h2>
         <button type="button" className="rc-round" aria-label="Close" onClick={onClose}>
@@ -296,6 +299,15 @@ function Tabs(props: LookProps) {
     if (a) a.finished.then(done, done);
     else done();
   };
+  useHoldFocus(sheet, open, { back: '.rc-tabs [aria-label="More"]' });
+  const shut = useRef(close);
+  shut.current = close;
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && shut.current();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <>
       <nav className="rc-tabs" aria-label="Main">
@@ -305,6 +317,8 @@ function Tabs(props: LookProps) {
             type="button"
             aria-label={label}
             aria-current={covers.includes(props.page) ? "page" : undefined}
+            aria-haspopup={id === "more" ? "dialog" : undefined}
+            aria-expanded={id === "more" ? open : undefined}
             onClick={() => (id === "search" ? props.onSearch() : id === "more" ? setOpen(true) : props.onOpen(id))}
           >
             <Icon size={22} />
@@ -314,7 +328,7 @@ function Tabs(props: LookProps) {
       {open && (
         <div className="rc-more-layer">
           <div className="rc-scrim" ref={scrim} onClick={() => close()} />
-          <div className="rc-more" ref={sheet} role="dialog" aria-label="More">
+          <div className="rc-more" ref={sheet} role="dialog" aria-modal="true" aria-label="More">
             <span className="rc-grab" aria-hidden="true" />
             {props.pages.map((page) => {
               const Icon = page.icon;
@@ -365,9 +379,12 @@ export function LookFrame(props: LookProps) {
     window.addEventListener(OPEN_DRAWER, open);
     return () => window.removeEventListener(OPEN_DRAWER, open);
   }, []);
-  useEffect(() => {
+  // before the drawer asks for the focus: it cannot have it while it is still hidden
+  useLayoutEffect(() => {
     const el = shell();
     if (el) el.dataset.rcDrawer = drawer ? "open" : "shut";
+  }, [drawer]);
+  useEffect(() => {
     if (!drawer) return undefined;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && setDrawer(false);
     window.addEventListener("keydown", onKey);
@@ -448,16 +465,20 @@ export function LookWindow({ onClose, children }: { onClose: () => void; childre
     if (a) a.finished.then(onClose, onClose);
     else onClose();
   }, [leaving, onClose]);
+  useHoldFocus(box, true, { back: '.hs-rail-btn[aria-label="Settings"], .rc-tabs [aria-label="More"]' });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && !document.querySelector(".pdx, .bfsel, .bfdate") && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [close]);
   return (
-    <div className="rc-window-layer" role="dialog" aria-modal="true" aria-label="Settings">
+    <div className="rc-window-layer">
       <div className="rc-scrim" ref={scrim} onClick={close} />
       <div
         className="rc-window"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Settings"
         ref={box}
         onClickCapture={(event) => {
           // the page's own X closes the window the window's way

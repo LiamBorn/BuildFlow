@@ -506,6 +506,17 @@ html[data-look="recastable"] .hs-table td.hs-cell-wrap {
 }
 
 /* ---- rolling numbers (look/Rolling.tsx): Recastable's .rc-roll, value for value ---- */
+/* a page may style any span on its cards; the digits only ever look like the figure they are */
+html[data-look="recastable"] :is(.rc-roll, .rc-roll span) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  color: inherit;
+}
 html[data-look="recastable"] .rc-roll {
   display: inline-block;
   position: relative;
