@@ -10394,7 +10394,9 @@ button:disabled {
   line-height: 1;
 }
 
-.reports-kpi-card em {
+/* the line under the figure, not the figure's own decimals and unit (`.af-frac`, `.af-unit`): as a
+   flex box the unit lost the space in front of it, and "0.3 days" read "0.3days" */
+.reports-kpi-card > em {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -10404,7 +10406,7 @@ button:disabled {
   font-weight: 900;
 }
 
-.reports-kpi-card em svg {
+.reports-kpi-card > em svg {
   stroke-width: 2.6;
 }
 
@@ -11911,7 +11913,7 @@ button:disabled {
 }
 
 /* Reports KPI basis line — what the figure counted. Overrides the base
-   `.reports-kpi-card em`, which is green + weight 900 because it used to hold a
+   `.reports-kpi-card > em`, which is green + weight 900 because it used to hold a
    hardcoded "+3% vs Q1" trend; a neutral provenance note must not read as a
    positive delta. */
 .reports-kpi-card em.reports-kpi-basis {
