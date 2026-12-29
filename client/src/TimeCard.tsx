@@ -391,6 +391,9 @@ const TABS: Array<{ id: TabId; label: string; icon: typeof Clock; about: string 
   }
 ];
 
+/** "1 entry", "2 entries". */
+const entryCount = (count: number) => `${count} ${count === 1 ? "entry" : "entries"}`;
+
 /** Today, as the Month page's date stamp prints it. */
 function todayStamp() {
   const now = new Date();
@@ -452,12 +455,8 @@ function TeamTimeCard({ data, week: askedWeek }: { data: BootstrapPayload; week?
     integrations: INTEGRATION_COUNT
   };
   const meta: Record<TabId, string> = {
-    team: team.entries
-      ? `${team.entries.length} ${team.entries.length === 1 ? "entry" : "entries"} · ${hoursText(rosterHours.total)}`
-      : team.problem
-        ? "Not loaded"
-        : "Loading…",
-    entry: `${entries.length} entries this week`,
+    team: team.entries ? `${entryCount(team.entries.length)} · ${hoursText(rosterHours.total)}` : team.problem ? "Not loaded" : "Loading…",
+    entry: `${entryCount(entries.length)} this week`,
     cost: `${formatCurrency(totals.burdenedCost, true)} burdened`,
     crew: `${model.crews.length} crews · ${model.workers.length} workers`,
     approvals: `${pendingApprovals} awaiting approval`,
@@ -1714,7 +1713,7 @@ function MyTimeCard({ data }: { data: BootstrapPayload }) {
               <p>{active.about}</p>
             </div>
             <span className="hs-count-pill tc-board-meta">
-              {tab === "log" ? `${thisWeek.length} entries this week` : `${mine.length} entries in all`}
+              {tab === "log" ? `${entryCount(thisWeek.length)} this week` : `${entryCount(mine.length)} in all`}
             </span>
           </div>
           <div className="hs-views tc-views" role="tablist" aria-label="Your TimeCard">
@@ -2709,7 +2708,7 @@ function TimeEntryTab({
             {unsynced.length ? <WifiOff size={16} /> : <CheckCircle2 size={16} />}
           </span>
           <div className="tc-sync-text">
-            <strong>{unsynced.length ? `${unsynced.length} entries stored offline` : "All entries synced"}</strong>
+            <strong>{unsynced.length ? `${entryCount(unsynced.length)} stored offline` : "All entries synced"}</strong>
             <span>
               {unsynced.length ? "Captured on the jobsite — will sync when connected." : "Local device is up to date with BuildFlow."}
             </span>
@@ -3192,9 +3191,9 @@ function ApprovalsTab({
   timecards: TcTimecard[];
   setTimecards: (updater: (prev: TcTimecard[]) => TcTimecard[]) => void;
   audit: Model["audit"];
+  setAudit: (updater: (prev: Model["audit"]) => Model["audit"]) => void;
   /** Whose name goes on what is approved or sent back here: the person signed in. */
   approver: string;
-  setAudit: (updater: (prev: Model["audit"]) => Model["audit"]) => void;
 }) {
   const [filter, setFilter] = useState<ApprovalFilter>("pending");
 
