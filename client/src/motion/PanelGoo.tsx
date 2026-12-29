@@ -7,64 +7,35 @@
  * the merge, so while the two shapes overlap there is no seam between them.
  * That overlap is what reads as gooey.
  *
- * SIX PANELS SHARE IT. BuildFlow AI, which used to play `bfz-in` (a fade and a
- * 16px slide from the left), and the five right-side panels, which all came in
- * from the right edge on `bfe-drawer-in`. Both are §64's own description of what
- * every dropdown did before it — "a small copy of itself growing in the middle
- * of nowhere, nothing tying it to the control that opened it".
+ * THE RIGHT-SIDE PANELS SHARE IT, with the icon rail's flyout and Settings' own
+ * panel. The five right-side panels all came in from the right edge on
+ * `bfe-drawer-in`, which is §64's own description of what every dropdown did
+ * before it — "a small copy of itself growing in the middle of nowhere, nothing
+ * tying it to the control that opened it".
  *
- * The two arrive differently and are measured differently because of it. The
- * assistant is always mounted and opened by a class, so it is watched for that
- * class; the five panels MOUNT when they open, so they are measured as they
- * arrive. What they share is the moment of measuring — before the first paint,
- * so the animation can never start ahead of the numbers behind it — and the
- * `data-bfm-goo` mark the sheet keys on, so a panel opened with no button
- * behind it keeps the entrance it always had.
+ * They MOUNT when they open, so they are measured as they arrive — before the
+ * first paint, so the animation can never start ahead of the numbers behind it.
+ * The `data-bfm-goo` mark is what the sheet keys on, so a panel opened with no
+ * button behind it keeps the entrance it always had.
  *
  * WHY A LAYER, AND WHY IT LISTENS FOR THE CLICK. §64 works because
  * selectMenu.tsx measures the real control and writes the five numbers. Here
- * the control is measured the same way, but it cannot be measured when the
- * panel opens: the floating "Ask AI" button UNMOUNTS the moment the panel is
- * open, so by then there is nothing left to measure. The rect is therefore
- * taken in the capture phase of the click, before React has heard it. Both
- * buttons that open the panel carry the same label, so one listener serves
- * them; a keyboard route, or any way in with no click behind it, leaves the
- * mark unset and the panel keeps the entrance it always had.
+ * the control is measured the same way, but not when the panel opens: a row
+ * that opens a record can be replaced by the render that follows, so by then
+ * there may be nothing left to measure. The rect is therefore taken in the
+ * capture phase of the click, before React has heard it. A keyboard route, or
+ * any way in with no click behind it, leaves the mark unset and the panel keeps
+ * the entrance it always had.
  *
- * AND THE WAY IT GOES BACK. The same morph, run in reverse: the panel shrinks
- * into the button it came out of and its blur comes back as it goes, so the two
- * are one soft surface again before it disappears. That needs the panel to still
- * be on screen, and it is hidden by `display: none` the instant `is-open` goes —
- * so `bfm-closing` holds it in the layout for exactly as long as the animation,
- * inert and untouchable, and then lets it go.
- *
- * components/ui/panelExit.tsx does this for the dialogs, by putting a CLONE back
- * after React has unmounted them. That is the right answer there and the wrong
- * one here: this panel is never unmounted, so there is nothing to replace — and
- * cloning it would mean cloning a whole conversation to throw it away.
- *
- * The mounting model is untouched: the panel stays always-mounted and hidden by
- * `display: none`, which app-shell-daylight.css §14 requires — switching it to
- * opacity or visibility, or mounting it conditionally, breaks viewKeys.ts's
- * dialogIsOpen() and the 1-6 schedule shortcuts with it. Holding it for the exit
- * is safe from that because dialogIsOpen() reads `aria-hidden`, which React has
- * already set to "true" by then: the shortcuts come back the moment you close,
- * not when the animation ends. Going from `display: none` back into the layout
- * is itself what restarts the opening animation.
+ * The way back is components/ui/panelExit.tsx's: it puts a CLONE of the panel
+ * back after React has unmounted it, carrying the numbers written here.
  */
 import { useEffect } from "react";
-
-/** Either way in to the assistant: the top bar's spark, and the floating button. */
-const TRIGGER = '[aria-label="Ask BuildFlow AI"]';
-const PANEL = ".bf-breeze";
-const SURFACE = ".bf-breeze-main";
 
 /**
  * The right-side panels, which are the same five components/ui/panelExit.tsx
  * watches out for — the dialogs, the Contacts record, the Gantt's job drawer,
- * the add-job form and the Dashboard's section picker. Unlike the assistant
- * these MOUNT when they open, so there is no class to watch: they are measured
- * as they arrive.
+ * the add-job form and the Dashboard's section picker.
  */
 const RIGHT_PANELS = ".pdx, .gantt-drawer-layer, .schedule-dialog-backdrop, .bfsp"; // (the Sales record panel's layer left with its hub, 2026-09-22)
 /**
@@ -102,26 +73,8 @@ const CLICKABLE = "button, [role='button'], a[href], tr, [role='row'], summary, 
  * CATEGORY control, and spends it, so the next arrival with no category behind
  * it is left alone.
  */
-const CATEGORIES = ".settings-nav-item, .settings-ai-button";
+const CATEGORIES = ".settings-nav-item";
 const SWAP_SURFACE = ".settings-panel-inner";
-/** Holds the panel in the layout while it shrinks back into the button. */
-const CLOSING = "bfm-closing";
-
-/**
- * Take the class off ONLY if it is on, and this is not a micro-optimisation.
- *
- * `classList.remove` writes the `class` attribute whether or not the class was
- * there, and MutationObserver records an attribute being SET, not an attribute
- * changing value. So a bare remove() inside this layer's own observer re-fires
- * it, which removes again, for ever — a main-thread lock, at the one moment it
- * is guaranteed to happen: the panel is closed and unmeasured the instant the
- * shell mounts. It froze the browser on sign-in and hung the test suite.
- */
-const unclose = (panel: HTMLElement) => {
-  if (panel.classList.contains(CLOSING)) panel.classList.remove(CLOSING);
-};
-/** The CSS finishes on its own; this is only a backstop, as panelExit.tsx keeps one. */
-const CLOSE_BACKSTOP_MS = 600;
 
 /**
  * Where the panel has to START so that its first frame is the button — §64's
@@ -143,18 +96,14 @@ const gooFrom = (from: DOMRect, to: DOMRect) => ({
 export function PanelGoo() {
   useEffect(() => {
     if (typeof document === "undefined") return;
-    let asked: DOMRect | null = null; // the assistant's own button
     let clicked: DOMRect | null = null; // whatever was last pressed, for the panels
     let hovered: DOMRect | null = null; // the rail button under the pointer, for the flyout
     let category: DOMRect | null = null; // the Settings category just picked, spent on arrival
 
     // capture, so a rect is taken while the thing pressed is still on the page —
-    // the floating "Ask AI" button unmounts the instant its panel opens, and a
-    // row that opens a record can be replaced by the render that follows
+    // a row that opens a record can be replaced by the render that follows
     const remember = (event: MouseEvent) => {
       const target = event.target as Element | null;
-      const trigger = target?.closest?.(TRIGGER);
-      asked = trigger instanceof HTMLElement ? trigger.getBoundingClientRect() : null;
       const any = target?.closest?.(CLICKABLE);
       clicked = any instanceof HTMLElement ? any.getBoundingClientRect() : null;
       const pick = target?.closest?.(CATEGORIES);
@@ -170,11 +119,7 @@ export function PanelGoo() {
     };
     document.addEventListener("pointerover", rememberHover, true);
 
-    /**
-     * Start `surface` on `from`. Shared by the assistant and the five panels:
-     * the numbers mean the same thing for both, and so does the mark the sheet
-     * keys the animation on.
-     */
+    /** Start `surface` on `from`, and leave the mark the sheet keys the animation on. */
     const startOn = (surface: HTMLElement, from: DOMRect | null) => {
       if (!from || surface.dataset.bfmGoo === "true") return;
       const box = surface.getBoundingClientRect();
@@ -215,64 +160,17 @@ export function PanelGoo() {
       if (surface) startOn(surface, clicked);
     };
 
-    let closing = 0;
-
-    /** Let the panel go: it has finished shrinking, or the backstop ran out. */
-    const done = (panel: HTMLElement, surface: HTMLElement) => {
-      window.clearTimeout(closing);
-      closing = 0;
-      unclose(panel);
-      if (surface.dataset.bfmGoo) delete surface.dataset.bfmGoo;
-    };
-
-    const place = () => {
-      const panel = document.querySelector<HTMLElement>(PANEL);
-      const surface = panel?.querySelector<HTMLElement>(SURFACE);
-      if (!panel || !surface) return;
-      if (!panel.classList.contains("is-open")) {
-        // nothing measured, so there is nothing to go back into
-        if (surface.dataset.bfmGoo !== "true") {
-          unclose(panel);
-          return;
-        }
-        if (panel.classList.contains(CLOSING)) return; // already on its way
-        panel.classList.add(CLOSING);
-        surface.addEventListener("animationend", () => done(panel, surface), { once: true });
-        closing = window.setTimeout(() => done(panel, surface), CLOSE_BACKSTOP_MS);
-        return;
-      }
-      // opened again before it had finished leaving
-      if (panel.classList.contains(CLOSING)) done(panel, surface);
-      // opened some other way with no button behind it: it keeps its old entrance
-      startOn(surface, asked);
-    };
-
-    // Watch the PANEL's own class, not every class in the document: the panel is
-    // one element and this fires on nothing else. A second, cheaper observer
-    // waits for it to appear at all, since the layer mounts before the portal does.
-    let onPanel: MutationObserver | null = null;
-    const attach = () => {
-      const panel = document.querySelector<HTMLElement>(PANEL);
-      if (!panel || onPanel) return;
-      onPanel = new MutationObserver(place);
-      onPanel.observe(panel, { attributes: true, attributeFilter: ["class"] });
-      place();
-    };
     const waiting = new MutationObserver((records) => {
-      if (!onPanel) attach();
       for (const record of records) for (const node of record.addedNodes) arrived(node);
     });
     // `subtree`, because only some of these are portals on the body — the Gantt's
     // job drawer is rendered inside its page (the same reason panelExit.tsx does)
     waiting.observe(document.body, { childList: true, subtree: true });
-    attach();
 
     return () => {
       document.removeEventListener("click", remember, true);
       document.removeEventListener("pointerover", rememberHover, true);
       waiting.disconnect();
-      onPanel?.disconnect();
-      window.clearTimeout(closing);
     };
   }, []);
   return null;

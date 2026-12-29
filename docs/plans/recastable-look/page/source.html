@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BuildFlow's new look</title>
+<meta name="claude:search" content="A plan with videos for giving the BuildFlow scheduling program the colors, layout and animations of the Recastable program. It compares today and new, shows recordings of a working model on computer, phone and tablet, has a picture of every section in Light and Dark, a list of what moves where, all colors and animation times, the build steps, and ends with nine decisions. Also known as: redesign plan, UI makeover, before and after.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#181818);--card:light-dark(#f5f5f6,#1e1e1e);--field:light-dark(#ececef,#323232);--line:light-dark(#e4e4e7,#333433);
+--ink:light-dark(#18181b,#f2f2f2);--soft:light-dark(#3f3f46,#d0d0d0);--mute:light-dark(#5c5c64,#a3a3a3);--link:light-dark(#0060c9,#47a8fd);--accent:#0064d2;
+--sky:light-dark(#ff8fb0,#6d2f45);--sky2:light-dark(#ffcddb,#3a2029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0;padding:0}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+h3{font-size:18px;line-height:1.35;font-weight:600}
+a{color:var(--link)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.lead{color:var(--soft);max-width:64ch}
+.small{font-size:14px;color:var(--mute);max-width:74ch}
+:is(a,button,video,summary,.reel):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button{font:inherit;color:inherit}
+
+.top{background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 44%,var(--bg) 88%)}
+.top .in{gap:clamp(24px,3vw,40px)}
+.top .words{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px clamp(20px,3vw,40px);align-items:center}
+.top .hat{width:clamp(112px,15vw,190px);height:auto;grid-row:span 2;animation:bob 3.4s cubic-bezier(.37,0,.63,1) infinite}
+.top h1{align-self:end}
+.top .lead{color:var(--ink);font-size:17px;align-self:start}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.top .hat{animation:none}*{transition:none!important}}
+video{display:block;width:100%;height:auto;border-radius:20px;background:#0b0b0c}
+.big{display:grid;gap:10px}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;padding-block:8px;padding-inline:calc(max(4vw,16px,50vw - 620px) - 14px);scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;color:var(--soft);text-decoration:none;font-size:15px;font-weight:500}
+nav a:hover{background:var(--field)}
+
+.changes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
+.changes li{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px;align-content:start}
+.changes p{color:var(--soft)}
+
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.head>div:first-child{display:grid;gap:8px;flex:1 1 320px}
+.turn{display:flex;gap:8px}
+.turn button{width:44px;height:44px;border:0;border-radius:50%;background:var(--field);cursor:pointer;display:grid;place-items:center}
+.turn svg{width:20px;height:20px}
+.stage{display:grid;gap:12px}
+.stage video{aspect-ratio:16/10}
+.stage .say{display:grid;gap:4px;min-height:58px}
+.stage .say p{color:var(--soft);max-width:80ch}
+.reel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 12px;margin:0 -4px}
+.reel button{flex:0 0 184px;scroll-snap-align:start;border:0;background:none;padding:0;display:grid;gap:8px;text-align:start;font-size:14px;font-weight:600;cursor:pointer;align-content:start;border-radius:12px}
+.reel img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.reel button[aria-pressed=true] img{box-shadow:0 0 0 3px var(--accent)}
+.hand{display:grid;grid-template-columns:minmax(0,390fr) minmax(0,768fr);gap:32px;align-items:start;max-width:940px}
+.hand figure{display:grid;gap:12px}
+figcaption{display:grid;gap:4px}
+figcaption p{color:var(--soft);font-size:15px;line-height:1.5}
+
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--field)}
+.seg button{border:0;background:none;min-height:38px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.stills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
+.stills button{border:0;background:none;padding:0;display:grid;gap:8px;text-align:start;font-size:15px;font-weight:600;cursor:zoom-in;border-radius:14px;align-content:start}
+.stills img{display:block;width:100%;aspect-ratio:1440/900;border-radius:14px;box-shadow:0 0 0 1px var(--line);background:var(--card)}
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;max-width:940px}
+.phones img{aspect-ratio:390/844}
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:100vw;height:100dvh;color:#fff}
+dialog::backdrop{background:rgb(10 10 12/.88)}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px max(2vw,12px) 20px}
+dialog .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+dialog .turn button{background:#323232;color:#fff}
+dialog img{display:block;max-width:100%;max-height:100%;margin:auto;border-radius:14px}
+
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+th{text-align:start;font-weight:600;color:var(--mute);font-size:14px;padding:0 16px 8px 0}
+td{border-top:1px solid var(--line);padding:12px 16px 12px 0;vertical-align:top;color:var(--soft)}
+td:first-child{color:var(--ink);font-weight:600;width:24%}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:600}
+summary span{color:var(--mute);font-weight:500;margin-inline-start:8px}
+details .body{padding:0 0 24px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+details h4{font-size:15px;font-weight:600;margin-top:12px}
+details table{font-size:14px}
+details td{padding:8px 14px 8px 0;overflow-wrap:anywhere}
+details td:first-child{font-weight:500}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px 10px;padding:18px;border-radius:16px;border:1px solid var(--line)}
+.sw.d{background:#181818;color:#f2f2f2}.sw.l{background:#fff;color:#18181b}
+.sw i{display:block;height:48px;border-radius:12px;box-shadow:inset 0 0 0 1px rgb(128 128 128/.35);margin-bottom:6px}
+.sw b{display:block;font-size:13px;font-weight:600;line-height:1.3}.sw span{font-size:13px;opacity:.78}
+.skies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:16px;overflow:hidden}
+.skies div{height:112px;padding:14px;display:flex;flex-direction:column;justify-content:end;font-weight:600;color:#16161a}
+.skies span{font-size:13px;font-weight:500}
+.mean{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;list-style:none}
+.mean li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;font-size:15px}
+.mean b{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px}
+.mean small{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.dots{display:flex;flex-wrap:wrap;gap:12px 20px;font-size:14px;color:var(--soft)}
+.dots span{display:flex;align-items:center;gap:8px}.dots i{width:24px;height:24px;border-radius:50%}.dots i+i{margin-inline-start:-14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
+.facts dt{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.facts dd{color:var(--mute);font-size:14px;margin-top:4px}
+
+.moves{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.moves li{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:5px;align-content:start}
+.moves .n{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.moves .n span{flex:none;font-weight:500;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.moves .t{height:6px;border-radius:3px;background:var(--field)}
+.moves .t i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.moves p{font-size:14px;line-height:1.45;color:var(--mute)}
+.moves .loop .t i{background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 16px)}
+
+.plain{display:grid;gap:0;list-style:none}
+.plain li{border-top:1px solid var(--line);padding:12px 0;color:var(--soft)}
+.plain b,.steps b{color:var(--ink);font-weight:600}
+.steps{padding-left:24px;display:grid;gap:10px;color:var(--soft)}
+.steps span{display:block;font-size:14px;line-height:20px;color:var(--mute)}
+.steps + .two{margin-top:20px}
+.steps li::marker{font-weight:600;color:var(--ink)}
+
+.asks{display:grid;gap:28px;list-style:none;counter-reset:a}
+.ask{border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:12px 40px;counter-increment:a}
+.ask h3::before{content:counter(a) ". "}
+.ask dl{display:grid;gap:12px}
+.ask dt{font-size:14px;color:var(--mute)}
+.ask .pick dt{color:var(--link);font-weight:600}
+.ask .pick dd{font-weight:600}
+.ask dd{max-width:64ch}
+.pair{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+.pair figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+.end{background:var(--card)}
+@media(max-width:900px){.changes,.two,.ask,.moves,.mean{grid-template-columns:minmax(0,1fr)}.stills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+.top .words{grid-template-columns:minmax(0,1fr)}.top .hat{grid-row:auto}
+.hand{grid-template-columns:minmax(0,1fr)}.hand .ph{max-width:320px}
+.stills{gap:20px 12px}.stills button{font-size:14px}
+.pair{grid-template-columns:minmax(0,1fr)}
+.skies{grid-template-columns:repeat(2,minmax(0,1fr))}.skies div{height:84px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack td{display:flow-root;width:auto;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td:first-child{padding-inline-start:0;width:auto}.stack td:first-child::before{content:none}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="in">
+  <div class="words">
+    <img class="hat" src="hat.svg" alt="" width="190" height="146">
+    <h1>BuildFlow with the look and movements of Recastable</h1>
+    <p class="lead">Same BuildFlow, same words, every feature still there. The colors, the layout and the animations come from your Recastable program. Nothing is live yet: these are recordings of a working model with demo data. If you say yes, this gets built.</p>
+  </div>
+  <figure class="big">
+    <video controls muted loop playsinline preload="metadata" width="1920" height="1200" poster="posters/compare.jpg" src="videos/compare.mp4" aria-label="Today and the new look on the same screen. A line slides across and changes one into the other."></video>
+    <figcaption class="small">Today against new, on the same page with the same data. The line slides across and shows the new look behind it: Home, Schedule, Month, Kanban, Projects, Reports.</figcaption>
+  </figure>
+</div></header>
+
+<nav aria-label="On this page"><div class="scroll"><a href="#changes">Main changes</a><a href="#videos">Videos</a><a href="#sections">Every section</a><a href="#moves-where">What moves where</a><a href="#colors">Colors and sizes</a><a href="#animations">Animations</a><a href="#build">How it gets built</a><a href="#picks">Your picks</a></div></nav>
+
+<section class="band" id="changes"><div class="in">
+  <h2>What changes most</h2>
+  <ul class="changes">
+    <li><h3>The way around</h3><p>The top bar goes. A black bar on the left holds the sections as pictures with names. The page sits next to it like a sheet with round corners, and a black pill on the right switches between Schedule, Month, Kanban and Gantt.</p></li>
+    <li><h3>Home and the schedule open with a sky</h3><p>Home greets you under a pink sky with a yellow hard hat and one big search box. Each schedule page has its own sky: pink, blue, orange, indigo. All panels are still there below.</p></li>
+    <li><h3>Windows open beside the page</h3><p>A job, the notifications and the forms come in on the right and the page makes room. Settings opens as a window over the page. The Bookmarks list lies behind the page, which steps back to show it.</p></li>
+  </ul>
+</div></section>
+
+<section class="band" id="videos"><div class="in">
+  <div class="head"><div><h2>The videos</h2><p class="lead">Pick one below, it plays up here. The button at the bottom right of the video makes it fill your screen.</p></div>
+    <div class="turn"><button type="button" id="prev" aria-label="Previous video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" id="next" aria-label="Next video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+  <div class="stage">
+    <video id="stage" controls muted playsinline preload="metadata" width="1920" height="1200" poster="posters/open.jpg" src="videos/open.mp4" aria-labelledby="say-t"></video>
+    <div class="say" aria-live="polite"><h3 id="say-t">Opening and moving around</h3><p id="say-p">The program opens, then Home, Schedule, Month, Kanban, Projects, Inventory and Reports.</p></div>
+    <div class="reel" id="reel">
+      <button type="button" aria-pressed="true" data-v="open" data-p="The program opens, then Home, Schedule, Month, Kanban, Projects, Inventory and Reports."><img src="posters/open.jpg" alt="" loading="lazy">Opening and moving around</button>
+      <button type="button" aria-pressed="false" data-v="dashboard" data-p="Home from top to bottom with all its panels, then + and Customize."><img src="posters/dashboard.jpg" alt="" loading="lazy">Home</button>
+      <button type="button" aria-pressed="false" data-v="schedule" data-p="The three schedule pages, and a card dragged into another column."><img src="posters/schedule.jpg" alt="" loading="lazy">Schedule, Month, Kanban</button>
+      <button type="button" aria-pressed="false" data-v="gantt" data-p="In Dark: from Kanban to the Gantt, one week, then a job opens on the right."><img src="posters/gantt.jpg" alt="" loading="lazy">Gantt</button>
+      <button type="button" aria-pressed="false" data-v="lists" data-p="Projects with its tabs, a crew's form on the right, Inventory."><img src="posters/lists.jpg" alt="" loading="lazy">Projects, Crews, Inventory</button>
+      <button type="button" aria-pressed="false" data-v="field" data-p="In Dark: the updates from the site and the delays, each with its form."><img src="posters/field.jpg" alt="" loading="lazy">Field Updates, DelayIQs</button>
+      <button type="button" aria-pressed="false" data-v="reports" data-p="The figures and charts, then the time cards."><img src="posters/reports.jpg" alt="" loading="lazy">Reports, TimeCard</button>
+      <button type="button" aria-pressed="false" data-v="windows" data-p="The Bookmarks drawer, notifications, the search, a job, and the Import dialog."><img src="posters/windows.jpg" alt="" loading="lazy">Drawer, search, job, dialog</button>
+      <button type="button" aria-pressed="false" data-v="settings" data-p="Settings opens, Light turns to Dark, a few sections, and the wide sidebar with names."><img src="posters/settings.jpg" alt="" loading="lazy">Settings, Light and Dark</button>
+      <button type="button" aria-pressed="false" data-v="dark" data-p="A walk through the whole program in Dark."><img src="posters/dark.jpg" alt="" loading="lazy">Everything in Dark</button>
+      <button type="button" aria-pressed="false" data-v="signin" data-p="Signing in, then creating an account."><img src="posters/signin.jpg" alt="" loading="lazy">Signing in</button>
+    </div>
+  </div>
+  <h3>Phone and tablet</h3>
+  <div class="hand">
+    <figure class="ph"><video controls muted loop playsinline preload="metadata" width="780" height="1688" poster="posters/phone.jpg" src="videos/phone.mp4" aria-label="The new look on a phone"></video><figcaption><h3>Phone</h3><p>Five tabs at the bottom, a job as a sheet from below, notifications, the drawer.</p></figcaption></figure>
+    <figure><video controls muted loop playsinline preload="metadata" width="1152" height="1536" poster="posters/tablet.jpg" src="videos/tablet.mp4" aria-label="The new look on an upright tablet, in Dark"></video><figcaption><h3>Tablet, upright</h3><p>In Dark: Home, Schedule, Month, Crews, notifications.</p></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="sections"><div class="in">
+  <div class="head"><div><h2>Every section</h2><p class="lead">Tap a picture to see it large.</p></div>
+    <div class="seg" role="group" aria-label="Pictures in"><button type="button" data-mode="light" aria-pressed="true">Light</button><button type="button" data-mode="dark" aria-pressed="false">Dark</button></div></div>
+  <div class="stills" id="stills"><!--STILLS--></div>
+  <div class="phones stills" id="phones"><!--PHONES--></div>
+</div></section>
+
+<section class="band" id="moves-where"><div class="in">
+  <h2>What moves where</h2>
+  <p class="lead">The short version first. Words and figures stay exactly as they are.</p>
+  <table class="stack"><thead><tr><th>Today</th><th>In Recastable</th><th>New</th></tr></thead><tbody><!--SHORT--></tbody></table>
+  <h3>What has no natural place</h3>
+  <p class="lead">Nothing you can read or use is lost. This is decoration, and one link.</p>
+  <ul class="plain">
+    <li><b>The soft moving background and the glow under the mouse</b> make way for the skies.</li>
+    <li><b>The pictures beside the titles</b> (desk with plant, crane, trucks and so on) are off the pages. See pick 6.</li>
+    <li><b>Cards that tilt under the mouse</b> lift by 2 px instead, like in Recastable.</li>
+    <li><b>The small arrow at the end of a notification, the line in the top bar.</b> The whole row lights up instead.</li>
+    <li><b>"Full settings" in Preferences.</b> You are already in Settings.</li>
+  </ul>
+  <h3>The full list, 1,231 items</h3>
+  <p class="small">Read from the code, one line per item. Open a part to see every button, figure, word and state in it.</p>
+  <div><!--FULL--></div>
+</div></section>
+
+<section class="band" id="colors"><div class="in">
+  <h2>Colors and sizes</h2>
+  <p class="lead">Every number is Recastable's own. The black frame stays black in Light, like there.</p>
+  <div class="two">
+    <div class="sw d"><div><i style="background:#0b0b0c"></i><b>Frame</b><span>#0b0b0c</span></div><div><i style="background:#181818"></i><b>Page</b><span>#181818</span></div><div><i style="background:#1e1e1e"></i><b>Card</b><span>#1e1e1e</span></div><div><i style="background:#28282b"></i><b>Window</b><span>#28282b</span></div><div><i style="background:#323232"></i><b>Field</b><span>#323232</span></div><div><i style="background:#333433"></i><b>Line</b><span>#333433</span></div><div><i style="background:#f2f2f2"></i><b>Text</b><span>#f2f2f2</span></div><div><i style="background:#9b9b9b"></i><b>Small text</b><span>#9b9b9b</span></div><div><i style="background:#0064d2"></i><b>Main button</b><span>#0064d2</span></div><div><i style="background:#47a8fd"></i><b>Link</b><span>#47a8fd</span></div></div>
+    <div class="sw l"><div><i style="background:#0b0b0c"></i><b>Frame</b><span>#0b0b0c</span></div><div><i style="background:#ffffff"></i><b>Page</b><span>#ffffff</span></div><div><i style="background:#f5f5f6"></i><b>Card</b><span>#f5f5f6</span></div><div><i style="background:#ffffff"></i><b>Window</b><span>#ffffff</span></div><div><i style="background:#f0f0f2"></i><b>Field</b><span>#f0f0f2</span></div><div><i style="background:#e4e4e7"></i><b>Line</b><span>#e4e4e7</span></div><div><i style="background:#18181b"></i><b>Text</b><span>#18181b</span></div><div><i style="background:#5c5c64"></i><b>Small text</b><span>#5c5c64</span></div><div><i style="background:#0064d2"></i><b>Main button</b><span>#0064d2</span></div><div><i style="background:#0060c9"></i><b>Link</b><span>#0060c9</span></div></div>
+  </div>
+  <div class="skies"><div style="background:#ff6f97">Home, Schedule<span>#ff6f97</span></div><div style="background:#63bffe">Month<span>#63bffe</span></div><div style="background:#ffbc62">Kanban<span>#ffbc62</span></div><div style="background:#7b86ff">Gantt<span>#7b86ff</span></div></div>
+  <h3>Colors that mean something</h3>
+  <ul class="mean">
+    <li>Confirmed, On Site, Complete, On Track<b style="background:#17291f;color:#7ee2a4">Good</b><b style="background:#e3f5e9;color:#137a3c">Good</b><small>Recastable's good. #7ee2a4 on #17291f, #137a3c on #e3f5e9</small></li>
+    <li>Ready to Start, Monitor, Limited, Watch<b style="background:#33281a;color:#f5c46b">Careful</b><b style="background:#fbf0d7;color:#8a5a00">Careful</b><small>Recastable's careful. #f5c46b on #33281a, #8a5a00 on #fbf0d7</small></li>
+    <li>DelayIQed, At Risk, double-booked, past due<b style="background:#361c1e;color:#ff9a9a">Bad</b><b style="background:#fde8e7;color:#b42318">Bad</b><small>Recastable's bad. #ff9a9a on #361c1e, #b42318 on #fde8e7</small></li>
+    <li>In Progress, On Job<b style="background:#16324f;color:#47a8fd">Running</b><b style="background:#dbe9fb;color:#0060c9">Running</b><small>Recastable's blue. #47a8fd on #16324f, #0060c9 on #dbe9fb</small></li>
+    <li>Ready, milestones<b style="background:#23253f;color:#a4acff">Info</b><b style="background:#e9ebfd;color:#4352e3">Info</b><small>My proposal, from its indigo. #a4acff on #23253f, #4352e3 on #e9ebfd</small></li>
+    <li>Material and deliveries<b style="background:#3a2210;color:#ffa15e">Material</b><b style="background:#ffe8d6;color:#a63a0b">Material</b><small>My proposal, from its orange. #ffa15e on #3a2210, #a63a0b on #ffe8d6</small></li>
+  </ul>
+  <h3>Trades, my proposal (Dark and Light)</h3>
+  <div class="dots"><span><i style="background:#9b9b9b"></i><i style="background:#71717a"></i>Concrete</span><span><i style="background:#f2802f"></i><i style="background:#c2410c"></i>Framing</span><span><i style="background:#1892fc"></i><i style="background:#0064d2"></i>MEP</span><span><i style="background:#35b968"></i><i style="background:#13773a"></i>Finishes</span><span><i style="background:#c99a5c"></i><i style="background:#86653a"></i>Site Work</span><span><i style="background:#a47cf7"></i><i style="background:#7c3aed"></i>Inspections</span></div>
+  <p class="small">A color never stands alone: the word is always beside it. Every section was measured in Dark and Light at six window sizes, and all text has at least 4.5 to 1 against its ground. One color was changed for that: Recastable's blue link #1892fc is too weak on a gray field, so there it is #47a8fd.</p>
+  <dl class="facts">
+    <div><dt>Inter</dt><dd>the font. Text 15, small 13, page titles 34 bold</dd></div>
+    <div><dt>72</dt><dd>px wide: the black bar on the left</dd></div>
+    <div><dt>352</dt><dd>px wide: the panel on the right. Forms 440</dd></div>
+    <div><dt>20 / 16</dt><dd>px corners: page and cards. Buttons fully round</dd></div>
+    <div><dt>36</dt><dd>px high buttons, main ones 44</dd></div>
+    <div><dt>52</dt><dd>px table rows, today 57. You see 6 projects at once, today 3</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="animations"><div class="in">
+  <h2>Animations</h2>
+  <p class="lead">Recastable's movements with its own times. 1,000 ms is one second; a full bar is one second. If your Mac or phone asks for less motion, everything jumps to its end and the sky stands still.</p>
+  <ul class="moves"><!--MOVES--></ul>
+  <h3>What can't be copied exactly</h3>
+  <ul class="plain">
+    <li><b>The animals in the sky</b> are Recastable's own faces. BuildFlow gets a yellow hard hat, drawn after the one it already uses.</li>
+    <li><b>Movements made with GSAP.</b> BuildFlow doesn't have that package and doesn't need it. Its own animation package does the same with the same times.</li>
+    <li><b>The page change by the browser itself.</b> BuildFlow has its own page change, and I keep it so nothing breaks around it. Same fade, same times.</li>
+    <li><b>Turning the pill with the mouse wheel.</b> You would switch pages by accident while scrolling a schedule. Click it instead.</li>
+    <li><b>Digits that roll.</b> Not in the videos yet, they come in step 4. Until then the figures count up like today.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="build"><div class="in">
+  <h2>How it gets built</h2>
+  <p class="lead">The new look stays behind a switch until you want it. After every step the program works, all tests run, and you get pictures. No new packages.</p>
+  <ol class="steps">
+    <li><b>Take in the other chat's later fixes.</b> I ask you before I merge anything. <span>Checked: all tests, every section by eye.</span></li>
+    <li><b>The switch goes into the program.</b> It stays off. <span>Checked: today's look unchanged, pixel for pixel.</span></li>
+    <li><b>Colors, type and parts.</b> Buttons, fields, tables, menus. The smallest labels go from 10.5 up to 12. <span>Checked: contrast of every pair, Light and Dark.</span></li>
+    <li><b>The frame.</b> Black bar, side list, pill, skies, page change, rolling digits. <span>Checked: six window sizes, keyboard only, less motion.</span></li>
+    <li><b>Home and Bookmarks</b> with all 13 panels. <span>Checked: every line of the full list; drag, resize, reset.</span></li>
+    <li><b>Schedule, Month, Kanban, Gantt</b> with dragging, linking, export and undo. <span>Checked: drag, link, export, print, undo.</span></li>
+    <li><b>Projects to TimeCard</b> with every filter and form. <span>Checked: every table, filter and form, as Owner and as Member.</span></li>
+    <li><b>Settings, dialogs, search, notifications.</b> <span>Checked: every setting saves as before.</span></li>
+    <li><b>Signing in, setup, the tutorial.</b> <span>Checked: every step once with a test account.</span></li>
+    <li><b>Phone and tablet.</b> <span>Checked: 390, 768 and 1,024 px wide, by touch.</span></li>
+    <li><b>Switch on for everyone,</b> after your yes. Going back is one line. <span>Checked: everything once more.</span></li>
+    <li><b>Clear out the 73 old style files,</b> one section at a time. <span>Checked: size of the program before and after.</span></li>
+  </ol>
+  <div class="two">
+    <div><h3>Risks</h3><ul class="plain" style="margin-top:12px">
+      <li><b>One huge file.</b> Most of the program is in one file of 27,000 lines, and the other chat changes it too. So step 1 comes first, then only one chat works on it.</li>
+      <li><b>Old styles with strong rules.</b> They stay under the new ones until the last step.</li>
+      <li><b>Kanban crashed once</b> when a card was dropped exactly on another, also in today's look. That gets its own fix before step 6.</li>
+      <li><b>Wide tables</b> still scroll sideways inside their card, like today.</li>
+      <li><b>Tests that describe today's look</b> get the new numbers. The ones about how things work stay as they are.</li></ul></div>
+    <div><h3>Where the AI could come back</h3><ul class="plain" style="margin-top:12px">
+      <li><b>The big box on Home</b> is made for it. In Recastable that is where you talk to the AI. Today it opens the search.</li>
+      <li><b>An answer</b> would open as its own page, with the hat at the top.</li>
+      <li><b>"Ask about this job"</b> would be a button in the job's panel.</li>
+      <li>None of this is in the videos.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band end" id="picks"><div class="in">
+  <h2>Your picks</h2>
+  <p class="lead">★ is what I recommend and what the videos show. Answer with the numbers you want different, or just say yes to all.</p>
+  <ol class="asks"><!--PICKS--></ol>
+  <p class="lead">Then one question is left: should I build it?</p>
+</div></section>
+
+<dialog id="large" aria-label="Picture, large"><div class="bar"><span id="large-t"></span><div class="turn"><button type="button" id="l-prev" aria-label="Previous picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" id="l-next" aria-label="Next picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button type="button" id="l-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div><img id="large-i" alt=""></dialog>
+
+<script>
+{
+  const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
+  const stage = $("#stage"), films = all("#reel button");
+  const play = (b, go = true) => {
+    for (const f of films) f.setAttribute("aria-pressed", String(f === b));
+    stage.poster = `posters/${b.dataset.v}.jpg`;
+    stage.src = `videos/${b.dataset.v}.mp4`;
+    $("#say-t").textContent = b.textContent.trim();
+    $("#say-p").textContent = b.dataset.p;
+    const reel = $("#reel");
+    reel.scrollTo({ left: b.offsetLeft - reel.offsetLeft - (reel.clientWidth - b.clientWidth) / 2, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+    if (go) stage.play().catch(() => {});
+  };
+  const step = (d) => { const i = films.findIndex((f) => f.getAttribute("aria-pressed") === "true"); play(films[(i + d + films.length) % films.length]); };
+  for (const f of films) f.addEventListener("click", () => play(f));
+  $("#prev").addEventListener("click", () => step(-1));
+  $("#next").addEventListener("click", () => step(1));
+  // one video at a time
+  document.addEventListener("play", (e) => { for (const v of all("video")) if (v !== e.target) v.pause(); }, true);
+
+  const shots = all(".stills button");
+  const show = (mode) => {
+    for (const b of all(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    for (const s of shots) s.querySelector("img").src = `stills/${s.dataset.s}-${mode}.jpg`;
+  };
+  for (const b of all(".seg button")) b.addEventListener("click", () => show(b.dataset.mode));
+  const large = $("#large");
+  let at = 0;
+  const open = (i) => { at = (i + shots.length) % shots.length; const s = shots[at]; $("#large-i").src = s.querySelector("img").src; $("#large-i").alt = s.querySelector("img").alt; $("#large-t").textContent = s.textContent.trim(); if (!large.open) large.showModal(); };
+  shots.forEach((s, i) => s.addEventListener("click", () => open(i)));
+  $("#l-prev").addEventListener("click", () => open(at - 1));
+  $("#l-next").addEventListener("click", () => open(at + 1));
+  $("#l-close").addEventListener("click", () => large.close());
+  large.addEventListener("click", (e) => { if (e.target === large) large.close(); });
+  large.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") open(at - 1); if (e.key === "ArrowRight") open(at + 1); });
+}
+</script>
+</body>
+</html>

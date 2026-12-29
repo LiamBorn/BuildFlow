@@ -332,8 +332,6 @@ export const ROUTE_POLICY: Record<string, Policy> = {
   "PATCH /api/schedule-tool/projects/:projectId": "scheduletool.write",
   "PATCH /api/schedule/:id": "assignments.write",
   "PATCH /api/team/users/:id": "team.permission",
-  "POST /api/ai/ask": "schedule.read",
-  "POST /api/ai/import-schedule": "import.commit",
   "POST /api/auth/demo": "public",
   "POST /api/auth/invite/accept": "public",
   "POST /api/auth/login": "public",
@@ -404,8 +402,8 @@ export const ROUTE_POLICY: Record<string, Policy> = {
      at that login's level. Who you are is all these two read, like the settings row above. */
   "GET /api/desktop/me": "signed-in",
   "POST /api/desktop/disconnect": "signed-in",
-  /* BuildFlow for Mac, step 6: voice (desktopAsk.ts). Asking is a read that needs a body, like
-     POST /api/ai/ask, whose capability it shares. Every proposal changes a job, so accepting one needs
+  /* BuildFlow for Mac, step 6: voice (desktopAsk.ts). Asking is a read that needs a body,
+     so its capability is a read's. Every proposal changes a job, so accepting one needs
      jobs.write at the door; the handler then checks the capability of the exact write it makes, as the
      website's endpoint for it would (assignments.write when the job's bookings move). Rejecting one
      changes nothing, and only its own Mac can reach it. */
@@ -471,17 +469,10 @@ export function decide(policy: Policy | undefined, level: PermissionLevel | null
  * Feedback is about BuildFlow, not about the workspace, so a visitor telling us something is not a
  * visitor changing what the next one sees. Signing in and out are `"public"` and never reach this.
  *
- * `POST /api/ai/ask` is here because the method is a lie about what it does: asking BuildFlow AI a
- * question is a read that happens to need a body. Its capability says so — `schedule.read` — and the
- * handler only calls `store.bootstrap` and the model. `readOnlyRefusal` reads the METHOD on purpose,
- * because three capability names hide a mutation; this is the same coin's other face, and it cost the
- * demo its most visible feature. A visitor who cannot ask the assistant anything is being shown a
- * worse product than the one on the pricing page.
- *
- * `POST /api/ai/import-schedule` is deliberately NOT here. Its capability is `import.commit` and it
- * means it: the answer becomes projects and jobs in the workspace everyone else is looking at.
+ * `readOnlyRefusal` reads the METHOD on purpose, because three capability names hide a mutation. A
+ * route that is a read but needs a body belongs here too, or the lock takes it away from the demo.
  */
-const READ_ONLY_EXCEPTIONS = new Set(["POST /api/feedback", "POST /api/ai/ask"]);
+const READ_ONLY_EXCEPTIONS = new Set(["POST /api/feedback"]);
 
 /**
  * Whether the shared demo is locked, from the environment.

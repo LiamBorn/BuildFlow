@@ -348,7 +348,7 @@
   color: var(--wx-blue);
   border-radius: 14px;
 }
-/* while files are read or a submit uploads them: the BuildFlow AI particle cloud (quantum-cloud-loader.css) replaces the icon */
+/* while files are read or a submit uploads them: the particle cloud (quantum-cloud-loader.css) replaces the icon */
 .field-rx .field-dropzone-cloud {
   margin: -8px 0 -6px;
 }

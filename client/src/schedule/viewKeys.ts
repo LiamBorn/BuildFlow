@@ -21,7 +21,7 @@ export function isTypingTarget(target: EventTarget | null) {
   return Boolean(element.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='textbox']"));
 }
 
-/** True while a dialog is actually up — the app keeps some (the AI panel) mounted but hidden. */
+/** True while a dialog is actually up — one can be mounted but hidden. */
 export function dialogIsOpen(root: Document = document) {
   return [...root.querySelectorAll<HTMLElement>("[role='dialog']")].some(
     (dialog) =>

@@ -232,7 +232,11 @@ function MonthDayCell({
     () => (
       <>
         <span className="sched-cal-daynum">{cell.dayNum}</span>
-        {holiday && <span className="sched-holiday-tag">{holiday}</span>}
+        {holiday && (
+          <span className="sched-holiday-tag" title={holiday}>
+            {holiday}
+          </span>
+        )}
         {/* the work first, then the day's markers: the jobs are what the day is for */}
         {/* the gap that opens while a chip is carried over these is dnd-kit's own sortable preview,
               and the drop keeps what it showed (../boardOrder). The markers below are not in it: they

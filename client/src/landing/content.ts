@@ -37,7 +37,7 @@ export type LandingFeature = {
 };
 
 /** How a section's picture is composed, after the reference's own compositions. */
-export type LandingVisual = "board" | "timeline" | "agents" | "review";
+export type LandingVisual = "board" | "timeline" | "cards" | "review";
 
 export type LandingSection = {
   id: string;
@@ -72,7 +72,7 @@ function platformMedia(features: Record<string, number>) {
  *     hero: "/landing/hero.png",
  *
  * The slots: hero · platform-<category>-<n> (the Platform section) · scheduling-board · scheduling-thread ·
- * field-timeline · field-chart · ai-1 … ai-4 · reports-list · reports-detail ·
+ * field-timeline · field-chart · automation-1 … automation-4 · reports-list · reports-detail ·
  * quote-1-logo · quote-2-logo · and feature-<name> for each details sheet (e.g.
  * feature-crew-scheduling).
  */
@@ -86,7 +86,7 @@ export const LANDING_MEDIA: Partial<Record<string, string>> = {
   // The Platform section (2026-09-28), from the same throwaway demo workspace (kit and how to redo
   // them: BuildFlow-PlatformMedia/): each category's clip is someone doing that part of the job in
   // the real program, ~10–20s, looping; each feature's picture is that screen at 2×.
-  ...platformMedia({ plan: 4, field: 4, warn: 4, ai: 4, resources: 3, workspace: 4 })
+  ...platformMedia({ plan: 4, field: 4, warn: 4, resources: 3, workspace: 4 })
 };
 
 /**
@@ -102,7 +102,6 @@ export const DRAWER_CATEGORIES: DrawerCategory[] = [
         title: "Product",
         links: [
           { label: "Crew Scheduling", hash: "#crew-scheduling" },
-          { label: "Schedule AI", hash: "#schedule-ai" },
           { label: "Map & Field Ops", hash: "#map-field-ops" },
           { label: "Field Updates & DelayIQs", hash: "#field-updates-delayIQs" },
           { label: "Materials Readiness", hash: "#materials-readiness" },
@@ -132,24 +131,22 @@ export const DRAWER_CATEGORIES: DrawerCategory[] = [
     ]
   },
   {
-    id: "ai",
-    label: "AI",
+    id: "automation",
+    label: "Automation",
     columns: [
       {
-        title: "Assistants",
+        title: "Planning",
         links: [
-          { label: "BuildFlow AI", hash: "#buildflow-ai" },
-          { label: "AI overview", hash: "#ai-overview" }
+          { label: "Schedule Suggestions", hash: "#schedule-suggestions" },
+          { label: "Crew Suggestions", hash: "#crew-suggestions" },
+          { label: "Route Optimization", hash: "#route-optimization" }
         ]
       },
       {
-        title: "Automation",
+        title: "Early warnings",
         links: [
           { label: "Weather Integration", hash: "#weather-integration" },
-          { label: "Schedule Suggestions", hash: "#schedule-suggestions" },
-          { label: "Crew Suggestions", hash: "#crew-suggestions" },
-          { label: "DelayIQ Detection", hash: "#delayIQ-detection" },
-          { label: "Route Optimization", hash: "#route-optimization" }
+          { label: "DelayIQ Detection", hash: "#delayIQ-detection" }
         ]
       }
     ]
@@ -240,7 +237,7 @@ export type PlatformFeature = { title: string; text: string };
 export type PlatformCategory = { id: string; nav: string; title: string; text: string; clip: string; features: PlatformFeature[] };
 
 /**
- * The Platform section (2026-09-28, after Attio's): every feature BuildFlow has, in six categories.
+ * The Platform section (2026-09-28, after Attio's): every feature BuildFlow has, in five categories.
  * Each category's clip is `platform-<category>` in LANDING_MEDIA, each feature's picture `platform-<category>-<n>`.
  */
 export const PLATFORM: { eyebrow: string; categories: PlatformCategory[] } = {
@@ -283,19 +280,6 @@ export const PLATFORM: { eyebrow: string; categories: PlatformCategory[] } = {
         { title: "WeatherIQ.", text: "Reads the forecast at every job's location and marks the outdoor work the weather will stop." },
         { title: "Schedule status.", text: "Ahead or behind, the forecast finish, and a snapshot of the plan every week to compare against." },
         { title: "Notifications.", text: "The changes that matter, by email and in the app, each one opening straight to its record." }
-      ]
-    },
-    {
-      id: "ai",
-      nav: "Work with AI",
-      title: "An assistant that asks first.",
-      text: "Ask about the schedule in plain language. Every change it suggests arrives as a proposal you accept, edit or reject.",
-      clip: "A photo of a printed schedule given to BuildFlow AI, which reads it and proposes an import that is then accepted",
-      features: [
-        { title: "BuildFlow AI.", text: "Answers from your own jobs, crews and materials, not from guesses." },
-        { title: "Optimize my week.", text: "Ask for suggestions and it reads your delays, crews and materials, and says what to tackle first." },
-        { title: "Crew capacity.", text: "Ask who is stretched and who has room, worked out from the week's bookings." },
-        { title: "Import from anywhere.", text: "A photo of a printed schedule, a Primavera P6 file or Microsoft Project XML, turned into projects and jobs." }
       ]
     },
     {
@@ -435,24 +419,13 @@ export const FEATURE_SECTIONS: LandingSection[] = [
     ]
   },
   {
-    id: "ai",
-    title: ["AI and", "automations"],
+    id: "automation",
+    title: ["Suggestions and", "automations"],
     description:
-      "Ask BuildFlow to draft the week, move a crew or explain a slip. Every change arrives as a proposal you accept, edit or reject.",
-    link: { label: "Learn more", hash: "#buildflow-ai" },
-    visual: "agents",
+      "BuildFlow checks the week against crew capacity, job readiness and the weather, and says what to look at first. Nothing moves until you say so.",
+    link: { label: "Learn more", hash: "#schedule-suggestions" },
+    visual: "cards",
     features: [
-      {
-        name: "BuildFlow AI",
-        summary:
-          "Ask about your schedule in plain language. When it suggests a change you see it as a redline first, then accept, edit or reject it.",
-        caption: "A proposed change",
-        details: [
-          ["Asks first", "Every change waits for your answer"],
-          ["Knows", "Your jobs, crews and schedule"]
-        ],
-        link: { label: "BuildFlow AI", hash: "#buildflow-ai" }
-      },
       {
         name: "Schedule Suggestions",
         summary:
@@ -474,13 +447,13 @@ export const FEATURE_SECTIONS: LandingSection[] = [
       {
         name: "Schedule import",
         summary:
-          "Take a photo of a printed schedule, or bring in a Primavera P6 or Microsoft Project file, and BuildFlow turns it into projects and jobs.",
+          "Bring in a Primavera P6 or Microsoft Project file and BuildFlow turns it into projects and jobs, with the mapping yours to check first.",
         caption: "Import",
         details: [
-          ["From a photo", "A picture of a printed schedule"],
-          ["From a file", "Primavera P6 (.xer) or Microsoft Project (XML)"]
+          ["From Primavera P6", "An .xer export"],
+          ["From Microsoft Project", "An XML export"]
         ],
-        link: { label: "Schedule AI", hash: "#schedule-ai" }
+        link: { label: "Crew Scheduling", hash: "#crew-scheduling" }
       }
     ]
   },
@@ -568,7 +541,6 @@ export const FOOTER_COLUMNS: Array<{ title: string; links: LandingLink[] }> = [
     title: "Product",
     links: [
       { label: "Crew Scheduling", hash: "#crew-scheduling" },
-      { label: "Schedule AI", hash: "#schedule-ai" },
       { label: "Map & Field Ops", hash: "#map-field-ops" },
       { label: "Field Updates", hash: "#field-updates-delayIQs" },
       { label: "Materials", hash: "#materials-readiness" },
@@ -577,9 +549,8 @@ export const FOOTER_COLUMNS: Array<{ title: string; links: LandingLink[] }> = [
     ]
   },
   {
-    title: "AI",
+    title: "Automation",
     links: [
-      { label: "BuildFlow AI", hash: "#buildflow-ai" },
       { label: "WeatherIQ", hash: "#weather-integration" },
       { label: "Schedule Suggestions", hash: "#schedule-suggestions" },
       { label: "Crew Suggestions", hash: "#crew-suggestions" },

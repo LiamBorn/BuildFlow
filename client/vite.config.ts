@@ -5,6 +5,7 @@ import net from "node:net";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { lookLayers } from "./look-layers";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND_PORT = 4300;
@@ -86,7 +87,7 @@ function ensureBackend(): PluginOption {
 }
 
 export default defineConfig({
-  plugins: [react(), ensureBackend()],
+  plugins: [lookLayers(dirname), react(), ensureBackend()],
   server: {
     // Honour a harness/CI-assigned PORT so the dev server can be placed on a free
     // port; 5173 stays the default when nothing assigns one. The API port is

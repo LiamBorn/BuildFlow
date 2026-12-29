@@ -10,6 +10,7 @@ import App from "../App";
 import { bootstrapFixture } from "../test/fixture";
 import { enterDashboard, installAppHarness, state } from "../test/appHarness";
 import { BOARD_RANK_CAP, __resetOpeningGate } from "../motion";
+import { lookOn } from "../look/switch";
 
 /**
  * Load TimeCard.tsx before any case needs it, because two lazy components share it.
@@ -197,12 +198,12 @@ describe("the Dashboard's entrance", () => {
     state.bootstrapPayload = { ...bootstrapFixture, selectedProducts: ["time-cards"] };
     render(<App />);
     await enterDashboard();
-    fireEvent.click(screen.getByRole("button", { name: /^TimeCard( \(.*\))?$/ }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Hubs" })).getByRole("button", { name: /^TimeCard( \(.*\))?$/ }));
     await screen.findByRole("heading", { name: /^TimeCard$/ });
     const before = document.querySelector(".tc-page");
     expect(before).not.toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /^TimeCard( \(.*\))?$/ }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Hubs" })).getByRole("button", { name: /^TimeCard( \(.*\))?$/ }));
 
     await remounted(".tc-page", before);
   });
@@ -239,7 +240,8 @@ describe("the Dashboard's entrance", () => {
     await remounted(".field-updates-page", before);
   });
 
-  it("plays again on the Settings page when it is opened from the account menu while it is already showing", async () => {
+  // today's look; in the new one Settings is a window over the page, so it cannot be opened twice (look-frame.test.tsx)
+  it.skipIf(lookOn())("plays again on the Settings page when it is opened from the account menu while it is already showing", async () => {
     render(<App />);
     await enterDashboard();
     const openSettings = () => {
@@ -313,7 +315,8 @@ describe("the Dashboard's opening", () => {
     }
   });
 
-  it("writes the greeting one character at a time, and still reads as one line", async () => {
+  // today's look; the new look's side of this is in look-home.test.tsx
+  it.skipIf(lookOn())("writes the greeting one character at a time, and still reads as one line", async () => {
     render(<App />);
     await enterDashboard();
 
@@ -323,7 +326,8 @@ describe("the Dashboard's opening", () => {
     const label = greeting!.querySelector<HTMLElement>("[aria-label]");
     expect(label?.getAttribute("aria-label")).toMatch(/^Good (morning|afternoon|evening), \w+$/);
     // ...and never the letters, which are hidden from it
-    const chars = [...label!.children] as HTMLElement[];
+    // (each word's letters stand in a box of their own, so a line never breaks inside a word)
+    const chars = [...label!.querySelectorAll<HTMLElement>("span")].filter((span) => span.childElementCount === 0);
     expect(chars.length).toBe(label!.getAttribute("aria-label")!.length);
     expect(chars.every((c) => c.getAttribute("aria-hidden") === "true")).toBe(true);
     // the text itself is unchanged — the page still says what it said

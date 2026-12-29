@@ -884,13 +884,13 @@ video.lp-media {
   width: 44%;
 }
 
-.lp-visual-agents {
+.lp-visual-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
-.lp-visual-agents .lp-frame {
+.lp-visual-cards .lp-frame {
   position: static;
   height: 100%;
 }
@@ -1747,12 +1747,12 @@ video.lp-media {
     display: none;
   }
 
-  .lp-visual-agents {
+  .lp-visual-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
-  .lp-visual-agents .lp-frame {
+  .lp-visual-cards .lp-frame {
     aspect-ratio: 3 / 4;
   }
 

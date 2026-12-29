@@ -25,6 +25,7 @@ import App from "../App";
 import { DEFAULT_PREFERENCES } from "../preferences";
 import { bootstrapFixture } from "../test/fixture";
 import { enterDashboard, installAppHarness } from "../test/appHarness";
+import { lookOn } from "../look/switch";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(SRC, "..", "public");
@@ -37,7 +38,8 @@ beforeAll(async () => {
 describe("the Dashboard's banner (the EduLearn trial)", () => {
   installAppHarness();
 
-  it("holds the reference's button, still life and quote, and the button opens the Schedule", async () => {
+  // today's look; the new look's side of this is in look-home.test.tsx
+  it.skipIf(lookOn())("holds the reference's button, still life and quote, and the button opens the Schedule", async () => {
     render(<App />);
     await enterDashboard();
     const header = document.querySelector(".hs-home-head") as HTMLElement;

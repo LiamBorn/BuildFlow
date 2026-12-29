@@ -171,6 +171,8 @@ export type GanttContextProps = {
   sidebarWidth: number;
   headerHeight: number;
   rowHeight: number;
+  /** Where each flag's pill sits in the header, from its top: they are laid out so no two overlap. */
+  flagTops: Record<string, number>;
   onAddItem: ((date: Date) => void) | undefined;
   placeholderLength: number;
   timelineData: TimelineData;
@@ -193,6 +195,7 @@ const GanttContext = createContext<GanttContextProps>({
   headerHeight: 56,
   sidebarWidth: 300,
   rowHeight: 36,
+  flagTops: {},
   onAddItem: undefined,
   placeholderLength: 2,
   timelineData: [],
@@ -259,6 +262,31 @@ export const getOffset = (date: Date, g: GanttContextProps) => {
 export const getWidth = (startAt: Date, endAt: Date | null, g: GanttContextProps) => {
   if (!endAt) return columnWidthPx(g) * g.placeholderLength;
   return Math.max(getOffset(endAt, g) - getOffset(startAt, g), 6);
+};
+
+/** A flag's line in the strip under the months, and how many lines the strip may grow to. */
+const FLAG_LANE = 24;
+const FLAG_LANES = 4;
+/** About how wide a flag's pill is, centred on its day: 11px bold type plus the pill's ends. */
+const flagWidth = (label: string) => label.length * 6.8 + 20;
+
+/**
+ * Which line of the strip each flag goes on. Flags a few days apart are drawn over each other at
+ * most zooms ("Christmas Day" under "Today" under "New Year's Day"), so each takes the first line
+ * where it is clear of the flags already there. The first flags in the list get the first line.
+ */
+export const layoutFlags = (flags: { id: string; label: string; x: number }[]) => {
+  const lanes: { from: number; to: number }[][] = [];
+  const lane: Record<string, number> = {};
+  for (const flag of flags) {
+    const half = flagWidth(flag.label) / 2 + 3;
+    const box = { from: flag.x - half, to: flag.x + half };
+    let at = lanes.findIndex((placed) => placed.every((other) => other.to <= box.from || other.from >= box.to));
+    if (at < 0) at = Math.min(lanes.length, FLAG_LANES - 1);
+    (lanes[at] ??= []).push(box);
+    lane[flag.id] = at;
+  }
+  return { lane, count: lanes.length };
 };
 
 /** The day under a timeline x. Days before the timeline start come back negative-offset, never clamped. */
@@ -440,7 +468,8 @@ export const GanttSidebarItem: FC<GanttSidebarItemProps> = ({ feature, onSelectI
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       className={`gantt-sidebar-item${selected ? " is-selected" : ""}${className ? ` ${className}` : ""}`}
-      title={feature.name}
+      // everything the row says, for a pane too narrow to show it all
+      title={[feature.name, meta, trailing].filter((part) => typeof part === "string" && part).join(" · ")}
     >
       <span className="gantt-status-dot" style={{ backgroundColor: feature.status.color }} aria-hidden="true" />
       <span className="gantt-sidebar-item-body">
@@ -926,8 +955,12 @@ export const GanttMarker: FC<GanttMarkerProps & { onRemove?: (id: string) => voi
       <span className="gantt-marker-date">{formatDate(date, "MMM d, yyyy")}</span>
     </div>
   );
+  const top = gantt.flagTops[id];
   return (
-    <div className={`gantt-marker${className ? ` ${className}` : ""}`} style={{ transform: `translateX(${Math.round(offset)}px)` }}>
+    <div
+      className={`gantt-marker${className ? ` ${className}` : ""}`}
+      style={{ left: Math.round(offset), ...(top === undefined ? {} : { "--gantt-flag-top": `${top}px` }) } as CSSProperties}
+    >
       {onRemove ? (
         <GanttContextMenu items={[{ label: "Remove marker", icon: <Trash2 size={16} />, danger: true, onSelect: () => onRemove(id) }]}>
           {pill}
@@ -942,9 +975,11 @@ export const GanttMarker: FC<GanttMarkerProps & { onRemove?: (id: string) => voi
 
 export type GanttTodayProps = { className?: string; label?: string };
 
+const TODAY_FLAG = "gantt-today";
+
 export const GanttToday: FC<GanttTodayProps> = ({ className, label = "Today" }) => {
   const date = startOfDay(new Date());
-  return <GanttMarker id="gantt-today" label={label} date={date} className={`is-today${className ? ` ${className}` : ""}`} />;
+  return <GanttMarker id={TODAY_FLAG} label={label} date={date} className={`is-today${className ? ` ${className}` : ""}`} />;
 };
 
 export type GanttCreateMarkerTriggerProps = { onCreateMarker: (date: Date) => void; className?: string };
@@ -1006,6 +1041,9 @@ export type GanttProviderProps = {
   sidebarWidth?: number;
   rowHeight?: number;
   headerHeight?: number;
+  /** The flags the timeline will carry. Given, they get a strip of their own under the months, Today
+   *  first; without them a flag hangs from the top of the header. */
+  flags?: GanttMarkerProps[];
   /** Widens the initial three-year timeline so every bar is reachable. */
   span?: { start: Date; end: Date };
   /** The day parked a third of the way into the viewport on mount and after a range or zoom change. */
@@ -1026,7 +1064,8 @@ export const GanttProvider: FC<GanttProviderProps> = ({
   className,
   sidebarWidth = 300,
   rowHeight = 36,
-  headerHeight = 56,
+  headerHeight: monthsHeight = 56,
+  flags,
   span,
   initialDate,
   scrollRequest,
@@ -1073,11 +1112,34 @@ export const GanttProvider: FC<GanttProviderProps> = ({
   const columnWidth =
     fit && fitWidth > 0 ? (fitWidth / fitDays) * (100 / zoom) : range === "monthly" ? 150 : range === "quarterly" ? 100 : 50;
 
+  // when the columns get another width, every place on the timeline moves at once; the mark lets a look
+  // set the bars straight down there instead of gliding them in from their old place far away
+  const columnsRef = useRef(columnWidth);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || columnsRef.current === columnWidth) return;
+    columnsRef.current = columnWidth;
+    el.dataset.refitting = "true";
+    const timer = window.setTimeout(() => delete el.dataset.refitting, 200);
+    return () => window.clearTimeout(timer);
+  }, [columnWidth]);
+
+  const { flagTops, strip } = useMemo(() => {
+    if (!flags) return { flagTops: {}, strip: 0 };
+    const dates = { zoom, range, columnWidth, timelineData } as GanttContextProps;
+    const all = [{ id: TODAY_FLAG, label: "Today", date: startOfDay(new Date()) }, ...flags];
+    const { lane, count } = layoutFlags(all.map((flag) => ({ id: flag.id, label: String(flag.label), x: getOffset(flag.date, dates) })));
+    const tops = Object.fromEntries(Object.entries(lane).map(([id, at]) => [id, monthsHeight + 3 + at * FLAG_LANE]));
+    return { flagTops: tops, strip: count * FLAG_LANE + 4 };
+  }, [flags, zoom, range, columnWidth, timelineData, monthsHeight]);
+  const headerHeight = monthsHeight + strip;
+
   const value = useMemo<GanttContextProps>(
     () => ({
       zoom,
       range,
       headerHeight,
+      flagTops,
       columnWidth,
       sidebarWidth,
       rowHeight,
@@ -1092,7 +1154,21 @@ export const GanttProvider: FC<GanttProviderProps> = ({
       scrollY,
       viewportHeight
     }),
-    [zoom, range, headerHeight, columnWidth, sidebarWidth, rowHeight, onAddItem, timelineData, dragging, scrollX, scrollY, viewportHeight]
+    [
+      zoom,
+      range,
+      headerHeight,
+      flagTops,
+      columnWidth,
+      sidebarWidth,
+      rowHeight,
+      onAddItem,
+      timelineData,
+      dragging,
+      scrollX,
+      scrollY,
+      viewportHeight
+    ]
   );
 
   // a span that grows (new data) widens the timeline; it never shrinks under the user
@@ -1194,6 +1270,7 @@ export const GanttProvider: FC<GanttProviderProps> = ({
     "--gantt-zoom": `${zoom}`,
     "--gantt-column-width": `${(zoom / 100) * columnWidth}px`,
     "--gantt-header-height": `${headerHeight}px`,
+    "--gantt-flag-strip": `${strip}px`,
     "--gantt-row-height": `${rowHeight}px`,
     "--gantt-sidebar-width": `${sidebarWidth}px`
   } as CSSProperties;

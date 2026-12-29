@@ -137,11 +137,9 @@
   text-transform: uppercase;
 }
 .hs-upgrade-body span {
-  overflow: hidden;
   color: var(--bf-ink-muted, #575550);
   font-size: 11.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 .hs-upgrade-price {
   flex: none;
@@ -183,5 +181,12 @@
   }
   .hs-upgrade-menu {
     width: min(320px, calc(100vw - 24px));
+  }
+}
+
+/* on a phone the top bar's menus hang from the bar (the skin, 92g), not from their own buttons */
+@media (max-width: 760px) {
+  .app-shell.hs-shell.bf-shell .topbar.hs-topbar :is(.hs-upgrade, .hs-bookmarks, .hs-prefs-anchor) {
+    position: static;
   }
 }

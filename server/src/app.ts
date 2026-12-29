@@ -90,7 +90,7 @@ import {
   SESSION_TTL_MS,
   sessionCookieOptions
 } from "./auth.js";
-import { AI_QUESTION_LIMIT, askBuildFlowAI, buildAiContext, importScheduleFromImages } from "./ai.js";
+import { AI_QUESTION_LIMIT } from "./ai.js";
 import { analyzeSchedule, buildImportPlan, parseSchedule, ScheduleImportError } from "./import/index.js";
 import { detectDelayRisks } from "./delayiq.js";
 import { activeSites, forecastForSites, placeForQuery, WeatherUnavailableError } from "./weather.js";
@@ -813,13 +813,12 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
    * Body limits, per route rather than one number for the whole API.
    *
    * A handful of routes genuinely carry megabytes: a field update's photos, a feedback
-   * report's attachments, the images the AI importer reads a schedule out of, and a P6 or
-   * MS Project file. Those needed 25mb — but the limit was applied to EVERY route, so any
+   * report's attachments, and a P6 or MS Project file. Those needed 25mb — but the limit was applied to EVERY route, so any
    * caller, signed in or not, could make the server buffer 25MB by posting it to
    * /api/auth/login. A few concurrent requests is then a memory-exhaustion DoS that costs
    * an attacker nothing.
    *
-   * The four that need the room get it by path; everything else gets 2mb, which is still
+   * The three that need the room get it by path; everything else gets 2mb, which is still
    * twenty times Express's own default and far more than any of these JSON shapes. Paths
    * are lowercased before the test: case-sensitive routing means an odd-cased path will
    * 404 at the router, but the choice of parser should not depend on that happening first.
@@ -831,7 +830,6 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     return (
       p.startsWith("/api/field-updates") || // photos, on the POST and the PATCH
       p.startsWith("/api/import/schedule") || // a posted .xer / MSP XML file
-      p === "/api/ai/import-schedule" || // up to six images of someone else's schedule
       p === "/api/feedback" // up to three attachments
     );
   };
@@ -890,14 +888,11 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     /* Step 1 of the workspace-permissions plan. These were public, and being public was
        not merely a missing permission check — it was a live defect. `store` (:551) is a
        Proxy that resolves to `orgStoreALS.getStore() ?? mainStore`, so a route outside
-       this gate never binds a tenant and silently reads the SHARED main store. So
-       /api/ai/ask has always shipped mainStore's bootstrap to Claude instead of the
-       caller's own workspace: wrong answers for the customer, and the wrong data
-       leaving the building. `req.account` was also always undefined there, so the
-       bootstrap was built for nobody.
+       this gate never binds a tenant and silently reads the SHARED main store. The
+       website's assistant answered from mainStore's bootstrap that way, instead of the
+       caller's own workspace, until it was listed here (it left on 2026-12-28).
        Billing is here because the plan makes it Owner-only, and a permission cannot be
        checked on a request that has no account attached. */
-    "/api/ai",
     "/api/billing",
     // A person's own time (TimeCard): whose it is comes from the session, so it must have one.
     "/api/time-entries"
@@ -1878,28 +1873,15 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     res.json({ ok: true });
   });
 
-  // ── BuildFlow AI: real Claude behind the "Ask BuildFlow AI" prompt ──────────
-  // Returns {mode:"demo"} when no ANTHROPIC_API_KEY is set, and the client falls back to its
-  // simulated answers. These are NOT public any more, whatever this comment used to say: both have an
-  // entry in ROUTE_POLICY (ask = schedule.read, import = import.commit) and answer over req.orgStore,
-  // which is what the note below used to be waiting for. The out-of-date half mattered — it reads like
-  // nothing is in front of these, and what is actually in front of them is the only thing standing
-  // between a stranger and a bill, so see costLimit.
-  const aiAskSchema = z.object({
-    question: z.string().trim().min(1).max(2000),
-    // the trade the workspace was set up for — shapes the answer's vocabulary
-    businessType: z.enum(businessTypeOptions).optional()
-  });
   /**
    * A ceiling on the routes whose cost is paid by somebody outside this process.
    *
-   * Two spend money and one spends a person's attention. The AI pair reach a bill: each call reaches
-   * Anthropic, and import-schedule sends up to six images of up to 20MB as vision input, which is the
-   * most expensive request BuildFlow can make. POST /api/feedback reaches an inbox a person reads, with
-   * up to three attachments of up to 10MB each, and is a read-only-demo exception on purpose — so it is
-   * the one route a locked demo can use to send something outward. All three are reachable by any
-   * visitor, because a signed-out page load takes a demo session and the demo is an owner: "requires a
-   * session" is not a ceiling, it is one extra POST.
+   * One spends money and one spends a person's attention. BuildFlow for Mac's voice reaches a bill:
+   * each question is a call to Anthropic (desktopAsk.ts, through costHit). POST /api/feedback reaches an
+   * inbox a person reads, with up to three attachments of up to 10MB each, and is a read-only-demo
+   * exception on purpose — so it is the one route a locked demo can use to send something outward. It is
+   * reachable by any visitor, because a signed-out page load takes a demo session and the demo is an
+   * owner: "requires a session" is not a ceiling, it is one extra POST.
    *
    * The two billing routes are here for a cost that is not money. Each call creates a session through
    * Stripe's API, and Stripe rates-limits per ACCOUNT — so a flood does not spend anything, it spends
@@ -1922,7 +1904,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
    */
   const countedActor = (req: express.Request) =>
     req.account && req.account.email !== DEMO_ACCOUNT_EMAIL ? `acct:${req.account.id}` : clientIp(req);
-  /** One hit against a cost bucket for this caller. The Mac's voice spends the AI allowance through it too. */
+  /** One hit against a cost bucket for this caller. The Mac's voice spends its question allowance through it. */
   const costHit = (req: express.Request, bucket: string, max: number, windowMs: number) =>
     limiter.hit(bucket, countedActor(req), max, windowMs);
   const costLimit =
@@ -1933,48 +1915,15 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
           if (result.ok) return next();
           res.setHeader("Retry-After", String(result.retryAfterSec));
           res.status(429).json({
-            error: `That is a lot of questions at once. Try again in ${humanSeconds(result.retryAfterSec)}.`,
+            error: `That is a lot at once. Try again in ${humanSeconds(result.retryAfterSec)}.`,
             retryAfterSec: result.retryAfterSec
           });
         })
         .catch((error: unknown) => {
-          console.error("[ai] letting a request through after an unexpected limiter failure:", error);
+          console.error("[limit] letting a request through after an unexpected limiter failure:", error);
           next();
         });
     };
-
-  app.post("/api/ai/ask", costLimit(AI_QUESTION_LIMIT.bucket, AI_QUESTION_LIMIT.max, AI_QUESTION_LIMIT.windowMs), async (req, res) => {
-    const parsed = aiAskSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Ask a question." });
-      return;
-    }
-    try {
-      const result = await askBuildFlowAI(parsed.data.question, buildAiContext(store.bootstrap(req.account?.id)), parsed.data.businessType);
-      res.json(result);
-    } catch (error) {
-      console.error("[ai] /api/ai/ask failed:", error instanceof Error ? error.message : error);
-      res.json({ mode: "demo" }); // never break the prompt — let the client simulate
-    }
-  });
-
-  // Schedule import via Claude vision: read uploaded image(s) of another scheduler
-  // → a project/job plan the client creates. {mode:"demo"} → client uses its sample.
-  const aiImportSchema = z.object({ images: z.array(z.string().max(20_000_000)).min(1).max(6) });
-  app.post("/api/ai/import-schedule", costLimit("ai-import", 6, HOUR), async (req, res) => {
-    const parsed = aiImportSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Attach at least one schedule image." });
-      return;
-    }
-    try {
-      const result = await importScheduleFromImages(parsed.data.images, store.bootstrap(req.account?.id));
-      res.json(result);
-    } catch (error) {
-      console.error("[ai] /api/ai/import-schedule failed:", error instanceof Error ? error.message : error);
-      res.json({ mode: "demo" });
-    }
-  });
 
   /* Where the org stands with money, from the trial it started at onboarding
      and any Stripe subscription on the owner's email (main store). */

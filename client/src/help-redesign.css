@@ -130,7 +130,7 @@
   margin: 10px 0 0;
   padding: 0 clamp(12px, 2vw, 34px);
   font-weight: 500;
-  font-size: 22vw;
+  font-size: 21.5cqi;
   line-height: 0.82;
   letter-spacing: -0.03em;
   color: var(--wx-ink);
@@ -209,51 +209,6 @@
   .help-center-page .wx-footer-links {
     grid-template-columns: repeat(2, 1fr);
   }
-  .help-center-page .wx-footer-word {
-    font-size: 23vw;
-  }
-}
-
-/* ============================================================
-   Help Center AI assistant — floating chatbox (bottom-right)
-   ============================================================ */
-.help-center-page .hc-assistant {
-  position: fixed;
-  right: clamp(16px, 3vw, 32px);
-  bottom: clamp(16px, 3vw, 32px);
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 14px;
-}
-.help-center-page .hc-assistant-fab {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 52px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--wx-ink);
-  color: var(--wx-card);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 650;
-  cursor: pointer;
-  box-shadow: 0 18px 40px -14px rgba(28, 28, 26, 0.5);
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s ease;
-}
-.help-center-page .hc-assistant-fab:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 24px 50px -14px rgba(28, 28, 26, 0.55);
-}
-.help-center-page .hc-assistant-fab.open {
-  width: 52px;
-  padding: 0;
-  justify-content: center;
 }
 
 /* ============================================================

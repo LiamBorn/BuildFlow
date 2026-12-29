@@ -226,7 +226,7 @@ describe("the platform section", () => {
   it("shows every category and every feature: a clip of each category in use, a picture of each feature's screen", () => {
     mount();
     const categories = PLATFORM.categories;
-    expect(categories).toHaveLength(6);
+    expect(categories).toHaveLength(5);
     expect(within(list()).getAllByRole("button").map((button) => button.textContent)).toEqual(categories.map((category) => category.nav));
     for (const category of categories) {
       const region = within(section()).getByRole("region", { name: new RegExp(`^${category.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
@@ -259,13 +259,13 @@ describe("the platform section", () => {
     const observers = fakeIntersectionObserver();
     try {
       mount();
-      const clip = document.querySelector('[data-slot="platform-ai"]')!;
+      const clip = document.querySelector('[data-slot="platform-warn"]')!;
       expect(play).not.toHaveBeenCalled();
       observers.fire(clip, { intersectionRatio: 0.2, isIntersecting: true });
       expect(play).not.toHaveBeenCalled();
       observers.fire(clip, { intersectionRatio: 0.6, isIntersecting: true });
       expect(play).toHaveBeenCalledTimes(1);
-      const toggle = screen.getByRole("button", { name: "Pause the video: Work with AI" });
+      const toggle = screen.getByRole("button", { name: "Pause the video: Catch delays early" });
       fireEvent.click(toggle);
       expect(pause).toHaveBeenCalled();
       expect(toggle).toHaveAttribute("aria-pressed", "true");
@@ -282,12 +282,12 @@ describe("the platform section", () => {
       mount();
       const current = () => within(list()).getAllByRole("button").filter((button) => button.getAttribute("aria-current") === "true");
       expect(current().map((button) => button.textContent)).toEqual([PLATFORM.categories[0].nav]);
-      const ai = PLATFORM.categories.find((category) => category.id === "ai")!;
-      observers.fire(document.getElementById("lp-plat-ai")!, { isIntersecting: true });
-      expect(current().map((button) => button.textContent)).toEqual([ai.nav]);
+      const warn = PLATFORM.categories.find((category) => category.id === "warn")!;
+      observers.fire(document.getElementById("lp-plat-warn")!, { isIntersecting: true });
+      expect(current().map((button) => button.textContent)).toEqual([warn.nav]);
       // leaving the band is not a reason to change: the next category entering it is
-      observers.fire(document.getElementById("lp-plat-ai")!, { isIntersecting: false });
-      expect(current().map((button) => button.textContent)).toEqual([ai.nav]);
+      observers.fire(document.getElementById("lp-plat-warn")!, { isIntersecting: false });
+      expect(current().map((button) => button.textContent)).toEqual([warn.nav]);
     } finally {
       observers.restore();
     }
@@ -427,7 +427,7 @@ describe("the top drawer navigation", () => {
     expect(barButton("product")).toHaveAttribute("aria-expanded", "true");
     expect(panel("product")).toHaveClass("is-active");
     expect(isInert(panel("product"))).toBe(false);
-    expect(isInert(panel("ai"))).toBe(true);
+    expect(isInert(panel("automation"))).toBe(true);
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(nav()).not.toHaveAttribute("data-open");
@@ -440,10 +440,10 @@ describe("the top drawer navigation", () => {
   it("crossfades to another category in place", async () => {
     mount();
     fireEvent.click(barButton("product"));
-    fireEvent.click(barButton("ai"));
+    fireEvent.click(barButton("automation"));
 
     expect(nav().dataset.motion).toBe("swap");
-    expect(panel("ai")).toHaveClass("is-active");
+    expect(panel("automation")).toHaveClass("is-active");
     expect(panel("product")).toHaveClass("is-leaving");
     expect(isInert(panel("product"))).toBe(true);
     await waitFor(() => expect(panel("product")).not.toHaveClass("is-leaving"));
@@ -482,8 +482,8 @@ describe("the top drawer navigation", () => {
       expect(document.documentElement.style.overflow).toBe("hidden");
       expect(nav()).toHaveAttribute("role", "dialog");
 
-      fireEvent.click(within(panel("menu")).getByRole("button", { name: "AI" }));
-      expect(panel("ai")).toHaveClass("is-active");
+      fireEvent.click(within(panel("menu")).getByRole("button", { name: "Automation" }));
+      expect(panel("automation")).toHaveClass("is-active");
       expect(nav()).toHaveAttribute("data-submenu");
       const back = screen.getByRole("button", { name: "Back to main menu" });
       expect(isInert(back)).toBe(false);
@@ -491,7 +491,7 @@ describe("the top drawer navigation", () => {
       fireEvent.click(back);
       expect(panel("menu")).toHaveClass("is-active");
       expect(nav()).not.toHaveAttribute("data-submenu");
-      await waitFor(() => expect(within(panel("menu")).getByRole("button", { name: "AI" })).toHaveFocus());
+      await waitFor(() => expect(within(panel("menu")).getByRole("button", { name: "Automation" })).toHaveFocus());
 
       fireEvent.click(toggle());
       expect(nav()).not.toHaveAttribute("data-open");

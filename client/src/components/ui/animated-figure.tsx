@@ -8,6 +8,8 @@
    what keeps the tests reading the figure they always read. */
 import { DUR } from "../../motion/tokens";
 import { useCountUp } from "../../motion/useCountUp";
+import { Rolling } from "../../look/Rolling";
+import { lookOn } from "../../look/switch";
 
 const FIGURE = /^([^\d]*?)(-?\d[\d,]*(?:\.\d+)?)([\s\S]*)$/;
 
@@ -20,7 +22,10 @@ export function AnimatedFigure({ text, duration = DUR.count }: { text: string | 
   const grouped = Boolean(match && match[2].includes(","));
   // Hooks run for every figure, animated or not — `useCountUp` hands back the
   // finished number where it cannot roll, so the order never changes.
-  const value = useCountUp(target, { duration });
+  // In the new look the digits roll into place instead of counting (look/Rolling.tsx), so the count has nothing to do.
+  const rolls = lookOn();
+  const counted = useCountUp(rolls ? Number.NaN : target, { duration });
+  const value = rolls ? target : counted;
 
   if (!match || !Number.isFinite(target)) return <>{source}</>;
   const shown = value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: grouped });
@@ -31,7 +36,7 @@ export function AnimatedFigure({ text, duration = DUR.count }: { text: string | 
   return (
     <>
       {match[1] && <i className="af-pre">{match[1]}</i>}
-      {whole}
+      {rolls ? <Rolling text={whole} /> : whole}
       {fraction !== undefined && <em className="af-frac">.{fraction}</em>}
       {match[3] && <em className="af-unit">{match[3]}</em>}
     </>

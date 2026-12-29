@@ -31,7 +31,7 @@ cp client/.env.example client/.env
 
 - **Email** (`server/.env`) — SMTP for notifications/waitlist/sales; `EMAIL_MODE=ethereal` gives a no-credential test inbox.
 - **Billing** (`server/.env`) — Stripe secret key + per-plan price IDs for subscription checkout.
-- **AI** (`server/.env`) — `ANTHROPIC_API_KEY` for real Claude answers (else demo mode).
+- **BuildFlow for Mac's voice** (`server/.env`) — `ANTHROPIC_API_KEY` for real Claude answers (else demo mode).
 - **Notifications** (`server/.env`) — channels + Twilio / ops recipients for delay & conflict alerts.
 - **Analytics** (`client/.env`) — Plausible / GA4 / PostHog.
 

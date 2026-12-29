@@ -85,6 +85,8 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
+  /* on a phone it takes two lines: the date goes to the second one whole */
+  text-wrap: balance;
 }
 .hs-upd-title {
   margin: 0 0 12px;

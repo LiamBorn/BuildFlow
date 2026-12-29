@@ -1,0 +1,305 @@
+# BuildFlow in Recastable's look: the plan
+
+28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built and switched on** (steps 1 to 11 of section 5) on this branch, after your yes on 29 December 2026. Left: step 12, clearing out the old style files.
+
+**With the videos, as a private page:** https://claude.ai/artifact/HZv5uP9DthJfLnAnVuxR4N
+
+**Wanted:** BuildFlow looks, moves and is laid out like your own program Recastable: its colors, its animations, its layout. BuildFlow keeps its name, its logo, its words and everything it shows.
+
+**How this was made:** the videos are not drawings. They show the real program with its demo workspace, with new style files on top. What moves in them already moves in code.
+
+**Not part of this:** the front page and its sub-pages (hidden at the moment), and the AI, which is out of the program for now (its place is in section 6).
+
+## 1. The videos
+
+60 frames a second, in `videos/`. They are on the plan page and in this folder, but not in git: they can be made again (section 9). The same goes for the pictures.
+
+| File | Shows |
+|---|---|
+| `compare` | Today and new on the same screen, with a line that slides across: Home, Schedule, Month, Kanban, Projects, Reports |
+| `open` | Opening the program and moving between the sections |
+| `dashboard` | Home from top to bottom, the panels, Customize |
+| `schedule` | Schedule, Month and Kanban, and a card dragged to another column |
+| `gantt` | The Gantt: a week, a month, a job in the panel at the right |
+| `lists` | Projects, Crews, Inventory, and the form for a crew |
+| `field` | Field Updates and DelayIQs |
+| `reports` | Reports and TimeCard |
+| `windows` | The Bookmarks drawer, notifications, search, a job, a dialog |
+| `settings` | The Settings window, Light to Dark, the Labeled sidebar |
+| `dark` | A walk through everything in Dark |
+| `phone` | A phone: tabs, the More sheet, a job, notifications |
+| `tablet` | A tablet, upright |
+| `signin` | Signing in and creating an account |
+
+## 2. What moves where
+
+The short version. The full list has 1,231 lines, one per item, with the words on screen: [WHAT-MOVES-WHERE.md](WHAT-MOVES-WHERE.md).
+
+| BuildFlow today | In Recastable it is like | New |
+|---|---|---|
+| Top bar | Round buttons over the page | The bar is gone. Bookmarks at the top left; Upgrade, Confirm email and the bell at the top right |
+| Icon sidebar | The black rail | Black rail, 72 px, a picture with its name under it: Home, Search, Schedule, Operations, Resources, Field, Reporting, TimeCard, Bookmarks. Settings and your account at the bottom |
+| Labeled sidebar | (Recastable has none) | Stays as a choice in Settings: the same black, wider, with names and groups |
+| Dashboard banner | The start screen: a sky, a creature, a greeting, the prompt box | A pink sky with a yellow hard hat, "Good morning, Matt", a big search box, and numbered chips for the first four Quick Actions |
+| Dashboard panels (all 13) | Cards | The same board under the sky. Move, resize, Customize, + and Reset layout stay |
+| Schedule, Month, Kanban, Gantt | The four skills in the black pill | A black pill in the right edge switches between the four. Each has its own sky: pink, blue, orange, indigo |
+| Projects, Crews, Inventory, Field Updates, DelayIQs, Reports, TimeCard | Library pages with a list down the side | A list down the left side with all seven and their counts. The pages keep their cards, tabs, filters and tables |
+| Search and ⌘K | The search window over a blurred page | The same window, from the rail, from the big box on Home and with ⌘K |
+| Bookmarks menu | The drawer behind the page | The page steps back and the list lies behind it |
+| Notifications, a job, New job, Add a section | The panel on the right | A panel at the right, 352 px. The page makes room, so you still see the board |
+| New Project, Edit Crew, Add item, Log DelayIQ | The panel on the right | A wider panel at the right, 440 px |
+| Import, delete, "are you sure" | Dialogs | A dialog in the middle |
+| Preferences (the gear) | A page of the Settings window | At the top of Settings, Preferences |
+| Settings (a page of its own) | The Settings window | A window over the page you are on, with the same groups and all sections |
+| Meetings | Card; panel on the right | The same card on Home, a meeting opens in the panel |
+| Workspace switcher | The menu in the top row | A pill in the top row of Home |
+| Give feedback | A tab in the black edge | Black tab at the right edge of Home. Phone: a line in More |
+| Sign in, sign up, setup | The login page | Two rounded pages in a black frame: the form left, a pink sky with a picture of the program right |
+| Tutorial, What's new, update card | Popover, dialog | Same steps and words, new look. The tutorial's arrows are pointed at the new places in step 9 |
+| Phone | Bottom tabs, sheets | Five tabs: Home, Schedule, Search, Field, More. More opens a sheet with everything else. Panels come up as sheets |
+
+**What has no natural place, or goes.** Nothing you can read or use is lost. These are decoration, and one link:
+
+| Goes | Instead |
+|---|---|
+| The soft moving background and the glow under the mouse | The skies |
+| The pictures beside the titles (desk with plant, crane, trucks and so on) | Nothing on the pages; pick 6 |
+| Cards that tilt under the mouse | They lift by 2 px, like in Recastable |
+| The small arrow at the end of a notification, the line in the top bar | The whole row lights up |
+| "Full settings" in Preferences | You are already in Settings |
+
+## 3. Colors, sizes, type
+
+Every number is Recastable's own, from `web/app/globals.css`, `web/lib/theme-colors.ts` and the parts in `web/components/`.
+
+### Colors
+
+| Name | Dark | Light | For |
+|---|---|---|---|
+| Frame | `#0b0b0c` | `#0b0b0c` | rail, pill, the edge around the page. Stays black in Light |
+| Page | `#181818` | `#ffffff` | behind everything |
+| Card | `#1e1e1e` | `#f5f5f6` | cards, columns, tables |
+| Window | `#28282b` | `#ffffff` | menus, dialogs, Settings, panels |
+| Field | `#323232` | `#f0f0f2` | fields, chips, gray buttons |
+| Control | `#404344` | `#e4e4e7` | the picked part of a switch |
+| Line | `#333433` | `#e4e4e7` | between rows |
+| Text | `#f2f2f2` | `#18181b` | |
+| Softer text | `#d0d0d0` | `#3f3f46` | |
+| Small text | `#9b9b9b` | `#5c5c64` | |
+| Accent | `#0064d2` | `#0064d2` | main buttons, switches |
+| Accent, mouse over it | `#0a70de` | `#0057b7` | |
+| Link | `#47a8fd` | `#0060c9` | |
+| Picked row | `#16324f` | `#dbe9fb` | |
+
+Skies: `#ff6f97` pink (Home, Schedule), `#63bffe` blue (Month), `#ffbc62` orange (Kanban), `#7b86ff` indigo (Gantt). They are the skies of Recastable's four skills.
+
+### Colors that mean something
+
+| Meaning in BuildFlow | Dark (text on ground) | Light | From |
+|---|---|---|---|
+| Good: Confirmed, On Site, Complete, On Track, Available | `#7ee2a4` on `#17291f` | `#137a3c` on `#e3f5e9` | Recastable's good |
+| Careful: Ready to Start, Monitor, Limited, weather Watch | `#f5c46b` on `#33281a` | `#8a5a00` on `#fbf0d7` | Recastable's careful |
+| Bad: DelayIQed, At Risk, double-booked, past due | `#ff9a9a` on `#361c1e` | `#b42318` on `#fde8e7` | Recastable's bad |
+| In progress: In Progress, On Job | `#47a8fd` on blue | `#0060c9` on pale blue | Recastable's accent |
+| Information: Ready, milestones | `#a4acff` on `#23253f` | `#4352e3` on `#e9ebfd` | My proposal: its Animate sky |
+| Material and deliveries | `#ffa15e` on `#3a2210` | `#a63a0b` on pale orange | My proposal: its Orange theme |
+
+Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b` / `#71717a`, Framing orange `#f2802f` / `#c2410c`, MEP blue `#1892fc` / `#0064d2`, Finishes green `#35b968` / `#13773a`, Site Work bronze `#c99a5c` / `#86653a`, Inspections purple `#a47cf7` / `#7c3aed`. A color never stands alone: the word or a dot with a name is always beside it, like today.
+
+**Can it be read?** Every section was measured in Dark and Light at six window sizes: text has at least 4.5 to 1. Icons, bars, dots and boxes have at least 3 to 1, with one exception taken from Recastable: a switch that is off is a quiet gray, and its white knob is what you see. One of Recastable's colors was changed for this: its blue link `#1892fc` is only 4.0 to 1 on a gray field, so there it is `#47a8fd`. In Light, the pink words of the greeting are a little darker than Recastable's (`82%` of `#c0164e`), because yours stand on the sky itself.
+
+### Sizes
+
+| | |
+|---|---|
+| Font | Inter, like Recastable. The other fonts in Preferences stay |
+| Text | 15/22; small 13/18. Recastable has nothing under 12; BuildFlow's smallest labels are 10.5 to 11.5 in the model, like today, and go up to 12 in step 3 |
+| Table rows | 52 high (today 57). On a 1440 × 900 screen you see 6 whole rows in Projects (today 3), 8 in Crews (today 3), 8 in Inventory (today 4) |
+| Titles | page 34/40 bold; card 18/24; Settings 20/28 |
+| Corners | page 20, cards 16, Settings and sheets 24, menus 16, buttons fully round |
+| Buttons | 32, 36 or 44 high; at the top 36, on the phone 40 |
+| Rail | 72 wide; list down the side 240; panel at the right 352; forms 440 |
+| Settings window | 960 × 680 (pick 2) |
+| Search window | 560 wide, corners 20 |
+| Bottom tabs | 52 high |
+| Switch | 40 × 24 |
+| Steps | list down the side from 1180 px; panel beside the page from 1280 px, below that on top of it; phone below 768 px |
+
+## 4. Every movement
+
+"Out" is `cubic-bezier(.2,0,0,1)`, "in" `(.4,0,1,1)`, "move" `(.2,0,.2,1)`, "sine" `(.37,0,.63,1)`. ms are thousandths of a second.
+
+| Movement | Numbers | Where in BuildFlow |
+|---|---|---|
+| Page change | old out 120, new in 120 ms, no sliding | every section |
+| Greeting | each word up from under an edge, 105%, 380 ms, 35 ms apart | Home, title of Schedule |
+| Chips | 8 px up, 240 ms, 45 ms apart, after 260 ms | Home |
+| Cards | rise 8 px, 180 ms, 40 ms apart, the first eight | every page |
+| Sky | colors blend 380 ms, sine | between Schedule, Month, Kanban, Gantt |
+| Stars | 18, each 1.7 to 3.2 s, endless | every sky |
+| The hard hat arrives | from 35% and 60 px lower, 420 ms `(.22,1,.36,1)` | Home |
+| The hard hat floats | 6 px up and down, 1700 ms each way, endless | Home |
+| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger | the four Schedule pages |
+| Rail picture | 108% under the mouse 120 ms, 94% pressed 160 ms, the light behind it 200 ms | rail |
+| Highlight in a list | slides to the open one, 150 ms, move | list down the side, Settings |
+| Drawer | page steps back in 800 ms on Recastable's own spring curve, back in 510 ms `(.17,.84,.44,1)`; 16 px gap, 40% shade; the list comes from 80 px left in 940 ms | Bookmarks |
+| Panel at the right | 24 px and a fade, in 180, out 120 ms | notifications, jobs, forms |
+| Search window | in 130 after 50 ms, from 98%; out 250 ms; the page blurs by 12 px | search, ⌘K |
+| Settings, dialogs | 12 px up in 180 ms; out 6 px in 120 ms; shade 120 ms | Settings, Import, confirms |
+| Menu | from 96% in 150 ms, out 100 ms | all drop-downs, rail menus, account |
+| Tip | 150 in, 100 ms out | all tips |
+| Sliding switch | 200 ms, move | tabs, Light/Dark/System, Week/Month/Quarter |
+| Switch | knob 150 ms | everywhere |
+| Pressed button | 97%, 80 ms down, 120 ms back | everywhere |
+| Under the mouse | color 100 ms; a card lifts 2 px in 150 ms | everywhere |
+| Dragged card | follows the mouse, its place stays open with dashes | Kanban, Month, Gantt, board |
+| New count | from .8 over 1.08, 250 ms | notifications |
+| Loading | a sheen every 1.5 s | gray shapes while a page loads |
+| Sheet on a phone | up 220 ms, down 160 ms | More, panels |
+| Rolling numbers | each digit rolls 420 ms, 40 ms apart | **Not in the model yet.** Built in step 4: the big numbers. Until then they count up like today |
+
+**Less motion.** If your Mac or phone asks for less motion, everything jumps to its end in 1 ms, and the stars, the hat and the sheen stand still.
+
+### What can't be copied exactly
+
+| In Recastable | Why not | Closest |
+|---|---|---|
+| The animals in the sky | They are Recastable's own faces | A yellow hard hat, drawn for BuildFlow after the one it already uses (pick 1) |
+| Movements made with GSAP | BuildFlow doesn't have that package and doesn't need it | The browser's own animations and the package BuildFlow already has (framer-motion), with the same numbers |
+| Page change by the browser (View Transitions) | BuildFlow already has its own page change, and I keep it so nothing breaks around it | The same fade with the same times |
+| Turning the pill with the mouse wheel | You would switch pages by accident while scrolling a schedule | Click, or the keys 1 to 3 like today |
+| Titles and boards on the sky | Recastable's screens are short, yours scroll | The sky scrolls away with the page, and what passes under the round buttons melts away |
+| The video editor, projects, chats | BuildFlow has none of this | Left out |
+
+## 5. How it gets built
+
+**Done: steps 1 to 11.** Left: 12 (clear out).
+
+The model already holds most of it: `client/src/look/` (about 6,300 lines) and small hooks in five files. Building means making it the real look, not a coat on top. **No new packages.** Inter comes from Google Fonts, like today.
+
+After every step the program works, all tests run, and you get pictures.
+
+| Step | What | Checked with |
+|---|---|---|
+| 1. Take in the other chat's work | Its later fixes (`cf5df81`, `36879f7`, `2df7ecf`, `75435ca`: sign-up, owner's pages, front page). **I ask you before I merge.** They touch the same `App.tsx`; a dry run on 29 December found no clash | all tests, every section by eye |
+| 2. Switch into the program | The small part that puts today's styles under the new ones moves from my launcher into `vite.config.ts`. The switch stays off | today's look pixel for pixel the same |
+| 3. Colors, type, parts | tokens, buttons, fields, chips, tables, menus, tips | contrast of every pair, Dark and Light, all color sets |
+| 4. Frame | rail, both sidebars, round buttons, side list, pill, skies, page change, rolling numbers | six window sizes, keyboard, less motion |
+| 5. Home and Bookmarks | sky, greeting, search, all 13 panels, drawer | every line of the full list, drag, resize, reset |
+| 6. Schedule, Month, Kanban, Gantt | with the panels for jobs | dragging, linking, exporting, printing, undo |
+| 7. Lists, Field, Reports, TimeCard | with the forms, Owner's and Member's TimeCard | every table, filter and form |
+| 8. Settings, windows, search, notifications | with Preferences inside Settings | every setting saves like before |
+| 9. Getting in | sign in, sign up, setup, emailed links, tutorial | every step once with a test account |
+| 10. Phone and tablet | tabs, sheets, touch sizes | 390, 768 and 1024 px |
+| 11. Switch on | the new look becomes the normal one, after your yes. Its styles are now part of the program's one style file | everything once more |
+| 12. Clear out | the old style files go, one section at a time | today 73 files, 2.3 MB before packing; the size before and after |
+
+Steps 5 to 9 can come in any order. If you want to use it early, the switch can go on after step 8.
+
+**Going back** is one line until step 12: `ON_FOR_EVERYONE` in `client/src/look/switch.ts`. One browser can go back by itself with `?look=off` behind the address, and return with `?look=recastable`.
+
+### The tests that guard today's design
+
+| Test | What happens to it |
+|---|---|
+| `client-desk-skin` | Describes today's look rule by rule (56 checks). Stays as it is until step 12, because it reads the old style files. Its checks then move to a new `look` test with the new numbers, or go with the style they describe. What it says about behavior (focus ring, status colors on their washes, scaling) moves over |
+| `popups-design`, `pages-design` | Same: today's periwinkle and pastel discs. New versions say: panels, dialogs and menus use Recastable's colors in both modes, every page has its title and buttons above the figures |
+| `design-language` | Stays, with new numbers: every text color holds 4.5 to 1 on every ground, trades can't be mistaken for a status, focus is visible. The new sheets join the list it reads |
+| `motion-language`, `page-openings` | Stay. The program's motion names (`--bfm-…`) are kept and only get Recastable's numbers. The rule "no number written by hand" also covers the new sheets |
+| `css-integrity` | Stays and also reads the new sheets: every name exists, every animation exists |
+| `dark-mode-gaps` | Stays; its four checks point at the new Dark |
+
+New tests, all written: `look-switch` (on for everyone; off changes nothing), `look-frame` (every section is reachable from the rail, from the side list and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
+
+The whole suite runs in both looks: `npx vitest run` for the new one and `VITE_LOOK=off npx vitest run` for the one before. Six tests describe only today's layout and are skipped with the look on; their new versions are in `look-home` and `look-frame`.
+
+## 6. Where the AI could come back
+
+- The big box on Home is made for it. In Recastable that is where you talk to the AI. Today it opens the search; later one box can do both.
+- An answer would open like a Recastable chat, on its own page, with the hat docked at the top.
+- "Ask about this job" would be a button in the panel at the right.
+
+Nothing of this is in the model.
+
+## 7. Risks
+
+| Risk | What I do about it |
+|---|---|
+| `App.tsx` is 27,000 lines and the other chat changes it too | Step 1 first, then only one chat works on it |
+| 73 old style files with strong rules | They stay under the new ones until step 12, then go one by one |
+| The Kanban crashed once when a card was dropped exactly on another ("Maximum update depth exceeded"). Also in today's look, and not again in 16 tries | A separate fix, before step 6 |
+| Wide tables (up to 1,900 px) | They scroll sideways inside their card and melt at the edge, like today |
+| Small labels. The smallest text is 10.5 to 11.5 px, the same as today; Recastable never goes under 12 | Step 3 brings them up to 12, and every section is checked again for cut text |
+| Old browsers | Skies, melting edges and the drawer's curve need a browser from about 2024 on. Older ones show the page without them, everything still works |
+
+## 8. Your picks
+
+You took all nine recommended ones on 29 December 2026. ★ is what got built.
+
+| | ★ Recommended | Or |
+|---|---|---|
+| 1. In the sky on Home | ★ A yellow hard hat | BuildFlow's logo, or nothing |
+| 2. Settings window | ★ 960 × 680, so tables and plans fit | Exactly Recastable's 840 × 640; Billing and People get tight |
+| 3. First look | ★ Everyone keeps their own Light or Dark. Before sign-in: Dark, like Recastable | Dark for everyone at first |
+| 4. Colors in Preferences | ★ Default = Recastable's blue, Red = its crimson, Green = its green, Yellow = its bronze | Offer all seven of Recastable's: also purple, pink and orange |
+| 5. Trade colors | ★ As in section 3, six of Recastable's colors | Keep today's |
+| 6. Today's pictures (desk, crane, trucks) | ★ Off the pages, but used where a page is empty, like Recastable does | Keep them beside the titles, or drop them |
+| 7. New job and the big forms | ★ Panel at the right, the board stays in view | Dialog in the middle, like today |
+| 8. Labeled sidebar | ★ Keep it as a choice, in black | Drop it. Recastable only has the rail |
+| 9. Home's sky | ★ Pink, Recastable's first sky | Blue |
+
+## 9. Make the videos again
+
+Needs Chrome and an installed Playwright (Recastable has one).
+
+```bash
+node docs/plans/recastable-look/tools/serve.mjs --port 5200 --api 4320
+```
+
+starts the page; it needs an API of its own on 4320 with a demo database. Then, for one video:
+
+```bash
+WORK=/tmp/look PLAYWRIGHT_FROM=~/UIProgram/package.json node docs/plans/recastable-look/tools/record.mjs dashboard
+```
+
+`tools/stills.mjs` takes the pictures of every section in Light and Dark, and `tools/page.mjs` builds the plan page from `page/source.html` and the full list.
+
+To look around yourself, open `http://localhost:5200/?look=recastable`. `?look=off` turns it off again.
+
+## 10. What was checked, and what wasn't
+
+Checked on 29 December 2026 on the finished build, in Chrome on this Mac, with the demo workspace and test accounts.
+
+| What | Result |
+|---|---|
+| Text contrast, every section, Light and Dark, in all four color sets | No text under 4.5:1 |
+| Cut text and sideways scrolling, 390, 768, 1024, 1280, 1470 and 1920 px wide | None. The Gantt, wide tables and rows of tabs scroll inside their own box |
+| Touch screens | Links, row buttons, sort headings and lists are at least 40 px high |
+| Every form and window | Opened, filled in, saved and closed by hand, on a computer and a phone |
+| Settings | The same 14 sections and every control; each Save sends the same as today |
+| Setup, all 15 steps of the tour, invite, confirm, sign in, forgotten password | Walked through with test accounts at 390, 768, 1024 and 1470 px |
+| TimeCard | As a Member and as an Owner: put in, refuse an overlap, remove, approve, reopen, export |
+| Keyboard | Panels take the focus and give it back; Escape closes; arrow keys turn the Schedule pages |
+| Less motion switched on | Every movement ends at once |
+| A workspace with 400 jobs, 120 projects and 120 crews (Home and the ten pages that list them) | Each opens and scrolls without a stutter |
+| Opening a page | As quick as today |
+| Printing the crews' week | A page of its own, the same as today |
+| Today's look with the switch off: 14 screens in Light, Dark and on a phone | The same picture. At most 15 of 1.35 million pixels differ |
+| The front page and its 41 sub-pages at 1280 px wide, with the switch on | Keep their own look: the same picture, apart from faint scaling noise inside photos and logos |
+| Client tests after switching on, new look | 1,180 of 1,188 pass, 6 skipped (they describe only the look before), 2 fail |
+| Client tests after switching on, the look before (`VITE_LOOK=off`) | 1,186 of 1,188 pass, 2 fail |
+| Types, lint, style, production build | No errors. Since step 11 the new styles are part of the one style file: 1.46 MB before, 1.59 MB now (230 KB packed), until step 12 takes the old ones out |
+| After switching on: a browser that never chose a look, on the built program | All 14 pages wear it; sign-up and emailed links too; the front page and its sub-pages don't. `?look=off` goes back and `?look=recastable` returns |
+
+The 2 failing tests are the same in both looks, and failed before this work (below). The server was not changed.
+
+**Not checked:** Safari and Firefox, a real phone or tablet (only their sizes in Chrome), and a screen reader.
+
+**Seen on the way, not part of this** (none of it is changed):
+
+- Settings and TimeCard's sample approvals show "Liam Santos" for every user, because the name is written into the code. In the videos and pictures it is covered with the demo name.
+- The font picked in Preferences is lost after a reload.
+- Buttons that do nothing today: "Statement of compliance" and "Generate WH-347" in TimeCard, the buttons on the plan cards in Billing, and most switches in Settings save but change nothing.
+- A Kanban drop crashed once (section 7).
+- Two client tests already failed before this work, at `1c42623`: `client-desk-skin`, "gives the right panels a dark mode", and `motion-language`, "lets the wheel out of every in-page region" (it points at the front page's own menu).
+- One server test has 24 December 2026 written into it and fails since that day: `permissions`, "moves a phase's finish in the workspace that asked". `desktop-inbox-live` failed once and passed the second time.

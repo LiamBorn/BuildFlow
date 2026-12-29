@@ -1,0 +1,424 @@
+/* ============================================================================
+   THE NEW LOOK before you are in: sign in, create an account, the setup steps, an invitation, a new password.
+   Two pages in the black frame: the form on the left, a sky with the program in it on the right.
+   ========================================================================== */
+html[data-look="recastable"] .welcome-page:has(.onb) {
+  min-height: 100%;
+  background: var(--rc-rail);
+}
+html[data-look="recastable"] .onb {
+  --onb-ink: var(--rc-ink);
+  --onb-ink-soft: var(--rc-ink-soft);
+  --onb-sub: var(--rc-muted);
+  --onb-hint: var(--rc-muted);
+  --onb-line: var(--rc-line);
+  --onb-line-strong: var(--rc-line-strong);
+  --onb-track: var(--rc-field);
+  --onb-fill-muted: var(--rc-field);
+  --onb-disabled: var(--rc-field);
+  --onb-disabled-ink: var(--rc-muted);
+  --onb-selected: var(--rc-select);
+  --onb-danger: var(--rc-err);
+  --onb-check: var(--rc-ok);
+  --onb-sans: var(--rc-font);
+  --onb-plan-bg: var(--rc-bg);
+  position: fixed;
+  inset: 0;
+  padding: 8px;
+  box-sizing: border-box;
+  min-height: 0;
+  height: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  background: var(--rc-rail);
+  color: var(--rc-ink);
+  font-family: var(--rc-font);
+}
+html[data-look="recastable"] .onb.onb-solo:not(:has(.onb-aside)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-look="recastable"] .onb > :is(.onb-col, .onb-aside, .onb-plan) {
+  position: relative;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--rc-bg);
+  overflow: auto;
+}
+html[data-look="recastable"] .onb-brand {
+  top: 16px;
+  left: 16px;
+  height: 36px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: none;
+  color: var(--rc-ink);
+  font: 600 15px/22px var(--rc-font);
+  gap: 8px;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .onb-brand:hover {
+  background: var(--rc-wash);
+}
+html[data-look="recastable"] .onb-h1 {
+  font: 700 34px/40px var(--rc-font);
+  letter-spacing: -0.02em;
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .onb-sub {
+  font: 400 15px/22px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .onb-field label {
+  font: 500 14px/20px var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .onb-input {
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-field);
+  color: var(--rc-ink);
+  font: 400 15px/22px var(--rc-font);
+  box-shadow: none;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .onb-input:hover {
+  background: var(--rc-field-hover);
+}
+html[data-look="recastable"] .onb-input:focus-visible {
+  outline: 2px solid var(--rc-accent-line);
+  outline-offset: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] .onb-input.is-invalid {
+  outline: 2px solid var(--rc-err);
+}
+html[data-look="recastable"] .onb-pw-eye {
+  border-radius: 50%;
+  color: var(--rc-muted);
+  background: none;
+}
+html[data-look="recastable"] .onb-btn {
+  height: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  font: 600 15px/22px var(--rc-font);
+  transition:
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
+}
+html[data-look="recastable"] .onb-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--rc-t-tint), var(--rc-t-press);
+}
+html[data-look="recastable"] .onb-btn-primary {
+  background: var(--rc-accent);
+  color: #fff;
+}
+html[data-look="recastable"] .onb-btn-primary:hover:not(:disabled) {
+  background: var(--rc-accent-hover);
+}
+html[data-look="recastable"] .onb-btn-primary:disabled {
+  background: var(--rc-field);
+  color: var(--rc-muted);
+  opacity: 1;
+}
+html[data-look="recastable"] .onb-btn-ghost {
+  background: var(--rc-field);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .onb-link {
+  color: var(--rc-link);
+  font-weight: 600;
+}
+html[data-look="recastable"] .onb :is(.onb-check, .onb-legal, .onb-alt) {
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] .onb :is(.onb-check, .onb-legal, .onb-alt) a {
+  color: var(--rc-link);
+  text-underline-offset: 3px;
+}
+html[data-look="recastable"] .onb :is(.onb-tile, .onb-chip) {
+  border: 1px solid var(--rc-line-strong);
+  background: var(--rc-panel);
+  color: var(--rc-ink);
+  box-shadow: none;
+  transition:
+    background-color var(--rc-t-tint),
+    border-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .onb .onb-tile {
+  border-radius: 16px;
+}
+html[data-look="recastable"] .onb .onb-chip {
+  border-radius: 999px;
+}
+html[data-look="recastable"] .onb :is(.onb-tile, .onb-chip):hover {
+  background: var(--rc-panel-hover);
+}
+html[data-look="recastable"] .onb :is(.onb-tile, .onb-chip):is(.is-on, .is-selected, [aria-checked="true"], [aria-pressed="true"]) {
+  border-color: transparent;
+  background: var(--rc-select);
+  color: var(--rc-select-ink);
+}
+html[data-look="recastable"] .onb .onb-card {
+  border: 0;
+  border-radius: 16px;
+  background: var(--rc-panel);
+  color: var(--rc-ink);
+  box-shadow: none;
+}
+html[data-look="recastable"] .onb-progress-bar i {
+  background: var(--rc-accent-bright);
+}
+/* the sky on the right, with the program standing in it */
+html[data-look="recastable"] .onb > .onb-aside {
+  --sky: var(--sky-auto);
+  --sky-top: var(--sky-auto-top);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  transition:
+    --sky var(--rc-t-sky) var(--rc-sine),
+    --sky-top var(--rc-t-sky) var(--rc-sine);
+  background:
+    radial-gradient(
+      ellipse 820px 66% at 50% 49.6%,
+      color-mix(in srgb, var(--sky) 40%, var(--rc-bg)) 0%,
+      color-mix(in srgb, color-mix(in srgb, var(--sky) 20%, var(--rc-bg)) 75%, transparent) 45%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--sky) 22%, var(--rc-bg)) 0%,
+      color-mix(in srgb, var(--sky) 8%, var(--rc-bg)) 49.6%,
+      var(--rc-bg) 92.6%
+    );
+}
+html[data-look="recastable"][data-rc-mode="light"] .onb > .onb-aside {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sky) 30%, var(--sky-top)) 0%,
+    var(--sky) 39.3%,
+    color-mix(in srgb, var(--sky) 62%, var(--rc-bg)) 59.5%,
+    color-mix(in srgb, var(--sky) 24%, var(--rc-bg)) 79.3%,
+    color-mix(in srgb, var(--sky) 6%, var(--rc-bg)) 92.6%,
+    var(--rc-bg) 100%
+  );
+}
+html[data-look="recastable"] .onb-aside .onb-frame {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  overflow: visible;
+}
+html[data-look="recastable"] .onb-aside .onb-mock {
+  border: 0;
+  border-radius: 20px;
+  background: var(--rc-panel);
+  box-shadow: var(--rc-pop);
+  overflow: hidden;
+}
+html[data-look="recastable"] .onb-aside :is(.onb-mock-user, .onb-shot-wrap, .onb-shots) {
+  background: var(--rc-panel);
+  color: var(--rc-ink);
+  border-color: var(--rc-line);
+}
+html[data-look="recastable"] .onb-mock-avatar {
+  background: #7c3aed;
+  color: #fff;
+}
+html[data-look="recastable"] .onb-shot[src$="dashboard.jpg"] {
+  content: url("/look/start-1-dark.jpg");
+}
+html[data-look="recastable"] .onb-shot[src$="projects.jpg"] {
+  content: url("/look/start-2-dark.jpg");
+}
+html[data-look="recastable"] .onb-shot[src$="schedule-month.jpg"] {
+  content: url("/look/start-3-dark.jpg");
+}
+html[data-look="recastable"] .onb-shot[src$="reports.jpg"] {
+  content: url("/look/start-4-dark.jpg");
+}
+html[data-look="recastable"][data-rc-mode="light"] .onb-shot[src$="dashboard.jpg"] {
+  content: url("/look/start-1-light.jpg");
+}
+html[data-look="recastable"][data-rc-mode="light"] .onb-shot[src$="projects.jpg"] {
+  content: url("/look/start-2-light.jpg");
+}
+html[data-look="recastable"][data-rc-mode="light"] .onb-shot[src$="schedule-month.jpg"] {
+  content: url("/look/start-3-light.jpg");
+}
+html[data-look="recastable"][data-rc-mode="light"] .onb-shot[src$="reports.jpg"] {
+  content: url("/look/start-4-light.jpg");
+}
+@media (max-width: 960px) {
+  html[data-look="recastable"] .onb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-look="recastable"] .onb > .onb-aside {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .onb {
+    padding: 0;
+    background: var(--rc-bg);
+  }
+  html[data-look="recastable"] .onb > .onb-col {
+    border-radius: 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--sky-auto) 34%, var(--rc-bg)) 0, var(--rc-bg) 220px) var(--rc-bg);
+  }
+}
+/* the plan step has no picture: one page over the whole frame */
+html[data-look="recastable"] .onb.onb-is-plan {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-look="recastable"] .onb.onb-is-plan > .onb-pane {
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  border-radius: 20px;
+  background: var(--rc-bg);
+  overflow: auto;
+}
+html[data-look="recastable"] .onb-plan {
+  min-height: 100%;
+  background: none;
+}
+html[data-look="recastable"] .onb-card hr {
+  border-color: var(--rc-line);
+}
+/* fourteen trades and the button fit a laptop's height */
+html[data-look="recastable"] .onb-tile {
+  min-height: 66px;
+  height: auto;
+  padding: 9px 12px;
+}
+/* an address fits its field */
+html[data-look="recastable"] .onb-invite-row {
+  grid-template-columns: minmax(0, 1fr) 108px 36px;
+}
+html[data-look="recastable"] .onb-invite-remove {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .onb-invite-remove:hover {
+  background: var(--rc-wash);
+  color: var(--rc-ink);
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .onb-invite-row {
+    grid-template-columns: minmax(0, 1fr) 36px;
+  }
+  html[data-look="recastable"] .onb-invite-row > .onb-select {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  html[data-look="recastable"] .onb-invite-row > .onb-invite-remove {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+/* the guided tour's card */
+html[data-look="recastable"] .bftu-panel {
+  border-radius: 16px;
+  background: var(--rc-card);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-pop);
+}
+html[data-look="recastable"] .bftu-panel button:not(.bftu-close) {
+  height: 36px;
+  min-height: 0;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 600 14px/20px var(--rc-font);
+}
+html[data-look="recastable"] .onb-aside .onb-mock-head {
+  background: var(--rc-bg);
+  color: var(--rc-ink);
+  border-color: var(--rc-line);
+}
+html[data-look="recastable"] .onb-aside .onb-mock-name {
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .onb-aside .onb-mock-name.is-empty {
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .onb-aside .onb-mock-tile {
+  background: var(--rc-ink);
+  color: var(--rc-bg);
+}
+html[data-look="recastable"] .onb-aside .onb-mock-tile.is-empty {
+  background: var(--rc-field);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .onb-aside .onb-mock-chip {
+  border: 0;
+  background: var(--rc-field);
+  color: var(--rc-ink);
+}
+
+/* The tour asks for real work in a form, so it stays in front of one: beside it on a wide window, */
+html[data-look="recastable"] .buildflow-tutorial-overlay {
+  z-index: 97;
+}
+/* and where there is no room beside it, a strip under it, so the form, its buttons and the tour can all be reached */
+@media (max-width: 1000px) {
+  html[data-look="recastable"] body:has(.buildflow-tutorial-overlay):has(.pdx-dialog, .schedule-dialog) {
+    --rc-tour: 116px;
+  }
+  html[data-look="recastable"] body:has(.buildflow-tutorial-overlay) :is(.pdx-dialog:not(.pdx-confirm), .schedule-dialog:not(.sched-ask)) {
+    bottom: var(--rc-tour);
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .buildflow-tutorial-panel.is-stage {
+    /* the page places the card by hand from 721px */
+    inset: auto 0 0 !important;
+    width: auto;
+    height: var(--rc-tour);
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-panel {
+    width: auto;
+    height: 100%;
+    border-radius: 0;
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .buildflow-tutorial-spotlight,
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) :is(.bftu-media, .bftu-copy > :not(h2, h3)) {
+    display: none;
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-band {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    height: auto;
+    padding: 0;
+    background: none;
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-close {
+    color: var(--rc-ink);
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-copy {
+    padding: 12px 56px 0 16px;
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog, .schedule-dialog) .bftu-foot {
+    padding: 8px 16px 14px;
+  }
+}
+@media (max-width: 767px) {
+  /* what a step points at is brought into the part of the page above its card */
+  html[data-look="recastable"] body:has(.buildflow-tutorial-overlay) .content-scroll {
+    scroll-padding: 120px 0 490px;
+  }
+}

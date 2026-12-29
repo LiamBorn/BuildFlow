@@ -10,7 +10,6 @@ import {
   useState,
   type ChangeEvent,
   type CSSProperties,
-  type DragEvent,
   type FormEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -39,12 +38,9 @@ import { CSS, type Transform } from "@dnd-kit/utilities";
 import {
   AlertTriangle,
   ArrowRight,
-  ArrowUp,
   ArrowUpRight,
   Bell,
-  Bookmark,
   Boxes,
-  Brain,
   BriefcaseBusiness,
   Building2,
   CalendarCheck,
@@ -68,14 +64,12 @@ import {
   Eye,
   FileText,
   FileUp,
-  FolderKanban,
   Gauge,
   Gem,
   Globe2,
   Grid2X2,
   Hammer,
   HardHat,
-  HelpCircle,
   History,
   Image as ImageIcon,
   ImagePlus,
@@ -89,17 +83,11 @@ import {
   MailCheck,
   Map,
   MapPin,
-  Maximize2,
   MessageCircle,
-  MessageSquare,
-  Mic,
-  Minimize2,
   Minus,
   MousePointer2,
   Navigation,
-  Package,
   PackageCheck,
-  PanelLeftClose,
   Paperclip,
   Pause,
   PauseCircle,
@@ -140,16 +128,13 @@ import {
   type CreateProjectInput,
   type Crew,
   type CrewLaborMixItem,
-  type CreateJobInput,
   type DelayIQ,
   type FieldUpdate,
   type Job,
-  type Material,
   type OnboardingProductId,
   type Project,
   type ScheduleVariance,
   type Status,
-  type Equipment,
   type User,
   type WorkspacesPayload
 } from "@buildflow/shared";
@@ -187,7 +172,6 @@ import {
   openBillingPortal as apiOpenBillingPortal,
   type InviteDraft,
   type TeamPayload,
-  assignJob,
   createCrew,
   createDelayIQ,
   acceptVariance,
@@ -201,7 +185,6 @@ import {
   type ScheduleStatusResponse,
   type ScheduleWeekReading,
   rejectVariance,
-  createJob,
   createProject,
   deleteCrew,
   deleteProject,
@@ -213,9 +196,7 @@ import {
   demoLogin as apiDemoLogin,
   ApiError,
   type SignupInput,
-  logout as apiLogout,
-  askAi as apiAskAi,
-  importSchedule as apiImportSchedule
+  logout as apiLogout
 } from "./api";
 import { announcementIsLive } from "./announcements";
 import { forgetDesktopConnect, pendingDesktopConnect, rememberDesktopConnect, resumeDesktopConnect } from "./desktopConnect";
@@ -255,7 +236,6 @@ import { AcceptInvitePage } from "./onboarding/AcceptInvitePage";
 import { InviteTeamPage } from "./onboarding/InviteTeamPage";
 import { checkInviteRows } from "./invites";
 import { AppFrame, PageSwap, PanelGoo, SegmentPill, TextReveal } from "./motion";
-import { AiProposalCard, ProposalFailed, type AiProposal } from "./components/ui/aiProposal";
 import { GanttPage } from "./schedule/pages/GanttPage";
 import { DxTilt, KpiCard, isText, deriveScheduleMilestones, formatScheduleDate } from "./schedule/parts";
 import { KanbanPage } from "./schedule/pages/KanbanPage";
@@ -271,8 +251,7 @@ import { formatDate } from "./formatDate";
 import { DASH_COLS, type GridItem, type GridLimits } from "./dashGrid";
 import { ScheduleImportDialog } from "./schedule/ScheduleImportDialog";
 import { DelayEarlyWarning } from "./DelayEarlyWarning";
-import { TextShimmer } from "./components/ui/text-shimmer";
-import CloudLoader from "./components/ui/quantum-cloud-loader"; // BuildFlow AI "thinking" particles
+import CloudLoader from "./components/ui/quantum-cloud-loader"; // the particles a file reads behind
 import { InteractiveHoverLink } from "./components/ui/interactive-hover-links"; // landing side-menu section heads
 import { BackgroundBeams } from "./components/ui/background-beams"; // waitlist (removable feature)
 import { animate } from "framer-motion";
@@ -306,10 +285,13 @@ import { useLastActive } from "./lastActive";
 import { FeedbackTab } from "./FeedbackTab";
 import { SectionPicker, type SectionOption } from "./SectionPicker";
 import { useRecordFocus, type RecordFocusRequest } from "./recordFocus";
-import { PREFERENCES_SETTING, preferenceAttributes, usePreferences } from "./preferences";
+import { DEFAULT_PREFERENCES, fontStack, PREFERENCES_SETTING, preferenceAttributes, usePreferences } from "./preferences";
 import { buildReportSeries, laborHoursWorked, PERIOD_LABEL, type ReportPeriod } from "./reports/series";
 import { REPORT_CSV_COLUMNS, reportCsvRows, reportFilename } from "./reports/export";
 import { downloadCsv, toCsv } from "./schedule/export";
+import { lookOn, useLook } from "./look/switch"; // the look the program wears (docs/plans/recastable-look)
+import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
+import { LookHero } from "./look/Hero";
 
 /*
  * Time cards load when someone opens them, not when the landing page does.
@@ -358,13 +340,11 @@ type WelcomeView =
   | "plansOverview"
   | "resourcesOverview"
   | "companyOverview"
-  | "aiOverview"
   | "createAccount"
   | "resetPassword"
   | "verifyEmail"
   | "acceptInvite"
   | "inviteTeam"
-  | "scheduleAi"
   | "weatherIntegration"
   | "scheduleSuggestions"
   | "crewSuggestions"
@@ -414,7 +394,6 @@ type WelcomeHash =
   | "#plans-overview"
   | "#resources-overview"
   | "#company-overview"
-  | "#ai-overview"
   | "#create-account"
   | "#reset-password"
   | "#verify-email"
@@ -422,8 +401,6 @@ type WelcomeHash =
   | "#invite-team"
   | "#business-type"
   | "#additional-products"
-  | "#buildflow-ai"
-  | "#schedule-ai"
   | "#weather-integration"
   | "#schedule-suggestions"
   | "#crew-suggestions"
@@ -573,11 +550,8 @@ const welcomeRoutes: Record<string, WelcomeView> = {
   "#plans-overview": "plansOverview",
   "#resources-overview": "resourcesOverview",
   "#company-overview": "companyOverview",
-  "#ai-overview": "aiOverview",
   // product pages
   "#crew-scheduling": "crewScheduling",
-  "#schedule-ai": "scheduleAi",
-  "#buildflow-ai": "scheduleAi", // the AI menu's name for the same page
   "#map-field-ops": "mapFieldOps",
   "#field-updates-delayIQs": "fieldUpdatesDelayIQs",
   "#materials-readiness": "materialsReadiness",
@@ -599,7 +573,7 @@ const welcomeRoutes: Record<string, WelcomeView> = {
   "#solutions-startups": "businessStartups",
   "#solutions-small-businesses": "businessSmallBusinesses",
   "#solutions-enterprise": "businessEnterprise",
-  // what the AI does on its own
+  // the automation pages
   "#weather-integration": "weatherIntegration",
   "#schedule-suggestions": "scheduleSuggestions",
   "#crew-suggestions": "crewSuggestions",
@@ -616,7 +590,12 @@ const welcomeRoutes: Record<string, WelcomeView> = {
   "#customers": "customers",
   "#careers": "careers",
   "#apply": "apply",
-  "#contact-sales": "contactSales"
+  "#contact-sales": "contactSales",
+  // the pages that came out with the AI (2026-12-28): nothing links to these any more, but an old
+  // link or a bookmark still lands on the page nearest to what it named, not on the front page
+  "#ai-overview": "overview",
+  "#schedule-ai": "crewScheduling",
+  "#buildflow-ai": "crewScheduling"
 };
 
 /** The one title every page falls back to, and the tail of every specific one. */
@@ -646,9 +625,7 @@ const welcomeTitles: Partial<Record<WelcomeView, string>> = {
   plansOverview: "Plans overview",
   resourcesOverview: "Resources overview",
   companyOverview: "Company overview",
-  aiOverview: "AI overview",
   crewScheduling: "Crew Scheduling",
-  scheduleAi: "Schedule AI",
   mapFieldOps: "Map & Field Ops",
   fieldUpdatesDelayIQs: "Field Updates & DelayIQs",
   materialsReadiness: "Materials Readiness",
@@ -700,6 +677,17 @@ function getWelcomeViewFromHash(): WelcomeView {
   // a deep link may carry its own query or anchor after the route
   return welcomeRoutes[hash.split("?")[0]] ?? "home";
 }
+
+/** The way in: the views that wear the new look with the program. The front page and its sub-pages keep their own. */
+const GETTING_IN: WelcomeView[] = [
+  "createAccount",
+  "businessType",
+  "additionalProducts",
+  "inviteTeam",
+  "resetPassword",
+  "verifyEmail",
+  "acceptInvite"
+];
 
 const navItems: Array<{ page: Page; label: string; icon: typeof Grid2X2 }> = [
   { page: "dashboard", label: "Dashboard", icon: Grid2X2 },
@@ -805,15 +793,6 @@ const programRegistry: Record<OnboardingProductId, ProgramRegistryEntry> = {
     tone: "blue",
     primaryPage: "timecard",
     relatedPages: ["crews"]
-  },
-  "schedule-ai": {
-    id: "schedule-ai",
-    label: "AI",
-    description: "Spot conflicts, answer questions, and turn blockers into recovery suggestions.",
-    icon: Sparkles,
-    tone: "violet",
-    primaryPage: "schedule",
-    relatedPages: []
   }
 };
 
@@ -855,9 +834,8 @@ function PageReleaseTag({ page }: { page: Page }) {
 // ---- Paid add-on programs ---------------------------------------------------
 // Programs that aren't part of the workspace yet get a HubSpot-style up-arrow
 // in the navigation: hovering explains the add-on, choosing it prompts where
-// to buy it (Settings → Billing → Add-ons). AI ships in every tier, so it
-// never locks a page; Equipment has been part of every plan since 2026-09-23
-// (it was a $9 add-on), so it never locks one either.
+// to buy it (Settings → Billing → Add-ons). Equipment has been part of every
+// plan since 2026-09-23 (it was a $9 add-on), so it never locks a page.
 const ADD_ON_PAGE_LOCKS: Partial<Record<Page, OnboardingProductId>> = {
   timecard: "time-cards"
 };
@@ -868,12 +846,6 @@ const ADD_ON_CATALOG: Record<OnboardingProductId, AddOnCatalogEntry> = {
     unit: "per user / month",
     includedIn: ["business", "enterprise"],
     pitch: "Crew hours logged against jobs and approved for payroll and job costing."
-  },
-  "schedule-ai": {
-    price: "$15",
-    unit: "per user / month",
-    includedIn: ["pro", "business", "enterprise"],
-    pitch: "Conflict detection, plain-language answers, and recovery suggestions across the schedule."
   }
 };
 function isAddOnUnlocked(productId: OnboardingProductId, selectedProductIds: OnboardingProductId[], planId: ProductPlanId | ""): boolean {
@@ -1041,27 +1013,26 @@ const welcomeDemoScenes = [
 
 /* The landing page's side menu draws its section heads as interactive hover
    links (components/ui/interactive-hover-links.tsx): one line and one picture
-   per section. Product and AI use the site's own images. */
+   per section. Product uses the site's own image. */
 const WELCOME_MENU_BLURBS: Record<string, string> = {
   product: "Scheduling, field ops and reporting, built for crews",
   solutions: "Free to Enterprise — pick the plan that fits",
   resources: "Updates, reviews, help and integrations",
   company: "Who we are and how to reach us",
-  ai: "BuildFlow AI and the automations behind it"
+  automation: "Suggestions and early warnings from your own plan"
 };
 const WELCOME_MENU_IMAGES: Record<string, string> = {
   product: "/demo-poster.jpg",
   solutions: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=640&q=80",
   resources: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=640&q=80",
   company: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=640&q=80",
-  ai: "/ai-chat-composer.png"
+  automation: "https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=640&q=80"
 };
 /* The desktop dropdowns draw every item as a compact hover link, each with a line
    and a picture of its own (keyed by item title; a section's picture is the fallback). */
 const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=640&q=80`;
 const WELCOME_ITEM_BLURBS: Record<string, string> = {
   "Crew Scheduling": "Assign crews across the week",
-  "Schedule AI": "Suggestions that keep the plan moving",
   "Map & Field Ops": "Every job site, live",
   "Field Updates & DelayIQs": "Progress and delays straight from the field",
   "Materials Readiness": "Know what's on site before the crew is",
@@ -1088,7 +1059,6 @@ const WELCOME_ITEM_BLURBS: Record<string, string> = {
 };
 const WELCOME_ITEM_IMAGES: Record<string, string> = {
   "Crew Scheduling": unsplash("1504307651254-35680f356dfd"),
-  "Schedule AI": unsplash("1451187580459-43490279c0fa"),
   "Map & Field Ops": unsplash("1508450859948-4e04fabaa4ea"),
   "Field Updates & DelayIQs": unsplash("1541888946425-d81bb19240f5"),
   "Materials Readiness": unsplash("1503708928676-1cb796a0891e"),
@@ -1107,7 +1077,6 @@ const WELCOME_ITEM_IMAGES: Record<string, string> = {
   Careers: unsplash("1517048676732-d65bc937f952"),
   "Contact Sales": unsplash("1450101499163-c8848c66ca85"),
   "Partner Program": unsplash("1523240795612-9a054b0db644"),
-  "BuildFlow AI": "/ai-chat-composer.png",
   "Weather Integration": unsplash("1504608524841-42fe6f032b4b"),
   "Schedule Suggestions": unsplash("1531834685032-c34bf0d84c77"),
   "Crew Suggestions": unsplash("1581094794329-c8112a89af12"),
@@ -1124,7 +1093,6 @@ const welcomeNavMenus = [
         heading: "Products",
         items: [
           "Crew Scheduling",
-          "Schedule AI",
           "Map & Field Ops",
           "Field Updates & DelayIQs",
           "Materials Readiness",
@@ -1169,16 +1137,16 @@ const welcomeNavMenus = [
     ]
   },
   {
-    id: "ai",
-    label: "AI",
+    id: "automation",
+    label: "Automation",
     columns: [
       {
-        heading: "Assistants",
-        items: [{ title: "BuildFlow AI", detail: "AI tools for work" }]
+        heading: "Planning",
+        items: ["Schedule Suggestions", "Crew Suggestions", "Route Optimization"]
       },
       {
-        heading: "Automation",
-        items: ["Weather Integration", "Schedule Suggestions", "Crew Suggestions", "DelayIQ Detection", "Route Optimization"]
+        heading: "Early warnings",
+        items: ["Weather Integration", "DelayIQ Detection"]
       }
     ]
   }
@@ -1189,18 +1157,10 @@ const welcomeMenuIntros: Record<string, string> = {
   solutions: "Find the plan that fits your team",
   resources: "Guides, tools, and product news",
   company: "The team behind production scheduling",
-  ai: "AI that keeps the schedule moving"
+  automation: "The plan, watched for you"
 };
 
 type WelcomeMenuItem = (typeof welcomeNavMenus)[number]["columns"][number]["items"][number];
-
-function getWelcomeMenuItemTitle(item: WelcomeMenuItem) {
-  return typeof item === "string" ? item : item.title;
-}
-
-function getWelcomeMenuItemDetail(item: WelcomeMenuItem) {
-  return typeof item === "string" ? undefined : item.detail;
-}
 
 type ProductTone = "blue" | "orange" | "green" | "red" | "violet" | "teal" | "gray" | "yellow";
 
@@ -1986,16 +1946,6 @@ export function buildTutorialSteps({
   // Keyed by the paid add-ons in `onboardingProductOptions`; the base product's
   // pages are covered by coreSteps above.
   const productSteps: Record<OnboardingProductId, TutorialStep[]> = {
-    "schedule-ai": [
-      {
-        id: "product-schedule-ai",
-        title: "AI lesson",
-        shortTitle: "AI lesson",
-        body: "Scheduling Alerts surface conflicts, material blockers, and work that needs planner review before the day is published.",
-        page: "schedule",
-        targetId: "schedule-alerts"
-      }
-    ],
     "time-cards": [
       {
         id: "product-time-cards",
@@ -2570,17 +2520,6 @@ function App() {
     }
     return true;
   };
-  // BuildFlow AI (HubSpot Breeze-style): a panel that opens from the sparkle
-  // button on any page, docked beside the rail or expanded across the content;
-  // dashboard quick actions open it through the assistantOpener bridge.
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  const [assistantExpanded, setAssistantExpanded] = useState(false);
-  useEffect(() => {
-    assistantOpener = () => setAssistantOpen(true);
-    return () => {
-      assistantOpener = null;
-    };
-  }, []);
   const lockedAddOnForPage = useCallback(
     (nextPage: Page): OnboardingProductId | null => {
       const productId = ADD_ON_PAGE_LOCKS[nextPage];
@@ -2679,7 +2618,8 @@ function App() {
       setSelectedPlanId(plan);
       if (typeof window !== "undefined") window.localStorage.setItem(selectedPlanStorageKey, plan);
     }
-    const products = data?.selectedProducts;
+    // an add-on that has since been taken out (Schedule AI, 2026-12-28) is dropped, not looked up
+    const products = data?.selectedProducts?.filter(isOnboardingProductId);
     if (products && JSON.stringify(products) !== JSON.stringify(selectedProductIds)) {
       setSelectedProductIds(products);
       if (typeof window !== "undefined") window.localStorage.setItem(selectedProductsStorageKey, JSON.stringify(products));
@@ -3098,11 +3038,6 @@ function App() {
     setPage("welcome");
   };
 
-  // "Ask AI" launchers route here: land on the Command Center and focus its
-  // full "Ask BuildFlow AI" prompt. If already on the Dashboard, just surface it.
-  const openDashboardAssistant = () => setAssistantOpen(true);
-  const toggleAssistant = () => setAssistantOpen((current) => !current);
-
   // ⌘K / Ctrl+K: the command palette — every page, and each schedule view with its key
   const [paletteOpen, setPaletteOpen] = useState(false);
   useEffect(() => {
@@ -3145,8 +3080,8 @@ function App() {
   };
 
   // Settings → Workspace: re-tune the org around another trade. Existing work
-  // stays (the seed only fills an empty workspace); the copy, categories, AI
-  // and units follow the new answer everywhere via the bootstrap sync.
+  // stays (the seed only fills an empty workspace); the copy, categories and
+  // units follow the new answer everywhere via the bootstrap sync.
   const changeBusinessType = async (businessType: BusinessTypeId) => {
     const payload = await applyBusinessProfile({ businessType });
     setData(payload);
@@ -3245,6 +3180,9 @@ function App() {
     openAppPage(settingsReturnPage === "welcome" || settingsReturnPage === "settings" ? "dashboard" : settingsReturnPage);
   };
 
+  // the program wears the new look when it is on; on the front page's side WelcomePage decides
+  useLook(page === "welcome" ? null : true);
+
   // ---- "What's new" on login: surface the newest product update this user has
   // not acknowledged yet. Acknowledgement is stored per user on this device. ----
   const [pendingUpdate, setPendingUpdate] = useState<UpdateEntryData | null>(null);
@@ -3312,13 +3250,18 @@ function App() {
     );
   }
 
+  // In the new look Settings is a window over the page you were on, so that page stays on screen behind it.
+  const look = lookOn();
+  const shown: { page: Page } = {
+    page: look && page === "settings" ? (["welcome", "settings"].includes(settingsReturnPage) ? "dashboard" : settingsReturnPage) : page
+  };
   const shellClassName = [
     "app-shell",
     BF_SCOPE,
-    page === "schedule" ? "schedule-shell" : "",
-    page === "reports" ? "reports-shell" : "",
-    page === "settings" ? "settings-shell" : "",
-    page !== "settings" && isSidebarCollapsed ? "sidebar-collapsed" : ""
+    shown.page === "schedule" ? "schedule-shell" : "",
+    shown.page === "reports" ? "reports-shell" : "",
+    shown.page === "settings" ? "settings-shell" : "",
+    shown.page !== "settings" && isSidebarCollapsed ? "sidebar-collapsed" : ""
   ]
     .filter(Boolean)
     .join(" ");
@@ -3341,6 +3284,73 @@ function App() {
     }
     setPage(target);
   };
+
+  const topBar = (
+    <TopBar
+      onOpenSearch={() => setPaletteOpen(true)}
+      data={data}
+      reportsMode={page === "reports"}
+      onOpenSettings={openSettingsPage}
+      onOpenBilling={() => openSettingsView("billing")}
+      preferences={appPreferences}
+      onEmailVerified={markEmailVerified}
+      onLogout={handleLogout}
+      setPage={setPage}
+      bookmarks={bookmarks}
+      currentPage={page}
+      onToggleBookmark={toggleBookmark}
+      links={linkBookmarks}
+      onToggleLink={toggleLinkBookmark}
+      scheduleLink={() => (isSchedulePage(page) ? scheduleLinkFor(page, readScheduleContext(data.activeUser.id), data) : null)}
+      onOpenNotificationTarget={openNotificationTarget}
+    />
+  );
+  const settingsPage = (
+    <SettingsPage
+      key={pageEntrance}
+      onClose={closeSettingsPage}
+      initialView={settingsInitialView ?? undefined}
+      focusAddOn={settingsFocusAddOn}
+      selectedProductIds={selectedProductIds}
+      selectedPlanId={selectedPlanId}
+      onAddProduct={addProductToWorkspace}
+      data={data}
+      reload={reload}
+      onChangeBusinessType={changeBusinessType}
+      appearance={look ? appPreferences : undefined}
+    />
+  );
+  const lookProps: LookProps | null = look
+    ? {
+        page: shown.page,
+        mode: appPreferences.preferences.mode,
+        colors: appPreferences.preferences.colors,
+        font: appPreferences.preferences.font === DEFAULT_PREFERENCES.font ? null : fontStack(appPreferences.preferences.font),
+        pages: navHubs.flatMap((hub) => hub.pages.map((id) => ({ id, label: navItemByPage[id].label, icon: navItemByPage[id].icon }))),
+        counts: {
+          projects: data.projects.length,
+          crews: data.crews.length,
+          inventory: data.equipment.length + data.materials.length,
+          field: data.fieldUpdates.length,
+          delayIQs: data.delayIQs.length
+        },
+        bookmarks,
+        links: linkBookmarks,
+        viewLink: () => (isSchedulePage(shown.page) ? scheduleLinkFor(shown.page, readScheduleContext(data.activeUser.id), data) : null),
+        locked: (target) => lockedAddOnForPage(target as Page) !== null,
+        tag: (target) => pageReleaseTag(target as Page),
+        onOpen: (target) => navigateFromSidebar(target as Page),
+        onLocked: (target) => setAddOnPrompt(lockedAddOnForPage(target as Page)),
+        onSearch: () => setPaletteOpen(true),
+        onSettings: openSettingsPage,
+        onToggleBookmark: (target) => toggleBookmark(target as Page),
+        onOpenLink: (link) => {
+          openScheduleLink(link as ScheduleLink);
+          setPage(link.page as Page);
+        },
+        onToggleLink: (link) => toggleLinkBookmark(link as ScheduleLink)
+      }
+    : null;
 
   return (
     <div className={`${shellClassName} hs-shell`} {...preferenceAttributes(appPreferences.preferences)}>
@@ -3365,27 +3375,9 @@ function App() {
           control. The RAIL stays gated below, deliberately: Settings uses the full
           width for its own 14-category rail and two nav rails side by side is what
           the original gate was avoiding. */}
-      <TopBar
-        onOpenSearch={() => setPaletteOpen(true)}
-        data={data}
-        reportsMode={page === "reports"}
-        onOpenSettings={openSettingsPage}
-        onOpenBilling={() => openSettingsView("billing")}
-        preferences={appPreferences}
-        onEmailVerified={markEmailVerified}
-        onLogout={handleLogout}
-        setPage={setPage}
-        onAskAi={toggleAssistant}
-        bookmarks={bookmarks}
-        currentPage={page}
-        onToggleBookmark={toggleBookmark}
-        links={linkBookmarks}
-        onToggleLink={toggleLinkBookmark}
-        scheduleLink={() => (isSchedulePage(page) ? scheduleLinkFor(page, readScheduleContext(data.activeUser.id), data) : null)}
-        onOpenNotificationTarget={openNotificationTarget}
-      />
+      {!look && topBar}
       <div className="hs-body">
-        {page !== "settings" &&
+        {(page !== "settings" || look) &&
           /* Preferences › Sidebar Style › Labeled (2026-09-27): every page by name, in groups that
              fold, instead of the icon rail — shell/LabeledSidebar.tsx, skin §86 */
           (appPreferences.preferences.sidebar === "labeled" ? (
@@ -3413,7 +3405,6 @@ function App() {
               createItems={LABELED_CREATE}
               {...labeledSections({
                 onOpenInbox: () => window.dispatchEvent(new CustomEvent(OPEN_NOTIFICATIONS_EVENT)),
-                onAskAi: toggleAssistant,
                 onOpenSetting: openSettingsView,
                 workspaceTitle:
                   workspaces?.workspaces.find((workspace) => workspace.id === workspaces.activeId)?.title ||
@@ -3450,9 +3441,11 @@ function App() {
               bookmarks={bookmarks}
               onToggleBookmark={toggleBookmark}
               scheduleViews={<SavedViewsFlyout data={data} onOpenPage={openAppPage} />}
+              onSearch={look ? () => setPaletteOpen(true) : undefined}
             />
           ))}
-        <main className={page === "settings" ? "main-panel settings-main-panel" : "main-panel"}>
+        <main className={shown.page === "settings" ? "main-panel settings-main-panel" : "main-panel"}>
+          {lookProps && <LookInside {...lookProps} />}
           {/* Said before anything is clicked, not after a refusal. Everyone who opens BuildFlow
               without signing in shares this one workspace, so the server refuses its writes
               (server/src/permissions.ts) — and a program that only tells you that on the third
@@ -3470,14 +3463,16 @@ function App() {
               </span>
             </p>
           )}
-          <section className={page === "settings" ? "settings-content-scroll" : "content-scroll"}>
+          <section className={shown.page === "settings" ? "settings-content-scroll" : "content-scroll"}>
+            {look && <LookSky page={shown.page} />}
             {/* the page you are leaving goes rather than vanishing (docs/motion-spec.md §4).
                 The children below are untouched: PageSwap only keys them by page. */}
-            <PageSwap page={page}>
-              {page === "dashboard" && (
+            <PageSwap page={shown.page}>
+              {shown.page === "dashboard" && (
                 <Dashboard
                   key={pageEntrance}
                   onOpenBilling={() => openSettingsView("billing")}
+                  onOpenSearch={() => setPaletteOpen(true)}
                   data={data}
                   activeUser={activeUser}
                   setPage={setPage}
@@ -3493,7 +3488,7 @@ function App() {
                   workspaceError={workspaceError}
                 />
               )}
-              {page === "bookmarks" && (
+              {shown.page === "bookmarks" && (
                 <BookmarksPage
                   key={pageEntrance}
                   bookmarks={bookmarks}
@@ -3506,8 +3501,8 @@ function App() {
                   onToggleLink={toggleLinkBookmark}
                 />
               )}
-              {page === "schedule" && <SchedulePage key={pageEntrance} data={data} reload={reload} onOpenPage={openAppPage} />}
-              {page === "gantt" && (
+              {shown.page === "schedule" && <SchedulePage key={pageEntrance} data={data} reload={reload} onOpenPage={openAppPage} />}
+              {shown.page === "gantt" && (
                 <GanttPage
                   data={data}
                   reload={reload}
@@ -3516,7 +3511,7 @@ function App() {
                   releaseTag={<PageReleaseTag page="gantt" />}
                 />
               )}
-              {page === "kanban" && (
+              {shown.page === "kanban" && (
                 <KanbanPage
                   data={data}
                   reload={reload}
@@ -3525,7 +3520,7 @@ function App() {
                   releaseTag={<PageReleaseTag page="kanban" />}
                 />
               )}
-              {page === "month" && (
+              {shown.page === "month" && (
                 <MonthPage
                   data={data}
                   reload={reload}
@@ -3534,7 +3529,7 @@ function App() {
                   releaseTag={<PageReleaseTag page="month" />}
                 />
               )}
-              {page === "projects" && (
+              {shown.page === "projects" && (
                 <ProjectsPage
                   key={pageEntrance}
                   data={data}
@@ -3544,8 +3539,8 @@ function App() {
                   setSelectedProjectId={setSelectedProjectId}
                 />
               )}
-              {page === "crews" && <CrewsPage key={pageEntrance} data={data} reload={reload} />}
-              {page === "inventory" && (
+              {shown.page === "crews" && <CrewsPage key={pageEntrance} data={data} reload={reload} />}
+              {shown.page === "inventory" && (
                 <InventoryPage
                   key={pageEntrance}
                   data={data}
@@ -3554,47 +3549,32 @@ function App() {
                   quantityHint={materialQuantityHint()}
                 />
               )}
-              {page === "field" && (
+              {shown.page === "field" && (
                 <FieldUpdatesPage key={pageEntrance} data={data} activeUser={activeUser} reload={reload} focus={recordFocusFor("field")} />
               )}
-              {page === "delayIQs" && (
+              {shown.page === "delayIQs" && (
                 <DelayIQsPage key={pageEntrance} data={data} activeUser={activeUser} reload={reload} focus={recordFocusFor("delayIQs")} />
               )}
-              {page === "reports" && <ReportsPage key={pageEntrance} data={data} />}
-              {page === "timecard" && (
+              {shown.page === "reports" && <ReportsPage key={pageEntrance} data={data} />}
+              {shown.page === "timecard" && (
                 <Suspense fallback={null}>
                   <TimeCardPage key={`${pageEntrance}:${timecardFocus?.nonce ?? 0}`} data={data} week={timecardFocus?.week} />
                 </Suspense>
               )}
-              {page === "settings" && (
-                <SettingsPage
-                  key={pageEntrance}
-                  onClose={closeSettingsPage}
-                  initialView={settingsInitialView ?? undefined}
-                  focusAddOn={settingsFocusAddOn}
-                  selectedProductIds={selectedProductIds}
-                  selectedPlanId={selectedPlanId}
-                  onAddProduct={addProductToWorkspace}
-                  data={data}
-                  reload={reload}
-                  onChangeBusinessType={changeBusinessType}
-                />
-              )}
+              {shown.page === "settings" && settingsPage}
             </PageSwap>
           </section>
         </main>
       </div>
-      {page !== "settings" && !assistantOpen && <AskAiButton onAsk={openDashboardAssistant} />}
-      <BreezeAssistant
-        data={data}
-        reload={reload}
-        open={assistantOpen && page !== "settings"}
-        expanded={assistantExpanded}
-        userName={activeUser.name}
-        onClose={() => setAssistantOpen(false)}
-        onToggleExpand={() => setAssistantExpanded((current) => !current)}
-        onNavigate={openAppPage}
-      />
+      {look && topBar}
+      {lookProps && <LookFrame {...lookProps} />}
+      {/* Home has its own; this one is what "Give feedback" in the phone's More sheet opens on every other page */}
+      {look && page !== "dashboard" && (
+        <div className="rc-feedback">
+          <FeedbackTab data={data} page={page} />
+        </div>
+      )}
+      {look && page === "settings" && <LookWindow onClose={closeSettingsPage}>{settingsPage}</LookWindow>}
       {addOnPrompt && (
         <AddOnPrompt
           productId={addOnPrompt}
@@ -3867,7 +3847,7 @@ function WelcomePage({
   onAcceptInvite: (input: { token: string; name: string; password: string; acceptTerms: true; remember?: boolean }) => Promise<void>;
 }) {
   // Representative marketing figures for the welcome stats. The pre-login demo
-  // dataset is tiny (often empty), so floor these so the AI-section counters read
+  // dataset is tiny (often empty), so floor these so the overview counters read
   // as a real operation instead of collapsing toward "0".
   const activeJobs = Math.max(data?.jobs.length ?? 0, 124);
   const crewCount = Math.max(data?.crews.length ?? 0, 6);
@@ -3876,6 +3856,7 @@ function WelcomePage({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuSection, setMobileMenuSection] = useState<string | null>(null);
   const [welcomeView, setWelcomeView] = useState<WelcomeView>(getWelcomeViewFromHash);
+  useLook(GETTING_IN.includes(welcomeView));
   const [applyRole, setApplyRole] = useState<CareerRole | null>(null);
   const [updatesAnchor, setUpdatesAnchor] = useState<string | null>(readUpdatesAnchorFromHash);
   const [pendingBusinessType, setPendingBusinessType] = useState<BusinessTypeId | "">(readStoredBusinessType);
@@ -3890,7 +3871,6 @@ function WelcomePage({
     Boolean(activePlanId) ||
     welcomeView === "tonnageTracking" ||
     welcomeView === "crewScheduling" ||
-    welcomeView === "scheduleAi" ||
     welcomeView === "mapFieldOps" ||
     welcomeView === "fieldUpdatesDelayIQs" ||
     welcomeView === "materialsReadiness" ||
@@ -4116,8 +4096,6 @@ function WelcomePage({
   const showContactSalesPage = () => showWelcomeSubpage("contactSales", "#contact-sales");
   const showIntegrationsPage = () => showWelcomeSubpage("integrations", "#integrations");
   const showPlanDetailPage = (planId: ProductPlanId) => showWelcomeSubpage(productPlanViews[planId], productPlanHashes[planId]);
-  const showBuildFlowAiPage = () => showWelcomeSubpage("scheduleAi", "#buildflow-ai");
-  const showScheduleAiPage = () => showWelcomeSubpage("scheduleAi", "#schedule-ai");
   // Sent here by the Mac's Connect page, the person has an account to sign in to, so the form opens on it.
   const [accountMode, setAccountMode] = useState<"login" | "signup">(() => (openOnLogin || pendingDesktopConnect() ? "login" : "signup"));
   const showCreateAccountPage = () => {
@@ -4200,7 +4178,7 @@ function WelcomePage({
 
   const handleProductMenuItemClick = (event: MouseEvent<HTMLAnchorElement>, item: WelcomeMenuItem) => {
     event.preventDefault();
-    const itemTitle = getWelcomeMenuItemTitle(item);
+    const itemTitle: string = item;
     const planId = planIdByName[itemTitle];
     if (planId) {
       showPlanDetailPage(planId);
@@ -4212,10 +4190,6 @@ function WelcomePage({
     }
     if (itemTitle === "Crew Scheduling") {
       showCrewSchedulingPage();
-      return;
-    }
-    if (itemTitle === "Schedule AI") {
-      showScheduleAiPage();
       return;
     }
     if (itemTitle === "Map & Field Ops") {
@@ -4242,7 +4216,7 @@ function WelcomePage({
   };
 
   const handleMenuItemClick = (event: MouseEvent<HTMLAnchorElement>, menuId: string, item: WelcomeMenuItem) => {
-    const itemTitle = getWelcomeMenuItemTitle(item);
+    const itemTitle: string = item;
     const menuPlanId = planIdByName[itemTitle];
     if (menuPlanId) {
       event.preventDefault();
@@ -4273,14 +4247,9 @@ function WelcomePage({
       showIntegrationsPage();
       return;
     }
-    if (menuId === "ai" && itemTitle === "BuildFlow AI") {
+    if (menuId === "automation" && automationRoutes[itemTitle]) {
       event.preventDefault();
-      showBuildFlowAiPage();
-      return;
-    }
-    if (menuId === "ai" && aiAutomationRoutes[itemTitle]) {
-      event.preventDefault();
-      const route = aiAutomationRoutes[itemTitle];
+      const route = automationRoutes[itemTitle];
       showWelcomeSubpage(route.view, route.hash);
       return;
     }
@@ -4321,11 +4290,10 @@ function WelcomePage({
   };
 
   const getMenuItemHref = (menuId: string, item: WelcomeMenuItem) => {
-    const itemTitle = getWelcomeMenuItemTitle(item);
+    const itemTitle: string = item;
     if (planIdByName[itemTitle]) return productPlanHashes[planIdByName[itemTitle]];
     if (menuId === "product" && (itemTitle as string) === "Tonnage Tracking") return "#tonnage-tracking";
     if (menuId === "product" && itemTitle === "Crew Scheduling") return "#crew-scheduling";
-    if (menuId === "product" && itemTitle === "Schedule AI") return "#schedule-ai";
     if (menuId === "product" && itemTitle === "Map & Field Ops") return "#map-field-ops";
     if (menuId === "product" && itemTitle === "Field Updates & DelayIQs") return "#field-updates-delayIQs";
     if (menuId === "product" && itemTitle === "Materials Readiness") return "#materials-readiness";
@@ -4336,8 +4304,7 @@ function WelcomePage({
     if (menuId === "resources" && itemTitle === "Customer Reviews") return "#customer-reviews";
     if (menuId === "resources" && itemTitle === "Help Center") return "#help-center";
     if (menuId === "resources" && itemTitle === "Integrations") return "#integrations";
-    if (menuId === "ai" && itemTitle === "BuildFlow AI") return "#buildflow-ai";
-    if (menuId === "ai" && aiAutomationRoutes[itemTitle]) return aiAutomationRoutes[itemTitle].hash;
+    if (menuId === "automation" && automationRoutes[itemTitle]) return automationRoutes[itemTitle].hash;
     if (menuId === "company" && itemTitle === "About BuildFlow") return "#about";
     if (menuId === "company" && itemTitle === "Customers") return "#customers";
     if (menuId === "company" && itemTitle === "Careers") return "#careers";
@@ -4451,8 +4418,7 @@ function WelcomePage({
                           <section key={column.heading}>
                             <h4>{column.heading}</h4>
                             {column.items.map((item) => {
-                              const itemTitle = getWelcomeMenuItemTitle(item);
-                              const itemDetail = getWelcomeMenuItemDetail(item);
+                              const itemTitle: string = item;
                               return (
                                 <InteractiveHoverLink
                                   key={itemTitle}
@@ -4460,7 +4426,7 @@ function WelcomePage({
                                   role="menuitem"
                                   className="wx-mega-hover"
                                   heading={itemTitle}
-                                  subheading={itemDetail ?? WELCOME_ITEM_BLURBS[itemTitle] ?? column.heading}
+                                  subheading={WELCOME_ITEM_BLURBS[itemTitle] ?? column.heading}
                                   imgSrc={WELCOME_ITEM_IMAGES[itemTitle] ?? WELCOME_MENU_IMAGES[activeMenu.id] ?? "/demo-poster.jpg"}
                                   href={getMenuItemHref(activeMenu.id, item)}
                                   onClick={(event) => handleMenuItemClick(event as MouseEvent<HTMLAnchorElement>, activeMenu.id, item)}
@@ -4489,85 +4455,90 @@ function WelcomePage({
                 <button className="welcome-link-button" onClick={showLoginPage} aria-label="Login from welcome navigation">
                   Log in
                 </button>
-                <button
-                  type="button"
-                  className={`welcome-nav-burger${mobileMenuOpen ? " is-open" : ""}`}
-                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                  aria-expanded={mobileMenuOpen}
-                  aria-controls="welcome-mobile-menu"
-                  onClick={() => setMobileMenuOpen((open) => !open)}
-                >
-                  <span />
-                  <span />
-                  <span />
-                </button>
+                {/* the menu and its button are drawn by the .welcome-rx rules on every front page */}
+                <div className="welcome-rx" style={{ display: "contents" }}>
+                  <button
+                    type="button"
+                    className={`welcome-nav-burger${mobileMenuOpen ? " is-open" : ""}`}
+                    aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="welcome-mobile-menu"
+                    onClick={() => setMobileMenuOpen((open) => !open)}
+                  >
+                    <span />
+                    <span />
+                    <span />
+                  </button>
+                </div>
               </div>
             </header>
             {mobileMenuOpen && (
-              <div className="welcome-mobile-menu" id="welcome-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
-                <nav className="welcome-mobile-menu-scroll" aria-label="Mobile navigation">
-                  {welcomeNavMenus.map((menu) => {
-                    const open = mobileMenuSection === menu.id;
-                    return (
-                      <div className={`wmm-section${open ? " open" : ""}`} key={menu.id}>
-                        <InteractiveHoverLink
-                          heading={menu.label}
-                          subheading={WELCOME_MENU_BLURBS[menu.id] ?? ""}
-                          imgSrc={WELCOME_MENU_IMAGES[menu.id] ?? "/demo-poster.jpg"}
-                          expanded={open}
-                          controlsId={`wmm-body-${menu.id}`}
-                          className="wmm-hover-head"
-                          onClick={() => setMobileMenuSection((current) => (current === menu.id ? null : menu.id))}
-                        />
-                        <div className="wmm-body" id={`wmm-body-${menu.id}`}>
-                          <div className="wmm-body-inner">
-                            {menu.columns
-                              .flatMap((column): readonly WelcomeMenuItem[] => column.items)
-                              .map((item) => {
-                                const title = getWelcomeMenuItemTitle(item);
-                                return (
-                                  <a
-                                    key={title}
-                                    href={getMenuItemHref(menu.id, item)}
-                                    onClick={(event) => {
-                                      handleMenuItemClick(event, menu.id, item);
-                                      setMobileMenuOpen(false);
-                                      setMobileMenuSection(null);
-                                    }}
-                                  >
-                                    {title}
-                                  </a>
-                                );
-                              })}
+              <div className="welcome-rx" style={{ display: "contents" }}>
+                <div className="welcome-mobile-menu" id="welcome-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+                  <nav className="welcome-mobile-menu-scroll" aria-label="Mobile navigation">
+                    {welcomeNavMenus.map((menu) => {
+                      const open = mobileMenuSection === menu.id;
+                      return (
+                        <div className={`wmm-section${open ? " open" : ""}`} key={menu.id}>
+                          <InteractiveHoverLink
+                            heading={menu.label}
+                            subheading={WELCOME_MENU_BLURBS[menu.id] ?? ""}
+                            imgSrc={WELCOME_MENU_IMAGES[menu.id] ?? "/demo-poster.jpg"}
+                            expanded={open}
+                            controlsId={`wmm-body-${menu.id}`}
+                            className="wmm-hover-head"
+                            onClick={() => setMobileMenuSection((current) => (current === menu.id ? null : menu.id))}
+                          />
+                          <div className="wmm-body" id={`wmm-body-${menu.id}`}>
+                            <div className="wmm-body-inner">
+                              {menu.columns
+                                .flatMap((column): readonly WelcomeMenuItem[] => column.items)
+                                .map((item) => {
+                                  const title: string = item;
+                                  return (
+                                    <a
+                                      key={title}
+                                      href={getMenuItemHref(menu.id, item)}
+                                      onClick={(event) => {
+                                        handleMenuItemClick(event, menu.id, item);
+                                        setMobileMenuOpen(false);
+                                        setMobileMenuSection(null);
+                                      }}
+                                    >
+                                      {title}
+                                    </a>
+                                  );
+                                })}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                  <div className="wmm-cta-row">
-                    {/* waitlist (removable feature): pre-launch mobile CTA */}
-                    <button
-                      type="button"
-                      className="welcome-blue-button wmm-waitlist"
-                      onClick={() => {
-                        if (typeof window !== "undefined") window.location.hash = "#waitlist";
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Join the waitlist
-                    </button>
-                    <button
-                      type="button"
-                      className="wmm-login"
-                      onClick={() => {
-                        onOpenSchedule();
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Login to the demo
-                    </button>
-                  </div>
-                </nav>
+                      );
+                    })}
+                    <div className="wmm-cta-row">
+                      {/* waitlist (removable feature): pre-launch mobile CTA */}
+                      <button
+                        type="button"
+                        className="welcome-blue-button wmm-waitlist"
+                        onClick={() => {
+                          if (typeof window !== "undefined") window.location.hash = "#waitlist";
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        Join the waitlist
+                      </button>
+                      <button
+                        type="button"
+                        className="wmm-login"
+                        onClick={() => {
+                          onOpenSchedule();
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        Login to the demo
+                      </button>
+                    </div>
+                  </nav>
+                </div>
               </div>
             )}
           </>
@@ -4607,8 +4578,6 @@ function WelcomePage({
         <InviteTeamPage onDone={finishInviteStep} />
       ) : welcomeView === "crewScheduling" ? (
         <WelcomeCrewSchedulingPage onBack={showWelcomeHome} onOpenSchedule={onOpenSchedule} onGetStarted={showCreateAccountPage} />
-      ) : welcomeView === "scheduleAi" ? (
-        <WelcomeScheduleAiPage onBack={showWelcomeHome} onOpenSchedule={onOpenSchedule} onEnterDashboard={showCreateAccountPage} />
       ) : welcomeView === "mapFieldOps" ? (
         <WelcomeMapFieldOpsPage onBack={showWelcomeHome} onOpenMap={() => onOpenPage("dashboard")} onGetStarted={showCreateAccountPage} />
       ) : welcomeView === "fieldUpdatesDelayIQs" ? (
@@ -5085,7 +5054,7 @@ function WxRotatingHeadline({ prefix, phrases }: { prefix: string; phrases: stri
   );
 }
 
-const aiRecoveryPhrases = [
+const recoveryPhrases = [
   "Recovery suggested.",
   "Fixes proposed.",
   "Recovery planned.",
@@ -5097,10 +5066,6 @@ const aiRecoveryPhrases = [
 // Interchangeable closers for the Crew Scheduling hero — each matches "right job"
 // and fits "Put every crew on the ___" (stable ref for the rotator effect).
 const crewJobPhrases = ["right job.", "right work.", "best-fit job.", "ideal job.", "job that fits.", "right task."];
-
-// Interchangeable closers for the Schedule AI hero — each matches "a day ahead"
-// and fits "Schedule AI that thinks ___" (stable ref for the rotator effect).
-const scheduleAiPhrases = ["a day ahead.", "a week ahead.", "ahead of risk.", "before you do.", "one step ahead.", "ahead of delayIQs."];
 
 // Interchangeable closers for the Map & Field Ops hero — each matches "on one map"
 // and fits "See the whole field, ___" (stable ref for the rotator effect).
@@ -5132,7 +5097,7 @@ const productionReportsPhrases = ["by the numbers.", "in the data.", "measured."
 // Rotates a single trailing phrase in place (type → hold → delete → next) with
 // the same animation + timing as WxRotatingHeadline. A hidden ghost reserves the
 // longest phrase's width so a centered heading never shifts; `className` styles
-// the phrase (e.g. the wx-grad-ai gradient) and it reuses the shared .wx-caret.
+// the phrase (e.g. the wx-grad-band gradient) and it reuses the shared .wx-caret.
 function WxRotatingWord({ phrases, className }: { phrases: string[]; className?: string }) {
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const longest = phrases.reduce((a, b) => (b.length > a.length ? b : a), "");
@@ -5173,8 +5138,7 @@ function WxRotatingWord({ phrases, className }: { phrases: string[]; className?:
 }
 
 // Streams a line of copy in character-by-character. Each character fades in on a
-// small stagger, so the leading edge reads as a soft gradient (the "AI streaming
-// text" look) rather than a hard caret.
+// small stagger, so the leading edge reads as a soft gradient rather than a hard caret.
 //
 // It runs ONCE: the observer disconnects on the first intersection, so scrolling
 // back up never retypes it. A page refresh — or leaving this view and returning,
@@ -5230,17 +5194,9 @@ type OverviewModule = {
   icon: OverviewIcon;
   page?: Page;
   hash?: WelcomeHash;
-  // showcase layout only: a real product shot for the card instead of the
-  // generic icon + skeleton-rows placeholder.
-  image?: string;
-  imageAlt?: string;
 };
 type OverviewGalleryCard = { title: string; theme: string; stat: string; label: string; text: string };
 type OverviewVariant = {
-  // "showcase" swaps everything ABOVE the closing CTA band for the media-card
-  // showcase layout (currently the AI overview only). Every other overview keeps
-  // the shared "classic" sections. The CTA band and footer are common to both.
-  layout?: "classic" | "showcase";
   eyebrow: string;
   titleNormal: string;
   titleEm: string;
@@ -5338,12 +5294,12 @@ const productOverview: OverviewVariant = {
       icon: LineChart
     }
   ],
-  bandEyebrow: "BuildFlow AI",
+  bandEyebrow: "Early warnings",
   bandLead: "Conflicts spotted.",
   bandGrad: "Recovery suggested.",
-  bandGradPhrases: aiRecoveryPhrases,
+  bandGradPhrases: recoveryPhrases,
   bandText:
-    "Schedule AI ranks ready work, flags double-booked crews, and turns weather and delayIQ signals into recovery plans before the morning meeting.",
+    "BuildFlow flags double-booked crews, warns when the weather or a late delivery will stop a job, and shows what a slip pushes before the morning meeting.",
   galleryEyebrow: "Built for the field",
   galleryTitleNormal: "See what teams ",
   galleryTitleEm: "run on BuildFlow.",
@@ -5436,7 +5392,7 @@ const plansOverview: OverviewVariant = {
     {
       kicker: "Modular",
       title: "Add modules anytime",
-      text: "Turn on map ops, reporting, or AI as your operation needs them.",
+      text: "Turn on map ops or reporting as your operation needs them.",
       icon: Boxes
     },
     {
@@ -5446,10 +5402,10 @@ const plansOverview: OverviewVariant = {
       icon: RefreshCcw
     }
   ],
-  bandEyebrow: "BuildFlow AI, included",
+  bandEyebrow: "Included in every plan",
   bandLead: "Smarter schedules.",
   bandGrad: "Every plan.",
-  bandText: "Schedule AI ships in every tier — conflict detection and recovery suggestions from day one, never a paid add-on.",
+  bandText: "Conflict detection and early warnings ship in every tier from day one, never as a paid add-on.",
   galleryEyebrow: "Trusted at every size",
   galleryTitleNormal: "Teams grow ",
   galleryTitleEm: "on BuildFlow.",
@@ -5651,124 +5607,12 @@ const companyOverview: OverviewVariant = {
   accentInk: "#d1592e"
 };
 
-const aiOverview: OverviewVariant = {
-  layout: "showcase",
-  eyebrow: "AI overview",
-  titleNormal: "Intelligence that keeps ",
-  titleEm: "crews moving.",
-  sub: "BuildFlow AI reads your schedule, weather, and field signals to flag risk early and suggest the recovery before the morning meeting.",
-  introA: "Schedules break for predictable reasons — weather, missing materials, overbooked crews. BuildFlow AI watches for all of them.",
-  introB: "Instead of another dashboard, you get ranked, ready-to-act suggestions right where you plan the week.",
-  stageCap: "AI, working inside your schedule",
-  modulesEyebrow: "What the AI does",
-  modulesTitleNormal: "Signals in. ",
-  modulesTitleEm: "Recovery out.",
-  modules: [
-    {
-      hash: "#buildflow-ai",
-      kicker: "The core",
-      title: "Schedule AI",
-      text: "Ranks ready work and flags conflicts before dispatch.",
-      icon: Sparkles,
-      image: "/ai-chat-composer.png",
-      imageAlt: "The BuildFlow AI composer: ask anything, with quick prompts for risk, crew capacity, and material shortages."
-    },
-    {
-      hash: "#weather-integration",
-      kicker: "See it coming",
-      title: "Weather risk",
-      text: "Turns forecastIQs into schedule risk on the jobs it affects.",
-      icon: CloudSun
-    },
-    {
-      hash: "#schedule-suggestions",
-      kicker: "Plan smarter",
-      title: "Schedule suggestions",
-      text: "Recommends the sequence that keeps crews and trades flowing.",
-      icon: CalendarDays
-    },
-    {
-      hash: "#crew-suggestions",
-      kicker: "Right crew, right job",
-      title: "Crew suggestions",
-      text: "Matches crews to work by capacity, skill, and location.",
-      icon: Users
-    },
-    {
-      hash: "#delayIQ-detection",
-      kicker: "Catch it early",
-      title: "DelayIQ detection",
-      text: "Spots slipping milestones and blocked tasks automatically.",
-      icon: AlertTriangle
-    },
-    {
-      hash: "#route-optimization",
-      kicker: "Less windshield time",
-      title: "Route optimization",
-      text: "Groups jobs and plans routes by travel time.",
-      icon: Route
-    },
-    {
-      kicker: "Start what can start",
-      title: "Readiness scoring",
-      text: "Ranks jobs by prerequisites so crews skip blocked work.",
-      icon: Gauge
-    },
-    {
-      kicker: "Fix it fast",
-      title: "Recovery plans",
-      text: "Suggests the moves that get a slipping schedule back on track.",
-      icon: TrendingUp
-    }
-  ],
-  bandEyebrow: "BuildFlow AI",
-  bandLead: "Conflicts spotted.",
-  bandGrad: "Recovery suggested.",
-  bandText:
-    "Weather, delayIQs, and field signals become ranked recovery plans — right where you plan the week, before the morning meeting.",
-  galleryEyebrow: "AI in the field",
-  galleryTitleNormal: "What the AI ",
-  galleryTitleEm: "catches for you.",
-  gallery: [
-    {
-      title: "Weather delayIQs",
-      theme: "office-building",
-      stat: "3 days",
-      label: "earlier warning",
-      text: "Rain on a pour day flagged before the crew rolls."
-    },
-    {
-      title: "Double-bookings",
-      theme: "apartments",
-      stat: "0",
-      label: "surprise conflicts",
-      text: "Overbooked crews caught before dispatch."
-    },
-    {
-      title: "Missing materials",
-      theme: "warehouse",
-      stat: "100%",
-      label: "readiness checks",
-      text: "Blocked work flagged before crews arrive."
-    },
-    {
-      title: "Missed milestones",
-      theme: "parking-garage",
-      stat: "-40%",
-      label: "fewer slips",
-      text: "Recovery suggested the moment a task slips."
-    }
-  ],
-  accentBg: "#efe9fb",
-  accentInk: "#7b3ff4"
-};
-
 const overviewMenuRoutes: Record<string, { view: Exclude<WelcomeView, "home">; hash: WelcomeHash }> = {
   product: { view: "overview", hash: "#overview" },
   solutions: { view: "plansOverview", hash: "#plans-overview" },
   resources: { view: "resourcesOverview", hash: "#resources-overview" },
   company: { view: "companyOverview", hash: "#company-overview" },
-  ai: { view: "aiOverview", hash: "#ai-overview" }
+  automation: { view: "overview", hash: "#overview" }
 };
 
 /** The six most recent product updates, newest first, for the overview page. */
@@ -5818,11 +5662,11 @@ const OVERVIEW_FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "Do we have to buy every product?",
-    a: "No. The core schedule is one product (Equipment Tracking comes with it), and Map & Field Ops, Time Cards and Schedule AI are add-ons you turn on when you need them. Each one is priced per user per month, and some are included with Business."
+    a: "No. The core schedule is one product (Equipment Tracking comes with it), and Map & Field Ops and Time Cards are add-ons you turn on when you need them. Each one is priced per user per month, and some are included with Business."
   },
   {
     q: "How long does it take to get running?",
-    a: "Most teams have a week on the board the first day. Import a Primavera P6 or Microsoft Project file, start from a template, or let BuildFlow AI read a photo of last week's whiteboard — you check the mapping before anything is created."
+    a: "Most teams have a week on the board the first day. Import a Primavera P6 or Microsoft Project file, or start from a template — you check the mapping before anything is created."
   },
   {
     q: "Will the schedule change on its own?",
@@ -5939,8 +5783,35 @@ function WelcomeProductOverviewPage({
 
   const latest = UPDATE_ENTRIES.slice(0, OVERVIEW_LATEST_COUNT);
 
-  /** The featured product board — the same suggested week Schedule AI leads with. */
-  const featuredBoard: CsRow[] = SCHEDULE_AI_PAGE_CONTENT.hero.board;
+  /** The featured product's board: the week after a slab moved a day and rain took one. */
+  const featuredBoard: CsRow[] = [
+    {
+      crew: "Concrete 1",
+      dot: "#4285f4",
+      days: [
+        { t: "Deck pour", c: "blue" },
+        { t: "Deck pour", c: "blue" },
+        { t: "Slab (moved)", ghost: true },
+        { t: "Slab", c: "blue" },
+        null
+      ]
+    },
+    {
+      crew: "Framing 2",
+      dot: "#9b72cb",
+      days: [null, { t: "Level 3", c: "purple" }, { t: "Level 3", c: "purple" }, { t: "Level 4", c: "purple" }, null]
+    },
+    {
+      crew: "Utility 1",
+      dot: "#4bb17a",
+      days: [{ t: "Trench", c: "green" }, { t: "Rain day", c: "amber" }, { t: "Tie-in", c: "green" }, null, { t: "Backfill", c: "green" }]
+    },
+    {
+      crew: "Finish 3",
+      dot: "#e0808a",
+      days: [null, { t: "Punch", c: "coral" }, null, { t: "Punch", c: "coral" }, { t: "Handover", c: "amber" }]
+    }
+  ];
 
   const reasons: Array<{ subtitle: string; title: string; text: string; image: string }> = [
     {
@@ -5962,10 +5833,10 @@ function WelcomeProductOverviewPage({
       image: WELCOME_ITEM_IMAGES["Field Updates & DelayIQs"]
     },
     {
-      subtitle: "BuildFlow AI",
-      title: "AI that reads your jobs",
-      text: "Schedule AI drafts the week, flags the slips and prices the recovery options from your live schedule — not from a generic model that has never seen your yard.",
-      image: WELCOME_ITEM_IMAGES["Schedule AI"]
+      subtitle: "Early warning",
+      title: "Slips show up early",
+      text: "DelayIQ measures every job against its planned production rate, names the ones trending late and shows the work waiting behind them, while there is still time to act.",
+      image: WELCOME_ITEM_IMAGES["DelayIQ Detection"]
     },
     {
       subtitle: "Built for the field",
@@ -5976,7 +5847,7 @@ function WelcomeProductOverviewPage({
     {
       subtitle: "Switch in minutes",
       title: "Switching takes minutes",
-      text: "Import Primavera P6 and Microsoft Project files, or let BuildFlow AI read a photo of last week's whiteboard, and check the mapping before anything is created.",
+      text: "Import Primavera P6 and Microsoft Project files, and check the mapping before anything is created.",
       image: WELCOME_ITEM_IMAGES["Equipment Tracking"]
     }
   ];
@@ -6027,39 +5898,6 @@ function WelcomeProductOverviewPage({
   ];
 
   const alsoCards: Array<{ title: string; text: string; cta: string; action: () => void; mock: CsMockSpec }> = [
-    {
-      title: "BuildFlow AI",
-      text: "Ask the schedule a question in plain language, and get an answer drawn from your live jobs.",
-      cta: "Explore BuildFlow AI",
-      action: () => onOpenHash("#buildflow-ai"),
-      mock: {
-        kind: "list",
-        title: "Ask BuildFlow AI",
-        items: [
-          {
-            icon: Sparkles,
-            title: "\u201cWhat is at risk this week?\u201d",
-            sub: "3 jobs trending late \u00b7 1 blocked on locates",
-            badge: "ANSWER",
-            tone: "ready"
-          },
-          {
-            icon: Users,
-            title: "\u201cWho is free Thursday?\u201d",
-            sub: "Utility 1 and Finish 3 \u00b7 both under 70%",
-            badge: "ANSWER",
-            tone: "ready"
-          },
-          {
-            icon: Clock,
-            title: "\u201cWhat if the deck pour slips?\u201d",
-            sub: "Handover moves to the 24th",
-            badge: "WHAT-IF",
-            tone: "wait"
-          }
-        ]
-      }
-    },
     {
       title: "Integrations",
       text: "QuickBooks, Procore, calendars and weather, connected to the same schedule your crews run.",
@@ -6161,24 +5999,28 @@ function WelcomeProductOverviewPage({
         </div>
       </section>
 
-      {/* 2 · The newest product */}
+      {/* 2 · The early warnings */}
       <section className="cpx-section pov-featured" id="pov-featured" tabIndex={-1} aria-labelledby="pov-featured-title" data-reveal>
         <div className="pov-featured-bg" aria-hidden="true">
           <WxBloomField seed={31} />
         </div>
         <div className="cpx-inner">
           <div className="cpx-inner-narrow">
-            <span className="pov-tag">New</span>
+            <span className="pov-tag">DelayIQ</span>
             <h2 className="cpx-statement" id="pov-featured-title">
-              Schedule AI drafts the week for you.
+              See the slip before the field does.
             </h2>
             <p className="cpx-body">
-              The newest product in BuildFlow reads capacity, readiness and weather, then hands you the moves that keep the plan intact
-              &mdash; before a slip ever reaches the field.
+              DelayIQ measures every job against its planned production rate, names the ones trending late and shows the work waiting behind
+              them &mdash; while there is still float left to spend.
             </p>
             <div className="cpx-hero-actions">
-              <WxMagnetic className="wx-btn wx-btn-ink" onClick={() => onOpenHash("#schedule-ai")} ariaLabel="Explore Schedule AI">
-                Explore Schedule AI <ArrowRight size={18} />
+              <WxMagnetic
+                className="wx-btn wx-btn-ink"
+                onClick={() => onOpenHash("#delayIQ-detection")}
+                ariaLabel="Explore DelayIQ Detection"
+              >
+                Explore DelayIQ Detection <ArrowRight size={18} />
               </WxMagnetic>
               <WxMagnetic className="wx-btn wx-btn-line" onClick={onGetStarted} ariaLabel="Get BuildFlow">
                 Get BuildFlow
@@ -6187,7 +6029,7 @@ function WelcomeProductOverviewPage({
           </div>
           <div className="pov-featured-stage">
             <div className="cs-panel cs-hero-panel">
-              <CsBoard title="Suggested plan · week of Jun 15" rows={featuredBoard} />
+              <CsBoard title="Slab moved a day · week of Jun 15" rows={featuredBoard} />
             </div>
           </div>
         </div>
@@ -6304,7 +6146,7 @@ function WelcomeProductOverviewPage({
             <h2 className="cpx-statement-sm" id="pov-more-title">
               More that works with BuildFlow.
             </h2>
-            <p className="cpx-body">The assistants, connections and programs that sit alongside the products.</p>
+            <p className="cpx-body">The connections and programs that sit alongside the products.</p>
           </div>
           <div className="cpx-viewer pov-also-viewer">
             <div className="cpx-tabs" role="tablist" aria-orientation="vertical" aria-label="More that works with BuildFlow">
@@ -6453,7 +6295,7 @@ function WelcomeProductOverviewPage({
  * The Apple-style layout the Products overview uses, carrying the plansOverview
  * variant's own copy: every string on the classic layout is still here — hero,
  * both intro paragraphs, the CTA pair and platform line, the four plan tiers,
- * the four pricing principles, the stage caption and demo, the BuildFlow AI
+ * the four pricing principles, the stage caption and demo, the included-in-every-plan
  * band, the four audience cards and the three live metrics.
  */
 const PLANS_TIER_SHOTS: Record<string, string> = {
@@ -6747,7 +6589,7 @@ function WelcomePlansOverviewPage({
         </div>
       </section>
 
-      {/* 2 · BuildFlow AI is in every tier, over the live command center */}
+      {/* 2 · What every tier includes, over the live command center */}
       <section className="cpx-section pov-featured" id="plx-featured" tabIndex={-1} aria-labelledby="plx-featured-title" data-reveal>
         <div className="pov-featured-bg" aria-hidden="true">
           <WxBloomField seed={31} />
@@ -7001,220 +6843,7 @@ function overviewVariantForView(view: WelcomeView): OverviewVariant | null {
   if (view === "plansOverview") return plansOverview;
   if (view === "resourcesOverview") return resourcesOverview;
   if (view === "companyOverview") return companyOverview;
-  if (view === "aiOverview") return aiOverview;
   return null;
-}
-
-// Everything ABOVE the closing CTA band for `layout: "showcase"` overviews (the
-// AI overview). Same content as the classic layout — hero copy, intro, stage,
-// modules, band, gallery, metrics — re-laid-out as media-card showcase blocks:
-// a big visual on top, then title / description / links underneath.
-function OverviewShowcaseSections({
-  variant,
-  data,
-  activeJobs,
-  crewCount,
-  materialReady,
-  onLogin,
-  onGetStarted,
-  runModule
-}: {
-  variant: OverviewVariant;
-  data?: BootstrapPayload;
-  activeJobs: number;
-  crewCount: number;
-  materialReady: number;
-  onLogin: () => void;
-  onGetStarted: () => void;
-  runModule: (mod: OverviewModule) => void;
-}) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const scrollRail = (dir: number) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    rail.scrollBy({ left: dir * Math.min(rail.clientWidth * 0.85, 560), behavior: "smooth" });
-  };
-
-  return (
-    <>
-      {/* hero — left-aligned headline over a drifting dot field */}
-      <section className="aix-hero">
-        <div className="aix-dots" aria-hidden="true" />
-        <div className="aix-hero-copy">
-          <div className="wx-eyebrow">
-            <span className="wx-dot" /> {variant.eyebrow}
-          </div>
-          <h1 className="aix-title">
-            <WxTypewriter normal={variant.titleNormal} em={variant.titleEm} />
-          </h1>
-          <p className="aix-sub">{variant.sub}</p>
-          <div className="aix-hero-cta">
-            <WxMagnetic
-              className="wx-btn wx-btn-ink"
-              onClick={() => {
-                track(EVENTS.ctaClick, { cta: "join_waitlist", location: "ai_overview_hero" });
-                if (typeof window !== "undefined") window.location.hash = "#waitlist";
-              }}
-              ariaLabel="Join the waitlist"
-            >
-              <Sparkles size={18} /> Join the waitlist
-            </WxMagnetic>
-            <button
-              type="button"
-              className="wx-hero-demo"
-              onClick={() => {
-                track(EVENTS.ctaClick, { cta: "preview_demo", location: "ai_overview_hero" });
-                onLogin();
-              }}
-            >
-              <PlayCircle size={17} /> Preview the live demo
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* lead story — the stage as one large media card, copy underneath */}
-      <section className="aix-lead" data-reveal>
-        <div className="aix-lead-media">
-          <span className="aix-media-glow" aria-hidden="true" />
-          <div className="aix-lead-frame">
-            <WelcomeDemoPlayer data={data} />
-          </div>
-        </div>
-        <div className="aix-lead-copy">
-          <h2>{variant.stageCap}</h2>
-          <p>{variant.introA}</p>
-          <p>{variant.introB}</p>
-          <div className="aix-links">
-            <button type="button" onClick={onGetStarted}>
-              Get started <ChevronRight size={16} />
-            </button>
-            <button type="button" onClick={onLogin}>
-              Preview the demo <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* showcase grid — one media card per capability */}
-      <section className="wx-section aix-showcase" id="overview-modules">
-        <div className="wx-sec-head" data-reveal>
-          <span className="wx-eyebrow-2">{variant.modulesEyebrow}</span>
-          <h2 className="wx-h2">
-            {variant.modulesTitleNormal} <em>{variant.modulesTitleEm}</em>
-          </h2>
-        </div>
-        <div className="aix-grid">
-          {variant.modules.map((mod, index) => {
-            const Icon = mod.icon;
-            return (
-              <article className="aix-item" data-reveal style={{ "--i": index % 2 } as CSSProperties} key={mod.title}>
-                <div className="aix-media" data-shot={mod.image ? "1" : undefined} aria-hidden={mod.image ? undefined : true}>
-                  <span className="aix-media-glow" />
-                  {mod.image ? (
-                    <img className="aix-media-shot" src={mod.image} alt={mod.imageAlt ?? mod.title} decoding="async" />
-                  ) : (
-                    <>
-                      <span className="aix-media-ic">
-                        <Icon size={22} />
-                      </span>
-                      <span className="aix-media-rows">
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                    </>
-                  )}
-                </div>
-                <span className="aix-kicker">{mod.kicker}</span>
-                <h3>{mod.title}</h3>
-                <p>{mod.text}</p>
-                <div className="aix-links">
-                  <button type="button" onClick={() => runModule(mod)}>
-                    Learn more <ChevronRight size={16} />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* statement band */}
-      <section className="wx-band" data-reveal>
-        <span className="wx-eyebrow-2">{variant.bandEyebrow}</span>
-        <h2 className="wx-h2">
-          {variant.bandLead}{" "}
-          {variant.bandGradPhrases ? (
-            <WxRotatingWord phrases={variant.bandGradPhrases} className="wx-grad-ai" />
-          ) : (
-            <span className="wx-grad-ai">{variant.bandGrad}</span>
-          )}
-        </h2>
-        <p>{variant.bandText}</p>
-      </section>
-
-      {/* gallery rail */}
-      <section className="wx-section aix-rail-sec" id="overview-gallery" style={{ paddingTop: 0 }}>
-        <div className="aix-rail-head" data-reveal>
-          <div>
-            <span className="wx-eyebrow-2">{variant.galleryEyebrow}</span>
-            <h2 className="wx-h2">
-              {variant.galleryTitleNormal} <em>{variant.galleryTitleEm}</em>
-            </h2>
-          </div>
-          <div className="aix-rail-arrows">
-            <button type="button" aria-label="Previous" onClick={() => scrollRail(-1)}>
-              <ChevronLeft size={20} />
-            </button>
-            <button type="button" aria-label="Next" onClick={() => scrollRail(1)}>
-              <ChevronRight size={20} />
-            </button>
-          </div>
-        </div>
-        <div className="aix-rail" ref={railRef} data-reveal>
-          {variant.gallery.map((card) => (
-            <article className="aix-rail-card" key={card.title}>
-              <div className="aix-rail-art" style={{ background: imageThemes[card.theme] }} aria-hidden="true" />
-              <strong>{card.title}</strong>
-              <p>{card.text}</p>
-              <div className="aix-rail-stat">
-                <b>{card.stat}</b>
-                <em>{card.label}</em>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* metrics — same numbers the classic layout shows */}
-      <section className="wx-section wx-ov-metrics" style={{ paddingTop: 0 }}>
-        <div className="wx-stats" data-reveal>
-          <div className="wx-stat">
-            <div className="wx-stat-num">
-              <WxCounter value={activeJobs} />
-            </div>
-            <div className="wx-stat-label">Active jobs</div>
-            <p>Live visibility across field work, inspections, weather, and backlog.</p>
-          </div>
-          <div className="wx-stat">
-            <div className="wx-stat-num">
-              <WxCounter value={crewCount * 9} />
-            </div>
-            <div className="wx-stat-label">Crew slots</div>
-            <p>Plan the week by crew capacity and spot overbooking early.</p>
-          </div>
-          <div className="wx-stat">
-            <div className="wx-stat-num">
-              <WxCounter value={materialReady} />
-            </div>
-            <div className="wx-stat-label">Ready items</div>
-            <p>Rank work by prerequisites so crews land on jobs that can start.</p>
-          </div>
-        </div>
-      </section>
-    </>
-  );
 }
 
 function WelcomeOverviewPage({
@@ -7309,8 +6938,6 @@ function WelcomeOverviewPage({
     else onGetStarted();
   };
 
-  const isShowcase = variant.layout === "showcase";
-
   return (
     <div
       className="wx wx-overview"
@@ -7325,185 +6952,172 @@ function WelcomeOverviewPage({
       <div className="wx-cursor" aria-hidden="true" />
 
       <main className="wx-main">
-        {isShowcase ? (
-          <OverviewShowcaseSections
-            variant={variant}
-            data={data}
-            activeJobs={activeJobs}
-            crewCount={crewCount}
-            materialReady={materialReady}
-            onLogin={onLogin}
-            onGetStarted={onGetStarted}
-            runModule={runModule}
-          />
-        ) : (
-          <>
-            <section className="wx-hero">
-              <div className="wx-eyebrow">
-                <span className="wx-dot" /> {variant.eyebrow}
-              </div>
-              <h1 className="wx-title">
-                {variant.titleEmPhrases ? (
-                  <WxRotatingHeadline prefix={variant.titleNormal} phrases={variant.titleEmPhrases} />
-                ) : (
-                  <WxTypewriter normal={variant.titleNormal} em={variant.titleEm} />
-                )}
-              </h1>
-              <p className="wx-sub">{variant.sub}</p>
-              <div className="wx-logo-draw" aria-hidden="true">
-                <svg viewBox="0 0 100 110" fill="none">
-                  <path className="wld-p" d="M50 9 L87 30.5 L87 73.5 L50 95 L13 73.5 L13 30.5 Z" pathLength={1} />
-                  <path className="wld-p" d="M50 52 L50 9" pathLength={1} />
-                  <path className="wld-p" d="M50 52 L13 73.5" pathLength={1} />
-                  <path className="wld-p" d="M50 52 L87 73.5" pathLength={1} />
-                  <path className="wld-p" d="M50 24 L69 35 L50 46 L31 35 Z" pathLength={1} />
-                </svg>
-              </div>
-              <div className="wx-cta-row">
-                {/* waitlist (removable feature): primary pre-launch CTA. At go-live, swap
-                this back to the "Get BuildFlow" / "Login" pair and drop the demo link. */}
-                <WxMagnetic
-                  className="wx-btn wx-btn-ink"
-                  onClick={() => {
-                    track(EVENTS.ctaClick, { cta: "join_waitlist", location: "hero" });
-                    if (typeof window !== "undefined") window.location.hash = "#waitlist";
-                  }}
-                  ariaLabel="Join the waitlist"
-                >
-                  <Sparkles size={18} /> Join the waitlist
-                </WxMagnetic>
-                <button
-                  type="button"
-                  className="wx-hero-demo"
-                  onClick={() => {
-                    track(EVENTS.ctaClick, { cta: "preview_demo", location: "hero" });
-                    onLogin();
-                  }}
-                >
-                  <PlayCircle size={17} /> Preview the live demo
-                </button>
-              </div>
-              <p className="wx-platform">
-                Early access &amp; founding-member pricing for waitlist members &middot; built for general contractors, concrete, roofing,
-                utilities, and more.
-              </p>
-            </section>
-
-            <section className="wx-ov-intro" data-reveal>
-              <p>{variant.introA}</p>
-              <p>{variant.introB}</p>
-            </section>
-
-            <section className="wx-hero-video wx-ov-stage" data-reveal>
-              <p className="wx-video-cap">{variant.stageCap}</p>
-              <div className="wx-demo-frame">
-                <WelcomeDemoPlayer data={data} />
-              </div>
-            </section>
-
-            <div className="wx-scroll-cue" aria-hidden="true">
-              <span />
-              Scroll
+        <>
+          <section className="wx-hero">
+            <div className="wx-eyebrow">
+              <span className="wx-dot" /> {variant.eyebrow}
             </div>
+            <h1 className="wx-title">
+              {variant.titleEmPhrases ? (
+                <WxRotatingHeadline prefix={variant.titleNormal} phrases={variant.titleEmPhrases} />
+              ) : (
+                <WxTypewriter normal={variant.titleNormal} em={variant.titleEm} />
+              )}
+            </h1>
+            <p className="wx-sub">{variant.sub}</p>
+            <div className="wx-logo-draw" aria-hidden="true">
+              <svg viewBox="0 0 100 110" fill="none">
+                <path className="wld-p" d="M50 9 L87 30.5 L87 73.5 L50 95 L13 73.5 L13 30.5 Z" pathLength={1} />
+                <path className="wld-p" d="M50 52 L50 9" pathLength={1} />
+                <path className="wld-p" d="M50 52 L13 73.5" pathLength={1} />
+                <path className="wld-p" d="M50 52 L87 73.5" pathLength={1} />
+                <path className="wld-p" d="M50 24 L69 35 L50 46 L31 35 Z" pathLength={1} />
+              </svg>
+            </div>
+            <div className="wx-cta-row">
+              {/* waitlist (removable feature): primary pre-launch CTA. At go-live, swap
+                this back to the "Get BuildFlow" / "Login" pair and drop the demo link. */}
+              <WxMagnetic
+                className="wx-btn wx-btn-ink"
+                onClick={() => {
+                  track(EVENTS.ctaClick, { cta: "join_waitlist", location: "hero" });
+                  if (typeof window !== "undefined") window.location.hash = "#waitlist";
+                }}
+                ariaLabel="Join the waitlist"
+              >
+                <Sparkles size={18} /> Join the waitlist
+              </WxMagnetic>
+              <button
+                type="button"
+                className="wx-hero-demo"
+                onClick={() => {
+                  track(EVENTS.ctaClick, { cta: "preview_demo", location: "hero" });
+                  onLogin();
+                }}
+              >
+                <PlayCircle size={17} /> Preview the live demo
+              </button>
+            </div>
+            <p className="wx-platform">
+              Early access &amp; founding-member pricing for waitlist members &middot; built for general contractors, concrete, roofing,
+              utilities, and more.
+            </p>
+          </section>
 
-            <section className="wx-section" id="overview-modules">
-              <div className="wx-sec-head" data-reveal>
-                <span className="wx-eyebrow-2">{variant.modulesEyebrow}</span>
-                <h2 className="wx-h2">
-                  {variant.modulesTitleNormal} <em>{variant.modulesTitleEm}</em>
-                </h2>
-              </div>
-              <div className="wx-ov-modules">
-                {variant.modules.map((mod, index) => {
-                  const Icon = mod.icon;
-                  return (
-                    <button
-                      type="button"
-                      className="wx-ov-module"
-                      data-reveal
-                      style={{ "--d": `${(index % 4) * 55}ms` } as CSSProperties}
-                      key={mod.title}
-                      onClick={() => runModule(mod)}
-                    >
-                      <span className="wx-ov-module-ic">
-                        <Icon size={20} />
-                      </span>
-                      <span className="wx-ov-module-kicker">{mod.kicker}</span>
-                      <h3>{mod.title}</h3>
-                      <p>{mod.text}</p>
-                      <span className="wx-ov-module-link">
-                        Explore <ArrowRight size={15} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
+          <section className="wx-ov-intro" data-reveal>
+            <p>{variant.introA}</p>
+            <p>{variant.introB}</p>
+          </section>
 
-            <section className="wx-band" data-reveal>
-              <span className="wx-eyebrow-2">{variant.bandEyebrow}</span>
+          <section className="wx-hero-video wx-ov-stage" data-reveal>
+            <p className="wx-video-cap">{variant.stageCap}</p>
+            <div className="wx-demo-frame">
+              <WelcomeDemoPlayer data={data} />
+            </div>
+          </section>
+
+          <div className="wx-scroll-cue" aria-hidden="true">
+            <span />
+            Scroll
+          </div>
+
+          <section className="wx-section" id="overview-modules">
+            <div className="wx-sec-head" data-reveal>
+              <span className="wx-eyebrow-2">{variant.modulesEyebrow}</span>
               <h2 className="wx-h2">
-                {variant.bandLead}{" "}
-                {variant.bandGradPhrases ? (
-                  <WxRotatingWord phrases={variant.bandGradPhrases} className="wx-grad-ai" />
-                ) : (
-                  <span className="wx-grad-ai">{variant.bandGrad}</span>
-                )}
+                {variant.modulesTitleNormal} <em>{variant.modulesTitleEm}</em>
               </h2>
-              <p>{variant.bandText}</p>
-            </section>
+            </div>
+            <div className="wx-ov-modules">
+              {variant.modules.map((mod, index) => {
+                const Icon = mod.icon;
+                return (
+                  <button
+                    type="button"
+                    className="wx-ov-module"
+                    data-reveal
+                    style={{ "--d": `${(index % 4) * 55}ms` } as CSSProperties}
+                    key={mod.title}
+                    onClick={() => runModule(mod)}
+                  >
+                    <span className="wx-ov-module-ic">
+                      <Icon size={20} />
+                    </span>
+                    <span className="wx-ov-module-kicker">{mod.kicker}</span>
+                    <h3>{mod.title}</h3>
+                    <p>{mod.text}</p>
+                    <span className="wx-ov-module-link">
+                      Explore <ArrowRight size={15} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-            <section className="wx-section" id="overview-gallery" style={{ paddingTop: 0 }}>
-              <div className="wx-sec-head" data-reveal>
-                <span className="wx-eyebrow-2">{variant.galleryEyebrow}</span>
-                <h2 className="wx-h2">
-                  {variant.galleryTitleNormal} <em>{variant.galleryTitleEm}</em>
-                </h2>
-              </div>
-              <div className="wx-ov-gallery" data-reveal>
-                {variant.gallery.map((card) => (
-                  <article className="wx-ov-card" key={card.title}>
-                    <div className="wx-ov-card-art" style={{ background: imageThemes[card.theme] }} aria-hidden="true" />
-                    <div className="wx-ov-card-body">
-                      <strong>{card.title}</strong>
-                      <p>{card.text}</p>
-                      <div className="wx-ov-card-stat">
-                        <b>{card.stat}</b>
-                        <em>{card.label}</em>
-                      </div>
+          <section className="wx-band" data-reveal>
+            <span className="wx-eyebrow-2">{variant.bandEyebrow}</span>
+            <h2 className="wx-h2">
+              {variant.bandLead}{" "}
+              {variant.bandGradPhrases ? (
+                <WxRotatingWord phrases={variant.bandGradPhrases} className="wx-grad-band" />
+              ) : (
+                <span className="wx-grad-band">{variant.bandGrad}</span>
+              )}
+            </h2>
+            <p>{variant.bandText}</p>
+          </section>
+
+          <section className="wx-section" id="overview-gallery" style={{ paddingTop: 0 }}>
+            <div className="wx-sec-head" data-reveal>
+              <span className="wx-eyebrow-2">{variant.galleryEyebrow}</span>
+              <h2 className="wx-h2">
+                {variant.galleryTitleNormal} <em>{variant.galleryTitleEm}</em>
+              </h2>
+            </div>
+            <div className="wx-ov-gallery" data-reveal>
+              {variant.gallery.map((card) => (
+                <article className="wx-ov-card" key={card.title}>
+                  <div className="wx-ov-card-art" style={{ background: imageThemes[card.theme] }} aria-hidden="true" />
+                  <div className="wx-ov-card-body">
+                    <strong>{card.title}</strong>
+                    <p>{card.text}</p>
+                    <div className="wx-ov-card-stat">
+                      <b>{card.stat}</b>
+                      <em>{card.label}</em>
                     </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
 
-            <section className="wx-section wx-ov-metrics" style={{ paddingTop: 0 }}>
-              <div className="wx-stats" data-reveal>
-                <div className="wx-stat">
-                  <div className="wx-stat-num">
-                    <WxCounter value={activeJobs} />
-                  </div>
-                  <div className="wx-stat-label">Active jobs</div>
-                  <p>Live visibility across field work, inspections, weather, and backlog.</p>
+          <section className="wx-section wx-ov-metrics" style={{ paddingTop: 0 }}>
+            <div className="wx-stats" data-reveal>
+              <div className="wx-stat">
+                <div className="wx-stat-num">
+                  <WxCounter value={activeJobs} />
                 </div>
-                <div className="wx-stat">
-                  <div className="wx-stat-num">
-                    <WxCounter value={crewCount * 9} />
-                  </div>
-                  <div className="wx-stat-label">Crew slots</div>
-                  <p>Plan the week by crew capacity and spot overbooking early.</p>
-                </div>
-                <div className="wx-stat">
-                  <div className="wx-stat-num">
-                    <WxCounter value={materialReady} />
-                  </div>
-                  <div className="wx-stat-label">Ready items</div>
-                  <p>Rank work by prerequisites so crews land on jobs that can start.</p>
-                </div>
+                <div className="wx-stat-label">Active jobs</div>
+                <p>Live visibility across field work, inspections, weather, and backlog.</p>
               </div>
-            </section>
-          </>
-        )}
+              <div className="wx-stat">
+                <div className="wx-stat-num">
+                  <WxCounter value={crewCount * 9} />
+                </div>
+                <div className="wx-stat-label">Crew slots</div>
+                <p>Plan the week by crew capacity and spot overbooking early.</p>
+              </div>
+              <div className="wx-stat">
+                <div className="wx-stat-num">
+                  <WxCounter value={materialReady} />
+                </div>
+                <div className="wx-stat-label">Ready items</div>
+                <p>Rank work by prerequisites so crews land on jobs that can start.</p>
+              </div>
+            </div>
+          </section>
+        </>
       </main>
 
       <footer className="wx-footer">
@@ -8249,7 +7863,7 @@ const automationConfigs: Partial<Record<WelcomeView, AutomationConfig>> = {
   }
 };
 
-const aiAutomationRoutes: Record<string, { view: Exclude<WelcomeView, "home">; hash: WelcomeHash }> = Object.entries(
+const automationRoutes: Record<string, { view: Exclude<WelcomeView, "home">; hash: WelcomeHash }> = Object.entries(
   automationConfigs
 ).reduce(
   (acc, [view, cfg]) => {
@@ -8693,7 +8307,7 @@ const CREW_PAGE_MEDIA: Record<CrewMediaSlot, CrewMediaEntry> = {
     note: "Card 4 · Switch in minutes — a P6 / MS Project file flowing into BuildFlow",
     alt: "Switch in minutes"
   },
-  "reason-5": { aspect: "4:3", note: "Card 5 · BuildFlow AI — an early-warning card with a recovery suggestion", alt: "BuildFlow AI" },
+  "reason-5": { aspect: "4:3", note: "Card 5 · Early warning — a card naming a job that is trending late", alt: "Early warning" },
   "reason-6": { aspect: "4:3", note: "Card 6 · Your data, your rules — roles, invites and backups", alt: "Your data, your rules" },
   "reason-7": { aspect: "4:3", note: "Card 7 · Start free — the Free plan card", alt: "Start free" }
 };
@@ -8753,9 +8367,9 @@ function CsMedia({
 }
 
 /* ── Product page content ────────────────────────────────────────────────
-   Crew Scheduling and Schedule AI are the same page with different words.
-   Everything a page says lives in one ProductPageContent object, so the two
-   share a single implementation and neither can drift from the other. */
+   The product pages are the Crew Scheduling page with different words.
+   Everything a page says lives in one ProductPageContent object, so they all
+   share a single implementation and none can drift from the others. */
 type CsListItem = { icon: typeof Grid2X2; title: string; sub: string; badge: string; tone: "risk" | "wait" | "ready"; alert?: boolean };
 type CsMockSpec =
   | { kind: "bars"; title: string; rows: Array<{ label: string; pct: number; cls: string }> }
@@ -8902,7 +8516,6 @@ function WxMock({ spec }: { spec: WxMockSpec }) {
 /** Every BuildFlow product, in landing-menu order, for the "Products" sheet. */
 const CREW_SHEET_PRODUCTS: Array<{ label: string; hash: string }> = [
   { label: "Crew Scheduling", hash: "#crew-scheduling" },
-  { label: "Schedule AI", hash: "#schedule-ai" },
   { label: "Map & Field Ops", hash: "#map-field-ops" },
   { label: "Field Updates & DelayIQs", hash: "#field-updates-delayIQs" },
   { label: "Materials Readiness", hash: "#materials-readiness" },
@@ -9149,15 +8762,15 @@ const CREW_PAGE_CONTENT: ProductPageContent = {
       slot: "reason-4",
       label: "Switch in minutes",
       title: "Bring your old schedule with you.",
-      text: "Import Primavera P6 and Microsoft Project files, or let BuildFlow AI read a photo of last week's plan.",
+      text: "Import Primavera P6 and Microsoft Project files, and pick up where the old plan stopped.",
       more: "The import previews projects, jobs, and crews before anything is created, so you can check the mapping first."
     },
     {
       slot: "reason-5",
-      label: "BuildFlow AI",
+      label: "Early warning",
       title: "Slips spotted before they spread.",
-      text: "DelayIQ watches for jobs trending behind and shows the downstream chain with a recovery suggestion.",
-      more: "Ask BuildFlow AI about the week in plain language; weather is folded into the forecast so a rain day is planned, not discovered."
+      text: "DelayIQ watches for jobs trending behind and shows the downstream chain each one is about to push.",
+      more: "Weather is folded into the forecast too, so a rain day is planned, not discovered."
     },
     {
       slot: "reason-6",
@@ -9202,326 +8815,6 @@ const CREW_PAGE_CONTENT: ProductPageContent = {
     {
       q: "Can we keep using our current scheduler?",
       a: "For a while, yes. Schedules import from Primavera P6 and Microsoft Project, so you can plan a week here against what you already have before you commit to moving."
-    }
-  ]
-};
-
-const SCHEDULE_AI_PAGE_CONTENT: ProductPageContent = {
-  id: "schedule-ai",
-  hash: "#schedule-ai",
-  name: "Schedule AI",
-  photoKey: "Schedule AI",
-  hero: {
-    eyebrow: "Schedule AI",
-    prefix: "Scheduling that thinks ",
-    phrases: scheduleAiPhrases,
-    sub: (
-      <>
-        Let BuildFlow draft the week for you. Schedule AI reads <b>capacity, readiness, and weather</b>, then hands you the moves that keep
-        the plan intact &mdash; <b>before a slip ever reaches the field</b>.
-      </>
-    ),
-    liveLabel: "See Schedule AI live",
-    boardTitle: "Suggested plan · week of Jun 15",
-    board: [
-      {
-        crew: "Concrete 1",
-        dot: "#4285f4",
-        days: [
-          { t: "Deck pour", c: "blue" },
-          { t: "Deck pour", c: "blue" },
-          { t: "Slab (moved)", ghost: true },
-          { t: "Slab", c: "blue" },
-          null
-        ]
-      },
-      {
-        crew: "Framing 2",
-        dot: "#9b72cb",
-        days: [null, { t: "Level 3", c: "purple" }, { t: "Level 3", c: "purple" }, { t: "Level 4", c: "purple" }, null]
-      },
-      {
-        crew: "Utility 1",
-        dot: "#4bb17a",
-        days: [{ t: "Trench", c: "green" }, { t: "Rain day", c: "amber" }, { t: "Tie-in", c: "green" }, null, { t: "Backfill", c: "green" }]
-      },
-      {
-        crew: "Finish 3",
-        dot: "#e0808a",
-        days: [null, { t: "Punch", c: "coral" }, null, { t: "Punch", c: "coral" }, { t: "Handover", c: "amber" }]
-      }
-    ]
-  },
-  features: [
-    {
-      slot: "capacity",
-      short: "Suggestions",
-      icon: Sparkles,
-      title: "Start the week with a plan, not a blank board",
-      text: "Schedule AI drafts next week from the work that is ready, the crews that are free, and the sequence the job actually runs in.",
-      mock: {
-        kind: "list",
-        title: "Suggested moves · this week",
-        items: [
-          {
-            icon: Sparkles,
-            title: "Slab → Concrete 3, Thursday",
-            sub: "Clears Wednesday · keeps the pour date",
-            badge: "APPLY",
-            tone: "ready"
-          },
-          {
-            icon: Users,
-            title: "Split Level 3 across Framing 2 and 4",
-            sub: "Framing 2 is at 118% · evens the week",
-            badge: "APPLY",
-            tone: "ready"
-          },
-          { icon: Clock, title: "Pull Tech Ridge utilities forward", sub: "Locates cleared this morning", badge: "REVIEW", tone: "wait" }
-        ]
-      }
-    },
-    {
-      slot: "conflicts",
-      short: "DelayIQ",
-      icon: TrendingUp,
-      title: "See the slip while there is still time to fix it",
-      text: "DelayIQ watches production rates against the plan and flags the jobs trending late, with the downstream work they are about to take with them.",
-      mock: {
-        kind: "list",
-        title: "DelayIQ · early warning",
-        items: [
-          {
-            icon: AlertTriangle,
-            title: "Parking deck pour trending 2 days late",
-            sub: "Rate is 62% of plan · 3 jobs downstream",
-            badge: "AT RISK",
-            tone: "risk",
-            alert: true
-          },
-          { icon: TrendingUp, title: "Harborview framing holding", sub: "Ahead of plan since Tuesday", badge: "ON TRACK", tone: "ready" },
-          { icon: CheckCircle2, title: "Add a second crew Thursday", sub: "Recovers the promised finish date", badge: "FIX", tone: "ready" }
-        ]
-      }
-    },
-    {
-      slot: "trades",
-      short: "Weather",
-      icon: CalendarDays,
-      title: "Plan around the weather, not after it",
-      text: "The forecast is folded into the schedule, so wet-weather work moves before the rain arrives instead of being rediscovered at 6am.",
-      mock: {
-        kind: "list",
-        title: "Forecast · next 5 days",
-        tabs: ["All", "Concrete", "Framing", "Utility", "Finish"],
-        items: [
-          {
-            icon: AlertTriangle,
-            title: "Wednesday · 1.2in rain",
-            sub: "Pours and trenching not advised",
-            badge: "MOVE",
-            tone: "risk",
-            alert: true
-          },
-          { icon: CheckCircle2, title: "Thursday · clear, 71°", sub: "Deck pour window reopens", badge: "GOOD", tone: "ready" },
-          { icon: Clock, title: "Friday · wind 22mph", sub: "Crane picks flagged for review", badge: "WATCH", tone: "wait" }
-        ]
-      }
-    },
-    {
-      slot: "ready",
-      short: "Ask AI",
-      icon: PackageCheck,
-      title: "Ask the schedule a question in plain language",
-      text: "Ask what is at risk, who is free on Thursday, or what happens if a pour slips, and get an answer drawn from your live schedule.",
-      mock: {
-        kind: "list",
-        title: "Ask BuildFlow AI",
-        items: [
-          {
-            icon: Sparkles,
-            title: "“What is at risk this week?”",
-            sub: "3 jobs trending late · 1 blocked on locates",
-            badge: "ANSWER",
-            tone: "ready"
-          },
-          { icon: Users, title: "“Who is free Thursday?”", sub: "Utility 1 and Finish 3 · both under 70%", badge: "ANSWER", tone: "ready" },
-          { icon: Clock, title: "“What if the deck pour slips a day?”", sub: "Handover moves to the 24th", badge: "WHAT-IF", tone: "wait" }
-        ]
-      }
-    }
-  ],
-  rows: [
-    {
-      kicker: "Suggested schedules",
-      title: "A first draft of the week, in seconds.",
-      text: "Schedule AI reads ready work, crew capacity and the job sequence, then lays out a week you can accept, edit, or ignore. Nothing is booked until you say so.",
-      ctaLabel: "Open the schedule",
-      seed: 21,
-      mock: {
-        kind: "board",
-        title: "Suggested week",
-        meta: "4 crews · 11 jobs",
-        cols: ["MON", "TUE", "WED", "THU"],
-        rows: [
-          { label: "Concrete 1", cells: ["f1", "f1", null, "f1"] },
-          { label: "Framing 2", cells: [null, "f3", "f3", "f3"] },
-          { label: "Utility 1", cells: ["f2", null, "f2", "f2"] }
-        ]
-      }
-    },
-    {
-      kicker: "DelayIQ",
-      title: "Slips are caught before they spread.",
-      text: "Every job is measured against its planned production rate. When one drifts, DelayIQ names it, shows the work waiting behind it, and tells you how much of the float is gone.",
-      ctaLabel: "See early warnings",
-      tab: 1,
-      seed: 22,
-      mock: {
-        kind: "bars",
-        title: "Progress vs plan",
-        meta: "This week",
-        rows: [
-          { label: "Deck pour", pct: 62 },
-          { label: "Level 3 framing", pct: 104 },
-          { label: "Wet utilities", pct: 88 },
-          { label: "Punch list", pct: 45 }
-        ]
-      }
-    },
-    {
-      kicker: "Weather aware",
-      title: "The forecast is part of the plan.",
-      text: "Pours, trenching and crane picks are matched against the forecast for each site. A rain day becomes a planned move on Monday instead of a scramble on Wednesday.",
-      ctaLabel: "See the forecast",
-      tab: 2,
-      seed: 23,
-      mock: {
-        kind: "list",
-        title: "Weather watch",
-        meta: "Austin, TX",
-        items: [
-          { icon: AlertTriangle, text: "Wed · 1.2in rain · move the pour", tag: "Move", tone: "warn" },
-          { icon: CheckCircle2, text: "Thu · clear · pour window", tag: "Good" },
-          { icon: Clock, text: "Fri · wind 22mph · review picks", tag: "Watch", tone: "warn" }
-        ]
-      }
-    },
-    {
-      kicker: "Recovery options",
-      title: "Every delay arrives with a way out.",
-      text: "When the plan slips, Schedule AI prices the options — move the crew, split the task, add a day — and shows what each one does to the promised date before you commit.",
-      ctaLabel: "See recovery options",
-      tab: 0,
-      seed: 24,
-      mock: {
-        kind: "list",
-        title: "Recovery options",
-        meta: "Parking deck",
-        items: [
-          { icon: Users, text: "Add Concrete 3 Thursday", tag: "−2 days" },
-          { icon: CalendarDays, text: "Split the pour over two days", tag: "−1 day" },
-          { icon: AlertTriangle, text: "Do nothing", tag: "+2 days", tone: "warn" }
-        ]
-      }
-    },
-    {
-      kicker: "Ask BuildFlow AI",
-      title: "The schedule answers in plain language.",
-      text: "Ask what is at risk, who is free, or what a slip costs, and the answer comes from your live schedule — not a generic model. Switching over is a photo of last week's plan away.",
-      ctaLabel: "See it live",
-      seed: 25,
-      mock: {
-        kind: "list",
-        title: "BuildFlow AI",
-        meta: "Today",
-        items: [
-          { icon: Sparkles, text: "What is at risk this week?", tag: "3 jobs" },
-          { icon: Users, text: "Who is free Thursday?", tag: "2 crews" },
-          { icon: Clock, text: "What if the pour slips?", tag: "Jun 24" }
-        ]
-      }
-    }
-  ],
-  reasons: [
-    {
-      slot: "reason-1",
-      label: "Built on your schedule",
-      title: "Answers from your jobs, not a generic model.",
-      text: "Schedule AI reads the live plan — your crews, your jobs, your production rates — so every suggestion fits the work you actually have.",
-      more: "Nothing is invented. A suggestion names the job, the crew and the day it came from, so you can check the reasoning before you accept it."
-    },
-    {
-      slot: "reason-2",
-      label: "You stay in charge",
-      title: "It suggests. You decide.",
-      text: "Every move is a proposal. Accept it, edit it, or ignore it — the schedule never changes itself behind your back.",
-      more: "Field progress raises a priced variance a planner accepts or rejects; dates only move when a person says so."
-    },
-    {
-      slot: "reason-3",
-      label: "Early warning",
-      title: "Two days of notice beats a day of overtime.",
-      text: "DelayIQ watches production rates and flags the jobs trending late while there is still float left to spend.",
-      more: "The warning carries the downstream chain with it, so you can see which promised dates are on the line before you choose a fix."
-    },
-    {
-      slot: "reason-4",
-      label: "Weather included",
-      title: "Rain days are planned, not discovered.",
-      text: "Forecasts for each site are folded into the schedule, so weather-sensitive work is moved before the crew rolls out.",
-      more: "Pours, trenching and crane picks each have their own thresholds, so only the work that actually cares about the weather gets moved."
-    },
-    {
-      slot: "reason-5",
-      label: "Switch in minutes",
-      title: "Bring last week's plan with you.",
-      text: "Import Primavera P6 and Microsoft Project files, or let BuildFlow AI read a photo of the whiteboard and build the schedule from it.",
-      more: "The import previews projects, jobs and crews before anything is created, so you can check the mapping first."
-    },
-    {
-      slot: "reason-6",
-      label: "One schedule",
-      title: "The AI and the field see the same plan.",
-      text: "Suggestions, field updates and material readiness all land on the one schedule the crews are booked against.",
-      more: "No second system to reconcile: accept a suggestion and the week board, the crew sheets and the calendar feeds all update at once."
-    },
-    {
-      slot: "reason-7",
-      label: "Start free",
-      title: "Free for one crew. Grow when you do.",
-      text: "Start on the Free plan, then move to Pro or Business when the team needs more crews, more automation and reporting.",
-      more: "Plans are priced per user per month with a discount for yearly billing, and a trial of Pro is on when you sign up."
-    }
-  ],
-  cta: {
-    title: "Let the schedule watch itself.",
-    text: "Suggestions, early warnings and recovery options on the plan your crews already run. Start free, and see next week drafted in minutes."
-  },
-  faqs: [
-    {
-      q: "Does the AI change the schedule on its own?",
-      a: "No. Every suggestion, warning and recovery option is a proposal you accept, edit or ignore. Nothing is booked and no date moves until a planner says so."
-    },
-    {
-      q: "What does it read to draft a week?",
-      a: "The work that is ready, the crews that are free, the sequence the job runs in, and the forecast for each site. It is your live schedule, not a generic template."
-    },
-    {
-      q: "How does DelayIQ know a job is slipping?",
-      a: "It measures each job against its planned production rate. When one drifts, it names the job, shows the work waiting behind it, and says how much of the float is gone."
-    },
-    {
-      q: "How far ahead does the weather planning look?",
-      a: "Five days. Pours, trenching and crane picks are matched against the forecast for each site, so a rain day becomes a planned move on Monday rather than a scramble on Wednesday."
-    },
-    {
-      q: "What can I ask BuildFlow AI?",
-      a: "Anything you would ask a planner. What is at risk this week, who is free on Thursday, what happens if a pour slips a day. Answers are drawn from your live jobs, and the what-if leaves the plan untouched."
-    },
-    {
-      q: "Does our data train the model?",
-      a: "No. Your schedule is used to answer your questions and nothing else. It is not used to train a shared model and it is not visible to other companies."
     }
   ]
 };
@@ -11117,7 +10410,7 @@ function WelcomeCrewSchedulingPage({
   onBack: () => void;
   onOpenSchedule: () => void;
   onGetStarted: () => void;
-  /** Everything this page says. Crew Scheduling by default; Schedule AI passes its own. */
+  /** Everything this page says. Crew Scheduling by default; the other product pages pass their own. */
   content?: ProductPageContent;
 }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -11340,7 +10633,7 @@ function WelcomeCrewSchedulingPage({
     setDemoPlaying(true);
   };
   // "Why you should choose BuildFlow" carousel: one raised card in the middle, neighbours faded either side,
-  // auto-rotating with a slide tween (HubSpot "AI agents" pattern). Pauses off-screen and under reduced motion.
+  // auto-rotating with a slide tween. Pauses off-screen and under reduced motion.
   const [reasonIndex, setReasonIndex] = useState(0);
   const [reasonsPlaying, setReasonsPlaying] = useState(true);
   const [reasonsInView, setReasonsInView] = useState(false);
@@ -11965,27 +11258,8 @@ function WelcomeCrewSchedulingPage({
   );
 }
 
-/* Schedule AI is the Crew Scheduling page with Schedule AI's words: same layout,
-   same motion, its own content object. One implementation, so the two cannot drift. */
-function WelcomeScheduleAiPage({
-  onBack,
-  onOpenSchedule,
-  onEnterDashboard
-}: {
-  onBack: () => void;
-  onOpenSchedule: () => void;
-  onEnterDashboard: () => void;
-}) {
-  return (
-    <WelcomeCrewSchedulingPage
-      onBack={onBack}
-      onOpenSchedule={onOpenSchedule}
-      onGetStarted={onEnterDashboard}
-      content={SCHEDULE_AI_PAGE_CONTENT}
-    />
-  );
-}
-
+/* Every product page from here is the Crew Scheduling page with its own words: same layout,
+   same motion, its own content object. One implementation, so they cannot drift. */
 function WelcomeMapFieldOpsPage({
   onBack,
   onOpenMap,
@@ -13879,7 +13153,7 @@ function WelcomeIntegrationsPage({
         "Auto-suggested reschedules when conditions turn"
       ],
       sync: "Live feed",
-      link: { label: "Explore Weather AI", href: "#weather-integration" }
+      link: { label: "Explore Weather Integration", href: "#weather-integration" }
     }
   ];
 
@@ -14946,9 +14220,9 @@ const businessSizePages: Record<BusinessSizePageId, BusinessSizePageConfig> = {
     useCasesCopy: "Start lean, keep the team aligned, and add structure only where the work needs it.",
     useCases: [
       {
-        icon: Sparkles,
-        title: "Use AI to speed up planning",
-        text: "Draft weekly job packets, summarize blockers, and turn field notes into schedule-ready tasks."
+        icon: CalendarDays,
+        title: "Plan the week in one place",
+        text: "Start from the jobs that are ready, see what is blocked, and book crews on the same board the field reads."
       },
       {
         icon: ClipboardList,
@@ -15908,8 +15182,8 @@ type UpdateEntryData = {
   dateLabel: string;
   month: number;
   year: number;
+  /** Who signs the note, under its details. */
   creator?: string;
-  position?: string;
   title: string;
   description: string;
   quote?: { text: string; cite?: string };
@@ -15931,8 +15205,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "September 8, 2026",
     month: 8,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Month and Kanban: the Schedule's views, each on its own page",
     description:
       "Two new pages under Schedule. Month is the calendar, with every job on its start day alongside milestones and holidays; Kanban sorts every job by status into five lanes. Drag a chip to another day to move a job, or a card into another lane to change its status.",
@@ -15961,8 +15234,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "September 6, 2026",
     month: 8,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Gantt Chart: the whole schedule on one wall",
     description:
       "A new Gantt Chart page under Schedule lays every job out as a bar on a shared timeline, grouped by project and coloured by status. Drag a bar to move a job, drag an edge to change its dates, and the plan updates in place.",
@@ -15992,8 +15264,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "June 16, 2026",
     month: 5,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Readiness rules now shape the weekly board",
     description:
       "Readiness checks now sit directly inside schedule decisions, so unready work stays visible without landing on a crew that cannot start.",
@@ -16027,8 +15298,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "May 26, 2026",
     month: 4,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "More updates your field teams will love",
     description: "A batch of field-first improvements that keep crew leads, managers, and the daily plan working from the same page.",
     sections: [
@@ -16053,8 +15323,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "April 21, 2026",
     month: 3,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Materials and delivery tracking, refreshed",
     description: "Materials now carry delivery windows and low-stock signals, so schedule decisions account for what is actually on site.",
     sections: [
@@ -16078,8 +15347,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "March 3, 2026",
     month: 2,
     year: 2026,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "Crew utilization and labor cost visibility",
     description: "The schedule now surfaces crew hours, overbooking, and estimated labor cost as you build the week.",
     sections: [
@@ -16103,8 +15371,7 @@ const UPDATE_ENTRIES: UpdateEntryData[] = [
     dateLabel: "December 12, 2025",
     month: 11,
     year: 2025,
-    creator: "Liam Santos",
-    position: "CEO",
+    creator: "The BuildFlow team",
     title: "BuildFlow launches for early construction teams",
     description:
       "The first BuildFlow release brings scheduling, crews, equipment, materials, field updates, and reporting into one command center.",
@@ -16411,12 +15678,7 @@ function WelcomeUpdatesPage({ initialAnchor }: { initialAnchor?: string | null }
                           </ul>
                         </div>
                       ))}
-                      {release.entry.creator ? (
-                        <p className="upd-detail-by">
-                          {release.entry.creator}
-                          {release.entry.position ? ` \u00b7 ${release.entry.position}` : ""}
-                        </p>
-                      ) : null}
+                      {release.entry.creator ? <p className="upd-detail-by">{release.entry.creator}</p> : null}
                     </div>
                   </details>
                 </article>
@@ -17526,8 +16788,8 @@ const aboutTimeline: Array<{ year: string; title: string; text: string }> = [
   },
   {
     year: "2024",
-    title: "Maps, field ops, and AI",
-    text: "Route planning, map ops, and AI schedule suggestions turned the board into a true production command center."
+    title: "Maps and field ops",
+    text: "Route planning, map ops, and schedule suggestions turned the board into a true production command center."
   },
   {
     year: "Today",
@@ -18287,7 +17549,7 @@ const helpFaqs: Array<{ q: string; a: string }> = [
   },
   {
     q: "How long does it take to get started?",
-    a: "Minutes. Import your current schedule — even a photo of a whiteboard or spreadsheet — and BuildFlow turns it into real projects, crews, and assignments you can start optimizing right away."
+    a: "Minutes. Import your current schedule from Primavera P6 or Microsoft Project, and BuildFlow turns it into real projects, crews, and assignments you can start planning with right away."
   },
   {
     q: "Can we undo a change or recover a schedule?",
@@ -18298,33 +17560,6 @@ const helpFaqs: Array<{ q: string; a: string }> = [
     a: "Start with a free 14-day trial. Business and Pro add live crew capacity, custom permissions, and production reporting when your team is ready to run BuildFlow every day."
   }
 ];
-
-// Cross-surface signal: "Ask AI" launchers (the floating button, the HUD
-// "Discover AI" tile) set this so the Dashboard scrolls to and highlights its
-// full "Ask BuildFlow AI" prompt as soon as the Command Center mounts.
-// Cross-surface bridge: the always-mounted BuildFlow AI panel registers its
-// ask() and an opener here, so dashboard quick actions (e.g. "Check Weather")
-// can open the assistant and submit a question to it.
-let dashboardAiAsk: ((question: string) => void) | null = null;
-let assistantOpener: (() => void) | null = null;
-function requestDashboardAiAsk(question: string) {
-  assistantOpener?.();
-  dashboardAiAsk?.(question);
-}
-
-// Floating "Ask AI" launcher. Instead of hosting its own inline chatbox, it
-// redirects to the Dashboard's full "Ask BuildFlow AI" prompt (the Command
-// Center's AI field), keeping a single, consistent AI entry point.
-function AskAiButton({ onAsk }: { onAsk: () => void }) {
-  return (
-    <div className="hc-assistant">
-      <button type="button" className="hc-assistant-fab" onClick={onAsk} aria-label="Ask BuildFlow AI">
-        <MessageCircle size={19} />
-        <span>Ask AI</span>
-      </button>
-    </div>
-  );
-}
 
 function WelcomeHelpCenterPage({
   onBack,
@@ -18528,7 +17763,7 @@ function WelcomeHelpCenterPage({
           <p className="hc-roi-note">
             <strong>BuildFlow catches it before the field does.</strong> The moment you assign a job to a crew that is already committed,
             the conflict is flagged inline &mdash; before the week is published.{" "}
-            <a href="#schedule-ai">See how Schedule AI spots conflicts &rarr;</a>
+            <a href="#crew-scheduling">See how Crew Scheduling spots conflicts &rarr;</a>
           </p>
         </div>
       </section>
@@ -18629,7 +17864,6 @@ function WelcomeHelpCenterPage({
           </div>
         </div>
       </footer>
-      <AskAiButton onAsk={onOpenDashboard} />{" "}
     </main>
   );
 }
@@ -18705,12 +17939,12 @@ function WelcomeDemoPlayer({ data }: { data?: BootstrapPayload }) {
             ))}
           </nav>
           <div className="demo-side-agents">
-            <span>Field assistants</span>
+            <span>Field tools</span>
             <p>
-              <Timer size={15} /> Dispatch watcher
+              <Timer size={15} /> Dispatch board
             </p>
             <p>
-              <PackageCheck size={15} /> Readiness agent
+              <PackageCheck size={15} /> Readiness checks
             </p>
             <p>
               <Route size={15} /> Route planner
@@ -19099,8 +18333,8 @@ function BookmarksPage({
               <Star size={22} />
               <strong>No bookmarks yet</strong>
               <span>
-                Star any page below, or hover a category in the sidebar and use the star there. Bookmarks show up in the star menu at the
-                top of every screen.
+                Star any page below, or hover a category in the sidebar and use the star there. Bookmarks show up{" "}
+                {lookOn() ? "behind the Bookmarks button" : "in the star menu"} at the top of every screen.
               </span>
             </div>
           )}
@@ -19160,7 +18394,8 @@ function Sidebar({
   onRequestAddOn,
   bookmarks,
   onToggleBookmark,
-  scheduleViews
+  scheduleViews,
+  onSearch
 }: {
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -19176,6 +18411,8 @@ function Sidebar({
   onToggleBookmark: (target: Page) => void;
   /** The Schedule flyout's extra rows: the person's saved views. */
   scheduleViews?: ReactNode;
+  /** The new look only: its rail has the logo at the head and Search among the hubs. */
+  onSearch?: () => void;
 }) {
   const highlightedPages = new Set(selectedProductIds.flatMap(programPages));
   // The add-on a page belongs to when that add-on isn't in the workspace yet.
@@ -19218,6 +18455,11 @@ function Sidebar({
         {/* the collapse control sits at the rail's HEAD, under the logo — and the Show arrow that
           brings the rail back stands in exactly this spot (skin §45) */}
         <div className="hs-rail-top">
+          {onSearch && (
+            <button type="button" className="rc-rail-logo" aria-label="BuildFlow home" onClick={() => setPage("dashboard")}>
+              <img src="/buildflow-logo.png" alt="" width={44} height={44} />
+            </button>
+          )}
           <button
             type="button"
             className="hs-rail-btn hs-rail-hide"
@@ -19229,6 +18471,13 @@ function Sidebar({
           </button>
         </div>
         <nav className="hs-rail-list" aria-label="Hubs">
+          {onSearch && (
+            <div className="hs-rail-slot rc-rail-search" onMouseEnter={() => setOpenHubId(null)}>
+              <button type="button" className="hs-rail-btn" aria-label="Search" title="Search (⌘K)" onClick={onSearch}>
+                <Search size={20} />
+              </button>
+            </div>
+          )}
           {navHubs.map((hub) => {
             const Icon = hub.icon;
             const isActive = hub.id === activeHubId;
@@ -19237,7 +18486,7 @@ function Sidebar({
             const isSingle = hub.pages.length === 1;
             const hubTag = hub.pages.map((hubPage) => pageReleaseTag(hubPage)).find((tag): tag is PageReleaseTag => tag !== null) ?? null;
             return (
-              <div key={hub.id} className="hs-rail-slot" onMouseEnter={(event) => openHub(hub.id, event.currentTarget)}>
+              <div key={hub.id} className="hs-rail-slot" data-hub={hub.id} onMouseEnter={(event) => openHub(hub.id, event.currentTarget)}>
                 <button
                   type="button"
                   className={["hs-rail-btn", isActive ? "active" : "", isOpen ? "open" : "", isRecommended ? "recommended" : ""]
@@ -19492,7 +18741,6 @@ function TopBar({
   onLogout,
   reportsMode = false,
   setPage,
-  onAskAi,
   bookmarks = [],
   currentPage,
   onToggleBookmark,
@@ -19513,7 +18761,6 @@ function TopBar({
   onLogout: () => void;
   reportsMode?: boolean;
   setPage?: (page: Page) => void;
-  onAskAi?: () => void;
   /** Starred pages for the quick-access menu, and the toggle for the page on screen. */
   bookmarks?: Page[];
   currentPage?: Page;
@@ -19608,13 +18855,6 @@ function TopBar({
     setIsAccountMenuOpen(false);
     setPage?.(page);
   };
-  // HubSpot's Breeze-style AI button: open the BuildFlow assistant (falls back to the AI Command Center).
-  const askAi = () => {
-    setIsNotificationsOpen(false);
-    setIsAccountMenuOpen(false);
-    if (onAskAi) onAskAi();
-    else setPage?.("dashboard");
-  };
   return (
     <header className={`${topbarClassName} hs-topbar`}>
       {/* The word alone: the top row's brand carries no logo mark (asked for 2026-09-16). */}
@@ -19626,9 +18866,6 @@ function TopBar({
         <input placeholder="Search BuildFlow" aria-label="Search BuildFlow" readOnly onFocus={onOpenSearch} />
         <kbd>⌘K</kbd>
       </label>
-      <button type="button" className="hs-ai-button" aria-label="Ask BuildFlow AI" title="Ask BuildFlow AI" onClick={askAi}>
-        <Sparkles size={18} />
-      </button>
       <div className="topbar-actions">
         <PlanUpgradeButton data={data} onOpenBilling={onOpenBilling} />
         <div className="hs-bookmarks" ref={bookmarkMenuRef}>
@@ -20578,7 +19815,7 @@ function WorkspaceSettingsPanel({
             Workspace
           </span>
           <h2 id="settings-workspace-title">Company and trade</h2>
-          <p>The name everyone sees, and the trade BuildFlow shapes its phases, checks, categories and AI around.</p>
+          <p>The name everyone sees, and the trade BuildFlow shapes its phases, checks and categories around.</p>
         </div>
       </div>
       {error && (
@@ -20627,7 +19864,7 @@ function WorkspaceSettingsPanel({
             ))}
           </select>
           <p className="acct-hint">
-            Changing it never touches your projects, crews or schedule. It re-tunes the copy, DelayIQ categories, material units and the AI.
+            Changing it never touches your projects, crews or schedule. It re-tunes the copy, DelayIQ categories and material units.
           </p>
         </div>
         <button
@@ -20760,7 +19997,7 @@ function SettingsBillingPanel({ data, reload }: { data: BootstrapPayload; reload
                   ? "Your subscription is active. Invoices, payment method and cancellation live in the billing portal."
                   : status === "enterprise"
                     ? "Enterprise is priced by sales. Reach out to change seats or terms."
-                    : "Free covers scheduling, projects, materials and field updates for the whole team. Upgrade for add-ons and AI."}
+                    : "Free covers scheduling, projects, materials and field updates for the whole team. Upgrade for add-ons."}
           </p>
         </div>
         <span className="settings-owner-summary">
@@ -21005,12 +20242,14 @@ type SettingsView =
   | "workCalendar"
   | "people"
   | "import"
-  | "buildflowAi"
   | "connections"
   | "publicSchedules"
   | "teams"
   | "security"
   | "billing";
+
+/** The appearance choices sit in the page there, so there is nothing for them to close. */
+const noClose = () => undefined;
 
 function SettingsPage({
   onClose,
@@ -21021,9 +20260,12 @@ function SettingsPage({
   onAddProduct,
   data,
   reload,
-  onChangeBusinessType
+  onChangeBusinessType,
+  appearance
 }: {
   onClose: () => void;
+  /** The new look only: the layout choices that used to sit behind the top bar's gear. */
+  appearance?: ReturnType<typeof usePreferences>;
   /** Open on a specific view (Billing when arriving from an add-on prompt). */
   initialView?: SettingsView;
   focusAddOn?: OnboardingProductId | null;
@@ -21057,7 +20299,6 @@ function SettingsPage({
   const [calendarSync, setCalendarSync] = useState(true);
   const [emailReplies, setEmailReplies] = useState(false);
   const [inviteApprovals, setInviteApprovals] = useState(true);
-  const [aiSuggestions, setAiSuggestions] = useState(true);
   const [connectedMaps, setConnectedMaps] = useState(true);
   const [publicSchedules, setPublicSchedules] = useState(false);
   const [twoFactor, setTwoFactor] = useState(true);
@@ -21088,7 +20329,6 @@ function SettingsPage({
     {
       title: "Features",
       items: [
-        { id: "buildflowAi", label: "BuildFlow AI", icon: Sparkles },
         { id: "connections", label: "Connections", icon: Share2 },
         { id: "publicSchedules", label: "Public schedules", icon: Globe2 }
       ]
@@ -21380,33 +20620,6 @@ function SettingsPage({
         }
       ]
     },
-    buildflowAi: {
-      eyebrow: "Feature settings",
-      title: "BuildFlow AI",
-      description: "Control AI suggestions that help summarize blockers, schedule risk, and next actions.",
-      sections: [
-        {
-          title: "AI assistance",
-          rows: [
-            {
-              title: "Schedule suggestions",
-              description: "Let BuildFlow suggest sequencing, crew moves, and readiness follow-ups.",
-              control: <SettingsToggle checked={aiSuggestions} label="Schedule suggestions" onChange={setAiSuggestions} />
-            },
-            {
-              title: "AI tone",
-              description: "Choose how AI-generated notes should sound in reports and updates.",
-              control: selectControl("AI tone", ["Concise", "Detailed", "Executive summary"])
-            },
-            {
-              title: "Review mode",
-              description: "Decide whether AI drafts need approval before they are shared.",
-              control: selectControl("Review mode", ["Always review", "Review external only", "Auto-save drafts"])
-            }
-          ]
-        }
-      ]
-    },
     connections: {
       eyebrow: "Feature settings",
       title: "Connections",
@@ -21556,7 +20769,7 @@ function SettingsPage({
               {profileImage ? <img src={profileImage} alt="" className="settings-avatar-img" /> : (data.activeUser?.avatar ?? "?")}
             </span>
             <div>
-              <strong>Liam Santos</strong>
+              <strong>{data.activeUser?.name ?? "Your account"}</strong>
               <em>
                 {data.activeUser?.permission ? permissionLevelLabels[data.activeUser.permission] : (data.activeUser?.title ?? "Teammate")}
               </em>
@@ -21584,15 +20797,6 @@ function SettingsPage({
               </section>
             ))}
           </div>
-          <button
-            className={activeSettingsView === "buildflowAi" ? "settings-ai-button active" : "settings-ai-button"}
-            type="button"
-            aria-current={activeSettingsView === "buildflowAi" ? "page" : undefined}
-            onClick={() => setActiveSettingsView("buildflowAi")}
-          >
-            <Sparkles size={17} />
-            <span>BuildFlow AI</span>
-          </button>
         </aside>
 
         <div className="settings-panel">
@@ -21616,6 +20820,18 @@ function SettingsPage({
               </div>
             </header>
             {activeContent.feature}
+            {appearance && activeSettingsView === "preferences" && (
+              <PreferencesMenu
+                preferences={appearance.preferences}
+                onUpdate={appearance.update}
+                onApplyColors={appearance.applyColors}
+                onRestoreDefaults={appearance.restoreDefaults}
+                isDefault={appearance.isDefault}
+                onOpenSettings={noClose}
+                onClose={noClose}
+                inSettings
+              />
+            )}
             {renderSettingsSections(activeContent.sections)}
           </div>
         </div>
@@ -21776,7 +20992,7 @@ const DASH_SECTION_TITLES: Record<string, string> = {
 const DASH_SECTION_ICONS: Record<string, typeof Sparkles> = {
   alerts: AlertTriangle,
   approvals: ClipboardCheck,
-  recommendations: Sparkles,
+  recommendations: Lightbulb,
   apps: Grid2X2,
   quick: SlidersHorizontal,
   stats: Gauge,
@@ -21898,7 +21114,7 @@ const dashPanelLimits = (id: string): GridLimits => ({
 const DASH_RAIL_TITLES: Record<string, string> = {
   approvals: "Pending Approvals",
   alerts: "Project Alerts",
-  recommendations: "AI Recommendations"
+  recommendations: "Recommendations"
 };
 
 function readStoredOrder(key: string): string[] | null {
@@ -22217,1682 +21433,6 @@ function DashKpiCard({
   );
 }
 
-type AiAttachment = { id: string; name: string; url: string; kind: "image" | "video" };
-
-type AiAnswer = { text: string; bullets?: string[]; suggestions?: string[] };
-type AiMessage = {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-  bullets?: string[];
-  suggestions?: string[];
-  proposal?: AiProposal;
-};
-
-const GENERIC_AI_STARTERS = ["What's at risk this week?", "How's crew capacity?", "Any material shortages?"];
-/** Starter chips in the trade's own language when a trade is set, generic otherwise. */
-function aiStartersFor(profile: TradeProfile | null): string[] {
-  return ["Switch from another scheduler", ...(profile ? profile.aiStarters : GENERIC_AI_STARTERS), "Suggestions to optimize my week"];
-}
-
-// AI capabilities shown in the prompt's "Tools" menu, each paired with the
-// Claude model best suited to that task (fast tasks → Haiku, planning →
-// Sonnet, heavy optimization → Opus).
-const AI_TOOLS: Array<{ id: string; label: string; desc: string; model: string; icon: typeof CloudSun }> = [
-  { id: "weather", label: "Weather Integration", desc: "Live conditions + site-impact reads", model: "Claude Haiku 4.5", icon: CloudSun },
-  { id: "schedule", label: "Schedule Suggestions", desc: "Sequencing & week look-ahead", model: "Claude Sonnet 5", icon: CalendarDays },
-  { id: "crew", label: "Crew Suggestions", desc: "Load balancing & assignments", model: "Claude Sonnet 5", icon: Users },
-  { id: "delayIQ", label: "DelayIQ Detection", desc: "Real-time schedule-risk signals", model: "Claude Haiku 4.5", icon: AlertTriangle },
-  { id: "route", label: "Route Optimization", desc: "Crew & material routing", model: "Claude Opus 4.8", icon: Route }
-];
-
-// Instructional ("how do I…") answers about the app's features.
-// How-to answers spanning the WHOLE app, not just scheduling. Each entry is
-// matched when its keywords appear in an instructional ("how do I…") question.
-const AI_FEATURE_HELP: Array<{ keys: string[]; text: string }> = [
-  // Scheduling
-  {
-    keys: [
-      "assign crew",
-      "assign a crew",
-      "schedule a crew",
-      "schedule a job",
-      "assign job",
-      "add activity",
-      "new activity",
-      "book a crew",
-      "put a job on"
-    ],
-    text: "Open Schedule, pick Month / Week / List, then drag a job onto a crew's row for the day — or use “New Activity”. Conflicts flag automatically as you place work."
-  },
-  {
-    keys: [
-      "move a job",
-      "reschedule",
-      "change the date",
-      "resolve conflict",
-      "double book",
-      "drag a job",
-      "how scheduling",
-      "schedule work"
-    ],
-    text: "In Schedule, drag a job to a new day or crew; if it clashes you'll see a conflict badge. You can also open the job to edit its dates directly."
-  },
-  {
-    keys: ["publish", "share schedule", "send the schedule", "push the schedule"],
-    text: "In Schedule, review the week, then use the publish/share action in the top bar to push it to the crews on their devices."
-  },
-  // Projects
-  {
-    keys: ["create a project", "add a project", "new project", "start a project", "set up a project"],
-    text: "Go to Projects → “New Project” and add the name, location, type, manager, and target completion. It then flows into the Dashboard, Schedule, and Reports."
-  },
-  {
-    keys: ["edit a project", "update a project", "project status", "project health", "percent complete"],
-    text: "Open any project from Projects to edit its details, status, and schedule health, and see the jobs and % complete rolling up to it."
-  },
-  // Crews, equipment & people
-  {
-    keys: ["add a crew", "create a crew", "new crew", "manage crew", "crew size", "labor mix"],
-    text: "Go to Crews to add a crew with its specialty, lead, and labor mix. Its utilization and Available / Scheduled / Overbooked status update as you assign work."
-  },
-  {
-    keys: ["add equipment", "track equipment", "assign equipment", "machine", "excavator"],
-    text: "Equipment tracks each machine's status (Available / In Use / Maintenance) and who it's assigned to — add and reassign items there."
-  },
-  {
-    keys: ["add people", "invite", "add a member", "add a user", "add teammate", "invite team", "add someone", "manage users"],
-    text: "Open Settings → People to invite teammates by email and set what they may do (Admin or Member). Ownership moves by transfer, not by invitation."
-  },
-  // Materials, readiness, field updates
-  {
-    keys: ["material", "order material", "track material", "add material", "delivery", "supply"],
-    text: "Materials tracks each item's status (Ready / Ordered / Waiting on Delivery / Missing) and delivery date per project — add items and update status as they arrive."
-  },
-  {
-    keys: ["readiness", "ready to start", "pre-start", "prestart", "checklist"],
-    text: "Readiness is the pre-start checklist per project — clear the open items (materials, permits, access) to move work into Ready."
-  },
-  {
-    keys: ["field update", "post update", "add update", "log update", "site photo", "from the field"],
-    text: "Field Updates lets the crew post status and photos from the site; you'll see them on the Dashboard and on each project."
-  },
-  // Risk: delays, inspections, weather
-  {
-    keys: ["delay", "delayiq", "log a delay", "report a delay", "add a delay", "record a delay"],
-    text: "Go to DelayIQ and add a delay with a category, severity, and impact days — it rolls straight into the project's schedule health."
-  },
-  {
-    keys: ["inspection", "schedule inspection", "log inspection"],
-    text: "Inspections show per project with an Upcoming / Ready / Complete status — confirm crews and site access ahead of each one."
-  },
-  {
-    keys: ["weather", "weather alert", "rain", "storm"],
-    text: "Weather alerts surface on the Dashboard and Map with a severity — line up indoor work as a backup when high-impact weather hits a site."
-  },
-  // Map, timecard, reports
-  {
-    keys: ["map", "route", "route optimization", "job location", "travel time", "map ops", "directions"],
-    text: "Map (Map Ops) plots your jobs and crews geographically and plans routes by travel time so crews spend less time driving between sites."
-  },
-  {
-    keys: ["timecard", "time card", "log hours", "timesheet", "clock in", "track time", "payroll"],
-    text: "TimeCard is where crews log hours against jobs; review and approve timesheets there for payroll and job costing."
-  },
-  {
-    keys: ["report", "export", "pdf", "print", "share report", "download"],
-    text: "Reports builds schedule-health and progress summaries you can export (CSV / PDF) or share with owners and stakeholders."
-  },
-  // BuildFlow AI
-  {
-    keys: ["ask ai", "buildflow ai", "use the ai", "the assistant", "voice", "talk to the ai", "mic", "ask a question"],
-    text: "BuildFlow AI opens from the sparkle button in the top bar (or the Ask AI button) on any page — type, tap the mic to speak, or attach a photo/video. Expand it for your chats, artifacts, projects, memories and saved prompts."
-  },
-  {
-    keys: [
-      "import schedule",
-      "switch from",
-      "another scheduler",
-      "migrate",
-      "move from",
-      "old schedule",
-      "switch to buildflow",
-      "coming from"
-    ],
-    text: "In “Ask AI”, attach a photo or video of your current schedule (Excel, Procore, a whiteboard) and say “import my schedule” — BuildFlow reads it and builds the jobs, projects, and schedule for you."
-  },
-  {
-    keys: ["forecast", "forecastiq", "predict", "trending"],
-    text: "ForecastIQ projects where your schedule is trending; use it with DelayIQ to catch risk before it lands on a crew."
-  },
-  // Settings & billing
-  {
-    keys: ["setting", "preference", "change setting", "profile", "notification", "connection", "integration"],
-    text: "Settings (the top-right account menu) covers your profile, preferences, notifications, people, connections/integrations, and billing."
-  },
-  {
-    keys: ["billing", "upgrade", "change plan", "downgrade", "subscription", "pricing", "invoice", "seats"],
-    text: "Open Settings → Billing to compare plans (Pro / Business / Enterprise), switch Monthly/Yearly, upgrade or downgrade, and download invoices."
-  },
-  // Getting started
-  {
-    keys: [
-      "get started",
-      "getting started",
-      "use buildflow",
-      "how does buildflow",
-      "what can buildflow",
-      "overview",
-      "new here",
-      "onboard",
-      "tour"
-    ],
-    text: "Start on the Dashboard (your AI Command Center) for the week at a glance, build the plan in Schedule (drag jobs onto crews), track Materials and Readiness, log Field Updates and DelayIQ as work runs, and pull Reports for owners. Ask me “how do I …” for any of these."
-  }
-];
-
-// Scan the whole program for the highest-leverage things a PM should act on.
-// Grounded in authoritative status fields (not clock math) so it's always right.
-function buildOptimizationSuggestions(data: BootstrapPayload): string[] {
-  const projectName = (id: string) => data.projects.find((p) => p.id === id)?.name ?? "a project";
-  const out: string[] = [];
-
-  const overbooked = data.crews.filter((c) => c.status === "Overbooked" || c.utilization >= 90);
-  const underused = data.crews.filter((c) => c.status === "Available" || c.utilization <= 55);
-  if (overbooked.length) {
-    const worst = [...overbooked].sort((a, b) => b.utilization - a.utilization)[0];
-    const free = [...underused].sort((a, b) => a.utilization - b.utilization)[0];
-    out.push(
-      free
-        ? `Rebalance crews: ${worst.name} is at ${worst.utilization}% while ${free.name} sits at ${free.utilization}% — shifting a job would relieve the bottleneck.`
-        : `${worst.name} is overbooked at ${worst.utilization}% — add capacity or resequence its jobs.`
-    );
-  }
-
-  const blockedJobs = data.jobs.filter((j) => j.materialsStatus === "Missing" || j.materialsStatus === "Waiting on Delivery");
-  if (blockedJobs.length) {
-    out.push(
-      `${blockedJobs.length} job${blockedJobs.length > 1 ? "s are" : " is"} blocked on materials (e.g. “${blockedJobs[0].name}” — ${blockedJobs[0].materialsStatus}). Expedite delivery or resequence work that can proceed.`
-    );
-  }
-
-  const highDelayIQs = data.delayIQs.filter((d) => d.status !== "Resolved" && d.severity === "High");
-  if (highDelayIQs.length) {
-    const worst = [...highDelayIQs].sort((a, b) => b.impactDays - a.impactDays)[0];
-    out.push(
-      `Tackle the “${worst.title}” delayIQ on ${projectName(worst.projectId)} first — it's High severity and adds ${worst.impactDays} day${worst.impactDays === 1 ? "" : "s"}.`
-    );
-  }
-
-  const conflicts = data.assignments.filter((a) => a.conflicts && a.conflicts.length > 0);
-  if (conflicts.length) {
-    out.push(
-      `Resolve ${conflicts.length} schedule conflict${conflicts.length > 1 ? "s" : ""} in the crew assignments before they cascade.`
-    );
-  }
-
-  const openReadiness = data.readiness.filter((r) => !r.complete);
-  if (openReadiness.length) {
-    out.push(
-      `Close out ${openReadiness.length} open readiness item${openReadiness.length > 1 ? "s" : ""} (e.g. “${openReadiness[0].label}” on ${projectName(openReadiness[0].projectId)}) so ready work isn't held up.`
-    );
-  }
-
-  const upcomingInspections = data.inspections.filter((i) => i.status === "Upcoming");
-  if (upcomingInspections.length) {
-    out.push(
-      `Confirm crews and access for ${upcomingInspections.length} upcoming inspection${upcomingInspections.length > 1 ? "s" : ""} (e.g. “${upcomingInspections[0].title}” on ${projectName(upcomingInspections[0].projectId)}).`
-    );
-  }
-
-  const weather = data.weatherAlerts.filter((w) => w.severity === "High" || w.severity === "Medium");
-  if (weather.length) {
-    out.push(
-      `Watch weather: “${weather[0].title}” (${weather[0].severity})${weather[0].projectId ? ` near ${projectName(weather[0].projectId)}` : ""} — line up indoor tasks as a backup.`
-    );
-  }
-
-  const atRisk = data.projects.filter((p) => p.scheduleHealth === "At Risk");
-  if (atRisk.length) {
-    out.push(
-      `Review ${atRisk.length} at-risk project${atRisk.length > 1 ? "s" : ""}: ${atRisk
-        .slice(0, 3)
-        .map((p) => p.name)
-        .join(", ")}.`
-    );
-  }
-
-  return out;
-}
-
-// Turn a free-text question into a data-grounded answer over the whole program.
-function buildAiAnswer(question: string, data: BootstrapPayload): AiAnswer {
-  const aiStarters = aiStartersFor(tradeProfileFor(readStoredBusinessType()));
-  const q = question.toLowerCase();
-  const has = (...words: string[]) => words.some((w) => q.includes(w));
-  const projectName = (id: string) => data.projects.find((p) => p.id === id)?.name ?? "a project";
-  const crewName = (id: string) => data.crews.find((c) => c.id === id)?.name ?? "a crew";
-  const jobName = (id: string) => data.jobs.find((j) => j.id === id)?.name ?? "a job";
-  const userName = (id: string) => data.users.find((u) => u.id === id)?.name ?? "someone";
-  const followups = ["What's at risk?", "How's crew capacity?", "Suggestions to optimize my week"];
-
-  // Suggestions / optimization
-  if (has("suggest", "optimi", "recommend", "improve", "advice", "prioriti", "what should i", "focus on", "help me")) {
-    const suggestions = buildOptimizationSuggestions(data);
-    if (!suggestions.length) {
-      return {
-        text: `Everything looks healthy across your ${data.projects.length} projects — no urgent risks, blocked materials, or overbooked crews right now.`
-      };
-    }
-    return {
-      text: "Here's where I'd focus to keep your projects moving:",
-      bullets: suggestions,
-      suggestions: (tradeProfileFor(readStoredBusinessType())?.aiStarters ?? GENERIC_AI_STARTERS).slice(0, 3)
-    };
-  }
-
-  // How-to (instructional) — checked before data domains so "how do I add a crew"
-  // isn't read as a crew-status query. Spans the whole app, not just scheduling.
-  if (
-    has(
-      "how do i",
-      "how do you",
-      "how to",
-      "how can i",
-      "how does",
-      "where do i",
-      "where can i",
-      "show me how",
-      "walk me through",
-      "steps to",
-      "guide me",
-      "set up",
-      "turn on",
-      "enable",
-      "get started",
-      "how to use"
-    )
-  ) {
-    const hit = AI_FEATURE_HELP.find((f) => f.keys.some((k) => q.includes(k)));
-    if (hit)
-      return {
-        text: hit.text,
-        suggestions: ["How do I create a project?", "How do I import my schedule?", "Suggestions to optimize my week"]
-      };
-    return {
-      text: "I can walk you through pretty much anything in BuildFlow — not just scheduling. A few areas:",
-      bullets: [
-        "Scheduling — assign crews, publish the week, fix conflicts",
-        "Projects, crews, equipment & people — create and manage them",
-        "Materials, readiness & field updates — track work as it runs",
-        "DelayIQ, inspections & weather — stay ahead of risk",
-        "Map & routes, TimeCard, and exporting Reports",
-        "BuildFlow AI — import a schedule from another app, or optimize your week",
-        "Settings & billing — plans, notifications, connections"
-      ],
-      suggestions: ["How do I create a project?", "How do I import my schedule?", "How do I export a report?", "How do I add a crew?"]
-    };
-  }
-
-  // At risk
-  if (has("risk", "attention", "problem", "issue", "concern", "worry", "trouble", "red flag")) {
-    const bullets: string[] = [];
-    data.projects
-      .filter((p) => p.scheduleHealth === "At Risk")
-      .forEach((p) => bullets.push(`Project at risk: ${p.name} (${p.percentComplete}% complete)`));
-    data.delayIQs
-      .filter((d) => d.status !== "Resolved" && d.severity === "High")
-      .forEach((d) => bullets.push(`High delayIQ: ${d.title} on ${projectName(d.projectId)} (+${d.impactDays}d)`));
-    data.jobs
-      .filter((j) => j.materialsStatus === "Missing")
-      .forEach((j) => {
-        const proj = projectName(j.projectId);
-        bullets.push(`Missing materials: ${j.name}${j.name === proj ? "" : ` on ${proj}`}`);
-      });
-    data.assignments
-      .filter((a) => a.conflicts && a.conflicts.length > 0)
-      .forEach((a) => bullets.push(`Schedule conflict: ${jobName(a.jobId)} → ${crewName(a.crewId)}`));
-    if (!bullets.length) return { text: "Nothing is flagged at risk right now — projects are On Track or better.", suggestions: followups };
-    return {
-      text: `${bullets.length} thing${bullets.length > 1 ? "s" : ""} I'd keep an eye on:`,
-      bullets: bullets.slice(0, 8),
-      suggestions: ["What should I prioritize?", "How's crew capacity?"]
-    };
-  }
-
-  // DelayIQs
-  if (has("delayIQ", "behind", "slip", "running late", "over schedule")) {
-    const open = data.delayIQs.filter((d) => d.status !== "Resolved");
-    if (!open.length)
-      return { text: `No open delayIQs right now — all ${data.delayIQs.length} logged delayIQs are resolved.`, suggestions: followups };
-    const totalDays = open.reduce((sum, d) => sum + d.impactDays, 0);
-    return {
-      text: `${open.length} open delayIQ${open.length > 1 ? "s" : ""} adding up to ${totalDays} day${totalDays === 1 ? "" : "s"} of impact:`,
-      bullets: [...open]
-        .sort((a, b) => b.impactDays - a.impactDays)
-        .map((d) => `${d.title} — ${projectName(d.projectId)} · ${d.severity} · +${d.impactDays}d · ${d.status}`),
-      suggestions: ["What should I prioritize?", "What's at risk?"]
-    };
-  }
-
-  // Crews / capacity
-  if (
-    has("crew", "rebalance", "overbook", "utiliz", "who's free", "who is free", "capacity", "staff", "workload", "workforce", "manpower")
-  ) {
-    const crews = [...data.crews].sort((a, b) => b.utilization - a.utilization);
-    const overbooked = crews.filter((c) => c.status === "Overbooked" || c.utilization >= 90);
-    const available = crews.filter((c) => c.status === "Available" || c.utilization <= 55);
-    let text = `You have ${data.crews.length} crews.`;
-    if (overbooked.length && available.length)
-      text += ` ${overbooked[0].name} is stretched at ${overbooked[0].utilization}% while ${available[available.length - 1].name} has room at ${available[available.length - 1].utilization}% — a good rebalance.`;
-    else if (overbooked.length) text += ` ${overbooked[0].name} is overbooked at ${overbooked[0].utilization}%.`;
-    else text += " Utilization looks balanced.";
-    return {
-      text,
-      bullets: crews.map((c) => `${c.name} (${c.specialty}) — ${c.utilization}% · ${c.status} · lead ${c.lead}`),
-      suggestions: ["Suggestions to optimize my week", "What's scheduled this week?"]
-    };
-  }
-
-  // Materials
-  if (has("material", "supply", "supplies", "deliver", "shortage", "concrete", "rebar", "order")) {
-    const byStatus = (s: Material["status"]) => data.materials.filter((m) => m.status === s);
-    const missing = byStatus("Missing");
-    const waiting = byStatus("Waiting on Delivery");
-    const problem = [...missing, ...waiting];
-    const text = `Materials: ${byStatus("Ready").length} ready, ${byStatus("Ordered").length} ordered, ${waiting.length} awaiting delivery, ${missing.length} missing.`;
-    if (!problem.length) return { text: `${text} Nothing is blocking work.`, suggestions: followups };
-    return {
-      text: `${text} Watch these:`,
-      bullets: problem.map(
-        (m) => `${m.name} — ${projectName(m.projectId)} · ${m.status}${m.deliveryDate ? ` · due ${m.deliveryDate}` : ""}`
-      ),
-      suggestions: ["What should I prioritize?", "What's at risk?"]
-    };
-  }
-
-  // Readiness
-  if (has("readiness", "ready to start", "prep", "prereq", "are we ready", "cleared")) {
-    const incomplete = data.readiness.filter((r) => !r.complete);
-    const text = `Readiness: ${data.readiness.length - incomplete.length} of ${data.readiness.length} items complete.`;
-    if (!incomplete.length) return { text: `${text} Everything's cleared to start.`, suggestions: followups };
-    return {
-      text: `${text} Still open:`,
-      bullets: incomplete.map((r) => `${r.label} — ${projectName(r.projectId)}${r.dueDate ? ` · due ${r.dueDate}` : ""}`),
-      suggestions: ["What should I prioritize?"]
-    };
-  }
-
-  // Schedule / this week
-  if (has("schedule", "this week", "today", "activit", "assignment", "scheduled", "agenda", "what's on", "whats on")) {
-    const conflicts = data.assignments.filter((a) => a.conflicts && a.conflicts.length > 0);
-    return {
-      text: `${data.assignments.length} scheduled assignment${data.assignments.length === 1 ? "" : "s"}${conflicts.length ? `, ${conflicts.length} with conflicts` : ""}.`,
-      bullets: data.assignments
-        .slice(0, 8)
-        .map(
-          (a) =>
-            `${jobName(a.jobId)} → ${crewName(a.crewId)} · ${a.date} · ${a.status}${a.conflicts && a.conflicts.length ? " · ⚠ conflict" : ""}`
-        ),
-      suggestions: ["How's crew capacity?", "What's at risk?"]
-    };
-  }
-
-  // Weather
-  if (has("weather", "rain", "storm", "wind", "forecastIQ", "cold", "heat")) {
-    if (!data.weatherAlerts.length) return { text: "No active weather alerts.", suggestions: followups };
-    return {
-      text: `${data.weatherAlerts.length} weather alert${data.weatherAlerts.length > 1 ? "s" : ""}:`,
-      bullets: data.weatherAlerts.map(
-        (w) => `${w.title} — ${w.severity}${w.projectId ? ` · ${projectName(w.projectId)}` : ""}${w.startsAt ? ` · ${w.startsAt}` : ""}`
-      ),
-      suggestions: ["What's at risk?"]
-    };
-  }
-
-  // Inspections
-  if (has("inspect")) {
-    const pending = data.inspections.filter((i) => i.status !== "Complete");
-    if (!pending.length) return { text: "No pending inspections — all complete.", suggestions: followups };
-    return {
-      text: `${pending.length} inspection${pending.length > 1 ? "s" : ""} pending:`,
-      bullets: pending.map((i) => `${i.title} — ${projectName(i.projectId)} · ${i.status}${i.scheduledAt ? ` · ${i.scheduledAt}` : ""}`),
-      suggestions: ["What should I prioritize?"]
-    };
-  }
-
-  // Equipment
-  if (has("equipment", "machine", "excavator", "fleet", "gear")) {
-    const count = (s: Equipment["status"]) => data.equipment.filter((e) => e.status === s).length;
-    return {
-      text: `${data.equipment.length} equipment items · ${count("Available")} available, ${count("In Use")} in use, ${count("Maintenance")} in maintenance.`,
-      bullets: data.equipment.map((e) => `${e.name} (${e.type}) — ${e.status}${e.assignedTo ? ` · ${e.assignedTo}` : ""}`),
-      suggestions: followups
-    };
-  }
-
-  // Field updates
-  if (has("field", "site report", "from the field", "crew report", "latest update", "what's happening", "whats happening")) {
-    if (!data.fieldUpdates.length) return { text: "No field updates yet.", suggestions: followups };
-    return {
-      text: "Latest field updates:",
-      bullets: [...data.fieldUpdates]
-        .slice(-6)
-        .reverse()
-        .map((f) => `${projectName(f.projectId)} · ${userName(f.userId)}: ${f.message} (${f.status})`),
-      suggestions: ["What's at risk?"]
-    };
-  }
-
-  // Milestones / deadlines
-  if (has("milestone", "deadline", "due date", "target", "completion", "finish", "handover", "hand over")) {
-    const phases = [...data.phases].sort((a, b) => a.endDate.localeCompare(b.endDate));
-    return {
-      text: "Targets and upcoming phase milestones:",
-      bullets: [
-        ...data.projects.map((p) => `${p.name} — target ${p.targetCompletion} (${p.percentComplete}%)`),
-        ...phases.slice(0, 4).map((ph) => `${projectName(ph.projectId)} · ${ph.name} ends ${ph.endDate} · ${ph.status}`)
-      ].slice(0, 8),
-      suggestions: ["What's at risk?", "Suggestions to optimize my week"]
-    };
-  }
-
-  // Projects / portfolio / status
-  if (has("project", "portfolio", "on track", "how many", "status", "overall", "health", "progress")) {
-    const byHealth = (h: Project["scheduleHealth"]) => data.projects.filter((p) => p.scheduleHealth === h);
-    const avg = data.projects.length ? Math.round(data.projects.reduce((s, p) => s + p.percentComplete, 0) / data.projects.length) : 0;
-    return {
-      text: `${data.projects.length} projects · avg ${avg}% complete · ${byHealth("On Track").length} on track, ${byHealth("Monitor").length} to monitor, ${byHealth("At Risk").length} at risk.`,
-      bullets: data.projects.map((p) => `${p.name} — ${p.percentComplete}% · ${p.scheduleHealth} · ${p.status}`),
-      suggestions: ["What's at risk?", "Suggestions to optimize my week"]
-    };
-  }
-
-  // Capabilities / greeting
-  if (
-    has("what can you", "what do you do", "who are you", "capab", "hello", "hey", "how do you work") ||
-    q.trim() === "hi" ||
-    q.startsWith("hi ")
-  ) {
-    return {
-      text: "I'm your BuildFlow assistant. I read your live projects, crews, schedule, delayIQs, readiness, materials, inspections, and weather — ask about any of them, or ask for suggestions to optimize your week.",
-      suggestions: aiStarters
-    };
-  }
-
-  // Fallback: a quick grounded read + what's worth attention.
-  const suggestions = buildOptimizationSuggestions(data);
-  const open = data.delayIQs.filter((d) => d.status !== "Resolved").length;
-  return {
-    text: `Here's a quick read on your ${data.projects.length} projects (${data.crews.length} crews, ${open} open delayIQ${open === 1 ? "" : "s"}), and a few things worth your attention:`,
-    bullets: suggestions.length ? suggestions.slice(0, 4) : ["Nothing urgent flagged right now."],
-    suggestions: aiStarters
-  };
-}
-
-// The Command Center's "Ask BuildFlow AI" prompt. Users can attach images by
-// dragging them onto the prompt or clicking the "+" button; thumbnail previews
-// render below the field and can be removed individually.
-// Minimal shape of the browser SpeechRecognition instance used for voice input.
-/** The Web Speech API result and error events, as much of them as the mic button reads. */
-type SpeechRecognitionEventLike = { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> };
-type SpeechRecognitionErrorLike = { error: string };
-type SpeechRecognitionLike = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  maxAlternatives: number;
-  start: () => void;
-  stop: () => void;
-  abort?: () => void;
-  onstart: (() => void) | null;
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorLike) => void) | null;
-  onend: (() => void) | null;
-};
-
-// A representative construction schedule "read" from an uploaded photo/video of
-// another scheduler. These become REAL projects + jobs + crew assignments through
-// the backend, so they land on the live BuildFlow schedule. (Swapping this for a
-// real Claude-vision extraction of the actual media is the natural upgrade.)
-type ImportJobSpec = Omit<CreateJobInput, "projectId"> & { crewId?: string };
-type ImportProjectSpec = { input: CreateProjectInput; jobs: ImportJobSpec[] };
-
-// Read an object-URL-backed attachment blob into a base64 data URL for Claude vision.
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-
-function buildScheduleImportPlan(data: BootstrapPayload): ImportProjectSpec[] {
-  const managerId = data.activeUser?.id ?? data.users[0]?.id ?? "";
-  const crewAt = (index: number) => data.crews[index % Math.max(1, data.crews.length)]?.id;
-  return [
-    {
-      input: {
-        name: "Elm Street Office Fit-Out",
-        location: "Austin, TX",
-        address: "120 Elm St",
-        type: "Commercial",
-        contractType: "Lump Sum",
-        managerId,
-        targetCompletion: "2026-09-18",
-        percentComplete: 0,
-        status: "Planned",
-        scheduleHealth: "On Track"
-      },
-      jobs: [
-        {
-          name: "Foundation Pour",
-          phase: "Foundation",
-          location: "120 Elm St",
-          startDate: "2026-07-20",
-          endDate: "2026-07-22",
-          startTime: "07:00",
-          endTime: "15:30",
-          requiredLabor: 6,
-          requiredEquipment: "Concrete pump",
-          materialsStatus: "Ordered",
-          status: "Planned",
-          priority: "High",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(0)
-        },
-        {
-          name: "Underground Utilities",
-          phase: "Sitework",
-          location: "120 Elm St",
-          startDate: "2026-07-23",
-          endDate: "2026-07-25",
-          startTime: "07:00",
-          endTime: "16:00",
-          requiredLabor: 4,
-          requiredEquipment: "Excavator",
-          materialsStatus: "Delivered",
-          status: "Planned",
-          priority: "Medium",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(1)
-        }
-      ]
-    },
-    {
-      input: {
-        name: "Harborview Tenant Improvement",
-        location: "Austin, TX",
-        address: "88 Harbor Ave",
-        type: "Interior",
-        contractType: "GMP",
-        managerId,
-        targetCompletion: "2026-10-02",
-        percentComplete: 0,
-        status: "Planned",
-        scheduleHealth: "On Track"
-      },
-      jobs: [
-        {
-          name: "Framing",
-          phase: "Framing",
-          location: "88 Harbor Ave",
-          startDate: "2026-07-27",
-          endDate: "2026-07-31",
-          startTime: "07:00",
-          endTime: "15:30",
-          requiredLabor: 5,
-          requiredEquipment: "Scissor lift",
-          materialsStatus: "Ordered",
-          status: "Planned",
-          priority: "High",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(2)
-        },
-        {
-          name: "MEP Rough-In",
-          phase: "MEP",
-          location: "88 Harbor Ave",
-          startDate: "2026-08-03",
-          endDate: "2026-08-07",
-          startTime: "07:00",
-          endTime: "16:00",
-          requiredLabor: 4,
-          requiredEquipment: "Hand tools",
-          materialsStatus: "Waiting on Delivery",
-          status: "Planned",
-          priority: "Medium",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(3)
-        }
-      ]
-    },
-    {
-      input: {
-        name: "Ridgeline Warehouse Slab",
-        location: "Round Rock, TX",
-        address: "412 Ridgeline Dr",
-        type: "Industrial",
-        contractType: "Unit Price",
-        managerId,
-        targetCompletion: "2026-09-05",
-        percentComplete: 0,
-        status: "Planned",
-        scheduleHealth: "Monitor"
-      },
-      jobs: [
-        {
-          name: "Slab Prep & Grading",
-          phase: "Earthwork",
-          location: "412 Ridgeline Dr",
-          startDate: "2026-07-21",
-          endDate: "2026-07-24",
-          startTime: "06:30",
-          endTime: "15:00",
-          requiredLabor: 5,
-          requiredEquipment: "Grader",
-          materialsStatus: "Delivered",
-          status: "Planned",
-          priority: "Medium",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(4)
-        },
-        {
-          name: "Slab Pour",
-          phase: "Concrete",
-          location: "412 Ridgeline Dr",
-          startDate: "2026-07-28",
-          endDate: "2026-07-29",
-          startTime: "05:30",
-          endTime: "14:00",
-          requiredLabor: 8,
-          requiredEquipment: "Laser screed",
-          materialsStatus: "Ordered",
-          status: "Planned",
-          priority: "High",
-          notes: "Imported from prior scheduler",
-          crewId: crewAt(0)
-        }
-      ]
-    }
-  ];
-}
-
-// Detects "I want to move my schedule over from another app" phrasing.
-function isScheduleImportIntent(question: string): boolean {
-  const text = question.toLowerCase();
-  if (/\b(import|migrate)\b/.test(text)) return true;
-  if (/\bswitch(ing|ed)?\b/.test(text) && /(schedul|app|program|buildflow|over|from|another|tool)/.test(text)) return true;
-  if (/another (app|scheduler|program|tool)/.test(text)) return true;
-  if (/(old|current|existing|previous) schedul|move (over|from)|coming from|read (my|this|the) schedul/.test(text)) return true;
-  return false;
-}
-
-// BuildFlow AI — HubSpot's Breeze, in BuildFlow's language. Always mounted so
-// the conversation survives closing the panel; opens docked on the left of the
-// content or expanded across it (sidebar of chats / artifacts / projects /
-// memories / prompts). The same engine as before: real Claude when configured,
-// the grounded demo answers otherwise, schedule import from photos, voice.
-function BreezeAssistant({
-  data,
-  reload,
-  open,
-  expanded,
-  userName,
-  onClose,
-  onToggleExpand,
-  onNavigate
-}: {
-  data: BootstrapPayload;
-  reload: () => Promise<void>;
-  open: boolean;
-  expanded: boolean;
-  userName: string;
-  onClose: () => void;
-  onToggleExpand: () => void;
-  onNavigate: (page: Page) => void;
-}) {
-  // Breeze-style chrome: archived chats for the expanded sidebar, which sidebar
-  // list is showing, and the sidebar search.
-  const [recents, setRecents] = useState<Array<{ id: string; title: string; at: string; messages: AiMessage[] }>>([]);
-  const [sideView, setSideView] = useState<"chats" | "artifacts" | "projects" | "memories" | "prompts">("chats");
-  const [sideSearch, setSideSearch] = useState("");
-  const [attachments, setAttachments] = useState<AiAttachment[]>([]);
-  const [dragging, setDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  // Depth counter so nested dragenter/dragleave (over children) doesn't flicker.
-  const dragDepth = useRef(0);
-  // Mirror of state so the unmount cleanup can revoke the latest object URLs.
-  const attachmentsRef = useRef<AiAttachment[]>([]);
-  attachmentsRef.current = attachments;
-
-  const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<AiMessage[]>([]);
-  const [thinking, setThinking] = useState(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const threadRef = useRef<HTMLDivElement>(null);
-  const thinkTimer = useRef<number | null>(null);
-
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [enabledTools, setEnabledTools] = useState<string[]>(() => AI_TOOLS.map((tool) => tool.id));
-  const toolsRef = useRef<HTMLDivElement>(null);
-  const toggleTool = (id: string) => setEnabledTools((prev) => (prev.includes(id) ? prev.filter((tool) => tool !== id) : [...prev, id]));
-
-  const [listening, setListening] = useState(false);
-  const [voiceHint, setVoiceHint] = useState<string | null>(null);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const voiceSupported = useMemo(() => {
-    if (typeof window === "undefined") return false;
-    const speech = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
-    return Boolean(speech.SpeechRecognition || speech.webkitSpeechRecognition);
-  }, []);
-
-  // Schedule migration: read an uploaded photo/video of another scheduler and
-  // build real jobs/projects on the BuildFlow schedule. `importStep` labels the
-  // shimmering progress indicator while it runs.
-  const [importing, setImporting] = useState(false);
-  const [importStep, setImportStep] = useState("");
-
-  useEffect(
-    () => () => {
-      attachmentsRef.current.forEach((item) => URL.revokeObjectURL(item.url));
-      if (thinkTimer.current) window.clearTimeout(thinkTimer.current);
-      if (recognitionRef.current) {
-        recognitionRef.current.onend = null;
-        recognitionRef.current.abort?.();
-      }
-    },
-    []
-  );
-
-  // Close the Tools menu on an outside click or Escape.
-  useEffect(() => {
-    if (!toolsOpen) return;
-    const onPointer = (event: globalThis.MouseEvent) => {
-      if (toolsRef.current && !toolsRef.current.contains(event.target as Node)) setToolsOpen(false);
-    };
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setToolsOpen(false);
-    };
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [toolsOpen]);
-
-  // Escape closes the panel; opening it focuses the composer.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape" && !toolsOpen) onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 80);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      window.clearTimeout(timer);
-    };
-  }, [open, toolsOpen, onClose]);
-  // Pin the thread to the newest message; auto-size the input to its content.
-  useEffect(() => {
-    // jsdom has no scrollTo on elements; an effect throwing here unmounts the
-    // whole tree in tests, so guard rather than assume a real browser.
-    if (typeof threadRef.current?.scrollTo === "function") {
-      threadRef.current.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
-    }
-  }, [messages, thinking]);
-  // Auto-size the composer to its content. The panel is ALWAYS MOUNTED and is
-  // `display: none` while closed, and a textarea with no layout box measures 0 — so
-  // this ran once at mount and wrote `height: 0px`, which is why the first open
-  // showed a sliver of the placeholder instead of the field, and why the first
-  // keystroke healed it. Re-measure when the panel opens, and never keep a height
-  // measured without a box: clearing it leaves the `rows={1}` height.
-  useLayoutEffect(() => {
-    const el = inputRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    const fit = Math.min(el.scrollHeight, 120);
-    el.style.height = fit > 0 ? `${fit}px` : "";
-  }, [input, open]);
-
-  const ask = (raw: string) => {
-    const question = raw.trim();
-    if (!question || thinking || importing) return;
-    if (isScheduleImportIntent(question)) {
-      void runImport(question);
-      return;
-    }
-    const attachNote = attachments.length
-      ? ` (I see ${attachments.length} attached file${attachments.length > 1 ? "s" : ""} — I can't read their contents yet, but here's what your data shows. To pull a schedule out of them, say “import my schedule”.)`
-      : "";
-    setMessages((prev) => [...prev, { id: `m-${Date.now()}-u`, role: "user", text: question }]);
-    setInput("");
-    setAttachments((prev) => {
-      prev.forEach((item) => URL.revokeObjectURL(item.url));
-      return [];
-    });
-    setThinking(true);
-    // Ask real Claude first (BuildFlow AI). Falls back to the built-in simulated
-    // answer when Claude isn't configured on the server (DEMO MODE) or on error,
-    // so the prompt always responds — see server/src/ai.ts.
-    void (async () => {
-      let liveAnswer: string | null = null;
-      try {
-        const res = await apiAskAi(question, readStoredBusinessType());
-        if (res.mode === "live" && res.answer) liveAnswer = res.answer.trim() || null;
-      } catch {
-        /* fall through to the simulated answer */
-      }
-      if (liveAnswer) {
-        setMessages((prev) => [...prev, { id: `m-${Date.now()}-a`, role: "assistant", text: liveAnswer + attachNote }]);
-      } else {
-        // Demo mode: take a deliberate beat so the answer reads as considered.
-        await new Promise((resolve) => window.setTimeout(resolve, 1100 + Math.random() * 700));
-        const answer = buildAiAnswer(question, data);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `m-${Date.now()}-a`,
-            role: "assistant",
-            text: answer.text + attachNote,
-            bullets: answer.bullets,
-            suggestions: answer.suggestions
-          }
-        ]);
-      }
-      setThinking(false);
-    })();
-  };
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    ask(input);
-  };
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      ask(input);
-    }
-  };
-
-  // Expose ask() to dashboard quick actions (e.g. "Check Weather") via a stable
-  // registration that always calls the latest closure through a ref.
-  const askRef = useRef(ask);
-  askRef.current = ask;
-  useEffect(() => {
-    dashboardAiAsk = (question: string) => askRef.current(question);
-    return () => {
-      dashboardAiAsk = null;
-    };
-  }, []);
-
-  // Import the user's schedule from an uploaded photo/video of another scheduler:
-  // generate projects + jobs, create them through the backend so they land on the
-  // live schedule, then present how the plan was optimized.
-  const runImport = async (question: string) => {
-    if (thinking || importing) return;
-    const fileCount = attachments.length;
-    setMessages((prev) => [...prev, { id: `m-${Date.now()}-u`, role: "user", text: question }]);
-    setInput("");
-
-    if (fileCount === 0) {
-      setThinking(true);
-      await new Promise((resolve) => window.setTimeout(resolve, 850));
-      setThinking(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `m-${Date.now()}-a`,
-          role: "assistant",
-          text: "Happy to move you over from another scheduler. Attach a photo or a short video of your current schedule — Excel, Procore, a whiteboard, anything — with the + button (or drag it in), then send. I'll read it and build the jobs, projects, and schedule for you."
-        }
-      ]);
-      return;
-    }
-
-    // Capture the uploaded images as base64 BEFORE revoking their object URLs,
-    // so Claude vision can read them (videos are skipped — vision reads images).
-    const imageUrls = (
-      await Promise.all(
-        attachments
-          .filter((item) => item.kind === "image")
-          .map(async (item) => {
-            try {
-              return await blobToDataUrl(await fetch(item.url).then((r) => r.blob()));
-            } catch {
-              return null;
-            }
-          })
-      )
-    ).filter((url): url is string => Boolean(url));
-    setAttachments((prev) => {
-      prev.forEach((item) => URL.revokeObjectURL(item.url));
-      return [];
-    });
-    setImporting(true);
-    const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-    setImportStep(`Reading your schedule from ${fileCount} file${fileCount > 1 ? "s" : ""}…`);
-    await wait(950);
-    setImportStep("Detecting jobs, phases, and projects…");
-    await wait(950);
-    setImportStep("Adding jobs and projects to your BuildFlow schedule…");
-
-    // Read the real uploaded schedule with Claude vision; fall back to a sample
-    // plan when Claude isn't configured (DEMO MODE) or the image can't be read.
-    let plan: ImportProjectSpec[] | null = null;
-    if (imageUrls.length) {
-      try {
-        const res = await apiImportSchedule(imageUrls);
-        if (res.mode === "live" && Array.isArray(res.plan) && res.plan.length) {
-          plan = res.plan as ImportProjectSpec[];
-        }
-      } catch {
-        /* fall back to the sample plan below */
-      }
-    }
-    if (!plan) plan = buildScheduleImportPlan(data);
-
-    /* THE PROPOSAL. Reading the photo is safe; writing the workspace is not, and until
-       2026-09-17 this went straight on to create the projects, jobs and bookings it had
-       found. Now the plan is shown first — what the schedule holds today beside what the
-       import would add — and `commitImportPlan` runs only if the reader accepts. */
-    const jobCount = plan.reduce((total, spec) => total + spec.jobs.length, 0);
-    const planNames = plan.map((spec) => spec.input.name);
-    setImporting(false);
-    setImportStep("");
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `m-${Date.now()}-a`,
-        role: "assistant",
-        text: `I read ${fileCount === 1 ? "your file" : `your ${fileCount} files`} and this is the schedule I found. Nothing is added until you accept it.`,
-        proposal: {
-          id: `import-${Date.now()}`,
-          before: {
-            label: "Your schedule now",
-            runs: [
-              {
-                text: `${data.projects.length} project${data.projects.length === 1 ? "" : "s"} and ${data.jobs.length} job${
-                  data.jobs.length === 1 ? "" : "s"
-                } across ${data.crews.length} crew${data.crews.length === 1 ? "" : "s"}.`
-              }
-            ]
-          },
-          after: {
-            label: "AI suggested import",
-            runs: [
-              { text: "Add " },
-              {
-                text: `${plan.length} project${plan.length === 1 ? "" : "s"} and ${jobCount} job${jobCount === 1 ? "" : "s"}`,
-                mark: "added"
-              },
-              { text: " read from your schedule — " },
-              { text: planNames.join(", "), mark: "added" },
-              { text: " — booking each job to a crew where the day is free." }
-            ]
-          },
-          acceptLabel: "Accept import",
-          apply: () => commitImportPlan(plan!),
-          onEdit: () => {
-            setInput(`Change the import: keep ${planNames[0] ?? "the first project"} and `);
-            inputRef.current?.focus();
-          }
-        }
-      }
-    ]);
-  };
-
-  /** The write half of the import, which runs only once a proposal has been accepted. */
-  const commitImportPlan = async (plan: ImportProjectSpec[]) => {
-    setImporting(true);
-    setImportStep("Adding jobs and projects to your BuildFlow schedule…");
-    const importedNames: string[] = [];
-    let createdProjects = 0;
-    let createdJobs = 0;
-    let skippedBookings = 0;
-    let stoppedEarly = false;
-    try {
-      for (const spec of plan) {
-        const project = await createProject(spec.input);
-        createdProjects += 1;
-        for (const jobSpec of spec.jobs) {
-          const { crewId, ...jobInput } = jobSpec;
-          const job = await createJob({ ...jobInput, projectId: project.id });
-          createdJobs += 1;
-          if (crewId) {
-            try {
-              await assignJob({ jobId: job.id, crewId, date: jobInput.startDate });
-            } catch {
-              // the crew is booked that day: the job waits in the unbooked queue instead of being double-booked
-              skippedBookings += 1;
-            }
-          }
-        }
-        importedNames.push(`${project.name} — ${spec.jobs.length} job${spec.jobs.length > 1 ? "s" : ""}`);
-      }
-      await reload();
-    } catch {
-      if (createdJobs === 0) {
-        setImporting(false);
-        /* Nothing was created, so this goes back on the proposal, which stays open for
-           another try — rather than into the thread under a card claiming it was done. */
-        throw new ProposalFailed(
-          "I couldn't reach the schedule service to finish the import. Make sure BuildFlow's backend is running, then try again."
-        );
-      }
-      /* Something was created and then the run stopped. The same rule applies to a partial
-         import as to a failed one: the message below must not call it finished. */
-      stoppedEarly = true;
-    }
-
-    setImporting(false);
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `m-${Date.now()}-a`,
-        role: "assistant",
-        text: `${
-          stoppedEarly
-            ? `I got part of the way: ${createdJobs} jobs across ${createdProjects} of the ${plan.length} projects reached your BuildFlow schedule before the schedule service stopped answering. The rest were not created — run the import again to finish.`
-            : `Done — I read your old schedule and built ${createdJobs} jobs across ${createdProjects} projects, then placed them on your BuildFlow schedule (open the Schedule tab to see them).`
-        }${skippedBookings > 0 ? ` ${skippedBookings} booking${skippedBookings === 1 ? " was" : "s were"} skipped because the crew was already booked that day — those jobs wait in the unbooked queue on the Schedule landing.` : ""} Here's what came over:`,
-        bullets: importedNames
-      },
-      {
-        /* This used to claim four optimisations -- sequencing the critical path, balancing
-           crews, front-loading pours, flagging materials -- after an 850ms wait labelled
-           "Optimizing the imported schedule…". None of it happened: the import creates
-           projects, creates jobs, assigns crews, reloads. There is no sequencing or balancing
-           code in the client, the server or shared to reach. A PM reading that would believe
-           their pours had been ordered and their crews levelled. */
-        id: `m-${Date.now()}-next`,
-        role: "assistant",
-        text: "Nothing has been re-sequenced: every job sits on the date it had in your old schedule, with the crew it came with. Want me to look over it?",
-        suggestions: ["What's at risk?", "Suggestions to optimize my week"]
-      }
-    ]);
-  };
-
-  const stopListening = () => {
-    recognitionRef.current?.stop();
-    setListening(false);
-  };
-  // Voice input: transcribe the user's speech into the prompt, then send it to
-  // the assistant when they finish speaking (Web Speech API, no network needed).
-  const startListening = () => {
-    const speech = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike;
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-    };
-    const Recognition = speech.SpeechRecognition ?? speech.webkitSpeechRecognition;
-    if (!Recognition) {
-      setVoiceHint("Voice input isn't supported in this browser.");
-      return;
-    }
-    const recognition = new Recognition();
-    recognition.lang = "en-US";
-    recognition.interimResults = true;
-    recognition.continuous = false;
-    recognition.maxAlternatives = 1;
-    recognition.onresult = (event: SpeechRecognitionEventLike) => {
-      let transcript = "";
-      for (let i = 0; i < event.results.length; i += 1) transcript += event.results[i][0].transcript;
-      setInput(transcript);
-      const last = event.results[event.results.length - 1];
-      if (last && last.isFinal) {
-        const finalText = transcript.trim();
-        recognition.stop();
-        if (finalText) ask(finalText);
-      }
-    };
-    recognition.onerror = (event: SpeechRecognitionErrorLike) => {
-      if (event.error === "not-allowed" || event.error === "service-not-allowed")
-        setVoiceHint("Microphone access was blocked — allow it to talk to BuildFlow AI.");
-      else if (event.error === "no-speech") setVoiceHint("Didn't catch that — tap the mic and try again.");
-      setListening(false);
-    };
-    recognition.onend = () => {
-      setListening(false);
-      recognitionRef.current = null;
-    };
-    recognitionRef.current = recognition;
-    setVoiceHint(null);
-    setListening(true);
-    try {
-      recognition.start();
-    } catch {
-      setListening(false);
-    }
-  };
-  const toggleVoice = () => {
-    if (listening) stopListening();
-    else startListening();
-  };
-
-  const addFiles = (files: FileList | null) => {
-    if (!files) return;
-    const media = Array.from(files).filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"));
-    if (!media.length) return;
-    setAttachments((prev) => [
-      ...prev,
-      ...media.map((file) => ({
-        id: `media-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        name: file.name,
-        url: URL.createObjectURL(file),
-        kind: file.type.startsWith("video/") ? ("video" as const) : ("image" as const)
-      }))
-    ]);
-  };
-
-  const removeAttachment = (id: string) => {
-    setAttachments((prev) => {
-      const match = prev.find((item) => item.id === id);
-      if (match) URL.revokeObjectURL(match.url);
-      return prev.filter((item) => item.id !== id);
-    });
-  };
-
-  const isFileDrag = (event: DragEvent<HTMLElement>) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
-
-  const handleDragEnter = (event: DragEvent<HTMLElement>) => {
-    if (!isFileDrag(event)) return;
-    dragDepth.current += 1;
-    setDragging(true);
-  };
-  const handleDragOver = (event: DragEvent<HTMLElement>) => {
-    if (!isFileDrag(event)) return;
-    event.preventDefault(); // allow the drop
-  };
-  const handleDragLeave = () => {
-    dragDepth.current = Math.max(0, dragDepth.current - 1);
-    if (dragDepth.current === 0) setDragging(false);
-  };
-  const handleDrop = (event: DragEvent<HTMLElement>) => {
-    event.preventDefault();
-    dragDepth.current = 0;
-    setDragging(false);
-    addFiles(event.dataTransfer?.files ?? null);
-  };
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    addFiles(event.target.files);
-    event.target.value = ""; // let the same file be re-picked later
-  };
-
-  // ---- Breeze-style chrome ----
-  const firstName = (userName.trim().split(/\s+/)[0] || "there").replace(/^\w/, (char) => char.toUpperCase());
-  const archiveCurrent = () => {
-    if (!messages.length) return;
-    const title = messages.find((message) => message.role === "user")?.text.slice(0, 64) ?? "Chat";
-    const snapshot = messages;
-    setRecents((prev) => [{ id: `chat-${Date.now()}`, title, at: new Date().toISOString(), messages: snapshot }, ...prev].slice(0, 20));
-  };
-  const startNewChat = () => {
-    archiveCurrent();
-    setMessages([]);
-    setInput("");
-    setSideView("chats");
-    inputRef.current?.focus();
-  };
-  const openRecent = (chat: { id: string; messages: AiMessage[] }) => {
-    archiveCurrent();
-    setRecents((prev) => prev.filter((item) => item.id !== chat.id));
-    setMessages(chat.messages);
-    setSideView("chats");
-  };
-  const suggested = ["What's at risk this week?", "Suggestions to optimize my week", "Switch from another scheduler"];
-  const quickActions: Array<{ id: string; label: string; icon: typeof Sparkles; run: () => void }> = [
-    { id: "summarize", label: "Summarize", icon: FileText, run: () => ask("Summarize my portfolio status") },
-    { id: "optimize", label: "Optimize", icon: Sparkles, run: () => ask("Suggestions to optimize my week") },
-    {
-      id: "how",
-      label: "How do I",
-      icon: HelpCircle,
-      run: () => {
-        setInput("How do I ");
-        inputRef.current?.focus();
-      }
-    },
-    { id: "risks", label: "Risks", icon: AlertTriangle, run: () => ask("What's at risk this week?") }
-  ];
-  const aiStarters = aiStartersFor(useTradeProfile());
-  const promptLibrary = [
-    ...aiStarters,
-    "Which projects are behind schedule?",
-    "What's on the schedule this week?",
-    "How do I assign a crew?",
-    "How do I create a project?",
-    "How do I log a delay?",
-    "How do I add people to BuildFlow?"
-  ];
-  const openDelayIQs = data.delayIQs.filter((item) => item.status !== "Resolved").length;
-  const memories = [
-    `${data.projects.length} projects, ${data.crews.length} crews and ${data.jobs.length} jobs on the schedule`,
-    `${data.equipment.length} equipment items and ${data.materials.length} material lines tracked`,
-    `${openDelayIQs} open delayIQ${openDelayIQs === 1 ? "" : "s"} right now`,
-    `Signed in as ${userName}`
-  ];
-  const artifacts = [...messages, ...recents.flatMap((chat) => chat.messages)]
-    .filter((message) => message.role === "assistant" && message.bullets?.length && /^Done — I read your old schedule/.test(message.text))
-    .map((message, index) => ({
-      id: `${message.id}-${index}`,
-      title: "Imported schedule",
-      detail: `${message.bullets?.length ?? 0} project${(message.bullets?.length ?? 0) === 1 ? "" : "s"} built on the schedule`
-    }));
-  const sideQuery = sideSearch.trim().toLowerCase();
-  const matches = (text: string) => !sideQuery || text.toLowerCase().includes(sideQuery);
-  const sideNav: Array<{ id: typeof sideView; label: string; icon: typeof Sparkles }> = [
-    { id: "chats", label: "Chats", icon: MessageSquare },
-    { id: "artifacts", label: "Artifacts", icon: Package },
-    { id: "projects", label: "Projects", icon: FolderKanban }
-  ];
-  const sideNavTail: Array<{ id: typeof sideView; label: string; icon: typeof Sparkles }> = [
-    { id: "memories", label: "Memories", icon: Brain },
-    { id: "prompts", label: "Prompts", icon: Bookmark }
-  ];
-  const sideTitle = { chats: "Recents", artifacts: "Artifacts", projects: "Projects", memories: "Memories", prompts: "Prompts" }[sideView];
-  const importedSomething = messages.some((message) => /^Done — I read your old schedule/.test(message.text));
-
-  return createPortal(
-    <div
-      className={`bf-breeze${open ? " is-open" : ""}${expanded ? " is-expanded" : " is-docked"}`}
-      role="dialog"
-      aria-label="BuildFlow AI"
-      aria-hidden={!open}
-      data-dragging={dragging ? "true" : undefined}
-      onDragEnter={handleDragEnter}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      {expanded && (
-        <aside className="bf-breeze-side">
-          <div className="bf-breeze-side-head">
-            <span className="bf-breeze-mark" aria-hidden="true">
-              <Sparkles size={15} />
-            </span>
-            <strong>BuildFlow AI</strong>
-            <button
-              type="button"
-              className="bf-breeze-iconbtn"
-              aria-label="Collapse the assistant"
-              title="Collapse"
-              onClick={onToggleExpand}
-            >
-              <PanelLeftClose size={17} />
-            </button>
-          </div>
-          <label className="bf-breeze-search">
-            <Search size={15} />
-            <input
-              placeholder="Search…"
-              value={sideSearch}
-              onChange={(event) => setSideSearch(event.target.value)}
-              aria-label="Search chats, prompts and memories"
-            />
-          </label>
-          <nav className="bf-breeze-nav" aria-label="Assistant">
-            <button type="button" onClick={startNewChat}>
-              <Pencil size={16} /> New chat
-            </button>
-            {sideNav.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={sideView === item.id ? "active" : undefined}
-                  onClick={() => setSideView(item.id)}
-                >
-                  <Icon size={16} /> {item.label}
-                </button>
-              );
-            })}
-            <span className="bf-breeze-nav-sep" aria-hidden="true" />
-            {sideNavTail.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={sideView === item.id ? "active" : undefined}
-                  onClick={() => setSideView(item.id)}
-                >
-                  <Icon size={16} /> {item.label}
-                </button>
-              );
-            })}
-          </nav>
-          <div className="bf-breeze-side-list">
-            <span className="bf-breeze-side-label">{sideTitle}</span>
-            {sideView === "chats" &&
-              (recents.filter((chat) => matches(chat.title)).length === 0 ? (
-                <p className="bf-breeze-side-empty">No chats</p>
-              ) : (
-                recents
-                  .filter((chat) => matches(chat.title))
-                  .map((chat) => (
-                    <button key={chat.id} type="button" className="bf-breeze-side-item" onClick={() => openRecent(chat)}>
-                      <History size={14} />
-                      <span>
-                        <strong>{chat.title}</strong>
-                        <em>{formatDateTime(chat.at)}</em>
-                      </span>
-                    </button>
-                  ))
-              ))}
-            {sideView === "artifacts" &&
-              (artifacts.filter((item) => matches(item.title)).length === 0 ? (
-                <p className="bf-breeze-side-empty">No artifacts yet — schedules BuildFlow AI builds for you show up here.</p>
-              ) : (
-                artifacts
-                  .filter((item) => matches(item.title))
-                  .map((item) => (
-                    <button key={item.id} type="button" className="bf-breeze-side-item" onClick={() => onNavigate("schedule")}>
-                      <Package size={14} />
-                      <span>
-                        <strong>{item.title}</strong>
-                        <em>{item.detail}</em>
-                      </span>
-                    </button>
-                  ))
-              ))}
-            {sideView === "projects" &&
-              data.projects
-                .filter((project) => matches(project.name))
-                .map((project) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    className="bf-breeze-side-item"
-                    onClick={() => ask(`Give me a status read on ${project.name}`)}
-                  >
-                    <FolderKanban size={14} />
-                    <span>
-                      <strong>{project.name}</strong>
-                      <em>
-                        {project.percentComplete}% · {project.scheduleHealth}
-                      </em>
-                    </span>
-                  </button>
-                ))}
-            {sideView === "memories" &&
-              memories.filter(matches).map((memory) => (
-                <p key={memory} className="bf-breeze-side-memory">
-                  <Brain size={14} /> {memory}
-                </p>
-              ))}
-            {sideView === "prompts" &&
-              promptLibrary.filter(matches).map((prompt) => (
-                <button key={prompt} type="button" className="bf-breeze-side-item" onClick={() => ask(prompt)}>
-                  <Bookmark size={14} />
-                  <span>
-                    <strong>{prompt}</strong>
-                  </span>
-                </button>
-              ))}
-          </div>
-        </aside>
-      )}
-
-      <section className="bf-breeze-main">
-        <header className="bf-breeze-head">
-          {!expanded && (
-            <span className="bf-breeze-title">
-              <span className="bf-breeze-mark" aria-hidden="true">
-                <Sparkles size={15} />
-              </span>
-              BuildFlow AI
-              <ChevronDown size={15} />
-            </span>
-          )}
-          <div className="bf-breeze-head-actions">
-            {messages.length > 0 && (
-              <button type="button" className="bf-breeze-iconbtn" aria-label="New chat" title="New chat" onClick={startNewChat}>
-                <Pencil size={16} />
-              </button>
-            )}
-            <button
-              type="button"
-              className="bf-breeze-iconbtn"
-              aria-label={expanded ? "Collapse the assistant" : "Expand the assistant"}
-              title={expanded ? "Collapse" : "Expand"}
-              onClick={onToggleExpand}
-            >
-              {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-            </button>
-            <button type="button" className="bf-breeze-iconbtn" aria-label="Close BuildFlow AI" title="Close" onClick={onClose}>
-              <X size={17} />
-            </button>
-          </div>
-        </header>
-
-        <div className="bf-breeze-body" ref={threadRef}>
-          {messages.length === 0 ? (
-            <div className="bf-breeze-hero">
-              <span className="bf-breeze-hero-mark" aria-hidden="true">
-                <Sparkles size={38} />
-              </span>
-              <h2>{expanded ? `Ask me anything, ${firstName}` : `What's on your mind, ${firstName}?`}</h2>
-            </div>
-          ) : (
-            <div className="bf-breeze-thread">
-              {messages.map((message) => (
-                <div key={message.id} className={`bf-breeze-msg ${message.role}`}>
-                  {message.role === "assistant" && (
-                    <span className="bf-breeze-msg-mark" aria-hidden="true">
-                      <Sparkles size={13} />
-                    </span>
-                  )}
-                  <div className="bf-breeze-msg-body">
-                    {message.text && <p>{message.text}</p>}
-                    {message.bullets && message.bullets.length > 0 && (
-                      <ul>
-                        {message.bullets.map((line, index) => (
-                          <li key={index}>{line}</li>
-                        ))}
-                      </ul>
-                    )}
-                    {/* A change the assistant wants to make waits here until it is accepted. */}
-                    {message.proposal && <AiProposalCard proposal={message.proposal} />}
-                    {message.suggestions && message.suggestions.length > 0 && (
-                      <div className="bf-breeze-chips">
-                        {message.suggestions.map((suggestion) => (
-                          <button type="button" key={suggestion} onClick={() => ask(suggestion)}>
-                            {suggestion}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {importedSomething && (
-                <button type="button" className="bf-breeze-link" onClick={() => onNavigate("schedule")}>
-                  Open the schedule <ArrowUpRight size={14} />
-                </button>
-              )}
-              {(thinking || importing) && (
-                <div className="bf-breeze-msg assistant is-thinking">
-                  <span className="bf-breeze-msg-mark" aria-hidden="true">
-                    <Sparkles size={13} />
-                  </span>
-                  <div className="bf-breeze-msg-body">
-                    <CloudLoader compact className="bf-breeze-cloud" />
-                    <TextShimmer as="span" className="bf-breeze-generating" duration={1.3} spread={1.4}>
-                      {importing ? importStep : "Thinking…"}
-                    </TextShimmer>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="bf-breeze-foot">
-          {messages.length === 0 && (
-            <>
-              <div className="bf-breeze-suggested">
-                <div className="bf-breeze-suggested-head">
-                  <Lightbulb size={16} /> Suggested
-                </div>
-                {suggested.map((item) => (
-                  <button key={item} type="button" onClick={() => ask(item)}>
-                    <ArrowRight size={15} />
-                    {item}
-                  </button>
-                ))}
-              </div>
-              <div className="bf-breeze-quick" role="group" aria-label="Quick actions">
-                {quickActions.map((action) => {
-                  const Icon = action.icon;
-                  return (
-                    <button key={action.id} type="button" onClick={action.run}>
-                      <Icon size={20} />
-                      <span>{action.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-
-          <form className="bf-breeze-composer" onSubmit={handleSubmit}>
-            {attachments.length > 0 && (
-              <div className="bf-breeze-attach" aria-label="Attached media">
-                {attachments.map((item) => (
-                  <div className={`bf-breeze-thumb${item.kind === "video" ? " is-video" : ""}`} key={item.id}>
-                    {item.kind === "video" ? (
-                      <video src={item.url} muted playsInline aria-label={item.name} />
-                    ) : (
-                      <img src={item.url} alt={item.name} />
-                    )}
-                    {item.kind === "video" && (
-                      <span className="bf-breeze-thumb-play" aria-hidden="true">
-                        <PlayCircle size={16} />
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      className="bf-breeze-thumb-remove"
-                      aria-label={`Remove ${item.name}`}
-                      onClick={() => removeAttachment(item.id)}
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask BuildFlow AI or @ mention a project"
-              rows={1}
-              aria-label="Ask BuildFlow AI"
-            />
-            {listening && (
-              <div className="bf-breeze-voice" aria-live="polite">
-                <span className="bf-breeze-voice-dot" aria-hidden="true" />
-                Listening… speak your question
-              </div>
-            )}
-            {voiceHint && !listening && (
-              <div className="bf-breeze-voice-hint" role="status">
-                {voiceHint}
-              </div>
-            )}
-            <div className="bf-breeze-composer-row">
-              <button
-                type="button"
-                className="bf-breeze-roundbtn"
-                aria-label="Add photo or video"
-                title="Attach a photo or video"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Plus size={17} />
-              </button>
-              <div className="bf-breeze-tools" ref={toolsRef}>
-                <button
-                  type="button"
-                  className={`bf-breeze-chip${toolsOpen ? " open" : ""}`}
-                  aria-haspopup="menu"
-                  aria-expanded={toolsOpen}
-                  onClick={() => setToolsOpen((value) => !value)}
-                >
-                  Tools <ChevronDown size={14} />
-                </button>
-                {toolsOpen && (
-                  <div className="bf-breeze-tools-menu" role="menu" aria-label="AI models by capability">
-                    <div className="bf-breeze-tools-head">
-                      <Sparkles size={13} /> AI models by capability
-                    </div>
-                    {AI_TOOLS.map((tool) => {
-                      const Icon = tool.icon;
-                      const on = enabledTools.includes(tool.id);
-                      return (
-                        <button
-                          type="button"
-                          key={tool.id}
-                          role="menuitemcheckbox"
-                          aria-checked={on}
-                          className={`bf-breeze-tool${on ? " on" : ""}`}
-                          onClick={() => toggleTool(tool.id)}
-                        >
-                          <span className="bf-breeze-tool-icon">
-                            <Icon size={16} />
-                          </span>
-                          <span className="bf-breeze-tool-body">
-                            <span className="bf-breeze-tool-name">{tool.label}</span>
-                            <span className="bf-breeze-tool-sub">
-                              {tool.desc} · <em>{tool.model}</em>
-                            </span>
-                          </span>
-                          <span className="bf-breeze-tool-check" aria-hidden="true">
-                            {on && <Check size={15} />}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-              {voiceSupported && (
-                <button
-                  type="button"
-                  className={`bf-breeze-chip icon${listening ? " listening" : ""}`}
-                  aria-label={listening ? "Stop voice input" : "Talk to BuildFlow AI"}
-                  aria-pressed={listening}
-                  onClick={toggleVoice}
-                >
-                  <Mic size={16} />
-                </button>
-              )}
-              <button type="submit" className="bf-breeze-send" aria-label="Send" disabled={thinking || importing || !input.trim()}>
-                <ArrowUp size={18} />
-              </button>
-            </div>
-          </form>
-          <p className="bf-breeze-note">AI-generated content may be inaccurate.</p>
-        </div>
-      </section>
-
-      <input ref={fileInputRef} type="file" accept="image/*,video/*" multiple className="bf-breeze-file" onChange={handleFileChange} />
-      <div className="bf-breeze-drop" aria-hidden="true">
-        <span>
-          <ImagePlus size={18} /> Drop a photo or video to attach
-        </span>
-      </div>
-    </div>,
-    document.body
-  );
-}
-
 /** The Dashboard's shape — greeting bar, status strip, the default two-column board — with nothing in it yet. */
 function DashboardSkeleton() {
   return (
@@ -23936,8 +21476,11 @@ function Dashboard({
   onSwitchWorkspace,
   onCreateWorkspace,
   workspaceBusy = false,
-  workspaceError = null
+  workspaceError = null,
+  onOpenSearch
 }: {
+  /** The ⌘K search, for the new look's big bar (look/Hero.tsx). */
+  onOpenSearch?: () => void;
   /** Opens Settings › Billing; the dashboard shows the way there when a trial has ended. */
   onOpenBilling?: () => void;
   data: BootstrapPayload;
@@ -24062,9 +21605,6 @@ function Dashboard({
   const statLayout = usePersistentOrder(`bf:dash:stats:${activeUser.id}`, DASH_STAT_DEFAULT);
   const kpiLayout = usePersistentOrder(`bf:dash:kpis:${activeUser.id}`, DASH_KPI_DEFAULT);
   const dragSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
-
-  // Arrived from an "Ask AI" launcher: bring the full "Ask BuildFlow AI" prompt
-  // into view and pulse it so the redirect clearly lands on the AI field.
 
   // Cursor parallax for the aurora background + cursor tint (matches welcome page).
   useEffect(() => {
@@ -24218,7 +21758,7 @@ function Dashboard({
   };
   const selectedFeed = activeFeed ? dashboardFeeds[activeFeed] : undefined;
 
-  // ---- BuildFlow AI Command Center — reference-style panels, derived from live data ----
+  // ---- Command Center — reference-style panels, derived from live data ----
   const projectsTotal = data.projects.length;
   const onTrackCount = data.projects.filter(
     (project) => project.scheduleHealth === "On Track" || project.scheduleHealth === "Complete"
@@ -24279,7 +21819,7 @@ function Dashboard({
       icon: Gauge,
       tone: "blue",
       name: "Schedule Intelligence",
-      desc: "AI-powered lookahead and risk detection.",
+      desc: "Lookahead and risk detection.",
       page: "schedule"
     },
     { id: "app-crew", icon: Users, tone: "green", name: "Crew Planner", desc: "Optimize crew allocation and demand.", page: "crews" },
@@ -24425,7 +21965,7 @@ function Dashboard({
     })
   );
 
-  // AI Recommendations are the early warnings: jobs trending behind and the trades they push.
+  // Recommendations are the early warnings: jobs trending behind and the trades they push.
   const ccRecommendations = (earlyWarning?.risks ?? []).slice(0, 4).map((risk: DelayRisk) => {
     const pushes = risk.downstream.slice(0, 2).map((item) => item.jobName);
     const more = risk.downstream.length - pushes.length;
@@ -24465,6 +22005,11 @@ function Dashboard({
     if (scope === "stats") statLayout.update(moveId(statLayout.order, activeId, overId));
     else if (scope === "kpis") kpiLayout.update(moveId(kpiLayout.order, activeId, overId));
   };
+  /** Bring a section into view, back on the board first if it was removed. */
+  const focusSection = (id: string) => {
+    panelLayout.show(id);
+    setAddedFocus({ id, nonce: Date.now() + Math.random() });
+  };
   const resetDashLayout = () => {
     panelLayout.reset();
     statLayout.reset();
@@ -24492,11 +22037,8 @@ function Dashboard({
                   setPage(action.page);
                   return;
                 }
-                if (action.id === "qa-weather") {
-                  requestDashboardAiAsk(
-                    "Check the weather outlook for my active jobsites this week and tell me which scheduled jobs are at risk from it. Recommend what to move or protect."
-                  );
-                }
+                // the week's forecast is a section of this board: put it back if it was removed, then go to it
+                if (action.id === "qa-weather") focusSection("weather");
               }}
             >
               <Icon size={16} />
@@ -24581,7 +22123,7 @@ function Dashboard({
         {materialCounts.length > 0 ? (
           <div className="chart-row">
             <Suspense fallback={<div style={{ width: "48%", height: 190 }} aria-hidden="true" />}>
-              <DonutChart data={materialCounts} width="48%" height={190} innerRadius={42} outerRadius={78} paddingAngle={1} />
+              <DonutChart data={materialCounts} width="48%" height={190} innerRadius="44%" outerRadius="82%" paddingAngle={1} />
             </Suspense>
             <div className="legend-list">
               {materialCounts.map((item) => (
@@ -24674,7 +22216,8 @@ function Dashboard({
             <strong>{job.phase || job.name}</strong>
             <span>
               {[projectName(data, job.projectId), job.location].filter(isText).join(" · ")}
-              {job.endTime ? ` · until ${job.endTime}` : ""}
+              {/* the hour stays with its word when the line wraps */}
+              {job.endTime ? ` · ${`until ${job.endTime}`.replace(/ /g, "\u00a0")}` : ""}
             </span>
           </span>
         </li>
@@ -24962,6 +22505,79 @@ function Dashboard({
     ])
   );
 
+  // the banner's parts, shared by the present header and the new look's (look/Hero.tsx), so both say the same words
+  const heroSwitcher = workspaces && onSwitchWorkspace && onCreateWorkspace && (
+    <WorkspaceSwitcher
+      workspaces={workspaces}
+      onSwitch={onSwitchWorkspace}
+      onCreate={onCreateWorkspace}
+      busy={workspaceBusy}
+      error={workspaceError}
+    />
+  );
+  const heroControls = !stackedBoard && (
+    <BoardLayoutControls
+      customizing={customizing}
+      pickerOpen={pickerOpen}
+      onToggleCustomize={() => setCustomizing((current) => !current)}
+      onReset={resetDashLayout}
+      onAdd={() => setPickerOpen(true)}
+    />
+  );
+  const heroMeta = (
+    <p className="hs-home-meta" aria-label="Selected BuildFlow setup" data-tutorial-id="dashboard-setup-banner">
+      {[
+        selectedBusinessType ? `${selectedBusinessType} workspace` : "BuildFlow workspace",
+        selectedPlanName ? `${selectedPlanName} plan` : "",
+        data.seats ? `${data.seats} ${data.seats === 1 ? "seat" : "seats"}` : "",
+        data.billingStatus === "trial" && data.trialEndsAt ? `Trial ends ${formatDate(data.trialEndsAt)}` : "",
+        selectedProductsText ? `Selected products: ${selectedProductsText}` : ""
+      ]
+        .filter(Boolean)
+        .map((fact, index) => (
+          <span key={fact}>
+            {index > 0 && <i aria-hidden="true"> · </i>}
+            {fact}
+          </span>
+        ))}
+    </p>
+  );
+  const heroExtras = (
+    <>
+      {customizing && <BoardCustomizeHint />}
+      {customizing && panelLayout.hidden.length > 0 && (
+        <HiddenPanelChips hidden={panelLayout.hidden} titles={panelTitles} onShow={panelLayout.show} />
+      )}
+      {promoOpen && data.billingStatus !== "trial_expired" && (
+        <section className="hs-home-promo" aria-label="Product announcement">
+          <h2>Try the new Gantt Chart</h2>
+          <p>Every job on one timeline, grouped by project. Drag a bar to move a job or an edge to change its dates.</p>
+          <button type="button" className="hs-home-promo-action" onClick={() => setPage("gantt")}>
+            Open the Gantt Chart
+            <ArrowRight size={15} />
+          </button>
+          <button type="button" className="hs-home-promo-close" aria-label="Dismiss this announcement" onClick={dismissPromo}>
+            <X size={16} />
+          </button>
+        </section>
+      )}
+      {data.billingStatus === "trial_expired" && (
+        <p className="business-context-verify is-billing" role="status">
+          <CreditCard size={15} aria-hidden="true" />
+          <span>
+            Your {data.selectedPlan ? (planById[data.selectedPlan as ProductPlanId]?.name ?? "paid") : "paid"} trial has ended. Add a
+            payment method or switch to Free to keep going.
+          </span>
+          {onOpenBilling && (
+            <button type="button" onClick={onOpenBilling}>
+              Choose a plan
+            </button>
+          )}
+        </p>
+      )}
+    </>
+  );
+
   return (
     <div
       className={`dash-rx hs-home${customizing ? " is-customizing" : ""}${dashActiveId || boardEditing ? " is-rearranging" : ""}`}
@@ -24986,103 +22602,60 @@ function Dashboard({
           icon: DASH_SECTION_ICONS[id],
           onBoard: !panelLayout.hidden.includes(id)
         }))}
-        onAdd={(id) => {
-          panelLayout.show(id);
-          setAddedFocus({ id, nonce: Date.now() + Math.random() });
-        }}
+        onAdd={focusSection}
       />
 
       <div className="dx-inner">
         {/* two-column command center: main flow (left) + approvals / alerts / recs rail (right).
             One DndContext wraps both columns so panels reorder within either one. */}
-        <header className="cc-hero hs-home-head" data-reveal>
-          <div className="hs-home-topline">
-            <span className="hs-home-date">
-              <span className="dx-dot" />
-              {hsHomeDate}
-            </span>
-            {/* The workspace switcher (2026-09-15): the person's BuildFlow programs, by trade. */}
-            {workspaces && onSwitchWorkspace && onCreateWorkspace && (
-              <WorkspaceSwitcher
-                workspaces={workspaces}
-                onSwitch={onSwitchWorkspace}
-                onCreate={onCreateWorkspace}
-                busy={workspaceBusy}
-                error={workspaceError}
-              />
-            )}
-          </div>
-          <h1 className="hs-home-greeting">
-            {/* the title sharpens character by character — docs/motion-spec.md §2.4 */}
-            <TextReveal text={hsGreeting.text} />
-          </h1>
-          <div className="hs-home-subline">
-            <p className="hs-home-sub">Your AI-powered hub for construction scheduling, insights, and execution.</p>
-            {/* The layout controls, stacked: Reset layout on top — every section full width, one
-                under the next, removed ones back, saved to the account — then "+" and Customize
-                underneath. They sit beside the lede, level with its first line (moved down off the
-                date line on 2026-09-15). None show on a phone, where the board is already a column.
-                The same controls stand on the Schedule page (board/panelBoard.tsx). */}
-            {!stackedBoard && (
-              <BoardLayoutControls
-                customizing={customizing}
-                pickerOpen={pickerOpen}
-                onToggleCustomize={() => setCustomizing((current) => !current)}
-                onReset={resetDashLayout}
-                onAdd={() => setPickerOpen(true)}
-              />
-            )}
-          </div>
-          <p className="hs-home-meta" aria-label="Selected BuildFlow setup" data-tutorial-id="dashboard-setup-banner">
-            {[
-              selectedBusinessType ? `${selectedBusinessType} workspace` : "BuildFlow workspace",
-              selectedPlanName ? `${selectedPlanName} plan` : "",
-              data.seats ? `${data.seats} ${data.seats === 1 ? "seat" : "seats"}` : "",
-              data.billingStatus === "trial" && data.trialEndsAt ? `Trial ends ${formatDate(data.trialEndsAt)}` : "",
-              selectedProductsText ? `Selected products: ${selectedProductsText}` : ""
-            ]
-              .filter(Boolean)
-              .map((fact, index) => (
-                <span key={fact}>
-                  {index > 0 && <i aria-hidden="true"> · </i>}
-                  {fact}
-                </span>
-              ))}
-          </p>
-          {/* the banner's button, still life and quote: a trial (2026-09-28, skin §87) */}
-          <DashboardHeroArt onOpenSchedule={() => setPage("schedule")} />
-          {customizing && <BoardCustomizeHint />}
-          {customizing && panelLayout.hidden.length > 0 && (
-            <HiddenPanelChips hidden={panelLayout.hidden} titles={panelTitles} onShow={panelLayout.show} />
-          )}
-          {promoOpen && data.billingStatus !== "trial_expired" && (
-            <section className="hs-home-promo" aria-label="Product announcement">
-              <h2>Try the new Gantt Chart</h2>
-              <p>Every job on one timeline, grouped by project. Drag a bar to move a job or an edge to change its dates.</p>
-              <button type="button" className="hs-home-promo-action" onClick={() => setPage("gantt")}>
-                Open the Gantt Chart
-                <ArrowRight size={15} />
-              </button>
-              <button type="button" className="hs-home-promo-close" aria-label="Dismiss this announcement" onClick={dismissPromo}>
-                <X size={16} />
-              </button>
-            </section>
-          )}
-          {data.billingStatus === "trial_expired" && (
-            <p className="business-context-verify is-billing" role="status">
-              <CreditCard size={15} aria-hidden="true" />
-              <span>
-                Your {data.selectedPlan ? (planById[data.selectedPlan as ProductPlanId]?.name ?? "paid") : "paid"} trial has ended. Add a
-                payment method or switch to Free to keep going.
+        {lookOn() ? (
+          <LookHero
+            date={hsHomeDate}
+            switcher={heroSwitcher}
+            greeting={hsGreeting.text}
+            sub="Your hub for construction scheduling, insights, and execution."
+            meta={heroMeta}
+            quote="“Plan the work, then work the plan.”"
+            cta={{ label: "Open the Schedule", onClick: () => setPage("schedule") }}
+            chips={ccQuickActions.slice(0, 4).map((action) => ({
+              id: action.id,
+              label: action.label,
+              onClick: () => (action.page ? setPage(action.page) : focusSection("weather"))
+            }))}
+            controls={heroControls}
+            onSearch={onOpenSearch ?? (() => undefined)}
+          >
+            {heroExtras}
+          </LookHero>
+        ) : (
+          <header className="cc-hero hs-home-head" data-reveal>
+            <div className="hs-home-topline">
+              <span className="hs-home-date">
+                <span className="dx-dot" />
+                {hsHomeDate}
               </span>
-              {onOpenBilling && (
-                <button type="button" onClick={onOpenBilling}>
-                  Choose a plan
-                </button>
-              )}
-            </p>
-          )}
-        </header>
+              {/* The workspace switcher (2026-09-15): the person's BuildFlow programs, by trade. */}
+              {heroSwitcher}
+            </div>
+            <h1 className="hs-home-greeting">
+              {/* the title sharpens character by character — docs/motion-spec.md §2.4 */}
+              <TextReveal text={hsGreeting.text} />
+            </h1>
+            <div className="hs-home-subline">
+              <p className="hs-home-sub">Your hub for construction scheduling, insights, and execution.</p>
+              {/* The layout controls, stacked: Reset layout on top — every section full width, one
+                  under the next, removed ones back, saved to the account — then "+" and Customize
+                  underneath. They sit beside the lede, level with its first line (moved down off the
+                  date line on 2026-09-15). None show on a phone, where the board is already a column.
+                  The same controls stand on the Schedule page (board/panelBoard.tsx). */}
+              {heroControls}
+            </div>
+            {heroMeta}
+            {/* the banner's button, still life and quote: a trial (2026-09-28, skin §87) */}
+            <DashboardHeroArt onOpenSchedule={() => setPage("schedule")} />
+            {heroExtras}
+          </header>
+        )}
 
         <ScheduleStatusBand onOpenProjects={() => setPage("projects")} projects={data.projects} />
 
@@ -26229,7 +23802,7 @@ function ProjectsPage({
                                 >
                                   {project.name}
                                 </button>
-                                <span className="hs-row-sub">
+                                <span className="hs-row-sub" title={project.location}>
                                   <MapPin size={11} /> {project.location}
                                 </span>
                               </div>
@@ -27604,7 +25177,7 @@ function FieldUpdatesPage({
   const updatesWithPhotos = data.fieldUpdates.filter((update) => update.photos.length > 0).length;
   const fieldProjectJobs = data.jobs.filter((job) => job.projectId === fieldProjectId);
   const canSubmitFieldUpdate = fieldProjectId.trim().length > 0 && message.trim().length >= 3;
-  // The drop zone doubles as the working state: the BuildFlow AI particle cloud
+  // The drop zone doubles as the working state: the particle cloud
   // plays while chosen files are read and optimised, and again while a submit
   // carries them up to the server.
   const uploadingAttachments = isSubmittingFieldUpdate && attachments.length > 0;
@@ -29188,7 +26761,7 @@ function DelayIQsPage({
           <Panel title="Impact ForecastIQ">
             {data.delayIQs.length > 0 ? (
               <Suspense fallback={<div style={{ height: 220 }} aria-hidden="true" />}>
-                <ImpactBarChart data={data.delayIQs.map((delayIQ) => ({ name: delayIQ.title.slice(0, 12), days: delayIQ.impactDays }))} />
+                <ImpactBarChart data={data.delayIQs.map((delayIQ) => ({ name: delayIQ.title, days: delayIQ.impactDays }))} />
               </Suspense>
             ) : (
               <InlineEmptyState icon={LineChart} title="No delayIQ forecastIQ yet" detail="ForecastIQ starts once delayIQs are logged." />
@@ -29583,15 +27156,6 @@ function projectInitials(name: string) {
   const first = words[0]?.[0] ?? "";
   const second = words[1]?.[0] ?? words[0]?.[1] ?? "";
   return `${first}${second}`.toUpperCase();
-}
-
-function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  }).format(new Date(value));
 }
 
 function formatTime(value: string) {

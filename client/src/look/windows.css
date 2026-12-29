@@ -1,0 +1,1488 @@
+/* ============================================================================
+   THE NEW LOOK: what opens. Menus, the panel on the right, dialogs, the search, the Settings window.
+   In: menus 150 ms from 96%, panels 24 px and a fade in 180 ms, dialogs up 12 px in 180 ms, the search 130 ms, phone sheets 220 ms.
+   ========================================================================== */
+
+/* ---- menus ---- */
+html[data-look="recastable"]
+  :is(
+    .hs-menu,
+    .user-settings-menu,
+    .bfws-menu,
+    .bfnt-more-menu,
+    .sched-export-menu,
+    .bfmc-new-menu,
+    .lbl-create-menu,
+    .bfsel-menu,
+    .gantt-menu
+  ) {
+  border: 0;
+  border-radius: 16px;
+  background: var(--rc-card);
+  box-shadow: var(--rc-pop);
+  color: var(--rc-ink);
+  backdrop-filter: none;
+}
+html[data-look="recastable"]
+  :is(.hs-menu, .user-settings-menu, .bfws-menu, .bfnt-more-menu, .sched-export-menu, .bfmc-new-menu, .lbl-create-menu, .gantt-menu) {
+  padding: 6px;
+  animation: rc-pop-in var(--rc-t-pop) var(--rc-out) both;
+}
+html[data-look="recastable"] :is(.hs-menu, .bfnt-more-menu, .sched-export-menu) {
+  transform-origin: 100% 0;
+}
+html[data-look="recastable"]
+  :is(
+    .hs-menu-item,
+    .hs-upgrade-row,
+    .user-settings-button,
+    .bfws-item,
+    .bfws-add,
+    .sched-export-menu button,
+    .bfnt-more-menu button,
+    .bfsel-option,
+    .gantt-menu button
+  ) {
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-ink);
+  font: 400 15px/22px var(--rc-font);
+  text-align: left;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"]
+  :is(
+    .hs-menu-item,
+    .hs-upgrade-row,
+    .user-settings-button,
+    .bfws-item,
+    .bfws-add,
+    .sched-export-menu button,
+    .bfnt-more-menu button,
+    .bfsel-option,
+    .gantt-menu button
+  ):hover {
+  background: var(--bf-hover);
+  color: var(--rc-ink);
+  transform: none;
+}
+html[data-look="recastable"] :is(.hs-menu-head, .bfws-heading) {
+  margin: 0;
+  padding: 10px 10px 4px;
+  border: 0;
+  font: 500 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rc-muted);
+  background: none;
+}
+html[data-look="recastable"] .user-settings-menu {
+  position: fixed;
+  left: calc(var(--rc-rail-w) + 4px);
+  right: auto;
+  top: auto;
+  bottom: 8px;
+  width: 268px;
+  transform-origin: 0 100%;
+}
+html[data-look="recastable"] .user-settings-identity {
+  padding: 10px;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html[data-look="recastable"] .hs-upgrade-menu {
+  width: 340px;
+  padding: 8px;
+}
+html[data-look="recastable"] .hs-upgrade-current {
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-raised);
+}
+html[data-look="recastable"] .hs-upgrade-eyebrow {
+  font: 500 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .hs-upgrade-all {
+  width: 100%;
+}
+html[data-look="recastable"] .rc-top-slot > .dash-rx {
+  display: contents;
+}
+html[data-look="recastable"] .bfws-menu {
+  top: 44px;
+  left: 0;
+  width: 320px;
+}
+
+/* ---- the panel on the right: its own page in the black frame, 352 px, and the page makes room ---- */
+@media (min-width: 1280px) {
+  html[data-look="recastable"]
+    body:has(:is(.bfnt, .gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer))
+    .app-shell {
+    --rc-right: calc(var(--rc-panel-w) + var(--rc-edge) * 2);
+  }
+  html[data-look="recastable"] body:has(.pdx-dialog:not(.pdx-confirm)) .app-shell {
+    --rc-right: calc(440px + var(--rc-edge) * 2);
+  }
+  html[data-look="recastable"] .pdx:has(.pdx-dialog:not(.pdx-confirm)) {
+    background: none;
+  }
+  html[data-look="recastable"] :is(.gantt-drawer-backdrop, .bfsp-scrim) {
+    background: none;
+    backdrop-filter: none;
+  }
+  html[data-look="recastable"] .schedule-dialog-backdrop:not(:has(.sched-ask)) {
+    background: none;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 1279px) {
+  html[data-look="recastable"] .app-shell:has(.gantt-drawer) .topbar-actions,
+  html[data-look="recastable"] body:has(.schedule-dialog, .bfsp-drawer) .topbar-actions {
+    z-index: 5;
+  }
+}
+html[data-look="recastable"]
+  :is(.bfnt, .gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
+  position: fixed;
+  top: 0;
+  right: var(--rc-edge);
+  bottom: 0;
+  left: auto;
+  width: var(--rc-panel-w);
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--rc-bg);
+  color: var(--rc-ink);
+  box-shadow: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: none;
+  animation: rc-side-in var(--rc-t-panel) var(--rc-out) both;
+  z-index: 30;
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  html[data-look="recastable"]
+    :is(.bfnt, .gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
+    top: 8px;
+    right: 16px;
+    bottom: 8px;
+    width: 400px;
+    background: var(--rc-card);
+    box-shadow: var(--rc-pop);
+  }
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"]
+    :is(.bfnt, .gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .sv-drawer:not(.is-headless), .wiq-drawer) {
+    inset: 12px 0 0;
+    width: auto;
+    border-radius: 24px 24px 0 0;
+    background: var(--rc-card);
+    animation: rc-sheet var(--rc-t-sheet) var(--rc-out) both;
+    z-index: 90;
+  }
+  html[data-look="recastable"] .app-shell:has(.bfnt) .topbar-actions {
+    z-index: 90;
+  }
+}
+html[data-look="recastable"] :is(.bfnt-head, .gantt-drawer-top, .schedule-dialog > header, .bfsp-head) {
+  min-height: 0;
+  padding: 14px 12px 12px 20px;
+  border: 0;
+  background: none;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+html[data-look="recastable"] :is(.bfnt-head, .gantt-drawer-top, .schedule-dialog > header, .bfsp-head) h2 {
+  margin: 0;
+  font: 600 18px/24px var(--rc-font);
+  letter-spacing: 0;
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] :is(.gantt-drawer-sub, .bfsp-sub, .schedule-dialog > header p) {
+  margin: 2px 0 0;
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"]
+  :is(
+    .bfnt-icon,
+    .gantt-drawer-close,
+    .schedule-dialog > header .icon-button,
+    .bfsp-close,
+    .pdx-close,
+    .settings-close-button,
+    .hs-record-close,
+    .hs-upd-close
+  ) {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-ink);
+  display: grid;
+  place-items: center;
+  transition:
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
+}
+html[data-look="recastable"]
+  :is(
+    .bfnt-icon,
+    .gantt-drawer-close,
+    .schedule-dialog > header .icon-button,
+    .bfsp-close,
+    .pdx-close,
+    .settings-close-button,
+    .hs-record-close,
+    .hs-upd-close
+  ):hover {
+  background: var(--rc-wash);
+  color: var(--rc-ink);
+  transform: none;
+}
+html[data-look="recastable"] :is(.gantt-drawer-body, .schedule-job-picker-content, .bfsp-grid, .bfnt-list) {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+html[data-look="recastable"] :is(.gantt-drawer-body, .schedule-job-picker-content) {
+  padding: 4px 16px 88px;
+}
+html[data-look="recastable"] :is(.gantt-drawer-facts, .gantt-drawer-links) {
+  border: 0;
+  border-radius: 16px;
+  background: var(--rc-panel);
+  box-shadow: none;
+}
+html[data-look="recastable"]
+  :is(.gantt-drawer-facts dt, .gantt-drawer h3, .gantt-drawer-form label > span, .schedule-dialog h3, .schedule-dialog .form-field > span) {
+  font: 500 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .gantt-drawer-links-head {
+  flex-wrap: wrap;
+}
+html[data-look="recastable"] :is(.gantt-drawer-actions, .schedule-job-create-actions) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-top: 1px solid var(--rc-line);
+  background: inherit;
+  background-color: var(--rc-bg);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  box-shadow: none;
+}
+@media (max-width: 1279px) {
+  html[data-look="recastable"] :is(.gantt-drawer-actions, .schedule-job-create-actions) {
+    background-color: var(--rc-card);
+  }
+}
+html[data-look="recastable"] .gantt-drawer-actions .hs-btn {
+  padding: 0 14px;
+}
+html[data-look="recastable"] .schedule-dialog-backdrop {
+  display: block;
+  padding: 0;
+}
+html[data-look="recastable"] .bfsp-grid {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 4px 16px 16px;
+}
+html[data-look="recastable"] .bfsp-card {
+  border: 0;
+  border-radius: 16px;
+  background: var(--rc-panel);
+  box-shadow: none;
+  padding: 14px 16px;
+  min-height: 0;
+}
+html[data-look="recastable"] .bfsp-eyebrow {
+  font: 500 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+
+/* notifications */
+html[data-look="recastable"] .bfnt-tabs {
+  margin: 0 12px;
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-card);
+  display: flex;
+  gap: 2px;
+  width: auto;
+  flex: none;
+  overflow: hidden;
+}
+html[data-look="recastable"][data-rc-mode="light"] .bfnt-tabs {
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .bfnt-tab {
+  flex: 1 1 auto;
+  height: 32px;
+  min-height: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-muted);
+  font: 500 13px/18px var(--rc-font);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+html[data-look="recastable"] .bfnt-tab.is-active {
+  background: var(--rc-control);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"][data-rc-mode="light"] .bfnt-tab.is-active {
+  background: #fff;
+}
+html[data-look="recastable"] .bfnt-tab-count {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 12px/16px var(--rc-font);
+  opacity: 0.85;
+}
+html[data-look="recastable"] .bfnt-filter {
+  padding: 12px;
+  border: 0;
+  gap: 10px;
+  background: none;
+  display: flex;
+  align-items: center;
+}
+html[data-look="recastable"] .bfnt-search {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rc-field);
+  box-shadow: none;
+}
+html[data-look="recastable"] .bfnt-search input {
+  min-height: 0;
+  height: 36px;
+  background: none;
+  border: 0;
+  outline: 0;
+  font-size: 14px;
+}
+html[data-look="recastable"] .bfnt-search input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] .bfnt-search:focus-within {
+  box-shadow: 0 0 0 2px var(--rc-accent-line);
+}
+html[data-look="recastable"] .bfnt-list {
+  padding: 0 8px 12px;
+}
+html[data-look="recastable"] .bfnt-row {
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .bfnt-row:hover {
+  background: var(--rc-panel-hover);
+  transform: none;
+}
+html[data-look="recastable"] .bfnt-row strong {
+  font: 600 14px/20px var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .bfnt-row p {
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+  white-space: normal;
+  margin: 1px 0 0;
+}
+html[data-look="recastable"] .bfnt-row-go {
+  display: none;
+}
+html[data-look="recastable"] .bfnt-row time {
+  font: 400 12px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] :is(.bfnt-foot, .bfnt-promo, .bfnt-mac) {
+  border: 0;
+  border-radius: 16px;
+  margin: 0 12px 12px;
+  background: var(--rc-panel);
+  box-shadow: none;
+  flex: none;
+}
+
+/* ---- switches: 40 by 24 ---- */
+html[data-look="recastable"] :is(.bfnt-toggle-track, .settings-toggle) {
+  transition: background-color var(--rc-t-pop);
+}
+
+/* ---- dialogs ---- */
+html[data-look="recastable"] :is(.project-dialog-backdrop, .crew-dialog-backdrop, .hs-upd-backdrop) {
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: none;
+  animation: rc-fade var(--rc-t-quick) linear both;
+}
+html[data-look="recastable"]
+  :is(
+    .pdx-dialog,
+    .project-dialog,
+    .crew-dialog,
+    .inventory-dialog,
+    .hs-addon-dialog,
+    .hs-upd-dialog,
+    .sim-dialog,
+    .wiq-location-dialog,
+    .hs-record
+  ) {
+  border: 0;
+  border-radius: 20px;
+  background: var(--rc-card);
+  box-shadow: var(--rc-pop);
+  color: var(--rc-ink);
+  animation: rc-dialog-in var(--rc-t-panel) var(--rc-out) both;
+}
+@keyframes rc-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+html[data-look="recastable"] .pdx-glow {
+  display: none;
+}
+html[data-look="recastable"] :is(.pdx-head, .project-dialog-header) {
+  border: 0;
+  background: none;
+}
+html[data-look="recastable"] .pdx-eyebrow {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .pdx-eyebrow .pdx-dot {
+  display: none;
+}
+html[data-look="recastable"] :is(.pdx-title, .project-dialog-header h2) {
+  font: 600 20px/28px var(--rc-font);
+  letter-spacing: -0.01em;
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .pdx-title em {
+  font-style: normal;
+  color: inherit;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-look="recastable"] .pdx-sub {
+  font: 400 14px/20px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] :is(.pdx-actions, .project-dialog-actions, .crew-dialog-actions) {
+  border: 0;
+  background: none;
+}
+html[data-look="recastable"] :is(.pdx-cancel, .pdx-save) {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  font: 600 14px/20px var(--rc-font);
+  transition:
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
+}
+html[data-look="recastable"] .pdx-cancel {
+  background: var(--rc-field);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .pdx-cancel:hover {
+  background: var(--rc-field-hover);
+}
+html[data-look="recastable"] .pdx-save {
+  background: var(--rc-accent);
+  color: #fff;
+}
+html[data-look="recastable"] .pdx-save:hover:not(:disabled) {
+  background: var(--rc-accent-hover);
+  transform: none;
+}
+html[data-look="recastable"] :is(.pdx-cancel, .pdx-save):active {
+  transform: scale(0.97);
+}
+html[data-look="recastable"] .bffb-kind {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--rc-line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--rc-ink);
+  font: 500 13px/18px var(--rc-font);
+  box-shadow: none;
+}
+html[data-look="recastable"] .bffb-kind:is(.is-active, .active, [aria-checked="true"], [aria-pressed="true"]) {
+  border-color: transparent;
+  background: var(--rc-select);
+  color: var(--rc-select-ink);
+}
+html[data-look="recastable"] .rc-feedback .bffb-tab {
+  display: none;
+}
+/* the feedback tab: black, out of the frame's edge, like the pill's */
+html[data-look="recastable"] .bffb-tab {
+  right: 0;
+  width: 34px;
+  padding: 14px 0;
+  border: 0;
+  border-radius: 14px 0 0 14px;
+  background: var(--rc-rail);
+  color: var(--rc-rail-icon);
+  box-shadow: none;
+  font: 500 13px/18px var(--rc-font);
+  transition:
+    background-color var(--rc-t-tint),
+    color var(--rc-t-tint),
+    right var(--rc-t-panel) var(--rc-out);
+}
+html[data-look="recastable"] .bffb-tab:hover {
+  background: var(--rc-rail);
+  color: #fff;
+  transform: none;
+}
+@media (min-width: 1280px) {
+  html[data-look="recastable"] body:has(:is(.bfnt, .bfsp-drawer)) .bffb-tab {
+    display: none;
+  }
+}
+
+/* ---- search: 560 px, near the top, the page behind it out of focus ---- */
+html[data-look="recastable"] .cmdk-backdrop {
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(12px);
+  display: block;
+  animation: rc-fade var(--rc-t-quick) linear both;
+}
+html[data-look="recastable"] .cmdk {
+  position: absolute;
+  left: 50%;
+  top: min(18vh, 160px);
+  width: 560px;
+  max-width: calc(100vw - 24px);
+  margin: 0 0 0 max(-280px, calc(-50vw + 12px));
+  border: 0;
+  border-radius: 20px;
+  background: var(--rc-card);
+  box-shadow: var(--rc-pop);
+  overflow: hidden;
+  animation: rc-palette-in var(--rc-t-palette) var(--rc-t-palette-wait) var(--rc-out) both;
+}
+@keyframes rc-palette-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+html[data-look="recastable"] .cmdk-input {
+  height: 56px;
+  border: 0;
+  border-bottom: 1px solid var(--rc-line);
+  border-radius: 0;
+  background-color: transparent;
+  font: 400 16px/24px var(--rc-font);
+  color: var(--rc-ink);
+  outline: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] .cmdk .cmdk-input:focus-visible {
+  outline: 0;
+}
+html[data-look="recastable"] .cmdk-list {
+  padding: 6px;
+  max-height: 396px;
+}
+html[data-look="recastable"] .cmdk-item {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--rc-ink);
+  font: 400 15px/22px var(--rc-font);
+}
+html[data-look="recastable"] .cmdk-item::before {
+  content: none;
+}
+html[data-look="recastable"] .cmdk-item.is-active {
+  background: var(--rc-control);
+  color: var(--rc-ink);
+  box-shadow: none;
+}
+html[data-look="recastable"][data-rc-mode="light"] .cmdk-item.is-active {
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .cmdk-group {
+  font: 400 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .cmdk-foot {
+  border-top: 1px solid var(--rc-line);
+  background: none;
+  color: var(--rc-muted);
+  font: 400 13px/18px var(--rc-font);
+}
+
+/* ---- Settings: a window over the page, 960 by 680 ---- */
+html[data-look="recastable"] .rc-window-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+}
+html[data-look="recastable"] .rc-window {
+  position: relative;
+  width: min(960px, calc(100vw - 32px));
+  height: min(680px, calc(100vh - 32px));
+  border-radius: 24px;
+  background: var(--rc-card);
+  box-shadow: var(--rc-pop);
+  overflow: hidden;
+}
+html[data-look="recastable"] .rc-window :is(.settings-rx, .settings-page) {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-look="recastable"] .rc-window .settings-page {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 0;
+  max-width: none;
+}
+html[data-look="recastable"] .rc-window .settings-rail {
+  position: static;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 16px 8px 16px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: auto;
+  width: auto;
+}
+html[data-look="recastable"] .rc-window .settings-account-card {
+  margin: 0 0 4px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-look="recastable"] .rc-window .settings-nav-group h2 {
+  margin: 0;
+  padding: 12px 12px 4px;
+  font: 500 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .rc-window :is(.settings-nav-groups, .settings-nav-group) {
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  border: 0;
+}
+html[data-look="recastable"] .rc-window .settings-nav-item {
+  height: 40px;
+  min-height: 40px;
+  width: 100%;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-ink);
+  font: 400 15px/22px var(--rc-font);
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .rc-window .settings-nav-item::before,
+html[data-look="recastable"] .rc-window .settings-nav-item::after {
+  content: none;
+}
+html[data-look="recastable"] .rc-window .settings-nav-item:hover {
+  background: var(--rc-wash-soft);
+  transform: none;
+}
+html[data-look="recastable"] .rc-window .settings-nav-item.active {
+  background: var(--rc-field);
+  color: var(--rc-ink);
+  font-weight: 600;
+}
+html[data-look="recastable"] .rc-window .settings-panel {
+  position: static;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: auto;
+  width: auto;
+}
+html[data-look="recastable"] .rc-window .settings-close-button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  background: var(--rc-card);
+}
+html[data-look="recastable"] .rc-window .settings-panel-inner {
+  max-width: none;
+  width: auto;
+  margin: 0;
+  padding: 20px 24px 32px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+html[data-look="recastable"] .rc-window .settings-page-header {
+  margin: 0;
+  padding: 0 44px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 0;
+  display: block;
+}
+html[data-look="recastable"] .rc-window .settings-page-header::before,
+html[data-look="recastable"] .rc-window .settings-page-header::after {
+  content: none;
+}
+html[data-look="recastable"] .rc-window .settings-page-header h1 {
+  margin: 0;
+  font: 700 20px/28px var(--rc-font);
+  letter-spacing: 0;
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .rc-window .settings-page-header p {
+  margin: 2px 0 0;
+  font: 400 14px/20px var(--rc-font);
+  color: var(--rc-muted);
+  max-width: none;
+}
+html[data-look="recastable"] .rc-window :is(.sx-header-icon, .settings-page-header img) {
+  display: none;
+}
+html[data-look="recastable"] .rc-window .settings-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-look="recastable"] .rc-window .settings-section > h2 {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  border: 0;
+  font: 500 14px/20px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .rc-window .settings-row {
+  min-height: 60px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--rc-field);
+  box-shadow: none;
+  box-sizing: border-box;
+}
+html[data-look="recastable"] .rc-window .settings-row + .settings-row {
+  border-top: 1px solid var(--rc-line);
+}
+html[data-look="recastable"] .rc-window .settings-row:first-of-type {
+  border-radius: 16px 16px 0 0;
+}
+html[data-look="recastable"] .rc-window .settings-row:last-of-type {
+  border-radius: 0 0 16px 16px;
+}
+html[data-look="recastable"] .rc-window .settings-row:first-of-type:last-of-type {
+  border-radius: 16px;
+}
+html[data-look="recastable"] .rc-window .pref-menu {
+  position: static;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  overflow: visible;
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .rc-window-layer {
+    place-items: end stretch;
+  }
+  html[data-look="recastable"] .rc-window {
+    width: auto;
+    height: calc(100dvh - 12px);
+    border-radius: 24px 24px 0 0;
+  }
+  html[data-look="recastable"] .rc-window .settings-page {
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-look="recastable"] .rc-window .settings-rail {
+    height: auto;
+    flex: none;
+    padding: 12px 0 0;
+    border: 0;
+  }
+  /* the sections are one row of tabs that slides sideways, so the setting itself gets the screen */
+  html[data-look="recastable"] .rc-window .settings-nav-groups {
+    display: flex;
+    flex-flow: row nowrap;
+    gap: 4px;
+    padding: 8px 16px 10px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    scroll-padding-inline: 48px;
+    border-bottom: 1px solid var(--rc-line);
+  }
+  html[data-look="recastable"] .rc-window .settings-nav-group {
+    display: contents;
+  }
+  html[data-look="recastable"] .rc-window .settings-nav-group h2 {
+    display: none;
+  }
+  html[data-look="recastable"] .rc-window .settings-nav-item {
+    flex: none;
+    width: auto;
+    height: 44px;
+    padding-inline: 14px;
+    white-space: nowrap;
+  }
+  html[data-look="recastable"] .rc-window .settings-account-card {
+    padding-inline: 16px;
+  }
+  html[data-look="recastable"] .rc-window .settings-panel {
+    flex: 1;
+  }
+}
+/* the rail stays put while a job is open: the panel has its own room now */
+html[data-look="recastable"] body.bf-job-drawer-open :is(.hs-rail, .lbl-side) {
+  transform: none;
+  translate: none;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+html[data-look="recastable"] .bfsp-grid {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+}
+html[data-look="recastable"] .pref-menu :is(.pref-seg, .pref-segment, [role="radiogroup"]) {
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-field);
+  box-shadow: none;
+}
+html[data-look="recastable"] .pref-menu [role="radiogroup"] :is(button, label) {
+  height: 34px;
+  min-height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-muted);
+  font: 500 14px/20px var(--rc-font);
+  transition:
+    background-color var(--rc-t-move) var(--rc-move),
+    color var(--rc-t-tint);
+}
+html[data-look="recastable"] .pref-menu [role="radiogroup"] :is([aria-checked="true"], .is-active, .active) {
+  background: var(--rc-control);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"][data-rc-mode="light"] .pref-menu [role="radiogroup"] :is([aria-checked="true"], .is-active, .active) {
+  background: #fff;
+}
+html[data-look="recastable"] .bfnt-mac {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 10px 12px;
+  padding: 14px 40px 14px 14px;
+  align-items: start;
+}
+html[data-look="recastable"] .bfnt-mac strong {
+  font: 600 14px/20px var(--rc-font);
+}
+html[data-look="recastable"] .bfnt-mac p {
+  margin: 2px 0 0;
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .bfnt-mac-get {
+  grid-column: 2;
+  justify-self: start;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--rc-accent);
+  color: #fff;
+  font: 600 13px/32px var(--rc-font);
+  box-shadow: none;
+}
+html[data-look="recastable"] .bfnt-mac-hide {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rc-muted);
+  display: grid;
+  place-items: center;
+}
+html[data-look="recastable"] .bfnt-tab {
+  padding: 0 6px;
+  font-size: 12px;
+  gap: 4px;
+  letter-spacing: -0.01em;
+}
+/* the same choices, already inside Settings: its own way to Settings is not needed there */
+html[data-look="recastable"] .rc-window .pref-full {
+  display: none;
+}
+html[data-look="recastable"] .rc-window .pref-head h2,
+html[data-look="recastable"] .rc-window .pref-head h3 {
+  font: 500 14px/20px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .pref-segmented {
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-field);
+  box-shadow: none;
+}
+html[data-look="recastable"] .pref-seg {
+  height: 34px;
+  min-height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-muted);
+  font: 500 14px/20px var(--rc-font);
+  transition:
+    background-color var(--rc-t-move) var(--rc-move),
+    color var(--rc-t-tint);
+}
+html[data-look="recastable"] .pref-seg::before,
+html[data-look="recastable"] .pref-seg::after {
+  content: none;
+}
+
+/* the longer forms (a project, a crew, an item) are a panel on the right too, 440 px */
+html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) {
+  position: fixed;
+  top: 0;
+  right: var(--rc-edge);
+  bottom: 0;
+  left: auto;
+  width: 440px;
+  max-width: calc(100vw - 24px);
+  height: auto;
+  max-height: none;
+  margin: 0;
+  background: var(--rc-bg);
+  box-shadow: none;
+  animation-name: rc-side-in;
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) {
+    top: 8px;
+    right: 16px;
+    bottom: 8px;
+    background: var(--rc-card);
+    box-shadow: var(--rc-pop);
+  }
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) {
+    inset: 12px 0 0;
+    width: auto;
+    max-width: none;
+    border-radius: 24px 24px 0 0;
+    background: var(--rc-card);
+    animation-name: rc-sheet;
+    animation-duration: var(--rc-t-sheet);
+  }
+}
+/* a dialog written inside a page comes out over the frame */
+html[data-look="recastable"]
+  .main-panel:has(.sim-dialog, .wiq-location-dialog, .hs-addon-dialog, .crew-dialog, .inventory-dialog, .schedule-dialog) {
+  z-index: 90;
+  clip-path: none;
+}
+html[data-look="recastable"]
+  .content-scroll:has(.sim-dialog, .wiq-location-dialog, .hs-addon-dialog, .crew-dialog, .inventory-dialog, .schedule-dialog) {
+  z-index: 30;
+}
+html[data-look="recastable"] .bfm-page:has(.sim-dialog, .wiq-location-dialog, .crew-dialog, .inventory-dialog, .schedule-dialog) {
+  transform: none;
+}
+/* "Book anyway?" is a question, so it stands in the middle like the others, not at the side */
+html[data-look="recastable"] .schedule-dialog-backdrop:has(.sched-ask) {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 0.5);
+  animation: rc-fade var(--rc-t-quick) linear both;
+}
+html[data-look="recastable"] .sched-ask {
+  position: static;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: var(--rc-card);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-pop);
+  animation: rc-dialog-in var(--rc-t-panel) var(--rc-out) both;
+}
+
+html[data-look="recastable"] .gantt-drawer-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-look="recastable"] .gantt-drawer-row :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 12px 8px;
+}
+/* the plan cards in Billing: both switches are the one segmented control */
+html[data-look="recastable"] :is(.sx-seg, .plans-billing-toggle, .plans-billing) {
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-field);
+  box-shadow: none;
+}
+html[data-look="recastable"] :is(.sx-seg-ind, .plans-billing-indicator) {
+  border: 0;
+  border-radius: 10px;
+  background: var(--rc-control);
+  box-shadow: none;
+}
+html[data-look="recastable"] :is(.sx-seg-opt, .plans-billing-opt) {
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-muted);
+  font: 500 14px/20px var(--rc-font);
+}
+html[data-look="recastable"] :is(.sx-seg-opt, .plans-billing-opt).on {
+  color: var(--rc-ink);
+}
+html[data-look="recastable"][data-rc-mode="light"] :is(.sx-seg-ind, .plans-billing-indicator) {
+  background: #fff;
+}
+html[data-look="recastable"] .plans-billing-save {
+  background: var(--rc-ok-bg);
+  color: var(--rc-ok);
+}
+html[data-look="recastable"] .sx-seg-ind {
+  top: 3px;
+  bottom: 3px;
+  height: auto;
+}
+/* a number with its unit inside the field reads like every other field */
+html[data-look="recastable"] .pdx-dialog :is(.pdx-num, .number-field, .pdx-field) :is(input, select) {
+  min-height: 44px;
+}
+
+/* Settings: the lit row's icon, the switch's knob, and the buttons and choices at a row's end */
+html[data-look="recastable"] .rc-window .settings-nav-item.active svg {
+  color: var(--rc-ink);
+  stroke: currentColor;
+}
+html[data-look="recastable"] .settings-toggle {
+  background: var(--rc-control);
+  border: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] .settings-toggle.active {
+  background: var(--rc-accent);
+}
+html[data-look="recastable"] .settings-toggle > span {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+html[data-look="recastable"][data-rc-mode="light"] .settings-toggle:not(.active) {
+  background: #8e8e96;
+}
+html[data-look="recastable"] .rc-window :is(.settings-action-button) {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rc-control);
+  color: var(--rc-ink);
+  font: 600 13px/18px var(--rc-font);
+  box-shadow: none;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .rc-window .settings-action-button:hover {
+  background: var(--rc-control-hover);
+}
+
+/* ============================================================================
+   HOW THINGS LEAVE. components/ui/panelExit.tsx puts a copy of the layer back for as long as this takes.
+   ========================================================================== */
+html[data-look="recastable"] .bf-panel-exit {
+  pointer-events: none;
+}
+/* a closing window is a copy of it: what is inside has long arrived and must not arrive again */
+html[data-look="recastable"]
+  body
+  .bf-panel-exit
+  :not(
+    .gantt-drawer,
+    .schedule-dialog,
+    .bfsp-drawer,
+    .pdx-dialog,
+    .sim-dialog,
+    .project-dialog,
+    .rc-scrim,
+    .rc-window,
+    .cmdk,
+    .bfsel-menu
+  ) {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-look="recastable"] body .bf-panel-exit:is(.pdx, .schedule-dialog-backdrop, .bfsp, .project-dialog-backdrop, .cmdk-backdrop) {
+  animation: rc-out var(--rc-t-quick) linear both;
+}
+html[data-look="recastable"] body .bf-panel-exit.cmdk-backdrop {
+  animation-duration: var(--rc-t-palette-out);
+}
+html[data-look="recastable"] body .bf-panel-exit.cmdk-backdrop .cmdk {
+  animation: rc-palette-out var(--rc-t-palette-out) var(--rc-in) both;
+}
+html[data-look="recastable"] body .bf-panel-exit:is(.hs-menu, .user-settings-menu, .bfws-menu, .hs-flyout) {
+  animation: rc-pop-out var(--rc-t-tint) var(--rc-in) both;
+}
+html[data-look="recastable"] body .bf-panel-exit.bfsel {
+  animation: none;
+}
+html[data-look="recastable"] body .bf-panel-exit.bfsel .bfsel-menu {
+  animation: rc-pop-out var(--rc-t-tint) var(--rc-in) both;
+}
+html[data-look="recastable"] body .bf-panel-exit.bfnt,
+html[data-look="recastable"]
+  body
+  .bf-panel-exit
+  :is(.gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .pdx-dialog:not(.pdx-confirm)) {
+  animation: rc-side-out var(--rc-t-quick) var(--rc-in) both;
+}
+html[data-look="recastable"] body .bf-panel-exit :is(.pdx-dialog.pdx-confirm, .sched-ask, .sim-dialog, .project-dialog:not(.pdx-dialog)) {
+  animation: rc-dialog-out var(--rc-t-quick) var(--rc-in) both;
+}
+html[data-look="recastable"] body .bf-panel-exit.rc-window-layer .rc-scrim {
+  animation: rc-out var(--rc-t-quick) linear both;
+}
+html[data-look="recastable"] body .bf-panel-exit.rc-window-layer .rc-window {
+  animation: rc-dialog-out var(--rc-t-quick) var(--rc-in) both;
+}
+@keyframes rc-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rc-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes rc-side-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes rc-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rc-palette-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] body .bf-panel-exit.bfnt,
+  html[data-look="recastable"]
+    body
+    .bf-panel-exit
+    :is(.gantt-drawer, .schedule-dialog:not(.sched-ask), .bfsp-drawer, .pdx-dialog:not(.pdx-confirm)) {
+    animation: rc-sheet-out var(--rc-t-leave) var(--rc-in) both;
+  }
+  @keyframes rc-sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+}
+/* ---- one thumb slides along a segmented row: BuildFlow's own sliding pill, in Recastable's colour and time ---- */
+html[data-look="recastable"] :is(.hs-home-seg, .pref-segmented, .hs-views, .tc-seg, .gantt-seg, .bfnt-tabs)[data-bfm-pill] {
+  --bfm-pill-fill: var(--rc-control);
+  --bfm-pill-radius: 10px;
+  --bfm-dur-pill: 200ms;
+  --bfm-ease-pill: var(--rc-move);
+}
+html[data-look="recastable"][data-rc-mode="light"] :is(.pref-segmented, .bfnt-tabs)[data-bfm-pill] {
+  --bfm-pill-fill: #fff;
+}
+html[data-look="recastable"]
+  :is(.hs-home-seg, .pref-segmented, .hs-views, .tc-seg, .gantt-seg, .bfnt-tabs)[data-bfm-pill]
+  > :is(.active, .is-active, .on, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) {
+  background: none;
+  box-shadow: none;
+  color: var(--rc-ink);
+}
+/* the Settings list: its lit row slides the way Recastable's side list does */
+html[data-look="recastable"] .rc-window .settings-rail {
+  --bfm-pill-fill: var(--rc-field);
+  --bfm-pill-radius: 12px;
+  --bfm-dur-pill: 150ms;
+  --bfm-ease-pill: var(--rc-move);
+}
+html[data-look="recastable"] .rc-window .settings-rail[data-bfm-pill] .settings-nav-item.active {
+  background: none;
+}
+html[data-look="recastable"] .pref-segmented > * {
+  flex: 1 1 0;
+  justify-content: center;
+  text-align: center;
+}
+
+/* the notifications' search has a row of its own, so its words fit */
+html[data-look="recastable"] .bfnt-filter {
+  flex-wrap: wrap;
+}
+html[data-look="recastable"] .bfnt-search {
+  flex: 1 1 100%;
+}
+/* a linked job's name in full */
+html[data-look="recastable"] .gantt-drawer-links li > span {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  min-width: 0;
+}
+/* a role's name gets the room its trade and count don't need */
+html[data-look="recastable"] .pdx .labor-mix-row {
+  grid-template-columns: 116px minmax(0, 1fr) 56px 36px;
+  gap: 8px;
+}
+html[data-look="recastable"][data-rc-mode] .pdx .labor-mix-row select:not([type="checkbox"], [multiple]) {
+  padding: 10px 30px 10px 12px;
+  background-position: right 9px center;
+}
+/* The Save bar stands at the foot of the panel from the first frame; the fields above it rise in like the
+   rest. The form itself doesn't move: a moving box would hold the bar inside it, and the bar would jump. */
+html[data-look="recastable"] .gantt-drawer-body > .gantt-drawer-form {
+  animation-name: none;
+}
+html[data-look="recastable"] .gantt-drawer-form > :not(.gantt-drawer-actions) {
+  animation: rc-up var(--rc-t-panel) var(--rc-move) var(--rc-t-row-wait) backwards;
+}
+
+/* the link form and the feeds list keep the panel's 16 px at both sides */
+html[data-look="recastable"] .sched-link > :is(.form-field, .form-grid-two, .sched-ask-actions, .form-error) {
+  margin-inline: 16px;
+}
+html[data-look="recastable"] .sched-link > :is(.form-field, .form-grid-two) {
+  margin-top: 12px;
+}
+html[data-look="recastable"] .sched-link > .sched-ask-actions {
+  margin-top: auto;
+  padding: 12px 0 16px;
+}
+
+/* on a phone a panel or window stands over the tabs at the foot, never under them */
+@media (max-width: 767px) {
+  html[data-look="recastable"]
+    :is(
+      .schedule-dialog-backdrop,
+      .gantt-drawer-layer,
+      .project-dialog-backdrop,
+      .crew-dialog-backdrop,
+      .inventory-dialog-backdrop,
+      .bfsp
+    ) {
+    z-index: 90;
+  }
+}
+
+/* the double-booking question and the link form come up while a job's panel is still open: they stand above it */
+html[data-look="recastable"] .main-panel:has(.sched-ask, .sched-link) {
+  z-index: 95;
+}
+html[data-look="recastable"] .sched-ask ul {
+  display: grid;
+  gap: 4px;
+  margin: 4px 16px 12px;
+  padding: 0;
+  list-style: none;
+}
+html[data-look="recastable"] .sched-ask li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--rc-field);
+  color: var(--rc-ink);
+  font: 400 13px/18px var(--rc-font);
+}
+html[data-look="recastable"] .sched-ask .sched-ask-actions {
+  padding: 0 16px 16px;
+}
+html[data-look="recastable"] .sched-feed-list {
+  margin: 0;
+  padding: 4px 16px 8px;
+}
+html[data-look="recastable"] .sched-feeds > .helper-text {
+  margin: 0;
+  padding: 4px 16px 16px;
+}
+/* the link form takes the open job panel's place until it is done with */
+html[data-look="recastable"] body:has(.sched-link) .gantt-drawer-layer {
+  z-index: 40;
+}
+
+/* beside the page the panel needs no lift, and the page keeps its round buttons in front */
+@media (min-width: 1280px) {
+  html[data-look="recastable"] .content-scroll:has(.schedule-dialog:not(.sched-ask)) {
+    z-index: 1;
+  }
+  html[data-look="recastable"] body:has(.main-panel .schedule-dialog:not(.sched-ask)) :is(.topbar-actions, .rc-pill) {
+    z-index: 96;
+  }
+}
+/* where a panel covers the page, the page behind it goes dark, not lavender */
+@media (max-width: 1279px) {
+  html[data-look="recastable"] :is(.schedule-dialog-backdrop, .gantt-drawer-backdrop, .bfsp-scrim, .pdx) {
+    background: rgb(0 0 0 / 0.5);
+    backdrop-filter: none;
+  }
+}
+html[data-look="recastable"] .sched-feed-row strong {
+  color: var(--rc-ink);
+}
+
+/* a long form scrolls under its buttons: they stand on the panel's own ground */
+html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) .pdx-actions {
+  border-top: 1px solid var(--rc-line);
+  background: var(--rc-bg);
+}
+@media (max-width: 1279px) {
+  html[data-look="recastable"] .pdx-dialog:not(.pdx-confirm) .pdx-actions {
+    background: var(--rc-card);
+  }
+}
+/* on a phone the row of tabs slides, so the lit one carries its own ground instead of the moving one */
+@media (max-width: 767px) {
+  html[data-look="recastable"] .rc-window .settings-rail[data-bfm-pill]::before {
+    display: none;
+  }
+  html[data-look="recastable"] .rc-window .settings-rail[data-bfm-pill] .settings-nav-item.active {
+    background: var(--rc-field);
+  }
+}

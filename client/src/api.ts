@@ -364,26 +364,6 @@ export function verifyEmail(token: string) {
   return request<{ ok: true; account: Account }>("/api/auth/verify", { method: "POST", body: JSON.stringify({ token }) });
 }
 
-// ── BuildFlow AI ────────────────────────────────────────────────────────────
-export type AiAskResult = { mode: "live" | "demo"; answer?: string };
-
-/** Ask BuildFlow AI. Returns {mode:"demo"} (no answer) when Claude isn't
-    configured or on error, so the caller falls back to the built-in simulation. */
-export function askAi(question: string, businessType?: BusinessTypeId | "") {
-  return request<AiAskResult>("/api/ai/ask", {
-    method: "POST",
-    // the trade rides along so the answer uses the business's own vocabulary
-    body: JSON.stringify({ question, businessType: businessType || undefined })
-  });
-}
-
-/** Read uploaded schedule image(s) with Claude vision → a project/job plan.
-    {mode:"demo"} (no plan) when Claude isn't configured; caller uses its sample. */
-export type ImportScheduleResult = { mode: "live" | "demo"; plan?: unknown[] };
-export function importSchedule(images: string[]) {
-  return request<ImportScheduleResult>("/api/ai/import-schedule", { method: "POST", body: JSON.stringify({ images }) });
-}
-
 export type WorkspaceSetupInput = {
   businessType: BusinessTypeId;
   selectedPlan?: PlanId;

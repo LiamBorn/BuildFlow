@@ -224,10 +224,11 @@
    Shared section head
    ============================================================ */
 .about-buildflow-page .about-section-head {
-  max-width: 24ch;
   margin-bottom: clamp(28px, 4vw, 48px);
 }
+/* the measure counts the heading's own characters, not the small text's */
 .about-buildflow-page .about-section-head h2 {
+  max-width: 24ch;
   margin: 0;
   font-family: var(--wx-serif);
   font-size: clamp(28px, 4vw, 48px);
@@ -611,7 +612,7 @@
   margin: 10px 0 0;
   padding: 0 clamp(12px, 2vw, 34px);
   font-weight: 500;
-  font-size: 22vw;
+  font-size: 21.5cqi;
   line-height: 0.82;
   letter-spacing: -0.03em;
   color: var(--wx-ink);
@@ -686,9 +687,6 @@
   .about-buildflow-page .wx-footer-links {
     grid-template-columns: repeat(2, 1fr);
   }
-  .about-buildflow-page .wx-footer-word {
-    font-size: 23vw;
-  }
 }
 
 /* ============================================================
@@ -718,8 +716,5 @@
   .about-buildflow-page .about-tl-item {
     grid-template-columns: 1fr;
     gap: 4px;
-  }
-  .about-buildflow-page .wx-footer-word {
-    font-size: 26vw;
   }
 }

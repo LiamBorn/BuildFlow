@@ -36,8 +36,9 @@ export function DonutChart({
   /** ResponsiveContainer takes a number of pixels or a percentage literal, not any string. */
   width?: number | `${number}%`;
   height: number;
-  innerRadius: number;
-  outerRadius: number;
+  /** a share of the ring's own box, where the box may be narrower than it is tall */
+  innerRadius: number | `${number}%`;
+  outerRadius: number | `${number}%`;
   paddingAngle: number;
   stroke?: string;
 }) {
@@ -55,13 +56,25 @@ export function DonutChart({
 }
 
 /** DelayIQs › Impact ForecastIQ: days of impact per delay. */
+/** The first words of a title that fit under a bar: "Heavy Rain DelayIQ" is "Heavy Rain", never "Heavy Rain D". */
+export function barLabel(title: string, most = 14) {
+  const [first = "", ...rest] = title.split(/\s+/);
+  let label = first;
+  for (const word of rest) {
+    if (label.length + 1 + word.length > most) break;
+    label += ` ${word}`;
+  }
+  return label;
+}
+
 export function ImpactBarChart({ data }: { data: ImpactBar[] }) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data}>
         <CartesianGrid stroke="rgba(28, 28, 26, 0.07)" />
-        <XAxis dataKey="name" tickLine={false} axisLine={false} />
-        <YAxis tickLine={false} axisLine={false} />
+        {/* two lines under a bar, which is what a short name wraps to in the rail */}
+        <XAxis dataKey="name" tickFormatter={(name: string) => barLabel(name)} tickLine={false} axisLine={false} height={42} />
+        <YAxis tickLine={false} axisLine={false} width={34} />
         <Tooltip />
         <Bar dataKey="days" fill="var(--bf-color-bad)" radius={[6, 6, 0, 0]} />
       </BarChart>

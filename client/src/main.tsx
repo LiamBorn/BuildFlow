@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { initAnalytics } from "./analytics";
+import { startLook } from "./look/switch";
 import "./design-tokens.css"; // the redesign's scale: additive --bf-* tokens, read by everything, overridden by nothing
 import "./styles.css";
 import "./redesign.css";
@@ -24,7 +25,6 @@ import "./crews-redesign.css";
 import "./inventory-redesign.css";
 import "./field-updates-redesign.css";
 import "./delayIQs-redesign.css";
-import "./assistant-global.css";
 import "./settings-redesign.css";
 import "./field-variance.css";
 import "./topbar-redesign.css";
@@ -49,16 +49,14 @@ import "./materials-readiness-redesign.css";
 import "./equipment-tracking-redesign.css";
 import "./production-reports-redesign.css";
 import "./delayiq.css";
-import "./ai-overview-redesign.css";
 import "./waitlist.css"; // waitlist (removable feature — safe to delete this line)
 import "./hs-index.css"; // HubSpot-style index (list/table) pages
 import "./hs-home.css"; // HubSpot "Home" treatment for the Dashboard
 import "./hs-update-modal.css"; // "What's new" product-update modal shown on login
-import "./hs-breeze.css"; // BuildFlow AI panel (HubSpot Breeze-style)
 import "./schedule.css"; // the Schedule category: landing, six views, status band, dialogs, import, the ported Gantt
 import "./schedule-phone.css"; // the Schedule category on phones: scrolling boards, stacked rows, touch
 import "./bookmarks-page.css"; // Bookmarks page (starred pages by category)
-import "./quantum-cloud-loader.css"; // BuildFlow AI "thinking" particles (ported Quantum Cloud Loader)
+import "./quantum-cloud-loader.css"; // the particles a file reads behind (ported Quantum Cloud Loader)
 import "./interactive-hover-links.css"; // landing side-menu section heads (ported 21st.dev interactive hover links)
 import "./command-palette.css"; // the ⌘K palette (components/CommandPalette.tsx)
 import "./app-shell-hubspot.css"; // HubSpot-style app shell (top bar + icon rail + flyouts) — loads last so it wins
@@ -77,9 +75,11 @@ import "./section-picker.css"; // the Dashboard's "+": the Add-a-section drawer,
 import "./workspace-switcher.css"; // the Dashboard's workspace switcher: one login, several BuildFlow programs
 import "./schedule-board.css"; // the Schedule page's sections on the Dashboard's panel board — after the panel sheets it leans on
 import "./app-shell-client-desk.css"; // the whole product on the Client Desk language: tokens, the frame, the top row, the rail — loads LAST so it wins ties
+import "./look/sheets"; // the look the program wears (docs/plans/recastable-look), over all of the above, which sit in a layer under it
 
 initAnalytics();
 
+startLook();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

@@ -30,6 +30,7 @@ import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import type { ReactNode } from "react";
 import { DUR, EASE, MOTION, REDUCED } from "./tokens";
 import { useReducedMotion } from "./useReducedMotion";
+import { lookOn } from "../look/switch";
 
 /**
  * One page. Split out only so it can ask `useIsPresent()` — which is how a child
@@ -45,8 +46,8 @@ function Page({ children, reduce }: { children: ReactNode; reduce: boolean }) {
       inert={present ? undefined : true}
       aria-hidden={present ? undefined : true}
       // no `initial` and no `animate`: the page arriving is the sheet's job
-      exit={{ opacity: 0, y: reduce ? 0 : -(MOTION.rise / 2), zIndex: 0, pointerEvents: "none" }}
-      transition={{ duration: reduce ? REDUCED.fade : DUR.exit, ease: EASE.inOut }}
+      exit={{ opacity: 0, y: reduce || lookOn() ? 0 : -(MOTION.rise / 2), zIndex: 0, pointerEvents: "none" }}
+      transition={{ duration: reduce ? REDUCED.fade : lookOn() ? 0.12 : DUR.exit, ease: EASE.inOut }}
     >
       {children}
     </motion.div>

@@ -1,21 +1,15 @@
 /**
- * BuildFlow AI.
+ * The connection to Claude behind BuildFlow for Mac's voice, and the snapshot of a workspace it sends.
+ * What the voice does with an answer, or without one, is desktop-ask.test.ts.
  *
- * Two things are worth holding down here, and neither is "does it call Claude".
- *
- * The first is the same invariant the admin portal got wrong and the sales desk got right
- * (both consoles have since left the repo):
- * when the model is not reachable, say so — never hand back an answer that did not come from
- * it. askBuildFlowAI's contract is that `answer` exists only alongside mode "live".
- *
- * The second is what leaves the building. buildAiContext decides which of a customer's
- * workspace goes into a prompt sent to a third party, so it is worth asserting what it
+ * What leaves the building is the part worth holding down. buildAiContext decides which of a
+ * customer's workspace goes into a prompt sent to a third party, so it is worth asserting what it
  * carries (operations) and what it does not (anything about the account), and that it stays
  * bounded when the workspace is large.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BootstrapPayload } from "@buildflow/shared";
-import { aiConnection, askBuildFlowAI, buildAiContext, importScheduleFromImages, isAiConfigured, refusalFallback } from "../src/ai.js";
+import { aiConnection, buildAiContext, refusalFallback } from "../src/ai.js";
 
 const KEYS = [
   "ANTHROPIC_API_KEY",
@@ -65,6 +59,9 @@ const workspace = (over: Partial<BootstrapPayload> = {}): BootstrapPayload =>
     ],
     ...over
   }) as unknown as BootstrapPayload;
+
+/** Whether there is anything to call; null is demo mode. */
+const isAiConfigured = () => aiConnection() !== null;
 
 describe("whether Claude is reachable at all", () => {
   it("is configured by either credential, and by neither when both are absent", () => {
@@ -118,12 +115,11 @@ describe("whether Claude is reachable at all", () => {
 });
 
 /**
- * The integration's key only works at the integration's address, so both requests Claude
- * serves have to be built with the pair. Seen from the SDK's side: the options its client is
- * constructed with.
+ * The integration's key only works at the integration's address, so the client has to be built with
+ * the pair. Seen from the SDK's side: the options its client is constructed with.
  */
 describe("calling Claude through Replit AI Integrations", () => {
-  it("builds the client with the integration's key and address, for questions and for imports", async () => {
+  it("builds the client with the integration's key and address", async () => {
     process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY = "replit-key";
     process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL = "https://replit.example/anthropic";
     const constructed: unknown[] = [];
@@ -132,24 +128,13 @@ describe("calling Claude through Replit AI Integrations", () => {
         constructor(options: unknown) {
           constructed.push(options);
         }
-        messages = {
-          stream: () => ({
-            finalMessage: async () => ({ content: [{ type: "text", text: '{"projects":[]}' }] })
-          })
-        };
       }
     }));
     vi.resetModules();
     const fresh = await import("../src/ai.js");
 
-    const answer = await fresh.askBuildFlowAI("Which crews are free on Thursday?", "SNAPSHOT");
-    await fresh.importScheduleFromImages(["data:image/png;base64,iVBORw0KGgo="], workspace());
-
-    expect(answer.mode, "the question reached the (mocked) model").toBe("live");
-    expect(constructed).toEqual([
-      { apiKey: "replit-key", baseURL: "https://replit.example/anthropic" },
-      { apiKey: "replit-key", baseURL: "https://replit.example/anthropic" }
-    ]);
+    expect((await fresh.aiClient())?.via).toBe("replit");
+    expect(constructed).toEqual([{ apiKey: "replit-key", baseURL: "https://replit.example/anthropic" }]);
     vi.doUnmock("@anthropic-ai/sdk");
     vi.resetModules();
   });
@@ -169,51 +154,6 @@ describe("the refusal fallback", () => {
     expect(refusalFallback("replit", "claude-opus-5")).toBeNull();
     expect(refusalFallback("anthropic", "claude-opus-4-8")).toBeNull();
     expect(refusalFallback("anthropic", "claude-sonnet-5")).toBeNull();
-  });
-});
-
-describe("never answering for Claude", () => {
-  /** The regression the admin portal shipped for weeks: a plausible answer from nowhere. */
-  it("returns demo mode with NO answer when there is no credential", async () => {
-    const result = await askBuildFlowAI("Which crews are free on Thursday?", "SNAPSHOT");
-    expect(result.mode).toBe("demo");
-    expect(result.answer, "a demo result must not carry text that reads as Claude's").toBeUndefined();
-    expect(result).not.toHaveProperty("answer");
-  });
-
-  it("returns demo mode with no answer when the SDK call fails", async () => {
-    process.env.ANTHROPIC_API_KEY = "sk-ant-test";
-    // The module imports the SDK lazily, so the mock has to be in place before the call.
-    vi.doMock("@anthropic-ai/sdk", () => ({
-      default: class {
-        messages = {
-          stream: () => {
-            throw new Error("upstream is down");
-          }
-        };
-      }
-    }));
-    vi.resetModules();
-    const { askBuildFlowAI: fresh } = await import("../src/ai.js");
-    const result = await fresh("Anything", "SNAPSHOT");
-    expect(result.mode).toBe("demo");
-    expect(result.answer).toBeUndefined();
-    vi.doUnmock("@anthropic-ai/sdk");
-    vi.resetModules();
-  });
-
-  it("does not try to read a schedule out of nothing", async () => {
-    process.env.ANTHROPIC_API_KEY = "sk-ant-test";
-    // A video, or a paste with no image in it: there is nothing for vision to read.
-    const result = await importScheduleFromImages([], workspace());
-    expect(result.mode).toBe("demo");
-    expect(result.plan, "an empty plan is not the same as a plan with nothing in it").toBeUndefined();
-  });
-
-  it("imports nothing without a credential", async () => {
-    const result = await importScheduleFromImages(["data:image/png;base64,iVBORw0KGgo="], workspace());
-    expect(result.mode).toBe("demo");
-    expect(result.plan).toBeUndefined();
   });
 });
 

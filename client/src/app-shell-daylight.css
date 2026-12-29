@@ -20,9 +20,8 @@
 
    GEOMETRY IS FROZEN. This file changes no width, height, padding, gap, position,
    z-index or DOM order in the chrome. --hs-topbar-h stays 56px and --hs-rail-w
-   stays 56px, because hs-breeze.css hard-codes both as literals, the flyout's
-   setFlyoutTop(anchor.offsetTop) arithmetic depends on the rail's box, and the
-   test harness navigates by hub-then-flyout. Surface only: colour, radius,
+   stays 56px, because the flyout's setFlyoutTop(anchor.offsetTop) arithmetic
+   depends on the rail's box, and the test harness navigates by hub-then-flyout. Surface only: colour, radius,
    shadow, type, and the four hover moves.
 
    KEYFRAME NAMES ARE FROZEN TOO. hs-rail-pop, hs-rail-draw, hs-rail-ring,
@@ -119,19 +118,6 @@
 .hs-shell.bf-shell .topbar.hs-topbar .topbar-actions .icon-button:focus-visible {
   outline: 2px solid var(--bf-focus-ink);
   outline-offset: 2px;
-}
-
-/* ---- AI sparkle: the app's ONE licensed use of the gradient trio -------- */
-.hs-shell.bf-shell .topbar .hs-ai-button {
-  background: linear-gradient(96deg, #4285f4 0%, #9b72cb 54%, #d96570 100%);
-  border: 0;
-  border-radius: 999px;
-  color: var(--bf-on-accent);
-  box-shadow: none;
-}
-.hs-shell.bf-shell .topbar .hs-ai-button:hover {
-  filter: brightness(1.04);
-  transform: none;
 }
 
 /* ---- bookmarks star ------------------------------------------------------
@@ -804,9 +790,8 @@
    DECLARED DEVIATION from the Welcome Page: its primary is the ink pill and blue
    is reserved for accents. In-app the primary stays BLUE, because var(--bf-accent) is
    already the action colour in all eleven app scopes and inverting that would
-   re-teach the whole product for the sake of doctrine. The ink pill is used
-   in-app for exactly one thing, the AI FAB, which is where the marketing page
-   uses it too. */
+   re-teach the whole product for the sake of doctrine. The ink pill is not
+   used in-app. */
 .bf-shell .hs-index .hs-btn {
   border-radius: 999px;
   padding: 8px 16px;
@@ -1742,14 +1727,14 @@
 }
 
 /* ============================================================================
-   14. SALES HUB, BOOKMARKS AND THE AI SURFACES (Phase 4 step 9)
+   14. SALES HUB AND BOOKMARKS (Phase 4 step 9)
    ----------------------------------------------------------------------------
    Contacts, Companies, Deals and Bookmarks are all hs-index pages, so section 7
    already did their index chrome — measured on Contacts and Bookmarks: cards
    18px on the card shadow, KPIs 18px, controls 999px, row actions 12px.
 
-   What was left is what sits OUTSIDE .hs-index: the record drawer and the AI
-   panel both portal to document.body, which is why section 7's `.bf-shell
+   What was left is what sits OUTSIDE .hs-index: the record drawer
+   portals to document.body, which is why section 7's `.bf-shell
    .hs-index X` rules never reached them and why the same .hs-btn class renders
    as a 999px pill on the page and an 8px rectangle in the drawer. The body
    scope added in step 3b is what makes them addressable at all.
@@ -1759,13 +1744,6 @@
    `.in` imperatively. A stray opacity or a computed className there renders the
    entire Contacts and Companies page invisible. Verified live: both carry .in
    and compute to opacity 1, and nothing below sets opacity or visibility.
-
-   THE AI PANEL'S MOUNTING MODEL IS UNTOUCHED. It must stay always-mounted and
-   hidden by `display: none` on .bf-breeze:not(.is-open); switching to opacity or
-   visibility, or mounting it conditionally, breaks schedule/viewKeys.ts
-   dialogIsOpen() and with it the 1-6 schedule view shortcuts. No rule below
-   mentions display, opacity or visibility. Its top:56px/left:56px literals stay
-   valid because the chrome never moved.
    ============================================================================ */
 
 /* ---- 14a. the record drawer -------------------------------------------- */
@@ -1774,34 +1752,6 @@
 /* The drawer's controls were the one place in the product still shipping 8px
    rectangles, because section 7 is scoped to .hs-index and the drawer is not
    inside it. Same grammar as everywhere else now. */
-
-/* ---- 14b. the AI panel -------------------------------------------------
-   Surface only. rgba(20,32,58,0.26) was navy; the two marks were
-   rgba(66,92,244,0.3x), a purple-blue that is not the accent. */
-.bf-shell .bf-breeze-main {
-  border-radius: var(--bf-radius-card);
-  box-shadow: var(--bf-shadow-float);
-  border-color: rgba(var(--bf-line-rgb), 0.07);
-}
-.bf-shell .bf-breeze-mark {
-  box-shadow: 0 4px 12px rgba(var(--bf-accent-rgb), 0.24);
-}
-.bf-shell .bf-breeze-hero-mark {
-  border-radius: var(--bf-radius-panel);
-  box-shadow: 0 8px 22px rgba(var(--bf-accent-rgb), 0.24);
-}
-.bf-shell .bf-breeze-drop,
-.bf-shell .bf-breeze-suggested {
-  border-color: rgba(var(--bf-line-rgb), 0.07);
-  border-radius: var(--bf-radius-control);
-}
-/* the composer's blue rim is already the accent and is left as it is; it only
-   gains the shared focus ring */
-.bf-shell .bf-breeze-composer:focus-within {
-  outline: 2px solid var(--bf-focus-ink);
-  outline-offset: 2px;
-  box-shadow: var(--bf-focus-ring);
-}
 
 /* ---- 14c. Bookmarks tiles ----------------------------------------------
    These navigate, which is what licenses a lift under the card rule. */
@@ -1847,14 +1797,14 @@
      is ALREADY the Welcome nav recipe. Left exactly as it is.
 
    TEST SAFETY, proven rather than hoped: settings.test.tsx:179 asserts
-   `within(rail).getAllByRole("button", { current: "page" })` has length 1, or 2
-   for BuildFlow AI. That is a contract on the aria-current ATTRIBUTE, which CSS
+   `within(rail).getAllByRole("button", { current: "page" })` has length 1.
+   That is a contract on the aria-current ATTRIBUTE, which CSS
    cannot set or remove, so a stylesheet cannot reach it.
 
    BLOCKED, awaiting the section 6 sign-off, and NOT done here:
    - Rendering the TopBar on Settings. Verified live: document.querySelector(
      '.topbar') is null on this page, so Settings really is the one in-app
-     surface with no chrome — no search, no bell, no account menu, no AI, no
+     surface with no chrome — no search, no bell, no account menu, no
      brand-home, and "Close settings" as the only way out. That is approval
      item 5.
    - Confirmations on the three destructive actions. Approval item 2.
@@ -1918,13 +1868,9 @@
   outline: 2px solid var(--bf-focus-ink);
   outline-offset: 2px;
 }
-.bf-shell .settings-rx .settings-ai-button {
-  box-shadow: var(--bf-shadow-raised);
-}
 
 /* ---- 15b. the last of the purple-blue glows ---------------------------
-   rgba(66,92,244,0.3x) again, the same off-accent tint found on the AI panel
-   and the Field Updates crew icon. */
+   rgba(66,92,244,0.3x) again, the same off-accent tint found on the Field Updates crew icon. */
 .bf-shell .settings-rx .sx-header-icon {
   /* the shadow was fixed in the first pass; the radius was left at 14px */
   border-radius: var(--bf-radius-control);
@@ -1956,6 +1902,11 @@
     mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
     /* room for the fade so the last chip is never half-masked at rest */
     padding-right: 28px;
+    /* every group as wide as its longest name: the first was held to what the others left it, so
+       "Notifications" ran under the next group's names */
+    grid-template-columns: none;
+    grid-auto-columns: max-content;
+    align-items: start;
   }
   /* a masked element clips its children's focus ring, so the ring moves inward */
   .bf-shell .settings-rx .settings-nav-groups .settings-nav-item:focus-visible {
@@ -2001,7 +1952,7 @@
      two copies of every [data-tutorial-id] in the tree and makes every
      name-scoped getByRole ambiguous for the duration.
    - No View Transitions API. It snapshots the whole document, freezing the
-     tutorial overlay and the always-mounted assistant, and jsdom has no support
+     tutorial overlay, and jsdom has no support
      so it would silently no-op under test and diverge from production.
    - No transform on the shell, the body, the main column, the top bar, the rail
      or any page root. Every one of them is an ancestor of at least one static
@@ -2411,7 +2362,7 @@
 
 /* ---- 16i. the loops and lifts nothing was guarding ---------------------
    Three stylesheets carry live motion and declare no reduced-motion block at
-   all: timecard.css, assistant-global.css and delayiq.css. Six more declare
+   all: timecard.css and delayiq.css. Six more declare
    transitions with no coverage: hs-index.css, redesign.css, topbar-redesign.css
    and the marketing sheets. Rather than add a block to each -- nine files this
    redesign would then own, and nine places a revert would have to visit -- the
@@ -2464,22 +2415,6 @@
    makes it stop for everyone. Declared visible change. */
 .hs-shell.bf-shell .hs-rail-tag {
   animation-iteration-count: 3;
-}
-
-/* the app's floating AI launcher lifts rather than inverts, because a pill that
-   floats over content at rest would read as BREAKING if it turned into an
-   outline. Floating pills lift; anchored pills invert. Scoped to .hs-shell so
-   the marketing help-centre's copy of this button is untouched -- bf-shell sits
-   on <body> from the moment App mounts, including while the welcome page
-   renders, so an unscoped rule would reach it. */
-.hs-shell.bf-shell .hc-assistant-fab {
-  transition:
-    transform var(--bf-dur-move) var(--bf-ease),
-    box-shadow var(--bf-dur-move) var(--bf-ease);
-}
-.hs-shell.bf-shell .hc-assistant-fab:hover {
-  transform: translateY(var(--bf-lift-small));
-  box-shadow: var(--bf-shadow-pill-hover);
 }
 
 /* tcRowIn is a 2.2s wash on the timecard row you just added (TimeCard.tsx:518
@@ -2595,12 +2530,8 @@
   .hs-shell.bf-shell .hs-rail-tag {
     animation: none;
   }
-  .hs-shell.bf-shell .hc-assistant-fab,
   .bf-shell .sim-drop {
     transition: none;
-  }
-  .hs-shell.bf-shell .hc-assistant-fab:hover {
-    transform: none;
   }
   /* meaning-bearing, so clamped rather than removed */
   .bf-shell .tc-row-new {
@@ -2729,28 +2660,6 @@
 }
 .bf-shell .dash-rx.hs-home .cc-stat:hover {
   box-shadow: var(--bf-shadow-raised);
-}
-
-/* ---- 17e. the Settings AI button's two states -------------------------- */
-.bf-shell .settings-rx .settings-ai-button:hover {
-  border-color: var(--bf-accent);
-  color: var(--bf-accent);
-  box-shadow: var(--bf-shadow-card-hover);
-}
-.bf-shell .settings-rx .settings-ai-button.active {
-  border-color: var(--bf-accent);
-  color: var(--bf-accent-dark);
-  box-shadow: var(--bf-focus-ring);
-}
-/* split out of the rule above: .active is "this mode is on" and :focus-visible is
-   "your keyboard is here". Grouping them gave the selected button a focus ring it had
-   not earned and the focused button a halo measuring 1.17:1, which is not an
-   indicator. They are different facts and now say so differently. */
-.bf-shell .settings-rx .settings-ai-button:focus-visible {
-  outline: 2px solid var(--bf-focus-ink);
-  outline-offset: 2px;
-  border-color: var(--bf-accent);
-  color: var(--bf-accent-dark);
 }
 
 /* ---- 17f. reduced motion for the one move added above ------------------ */
@@ -3781,6 +3690,14 @@
   padding-left: 40px;
   padding-right: 40px;
 }
+/* A phone has no room for either: the gutter hs-home.css already gives it at this width, which
+   the two rules above were undoing. */
+@media (max-width: 720px) {
+  .bf-shell[data-bf-layout] .dash-rx {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
 
 /* ---- 26g. Navbar Behavior — REMOVED (2026-09-27) ----------------------- */
 /* Sticky / Scroll was taken out of the Preferences panel on request, with
@@ -3853,7 +3770,6 @@
 .bf-shell .delayIQ-rx,
 .bf-shell .pdx,
 .bf-shell .acct-split,
-.bf-shell .hc-assistant,
 .bf-shell .hs-index,
 .bf-shell .lm-card,
 .bf-shell .gantt-menu {

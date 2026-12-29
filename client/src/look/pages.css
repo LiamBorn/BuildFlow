@@ -1,0 +1,726 @@
+/* ============================================================================
+   THE NEW LOOK, page by page.
+   ========================================================================== */
+/* the pictures in the present banners stay out: the sky and the pill say which page this is */
+html[data-look="recastable"]
+  :is(.hs-index-head, .page-title, .schedule-title-row, .tc-hero, .sched-board-topline, .field-rx, .delayIQ-rx, .bookmarks-page)::before,
+html[data-look="recastable"] :is(.hs-index-head, .page-title, .schedule-title-row, .tc-hero, .sched-board-topline)::after {
+  content: none;
+}
+html[data-look="recastable"] :is(.hs-index-head, .page-title, .schedule-title-row, .tc-hero, .sched-board-topline) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* ---- Home ---- */
+html[data-look="recastable"] .rc-hero {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 192px 0 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  min-height: 0;
+}
+html[data-look="recastable"] .rc-hero::before,
+html[data-look="recastable"] .rc-hero::after {
+  content: none;
+}
+html[data-look="recastable"] .rc-hero-top {
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+html[data-look="recastable"] .rc-hero-title {
+  margin: 0;
+  padding: 0;
+  font: 700 34px/40px var(--rc-font);
+  letter-spacing: -0.02em;
+  color: var(--rc-ink);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.26em;
+  max-width: 100%;
+}
+html[data-look="recastable"] .rc-hero-word {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.04em 0.08em;
+  margin: 0 -0.04em -0.08em;
+}
+html[data-look="recastable"] .rc-hero-word > span {
+  display: block;
+}
+html[data-look="recastable"] .rc-hero-word.is-sky {
+  color: var(--sky-auto-bright);
+}
+html[data-look="recastable"][data-rc-mode="light"] .rc-hero-word.is-sky {
+  color: color-mix(in srgb, var(--sky-auto-deep) 82%, #000);
+}
+html[data-look="recastable"] .rc-hero-sub {
+  margin: 6px 0 20px;
+  font: 400 15px/22px var(--rc-font);
+  color: var(--rc-muted);
+  max-width: none;
+}
+html[data-look="recastable"] .rc-hero-bar {
+  width: 100%;
+  max-width: 680px;
+  height: 56px;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 28px;
+  background: var(--rc-field);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: box-shadow var(--rc-t-tint);
+}
+html[data-look="recastable"] .rc-hero-bar:focus-within {
+  box-shadow: 0 0 0 2px var(--rc-accent-line);
+}
+html[data-look="recastable"] .rc-hero-field {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--rc-muted);
+  font: 400 16px/24px var(--rc-font);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: text;
+  outline: 0;
+}
+html[data-look="recastable"] .rc-hero-field span {
+  flex: 1;
+}
+html[data-look="recastable"] .rc-hero-field kbd {
+  font: 500 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .rc-hero-go {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rc-accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
+}
+html[data-look="recastable"] .rc-hero-go:hover {
+  background: var(--rc-accent-hover);
+}
+html[data-look="recastable"] .rc-hero-go:active {
+  transform: scale(0.94);
+}
+html[data-look="recastable"] .rc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+html[data-look="recastable"] .rc-chip {
+  height: 38px;
+  padding: 0 14px 0 7px;
+  border: 1px solid var(--rc-line-strong);
+  border-radius: 999px;
+  background: var(--rc-panel);
+  color: var(--rc-ink);
+  font: 500 14px/20px var(--rc-font);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
+}
+html[data-look="recastable"] .rc-chip:hover {
+  background: var(--rc-panel-hover);
+}
+html[data-look="recastable"] .rc-chip:active {
+  transform: scale(0.97);
+}
+html[data-look="recastable"] .rc-chip-n {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--rc-raised);
+  color: var(--rc-muted);
+  font: 600 12px/24px var(--rc-font);
+  text-align: center;
+}
+html[data-look="recastable"] .rc-chip.is-main {
+  padding: 0 14px 0 16px;
+  border-color: transparent;
+  background: var(--rc-accent);
+  color: #fff;
+}
+html[data-look="recastable"] .rc-chip.is-main:hover {
+  background: var(--rc-accent-hover);
+}
+html[data-look="recastable"] .rc-hero-meta {
+  order: 5;
+  margin: 20px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .rc-hero-meta .hs-home-meta {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  display: inline-flex;
+  gap: 12px;
+}
+html[data-look="recastable"] .rc-hero .hs-home-topline-actions,
+html[data-look="recastable"] .rc-hero > :is(.dash-layout-controls, .hs-home-topline-actions) {
+  order: 6;
+  position: static;
+  margin: 24px 0 0;
+  align-self: flex-end;
+  display: flex;
+  gap: 8px;
+}
+html[data-look="recastable"] .bfws {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+html[data-look="recastable"] .bfws-eyebrow {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-look="recastable"] .dash-board {
+  margin: 0;
+}
+html[data-look="recastable"] .dash-rx > .dx-inner {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+html[data-look="recastable"]
+  :is(.ss-facts > div, .ss-project, .cc-stat, .cc-app, .tc-dash-card, .cc-today-row, .wx-day, .bm-group, .tc-dash-tile) {
+  border-color: var(--rc-line);
+}
+
+/* ---- Schedule, Month, Kanban, Gantt: the title stands on the sky ---- */
+html[data-look="recastable"] .schedule-page .dx-title em {
+  font-style: normal;
+  color: var(--sky-word-now);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-look="recastable"] .schedule-page {
+  --sky-word-now: var(--sky-auto-bright);
+}
+html[data-look="recastable"][data-rc-mode="light"] .schedule-page {
+  --sky-word-now: var(--sky-auto-deep);
+}
+html[data-look="recastable"] .schedule-page :is(.dx-eyebrow, .dx-sub) {
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .schedule-title-row {
+  display: block;
+}
+html[data-look="recastable"] .schedule-title-row .dx-title {
+  margin: 2px 0 4px;
+}
+html[data-look="recastable"] .schedule-title-row .dx-sub {
+  max-width: 620px;
+}
+html[data-look="recastable"] .sched-board-host {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  max-width: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+html[data-look="recastable"] .sched-board-host > .dx-inner {
+  max-width: none;
+}
+html[data-look="recastable"] .sched-board-topline {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+html[data-look="recastable"] .sched-board-topline > .schedule-title-row {
+  order: -1;
+  flex: 1;
+  min-width: 0;
+}
+html[data-look="recastable"] .sched-board-topline > :not(.schedule-title-row) {
+  position: static;
+  margin: 0;
+  flex: none;
+}
+/* Month: white squares on the card, no lines */
+html[data-look="recastable"] .sched-cal-cell {
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-inner);
+  box-shadow: none;
+}
+html[data-look="recastable"] .sched-cal-cell.is-weekend {
+  background: color-mix(in srgb, var(--rc-inner) 45%, transparent);
+}
+html[data-look="recastable"] .sched-cal-cell.is-today {
+  box-shadow: inset 0 0 0 2px var(--rc-accent-line);
+}
+html[data-look="recastable"] .sched-cal-cell .sched-act {
+  border: 0;
+  border-radius: 8px;
+  background: var(--rc-field);
+  box-shadow: none;
+}
+html[data-look="recastable"] .sched-cal-cell .sched-act:hover {
+  background: var(--rc-field-hover);
+}
+/* Kanban: lanes on the page, cards on the lanes */
+html[data-look="recastable"] .kanban-page .schedule-board {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+html[data-look="recastable"] .sched-kan-lane {
+  border: 0;
+  border-radius: 16px;
+  background: var(--rc-panel);
+  box-shadow: none;
+}
+html[data-look="recastable"] .sched-kan-card {
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-inner);
+  box-shadow: none;
+  transition:
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-pop) var(--rc-out);
+}
+html[data-look="recastable"] .sched-kan-card:hover {
+  transform: translateY(-2px);
+  box-shadow: none;
+  background: var(--rc-inner);
+}
+html[data-look="recastable"][data-rc-mode="dark"] .sched-kan-card:hover {
+  background: var(--rc-field);
+}
+/* a job in the hand */
+html[data-look="recastable"] :is(.sched-kan-card, .sched-act, .dash-block):is(.is-dragging, .is-overlay, .drag-overlay) {
+  box-shadow: var(--rc-pop);
+}
+
+/* ---- the lists ---- */
+html[data-look="recastable"] .hs-index-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+html[data-look="recastable"] .hs-index-actions {
+  margin: 0;
+  position: static;
+}
+html[data-look="recastable"] .hs-view .hs-view-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rc-wash-soft);
+  color: var(--rc-muted);
+  font: 500 12px/20px var(--rc-font);
+  box-shadow: none;
+}
+html[data-look="recastable"] .hs-view.active .hs-view-count {
+  background: var(--rc-wash);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .hs-avatar svg {
+  color: #fff;
+}
+html[data-look="recastable"] :is(.hs-count-pill, .crew-legend, .crews-legend) {
+  border: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] .hs-panel :is(.cc-alert, .hs-panel-row, .proj-mile) {
+  border: 0;
+  background: none;
+}
+
+/* ---- Bookmarks: the title on the page, the pages in cards ---- */
+html[data-look="recastable"] .bookmarks-page .hs-index-card:first-of-type {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+html[data-look="recastable"] .bookmarks-page h2.hs-index-title {
+  font: 600 18px/24px var(--rc-font);
+  letter-spacing: 0;
+}
+
+/* arranging a board: the hint on one quiet card */
+html[data-look="recastable"] .rc-hero > :is([class*="customize-hint"], .dash-customize-hint, .cc-customize-hint) {
+  order: 7;
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-select);
+  color: var(--rc-select-ink);
+  font: 500 13px/18px var(--rc-font);
+  text-align: left;
+}
+
+html[data-look="recastable"] .bookmarks-page :is(h2, h3) + p {
+  margin-bottom: 16px;
+}
+
+/* found by the contrast check */
+html[data-look="recastable"] .hs-avatar.tone-blue {
+  background: var(--rc-accent);
+  color: #fff;
+}
+html[data-look="recastable"] .gantt-marker-pill {
+  background: var(--rc-raised);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .gantt-marker-pill .gantt-marker-date {
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] [class*="bfmt-preview-row"] {
+  background: var(--rc-inner, var(--rc-raised));
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] [class*="bfmt-preview-row"] :is(b, strong, span) {
+  color: inherit;
+}
+html[data-look="recastable"] .hs-view .hs-view-count {
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] .hs-row-sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+@media (max-width: 767px) {
+  html[data-look="recastable"] .ss-delta {
+    white-space: normal;
+    flex-wrap: wrap;
+    max-width: 100%;
+    border-radius: 12px;
+  }
+}
+
+/* the Schedule's head: its words on the left, the board's controls on the right of the same row */
+html[data-look="recastable"] .sched-rx .sched-board-topline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+}
+html[data-look="recastable"] .sched-rx .sched-board-topline > .schedule-title-row {
+  grid-area: 1 / 1;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  justify-self: start;
+}
+html[data-look="recastable"] .sched-rx .sched-board-topline > .hs-home-topline-actions {
+  grid-area: 1 / 2;
+  margin: 0;
+  width: auto;
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .sched-rx .sched-board-topline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-look="recastable"] .sched-rx .sched-board-topline > .hs-home-topline-actions {
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .rc-hero .bfws {
+    width: auto;
+    justify-content: center;
+  }
+  html[data-look="recastable"] .schedule-page .kpi-grid.schedule-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* the Gantt's day lines are quiet: a hair for a project's target, dashes for a holiday, the accent for today */
+html[data-look="recastable"] .gantt-marker:not(.is-today) .gantt-marker-line {
+  width: 0;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--rc-faint);
+  opacity: 0.55;
+}
+html[data-look="recastable"] .gantt-marker.is-holiday .gantt-marker-line {
+  border-left-style: dashed;
+}
+html[data-look="recastable"] :is(.gantt-sidebar-group-title > span, .gantt-sidebar-item-name) {
+  line-height: 18px;
+}
+html[data-look="recastable"] .gantt .gantt-content-header {
+  border-bottom-color: var(--rc-line);
+}
+/* a panel opens and the columns get narrower: the bars move with them, they don't fly in */
+html[data-look="recastable"] [data-refitting] .gantt-feature {
+  transition: none;
+}
+/* a bar's name that runs past the chart melts away at its edge */
+html[data-look="recastable"] .gantt-page .gantt {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+/* looking at one week, today can be its first line: the word starts at the line, clear of the job names */
+html[data-look="recastable"] .gantt-page:has(.gantt-week) .gantt-marker.is-today .gantt-marker-pill {
+  translate: calc(50% - 6px) 0;
+}
+/* one week: its stepper sits beside the range switch, and the buttons keep to one line */
+html[data-look="recastable"] .gantt-page .schedule-control-row:has(.gantt-range) {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+html[data-look="recastable"] .gantt-page :is(.gantt-range, .gantt-actions) {
+  gap: 8px;
+}
+html[data-look="recastable"] .gantt-page .gantt-week {
+  width: auto;
+  min-width: 0;
+  padding-inline: 0;
+  gap: 4px;
+}
+/* lanes that run past a narrow screen melt at its edge */
+@media (max-width: 1023px) {
+  html[data-look="recastable"] .sched-kanban {
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 28px;
+  }
+}
+/* the board's foot is a card of its own: colour key at the left, Export at the right */
+html[data-look="recastable"] .schedule-board .schedule-board-footer {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--rc-panel);
+}
+/* a long word in a narrow day breaks with a hyphen */
+html[data-look="recastable"] .sched-month :is(.sched-act, .sched-act *, .sched-chip, .sched-chip *, .sched-mile, .sched-mile *) {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* Home: the TimeCard panel's six cards stand three by three, and an app's icon keeps to the top however long its name is */
+@media (min-width: 1081px) {
+  html[data-look="recastable"] .tc-dash-card:is(.wide, .pending) {
+    grid-column: span 2;
+  }
+}
+html[data-look="recastable"] .dash-rx .cc-app:not(.add) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+html[data-look="recastable"] .dash-rx .cc-app:not(.add) .cc-app-badge {
+  margin-top: auto;
+}
+
+/* two things that were only ever drawn for white cards */
+html[data-look="recastable"] .bfmt-preview-next {
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .recharts-sector {
+  stroke: var(--rc-card);
+}
+html[data-look="recastable"] .crew-card-header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* ---- a page with nothing on it yet shows its own picture (the one that used to stand beside its title) ---- */
+html[data-look="recastable"] {
+  --rc-empty-art: url("/dashboard/operations-art.svg");
+}
+html[data-look="recastable"] .inventory-page {
+  --rc-empty-art: url("/dashboard/resources-art.svg");
+}
+html[data-look="recastable"] :is(.field-updates-page, .delayIQ-rx) {
+  --rc-empty-art: url("/dashboard/field-art.svg");
+}
+html[data-look="recastable"] .bookmarks-page {
+  --rc-empty-art: url("/dashboard/bookmarks-art.svg");
+}
+html[data-look="recastable"] .schedule-page {
+  --rc-empty-art: url("/dashboard/schedule-art.svg");
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty, .gantt-empty, .schedule-empty-state) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 32px 24px 40px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  font: 400 14px/20px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty, .gantt-empty, .schedule-empty-state)::before {
+  content: "";
+  width: 240px;
+  height: 136px;
+  margin-bottom: 12px;
+  background: var(--rc-empty-art) center / contain no-repeat;
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty) > svg {
+  display: none;
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty, .gantt-empty, .schedule-empty-state) strong {
+  display: block;
+  font: 600 16px/24px var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] :is(.hs-empty, .bm-empty, .schedule-empty-state) span {
+  max-width: 420px;
+}
+
+/* ---- Bookmarks: "All pages" is the title of a card, not of the page ---- */
+html[data-look="recastable"] .bookmarks-page .bm-groups {
+  margin-top: 16px;
+}
+html[data-look="recastable"] #bookmarks-all-title {
+  font: 600 18px/24px var(--rc-font);
+  letter-spacing: 0;
+}
+
+/* the grid that shows while a panel is carried: a shade off the page, in either mode */
+html[data-look="recastable"] .dash-cell {
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-field);
+  box-shadow: none;
+}
+html[data-look="recastable"] .crew-legend-footer {
+  border: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] .dash-placeholder {
+  border: 2px dashed var(--rc-accent-line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--rc-accent) 14%, var(--rc-bg));
+  box-shadow: none;
+}
+
+/* what just happened on the chart: inside the card's rounded corner, not under it */
+html[data-look="recastable"] .schedule-board .gantt-status-live:has(.gantt-status:not(:empty)) {
+  padding: 14px 18px 0;
+}
+
+/* a phone's calendar shows a job as its dot: the touch area around it reaches over the day's number, so it has no ground */
+@media (max-width: 767px) {
+  html[data-look="recastable"] .sched-cal-cell .sched-act {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* three lines of text in a row keep clear of the row's lines */
+html[data-look="recastable"] .delayIQ-rx table tbody td {
+  padding-block: 10px;
+}
+/* your own entries fit their card with Remove in sight */
+html[data-look="recastable"] .is-mine .tc-table :is(th, td) {
+  padding-inline: 7px;
+}
+html[data-look="recastable"] .is-mine .tc-table :is(th, td):first-child {
+  padding-left: 12px;
+}
+html[data-look="recastable"] .is-mine .tc-table :is(th, td):last-child {
+  padding-right: 8px;
+}
+/* two figures a row on a phone, as on every other page */
+@media (max-width: 767px) {
+  html[data-look="recastable"] .tc-page .hs-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ---- a finger's room: on a touch screen the small links and row buttons are at least 40 px tall ---- */
+@media (pointer: coarse) {
+  html[data-look="recastable"] :is(.hs-row-action, .sched-icon-btn, .sched-iconbtn) {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  html[data-look="recastable"] :is(.cc-link, .sched-rail-link, .hs-qf-link, .hs-panel-link, .hs-table .hs-link, .hs-table thead th button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  /* a name in a row takes its room from the lines around it, so the row looks the same */
+  html[data-look="recastable"] .hs-table .hs-link {
+    margin-block: -10px;
+  }
+  html[data-look="recastable"] :is(.hs-qf, .hs-qf select, .wiq-site, .wiq-site select) {
+    height: 40px;
+    min-height: 40px;
+  }
+  /* the whole square around a row's tick box picks the row */
+  html[data-look="recastable"] .hs-cell-check input {
+    position: relative;
+  }
+  html[data-look="recastable"] .hs-cell-check input::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}

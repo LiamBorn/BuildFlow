@@ -52,7 +52,7 @@ const server = app.listen(port, () => {
   else if (production) console.log("🖥️  Pages: no client build in client/dist — run `npm run build` to serve them from here.");
   void reportMailStatus(); // logs LIVE (verified) vs LOG MODE + anything missing
   reportBillingStatus(); // logs Stripe billing mode (or NOT CONFIGURED)
-  reportAiStatus(); // logs BuildFlow AI LIVE (Claude) vs DEMO MODE
+  reportAiStatus(); // logs the Mac's voice LIVE (Claude) vs DEMO MODE
   console.log(`🗄️  Data storage: ${fileDurability ? "PostgreSQL-backed SQLite files" : "local SQLite files only"}.`);
   reportNotifyStatus(); // logs notification channels (email/SMS/push) + recipients
   // Says out loud whether the auth limits hold across instances or only within this one.

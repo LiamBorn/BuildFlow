@@ -182,7 +182,13 @@ export function MonthPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     const dragged = event.active.data.current as { jobId?: string; date?: string; milestoneId?: string } | undefined;
     const dropped = event.over?.data.current as { jobId?: string; date?: string } | undefined;
     if (dragged?.milestoneId) return;
-    trackHover({ itemId: dragged?.jobId, section: dropped?.date, overId: dropped?.jobId ?? null, ownSection: dragged?.date });
+    trackHover({
+      itemId: dragged?.jobId,
+      section: dropped?.date,
+      overId: dropped?.jobId ?? null,
+      ownSection: dragged?.date,
+      at: event.delta
+    });
   };
 
   /**

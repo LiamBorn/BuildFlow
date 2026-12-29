@@ -113,6 +113,15 @@ describe("Settings", () => {
     await waitFor(() => expect(screen.queryByLabelText("Settings categories")).not.toBeInTheDocument());
   });
 
+  /* The card at the top of the rail had one name written into it, so everybody's Settings said it. */
+  it("names the person signed in at the top of the rail, whoever that is", async () => {
+    render(<App />);
+    await enterDashboard();
+    fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    const card = (await screen.findByLabelText("Settings categories")).querySelector(".settings-account-card");
+    expect(card?.querySelector("strong")).toHaveTextContent(bootstrapFixture.activeUser!.name);
+  });
+
   // replaces "shows the same account settings button on every app category"
   it("keeps the account menu and the Settings controls on every rail hub", async () => {
     state.bootstrapPayload = liamWorkspace();
@@ -169,7 +178,6 @@ describe("Settings", () => {
       ["Work calendar", "Work calendar", "Working week"],
       ["People", "People", "Team"],
       ["Import", "Import", "Import tools"],
-      ["BuildFlow AI", "BuildFlow AI", "AI assistance"],
       ["Connections", "Connections", "Connected apps"],
       ["Public schedules", "Public schedules", "Sharing"],
       ["Teams", "Teams", "Team setup"],
@@ -178,14 +186,13 @@ describe("Settings", () => {
     ] as const;
 
     for (const [label, title, section] of categories) {
-      // "BuildFlow AI" also has the rail's spotlight button; the first match is the nav item
-      const categoryButton = within(rail).getAllByRole("button", { name: label })[0];
+      const categoryButton = within(rail).getByRole("button", { name: label });
       fireEvent.click(categoryButton);
 
       expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
       expect(await screen.findByRole("heading", { level: 2, name: section })).toBeInTheDocument();
       expect(categoryButton).toHaveAttribute("aria-current", "page");
-      expect(within(rail).getAllByRole("button", { current: "page" })).toHaveLength(label === "BuildFlow AI" ? 2 : 1);
+      expect(within(rail).getAllByRole("button", { current: "page" })).toHaveLength(1);
     }
   });
 

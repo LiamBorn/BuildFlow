@@ -9,8 +9,7 @@
  * WHAT THE REFERENCE IS MADE OF, and what stands in each place here:
  *   - the workspace with a chevron, a search and a round compose button at the head — the
  *     workspace switcher, the ⌘K search, and a Create menu that says where each thing is made;
- *   - three rows for the person — Inbox (the bell's list), My time (TimeCard) and the agent
- *     (BuildFlow AI);
+ *   - rows for the person — Inbox (the bell's list) and My time (TimeCard);
  *   - "Workspace ▾" with two rows and a "More" that folds the rest away;
  *   - "Your teams ▾ +" with a team that folds its own pages under it — here the workspace itself,
  *     holding its home (the Dashboard) and the Schedule's pages, the "+" adding a workspace;
@@ -58,7 +57,7 @@ import {
   type LucideIcon
 } from "lucide-react";
 
-/** A row: a page to open, or an action (the Inbox, the assistant, a setting). */
+/** A row: a page to open, or an action (the Inbox, a setting). */
 export type SideEntry =
   | { kind: "page"; page: string; label: string; icon: LucideIcon }
   | { kind: "action"; id: string; label: string; ariaLabel?: string; icon: LucideIcon; onSelect: () => void; opens?: "dialog" | "menu" };
@@ -93,7 +92,7 @@ const readWidth = (): number => {
     return SIDE_WIDTH.default;
   }
 };
-/** The column and everything placed beside it (the top bar, BuildFlow AI) read this one variable. */
+/** The column and everything placed beside it (the top bar) read this one variable. */
 const setWidthVariable = (width: number) => document.body.style.setProperty("--lbl-user-w", `${width}px`);
 
 const readFolds = (): Record<string, boolean> => {

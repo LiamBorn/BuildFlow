@@ -525,7 +525,11 @@
 }
 .onb-btn {
   width: 100%;
-  height: 42px;
+  /* one line is 42px; "Join" and a long company's name takes two, and the button grows with them */
+  min-height: 42px;
+  padding: 8px 18px;
+  line-height: 1.3;
+  text-wrap: balance;
   border: 0;
   border-radius: 999px;
   font: inherit;
@@ -1269,7 +1273,16 @@
   .onb-row2 {
     grid-template-columns: 1fr;
   }
+  /* the address has the line to itself, less the remove button; its access level goes under it */
   .onb-invite-row {
-    grid-template-columns: minmax(0, 1fr) 104px 42px;
+    grid-template-columns: minmax(0, 1fr) 42px;
+  }
+  .onb-invite-row > .onb-select {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .onb-invite-row > .onb-invite-remove {
+    grid-column: 2;
+    grid-row: 1;
   }
 }

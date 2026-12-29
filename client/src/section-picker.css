@@ -6,7 +6,7 @@
    fills when the card is hovered. The chrome is the notifications drawer's:
    --bf-surface on --bf-line-solid at --bf-radius-panel under --bf-shadow-float,
    the app's font, the panel duration and ease. z-index 70: above the bell's
-   drawer and the Ask AI dock (60), below the assistant panel (80).
+   drawer (60), below the dialogs (80).
    --------------------------------------------------------------------------- */
 .bfsp {
   position: fixed;

@@ -2,10 +2,10 @@
    tradeProfiles.ts — what BuildFlow becomes for each construction trade
    ----------------------------------------------------------------------------
    One profile per business type, shared by client and server so the picker,
-   the seeded workspace, the runtime copy and the AI all describe the SAME
+   the seeded workspace, the runtime copy and the Mac's voice all describe the SAME
    trade the same way. The seed (server/businessProfiles.ts) reads phases,
    readiness checks and the weather rule from here; the client reads crew
-   types, delayIQ categories, material units, AI starters and page copy.
+   types, delayIQ categories, material units and page copy.
 
    Adding a trade: add it to `businessTypeOptions` in index.ts, then the
    `Record<BusinessTypeId, …>` below fails to compile until a profile exists —
@@ -53,9 +53,7 @@ export type TradeProfile = {
   materialUnits: string[];
   /** The weather rule the trade plans around. */
   weather: { title: string; rule: string };
-  /** Starter prompts for BuildFlow AI, in the trade's own language. */
-  aiStarters: string[];
-  /** What the AI should know about running this trade before it answers. */
+  /** What BuildFlow for Mac's voice should know about running this trade before it answers. */
   aiContext: string;
 };
 
@@ -90,12 +88,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Temperature window watch",
       rule: "Surface course needs dry pavement and air temperatures above 50 °F through compaction."
     },
-    aiStarters: [
-      "Is tomorrow's plant slot covered?",
-      "Which lifts are at risk from the forecast?",
-      "Are trucking cycles keeping up with the paver?",
-      "What's still missing for the lane closure?"
-    ],
     aiContext:
       "This workspace runs an asphalt paving business. Work moves in lifts (milling → tack → binder → surface → compaction → striping) and lives or dies on three things: the mix plant's load window, enough trucks to keep the paver moving without stopping, and a temperature/dry-pavement window for placement and compaction. Lane closures need permits and traffic control. Density testing signs off each lift. Speak in tons, lifts, plant slots, truck cycles and closure windows."
   },
@@ -129,12 +121,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Pour weather watch",
       rule: "Heat and wind shorten finishing time; freezing temperatures need blankets or a pour delay."
     },
-    aiStarters: [
-      "Are we ready to pour tomorrow?",
-      "Which pours are waiting on inspection?",
-      "Is the pump booked for the slab?",
-      "Any rebar packages still not released?"
-    ],
     aiContext:
       "This workspace runs a concrete contractor. Work moves layout → formwork → rebar → embed/pre-pour inspection → pour → cure and strip. A pour cannot start until the inspection is signed and the ready-mix and pump are booked; once trucks are rolling, spacing and weather (heat, wind, freeze) decide the finish. Cylinder breaks sign off strength before loading or stripping. Speak in cubic yards, pours, pump slots, inspection sign-offs and cure days."
   },
@@ -168,12 +154,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Rain window watch",
       rule: "Tear-off pauses if temporary dry-in can't be finished before rain; wind limits crane and hoist lifts."
     },
-    aiStarters: [
-      "Can we tear off tomorrow and still dry in?",
-      "Which roofs are exposed if it rains?",
-      "Is the membrane loaded for Harborview?",
-      "Any deck repairs holding up dry-in?"
-    ],
     aiContext:
       "This workspace runs a roofing contractor. Every day's plan is a bet against the weather: you only tear off what you can dry in before rain, and wind limits hoist and crane lifts. Work moves tear-off → dry-in → insulation → membrane → flashing → punch. Deck damage found during tear-off is the classic surprise. Fall protection has to be staged before anyone goes up. Speak in squares, dry-in windows, tear-off zones and rain days."
   },
@@ -207,12 +187,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Delivery access watch",
       rule: "Storms affect exterior deliveries and loading-dock access; exterior trades hold on lightning."
     },
-    aiStarters: [
-      "Which trades are stacked on the same area this week?",
-      "What inspections are booked and what's blocking them?",
-      "Any submittals holding a sub from starting?",
-      "What's on the owner walk?"
-    ],
     aiContext:
       "This workspace runs a general contractor coordinating subcontractors. The GC rarely self-performs the critical path; its job is sequence — releasing areas trade by trade (MEP rough-in before drywall, drywall before paint), keeping inspections booked in the right order, clearing submittals and RFIs before a sub mobilizes, and holding the owner to decisions. Speak in trade handoffs, area releases, inspection sequence, submittals and punch."
   },
@@ -246,12 +220,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Rain and haul road watch",
       rule: "Soft haul roads slow truck cycles after overnight rain; wet subgrade needs a proof-roll before backfill."
     },
-    aiStarters: [
-      "Are locates clear for the trench run?",
-      "How many haul cycles did we lose to the rain?",
-      "Which areas are waiting on a proof-roll?",
-      "Is the dump site confirmed for Thursday?"
-    ],
     aiContext:
       "This workspace runs an excavation contractor. Production is measured in cubic yards moved and truck cycles per hour; the plan moves survey → clearing → mass cut → haul-off → trench → backfill and compaction. Nothing digs before locates clear, erosion controls are in, and the spoils route and dump site are confirmed. Rain turns haul roads to soup and wet subgrade fails proof-rolls. Speak in cubic yards, cycles, locates, proof-rolls and lifts of backfill."
   },
@@ -285,12 +253,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Trench water watch",
       rule: "Rain may require pump-down before morning trench work; open trench is fenced and plated overnight."
     },
-    aiStarters: [
-      "Is the shutdown notice out for the tie-in?",
-      "Which runs still have locates pending?",
-      "Did the pressure test pass on Run 1?",
-      "How much pipe is on site vs. planned?"
-    ],
     aiContext:
       "This workspace runs a utility contractor installing water, storm, sewer and electrical ductbank. Work moves locates → trench → pipe/conduit → tie-in → test → backfill and patch. The tie-in is the choke point: it needs a shutdown window agreed with the owner, a bypass plan and everyone on site the same morning. Unmarked crossings found while digging are the classic delay, and a failed pressure test reopens finished work. Speak in linear feet, runs, tie-ins, shutdown windows and test results."
   },
@@ -324,12 +286,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Wind lift watch",
       rule: "High gusts pause exterior sheathing and boom-lift work; wet lumber stays stacked."
     },
-    aiStarters: [
-      "Is the lumber drop on site for Level 3?",
-      "Which shear walls are waiting on hardware?",
-      "When is the framing inspection booked?",
-      "Any levels blocked by wind tomorrow?"
-    ],
     aiContext:
       "This workspace runs a framing contractor. Production runs level by level: layout → wall panels → floor decking → shear nail-off → hardware → framing inspection. Crews stall when a lumber or panel drop is late, when hold-down hardware isn't released, or when the inspector hasn't signed the level below. Wind grounds boom lifts. Speak in levels, walls stood, sheets, hardware releases and inspection sign-offs."
   },
@@ -363,12 +319,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Exterior rough-in watch",
       rule: "Storms pause exterior conduit runs and rooftop equipment feeds; lightning clears lifts."
     },
-    aiStarters: [
-      "Is the switchgear still on track for energize?",
-      "Which areas are released for rough-in?",
-      "When's the rough inspection?",
-      "Are the fixture packages checked in?"
-    ],
     aiContext:
       "This workspace runs an electrical contractor. Work moves underground → rough-in → panel/gear set → trim → testing → energize. The long pole is always the gear: switchgear and panelboards have lead times measured in months, and the energize date depends on both the gear landing and the utility. Rough-in can only go into areas the framers have released and must pass inspection before it's covered. Speak in circuits, feeders, panel schedules, gear deliveries and the energize date."
   },
@@ -402,12 +352,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Underground water watch",
       rule: "Wet trench conditions slow underground waste; pump-down before bedding pipe."
     },
-    aiStarters: [
-      "Is underground done before the slab pour?",
-      "Which top-outs are waiting on a test?",
-      "Are fixtures released for Riverside?",
-      "When's the water shutdown scheduled?"
-    ],
     aiContext:
       "This workspace runs a plumbing contractor. Work is gated by other trades: underground waste and water go in before the slab pours, top-out has to pass a pressure test before walls close, and fixtures wait on finished floors and walls. A failed test reopens work. Water shutdowns for tie-ins need the owner's notice. Speak in linear feet, top-outs, pressure tests, fixture counts and slab and wall release dates."
   },
@@ -441,12 +385,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Crane wind watch",
       rule: "High winds cancel rooftop-unit crane picks; picks need a clear morning window."
     },
-    aiStarters: [
-      "Is the crane booked for the RTU set?",
-      "Which units are delayed from the factory?",
-      "Are the roof curbs ready?",
-      "When is startup and balance scheduled?"
-    ],
     aiContext:
       "This workspace runs a mechanical/HVAC contractor. Duct and piping rough in behind the framers; the visible milestone is equipment set — rooftop units and air handlers arriving on a truck and going up by crane in a wind-safe window onto curbs the roofer has to have ready. Controls and startup/test-and-balance close it out before turnover. Factory equipment delivery shifts are the classic delay. Speak in duct sections, units, crane picks, curbs and startup dates."
   },
@@ -480,12 +418,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Cold weather masonry watch",
       rule: "Fresh masonry needs protection below 40 °F; rain washes out fresh mortar joints."
     },
-    aiStarters: [
-      "Is the scaffold tagged for tomorrow?",
-      "How much block is on site vs. this week's plan?",
-      "Which walls are waiting on a grout inspection?",
-      "Do we need cold-weather protection this week?"
-    ],
     aiContext:
       "This workspace runs a masonry contractor. Crews lay CMU and brick veneer off scaffold that has to be inspected and tagged each day; grout goes in by lift with an inspection before each one. Production depends on block and brick deliveries staged where the wall is, mortar supply, and lintels/steel released on time. Cold and rain both stop the wall. Speak in block and brick counts, courses, grout lifts, scaffold tags and wall sections."
   },
@@ -519,12 +451,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Humidity drying watch",
       rule: "High humidity extends compound dry time between coats; heat in unconditioned space helps."
     },
-    aiStarters: [
-      "Which areas are released for board?",
-      "What's the dry time looking like this week?",
-      "Is the above-ceiling inspection done on Level 2?",
-      "Is the texture sample approved?"
-    ],
     aiContext:
       "This workspace runs a drywall contractor. Everything waits on release: an area can't be boarded until MEP rough-in and the above-ceiling inspection are done, and finishing runs coat by coat with dry time set by humidity. Work moves metal stud → hang → tape → texture → sand → punch. Late area releases from the GC and MEP trades are the classic delay. Speak in sheets, areas released, coats, dry days and punch."
   },
@@ -558,12 +484,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Heat watering watch",
       rule: "High heat means morning planting only and extra watering cycles; frost stops planting."
     },
-    aiStarters: [
-      "Is the plant delivery confirmed for Thursday?",
-      "Which beds are still waiting on irrigation?",
-      "Did the owner approve the tree substitution?",
-      "What's the watering plan for this heat?"
-    ],
     aiContext:
       "This workspace runs a landscape contractor. Work moves fine grading → irrigation → hardscape → planting → mulch → punch. Plants are living inventory: nursery deliveries and substitutions need owner approval, and heat dictates morning-only planting with a watering plan. Irrigation has to pass a pressure test before beds close. Speak in plant counts, beds, zones, deliveries and watering cycles."
   },
@@ -597,12 +517,6 @@ export const tradeProfiles: Record<BusinessTypeId, TradeProfile> = {
       title: "Exterior coating weather watch",
       rule: "Exterior coatings need dry surfaces, low wind and temperatures above the product minimum through cure."
     },
-    aiStarters: [
-      "Which rooms are released for paint?",
-      "Is the color schedule approved for Riverside?",
-      "Any areas still waiting on drywall punch?",
-      "Can we coat the exterior this week?"
-    ],
     aiContext:
       "This workspace runs a painting contractor. Painters are last in line: rooms are only paintable once drywall punch closes and the area is released, colors have to be approved off a mockup, and each coat needs cure time that humidity stretches. Exterior work needs dry, calm, warm-enough weather through cure. Speak in rooms released, coats, gallons, mockup approvals and cure days."
   }
