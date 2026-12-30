@@ -3,12 +3,12 @@
 // Needs the program running through serve.mjs, Chrome, and Playwright from PLAYWRIGHT_FROM (any package.json next to an installed one). Not part of BuildFlow.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { scenes } from "./scenes.mjs";
 
 const HERE = import.meta.dirname;
+const { scenes } = await import(process.env.SCENES ?? "./scenes.mjs"); // SCENES: another plan's own file of scenes
 const WORK = process.env.WORK ?? "/tmp/buildflow-look";
 const BASE = process.env.BASE ?? "http://127.0.0.1:5200";
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? join(HERE, "package.json"))(process.env.PLAYWRIGHT ?? "playwright-core");
@@ -26,6 +26,8 @@ const SIZE = {
   phone: { width: 390, height: 844, scale: 2, mbit: 3 },
   tablet: { width: 768, height: 1024, scale: 1.5, mbit: 3.5 }
 }[scene.kind ?? "mac"];
+const CUT = scene.cut ?? { x: 0, y: 0, width: SIZE.width, height: SIZE.height }; // the part of the window that is filmed
+const ZOOM = scene.cut ? (scene.wide ?? 1440) / scene.cut.width / SIZE.scale : 1;
 
 /** The time machine: it runs in every page, before anything else. Live until __freeze(), then time only passes with __step(ms). */
 const machine = (at) => {
@@ -222,6 +224,7 @@ try {
     if (!j) return r.fulfill({ response: res });
     const d = j.data ?? j;
     if (Array.isArray(d.selectedProducts) && !d.selectedProducts.includes("time-cards")) d.selectedProducts.push("time-cards");
+    scene.data?.(d);
     d.userSettings = { ...(d.userSettings ?? {}), "app:preferences": JSON.stringify(prefs) };
     return r.fulfill({ response: res, json: j });
   });
@@ -298,7 +301,7 @@ try {
           format: "jpeg",
           quality: 92,
           optimizeForSpeed: true,
-          clip: { x: 0, y: 0, width: SIZE.width, height: SIZE.height, scale: peek ? 0.4 : 1 }
+          clip: { ...CUT, scale: (peek ? 0.4 : 1) * ZOOM }
         });
         await last;
         last = writeFile(join(out, `${String(drawn++).padStart(5, "0")}.jpg`), Buffer.from(data, "base64"));
@@ -495,14 +498,16 @@ try {
           out,
           file,
           String(FPS),
-          String(even(SIZE.width * SIZE.scale)),
-          String(even(SIZE.height * SIZE.scale)),
+          String(even(CUT.width * SIZE.scale * ZOOM)),
+          String(even(CUT.height * SIZE.scale * ZOOM)),
           String(Math.round((scene.mbit ?? SIZE.mbit) * 1e6))
         ])
       ).trim(),
       `${(statSync(file).size / 1e6).toFixed(1)} MB`
     );
     rmSync(out, { recursive: true, force: true });
+    // the Mac's video writer leaves a half copy of the file beside it
+    for (const f of readdirSync(videos)) if (f.startsWith(`${name}.mp4.sb-`)) rmSync(join(videos, f));
   }
 } catch (e) {
   failed = true;

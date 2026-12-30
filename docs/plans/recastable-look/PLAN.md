@@ -298,8 +298,8 @@ Checked on 30 December 2026, after the sections' openings and the two black bars
 
 | What | Result |
 |---|---|
-| Client tests, new look | 1,197 of 1,203 pass, 6 skipped (they describe only the look before), none fail |
-| Client tests, the look before (`VITE_LOOK=off`) | 1,202 of 1,203 pass. One, about the order of Home's panels on a phone, failed once on the busy Mac and passes alone and with its file |
+| Client tests, new look, after the last change | 1,198 of 1,204 pass, 6 skipped (they describe only the look before), none fail |
+| Client tests, the look before (`VITE_LOOK=off`), after the last change | All 1,204 pass |
 | The look before, 12 pages | The same words and parts as before the left bar was changed |
 | The wheel over the black pill, real wheel events, finished build | One page a notch, both ways, round and round, in all three sections. The ring stays put. The list is never more than 1.3 px off Recastable's spring, 95% there in 350 ms (Recastable 340). Longest gap between two pictures while it turns: 18 to 21 ms, once 42; the Gantt's own opening afterwards has one of 180 |
 | Round the wheel | A flick of 70 events passes one page every 250 ms and opens only the last. Right beside the pill the Kanban and the Projects table scroll as always. Leaving through the left bar or ⌘K drops the page that was still waiting |
