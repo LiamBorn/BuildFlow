@@ -1,4 +1,5 @@
-// One short scene for every movement in the animation plan: the real program, with trial.js switched on for that one movement.
+// One short scene for every movement in the animation plan. The twelve that are built show the program as it is; the others show
+// it with trial.js switched on for that one movement.
 //   SCENES=<this file> BASE=<a private copy of the program> node docs/plans/recastable-look/tools/record.mjs <scene> [--peek]
 // Everything on screen is the demo workspace's made-up data. Scenes that save something need a fresh copy of the demo data each time.
 import { readFileSync } from "node:fs";
@@ -24,8 +25,10 @@ const stand = async (k, page, { down = 0, settle = 1100, before, on, lead = 700 
   if (down) await scrollTo(k, down);
   await before?.();
   await k.page.waitForTimeout(settle);
-  await k.page.evaluate(`${trial};T.svg=${JSON.stringify(pictures)}`);
-  if (on) await k.page.evaluate(on);
+  if (on) {
+    await k.page.evaluate(`${trial};T.svg=${JSON.stringify(pictures)}`);
+    await k.page.evaluate(on);
+  }
   await k.freeze();
   await k.go(120);
   k.roll();
@@ -37,6 +40,8 @@ const scrollTo = (k, y) =>
   }, y);
 const top = (sel, at = 90) =>
   `document.querySelector(".content-scroll").scrollTop += document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect().top - ${at}`;
+/** How far the page has to go down for something to stand near its top. */
+const downTo = (k, sel, at) => k.page.evaluate(([q, y]) => document.querySelector(q).getBoundingClientRect().top - y, [sel, at]);
 
 /** More months of made-up work, so the two charts have something to draw. */
 const history = (d) => {
@@ -89,12 +94,23 @@ export const scenes = {
   gantt: {
     ...wide,
     async play(k) {
-      await stand(k, "gantt", {
-        before: () => k.page.evaluate(top(".schedule-control-row", 70)),
-        on: "T.gantt()"
+      let down;
+      await stand(k, "kanban", {
+        lead: 300,
+        before: async () => {
+          await k.page_("gantt");
+          down = await downTo(k, ".schedule-control-row", 70);
+          await k.page_("kanban");
+        }
       });
-      await k.tap(button(k, ".gantt-seg button", "Day"), { after: 2300 });
-      await k.tap(button(k, ".gantt-seg button", "Week"), { after: 2100 });
+      // the chart opens, and the page is scrolled to it while its bars come in
+      await k.mouse(k.page.locator('.hs-rail-slot[data-hub="schedule"] button').first(), 420);
+      await k.go(260);
+      await k.tap(k.page.locator('.hs-flyout [data-tutorial-id="nav-gantt"]'), { ms: 260, after: 60 });
+      await k.scroll(down, 420);
+      await k.go(1900);
+      await k.tap(button(k, ".gantt-seg button", "Day"), { after: 1900 });
+      await k.tap(button(k, ".gantt-seg button", "Week"), { after: 1900 });
     }
   },
   // 2
@@ -106,8 +122,7 @@ export const scenes = {
           await button(k, ".gantt-seg button", "Day").click();
           await k.page.evaluate(top(".schedule-board", 78));
           await k.page.evaluate(() => (document.querySelector(".gantt-frame .gantt").scrollTop = 150));
-        },
-        on: "T.settle()"
+        }
       });
       const b = await k.at('[data-feature-id="j-riverside-concrete"] .gantt-bar');
       await k.drag(b, { x: b.x + 100, y: b.y }, { ms: 900, after: 2300 });
@@ -133,7 +148,7 @@ export const scenes = {
   kanban: {
     ...near,
     async play(k) {
-      await stand(k, "kanban", { before: () => k.page.evaluate(top(".sched-kanban", 110)), on: "T.kanban()" });
+      await stand(k, "kanban", { before: () => k.page.evaluate(top(".sched-kanban", 110)) });
       const to = await k.at(card(k, "Framing - Levels 2-4"));
       await k.drag(card(k, "Concrete - Level 3 Slab"), { x: to.x, y: to.y + 20 }, { ms: 1100, after: 2100 });
     }
@@ -142,7 +157,7 @@ export const scenes = {
   finish: {
     ...near,
     async play(k) {
-      await stand(k, "kanban", { before: () => k.page.evaluate(top(".sched-kanban", 110)), on: "T.kanban({finish:true})" });
+      await stand(k, "kanban", { before: () => k.page.evaluate(top(".sched-kanban", 110)) });
       const to = await k.at(`${lane(5)} .sched-kan-empty`);
       await k.drag(card(k, "Framing - Levels 2-4"), { x: to.x, y: to.y + 40 }, { ms: 1000, after: 2500 });
     }
@@ -151,7 +166,7 @@ export const scenes = {
   month: {
     ...wide,
     async play(k) {
-      await stand(k, "month", { before: () => k.page.evaluate(top(".sched-monthbar", 74)), on: "T.month()" });
+      await stand(k, "month", { before: () => k.page.evaluate(top(".sched-monthbar", 74)) });
       await k.tap(k.page.locator(".sched-monthnav .sched-icon-btn").last(), { after: 900 });
       await k.tap(k.page.locator(".sched-monthnav .sched-icon-btn").last(), { ms: 60, after: 1000 });
       await k.tap(k.page.locator(".sched-monthnav .sched-icon-btn").first(), { after: 1300 });
@@ -161,12 +176,14 @@ export const scenes = {
   fill: {
     ...near,
     async play(k) {
-      await stand(k, "crews", { down: 0, lead: 300, on: "T.fill()" });
-      await k.scroll(430, 900);
-      await k.go(1500);
+      await stand(k, "projects", { lead: 300 });
+      // the bars fill as the page opens, so it is scrolled to them at once
+      await k.wheel(lens, 1, { gap: 540 });
+      await k.scroll(430, 380);
+      await k.go(1700);
       await scrollBack(k);
-      await k.wheel(lens, 1, { gap: 1300 });
-      await k.scroll(430, 900);
+      await k.wheel(lens, 1, { gap: 540 });
+      await k.scroll(430, 380);
       await k.go(1700);
     }
   },
@@ -175,7 +192,7 @@ export const scenes = {
     ...near,
     data: history,
     async play(k) {
-      await stand(k, "reports", { lead: 700, before: () => scrollTo(k, 0), on: "T.charts()" });
+      await stand(k, "reports", { lead: 700, before: () => scrollTo(k, 0) });
       await k.scroll(730, 900);
       await k.go(2100);
     }
@@ -188,23 +205,20 @@ export const scenes = {
       await stand(k, "reports", {
         before: async () => {
           await scrollTo(k, 640);
-          await k.page.emulateMedia({ reducedMotion: "reduce" }); // the chart tool's own movement off, so only the new one shows
-        },
-        on: "T.morph()"
+        }
       });
       const pick = async (v) => {
         await k.page.locator(".rc-hero-bar select").selectOption({ index: v });
         await k.go(1500);
       };
       for (const v of [1, 0, 1]) await pick(v);
-      await k.page.emulateMedia({ reducedMotion: "no-preference" });
     }
   },
   // 10
   rows: {
     ...near,
     async play(k) {
-      await stand(k, "projects", { before: () => k.page.evaluate(top(".rc-chips", 74)), on: "T.rows()" });
+      await stand(k, "projects", { before: () => k.page.evaluate(top(".rc-chips", 74)) });
       await k.tap(button(k, ".projects-page th button", "Progress"), { after: 1200 });
       await k.tap(button(k, ".projects-page th button", "Progress"), { ms: 60, after: 1200 });
       await k.tap(button(k, ".rc-chip", "At risk"), { after: 1100 });
@@ -215,7 +229,7 @@ export const scenes = {
   fly: {
     ...wide,
     async play(k) {
-      await stand(k, "projects", { down: 420, on: "T.fly()" });
+      await stand(k, "projects", { down: 420 });
       await k.tap(button(k, ".projects-page tbody .hs-link", "Pinecrest"), { after: 1700 });
       await k.key("Escape", 700);
       await k.tap(button(k, ".projects-page tbody .hs-link", "Tech Ridge"), { after: 1700 });
@@ -297,16 +311,13 @@ export const scenes = {
       });
       await stand(k, "projects", {
         down: 420,
-        on: "T.save()",
         before: () => button(k, ".projects-page tbody .hs-link", "Harborview").click()
       });
       await k.tap(k.page.locator(".project-dialog-actions button").last(), { after: 160 });
       await k.mouse({ x: 1185, y: 775 }, 420); // out of the way of the ring
       await k.go(620);
-      await k.page.evaluate("T.saved()");
-      await k.go(620);
       free();
-      await k.page.waitForTimeout(600);
+      await k.page.waitForTimeout(600); // the answer travels at its own speed, while the film stands still
       await k.go(1300);
     }
   },
@@ -316,6 +327,7 @@ export const scenes = {
     cut: { x: 180, y: 170, width: 880, height: 550 },
     async play(k) {
       await stand(k, "timecard", {
+        on: "0", // the trial is started by hand below
         before: async () => {
           await k.page.locator('input[type="time"]').nth(0).fill("09:00");
           await k.page.locator('input[type="time"]').nth(1).fill("08:30");
@@ -338,7 +350,7 @@ export const scenes = {
     ...wide,
     cut: { x: 912, y: 0, width: 528, height: 330 },
     async play(k) {
-      await stand(k, "projects", { settle: 1500 });
+      await stand(k, "projects", { settle: 1500, on: "0" }); // the trial is started by hand
       await k.page.evaluate("T.bell()");
       await k.go(1300);
       await k.page.evaluate("T.bell()");
@@ -350,7 +362,7 @@ export const scenes = {
     ...wide,
     cut: { x: 240, y: 0, width: 960, height: 600 },
     async play(k) {
-      await stand(k, "crews", { lead: 1500, on: "T.pictures()" });
+      await stand(k, "crews", { lead: 1500 });
       await k.wheel(lens, 1, { gap: 2300 });
       await k.page_("month", 1700);
       await k.wheel(lens, 1, { gap: 2300 });

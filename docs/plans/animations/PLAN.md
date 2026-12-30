@@ -2,13 +2,13 @@
 
 Private page with the clips: https://claude.ai/artifact/KvVoYLoedUameNVzhFa9HJ
 
-Status: a plan. Nothing in BuildFlow has changed. The user picks by looking at the clips; only then does anything get built.
+Status: the 12 recommended movements (★) are built, on 2026-12-30, after the user said "Build the 12 recommended animations and then add it to the program". The other nine are not. Clips of the 12 show the program itself; clips of the nine show a trial.
 
 The page with the clips is made from this folder (see the end). This file is made from `tools/moves.mjs` and `tools/plan-source.md` by `tools/page.mjs`: change those, not this file.
 
 ## In short
 
-- 21 movements that BuildFlow doesn't have yet. ★ marks the ones I recommend: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 18.
+- 21 movements. ★ marks the ones I recommended, and all of those are built: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 18.
 - The design stays exactly as it is: no new colors, sizes, texts or places. Only how things get from A to B changes.
 - No new packages. The browser's own animation and what is already installed can do all of this.
 - Ten references from Details were used for ideas and times. Their speeds are for websites (0.5 to 2 s). BuildFlow is a program you work in, so most of these take 0.2 to 0.6 s. Filling bars, charts and pictures take about a second; nobody waits for those.
@@ -20,31 +20,31 @@ The page with the clips is made from this folder (see the end). This file is mad
 3. Do something new in the middle of a movement, and it goes on from that point, without a jump.
 4. If the Mac or phone asks for less motion, everything just jumps to its place, as it does now.
 5. Only what is on the screen moves. Long lists don't get slower.
-6. The times become names in `client/src/look/tokens.css`, next to the ones already there.
+6. The times have names: `MS` in `client/src/look/moves.ts` for what a script moves, `client/src/look/tokens.css` for the ring and the check.
 7. The look from before (`?look=off`) stays as it is.
 
 ## Schedule
 
 Jobs really move here, so this is where it helps most.
 
-### 1. The Gantt stretches when you zoom ★
+### 1. The Gantt stretches when you zoom ★ (built)
 
 - **Where:** Gantt Chart
 - **What it does:** Going from Month to Day or Week, every bar grows out of its old size to its new dates. Then the arrows draw themselves from job to job. When the page opens, the bars come in by date.
-- **Today:** On opening, the bars grow in all at once and the arrows fade in. On zooming, everything jumps.
+- **Before:** On opening, the bars grow in all at once and the arrows fade in. On zooming, everything jumps.
 - **Numbers:** Bars 520 ms. Arrows 260 ms each, 45 ms apart. On opening, 60 ms between bars.
 - **Details:** [Eleken](https://www.details.so/inspo/eleken-8d5f82) (close: schedule bars that become solid one after the other); [Obys](https://www.details.so/inspo/obys-88dchv) (partly: lines that draw themselves)
-- **Size and place in the code:** Medium. components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx
+- **Size and place in the code:** Medium. look/gantt.tsx, components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx
 - **Clip:** `videos/gantt.mp4`
 
-### 2. A moved bar settles in ★
+### 2. A moved bar settles in ★ (built)
 
 - **Where:** Gantt Chart
 - **What it does:** Let go of a bar and it slides into its row. The rows that change places glide past each other, the arrows bend along, and the Undo line opens softly.
-- **Today:** The bar disappears and grows again, the rows swap in one jump, and the Undo line pushes the whole board down.
+- **Before:** The bar disappears and grows again, the rows swap in one jump, and the Undo line pushes the whole board down.
 - **Numbers:** Rows and bar 360 ms with a small spring. Undo line 260 ms.
 - **Details:** [Aave](https://www.details.so/inspo/aave-ed28b5) (partly: neighbors that make room with a spring)
-- **Size and place in the code:** Medium. components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx
+- **Size and place in the code:** Medium. look/gantt.tsx, components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx
 - **Clip:** `videos/settle.mp4`
 
 ### 3. Linked jobs move along
@@ -58,69 +58,69 @@ Jobs really move here, so this is where it helps most.
 - **Note:** This is more than an animation: the program would really have to change the dates of the other jobs. That is a new function, so decide it apart from the rest. In the clip it is acted out.
 - **Clip:** `videos/ripple.mp4`
 
-### 4. Cards make room, and yours lands ★
+### 4. Cards make room, and yours lands ★ (built)
 
 - **Where:** Kanban
 - **What it does:** The other cards slide apart to open a gap. Your card lands exactly where you let go, the cards beside it give a little, and the counts above the lanes roll.
-- **Today:** The card flies back to its old lane first, then pops up in the new one after saving. The Undo line pushes the board down.
+- **Before:** The card flies back to its old lane first, then pops up in the new one after saving. The Undo line pushes the board down.
 - **Numbers:** Making room 300 ms, landing 420 ms with a small spring, counts 260 ms.
 - **Details:** [Aave](https://www.details.so/inspo/aave-ed28b5) (partly: cards that make room, under the mouse, not while dragging)
-- **Size and place in the code:** Medium. schedule/parts/kanban.tsx, schedule/parts/carry.tsx
+- **Size and place in the code:** Medium. look/moves.ts, look/landing.ts, schedule/parts/kanban.tsx, schedule/parts/carry.tsx
 - **Clip:** `videos/kanban.mp4`
 
-### 5. Months slide the way you go ★
+### 5. Months slide the way you go ★ (built)
 
 - **Where:** Month, and the week on the Gantt
 - **What it does:** The next month comes in from the right, the one before from the left. The date at the top moves along.
-- **Today:** The days fade in, the same in both directions.
+- **Before:** The days fade in, the same in both directions.
 - **Numbers:** 420 ms for the calendar, 300 ms for the date.
 - **Details:** [Effortel](https://www.details.so/inspo/effortel-davxry) (partly: stepping through years by direction, there up and down)
-- **Size and place in the code:** Small. schedule/parts/month.tsx, schedule/pages/GanttPage.tsx
-- **Note:** The clip shows Month. The week arrows on the Gantt get the same.
+- **Size and place in the code:** Small. look/slide.tsx, look/gantt.tsx, schedule/parts/month.tsx
+- **Note:** The clip shows Month. The week arrows on the Gantt do the same.
 - **Clip:** `videos/month.mp4`
 
-### 6. A finished job gets its moment ★
+### 6. A finished job gets its moment ★ (built)
 
 - **Where:** Kanban
 - **What it does:** Drop a job in Complete and a check draws itself on the card, with one small burst of color. Just once, and it doesn't stop you from working on.
-- **Today:** Nothing special. It lands like any other card.
+- **Before:** Nothing special. It lands like any other card.
 - **Numbers:** Check 380 ms, burst 820 ms, gone after 1 s.
 - **Details:** No good example found. My own proposal.
-- **Size and place in the code:** Small. schedule/parts/kanban.tsx
+- **Size and place in the code:** Small. look/landing.ts, schedule/parts/kanban.tsx
 - **Clip:** `videos/finish.mp4`
 
 ## Numbers and charts
 
 Bars and lines that show how much, by getting there.
 
-### 7. Progress bars fill up ★
+### 7. Progress bars fill up ★ (built)
 
 - **Where:** Projects, Crews, Field Updates
 - **What it does:** Each bar fills to its number when it comes into view, and the number counts along. Row by row.
-- **Today:** In these lists the bars stand still. On Home and TimeCard they already grow.
+- **Before:** In these lists the bars stand still. On Home and TimeCard they already grow.
 - **Numbers:** 760 ms per bar, 55 ms between rows.
 - **Details:** [Dgrees](https://www.details.so/inspo/dgrees-ad72jo) (partly: one bar that fills in 2 s)
-- **Size and place in the code:** Small. App.tsx (the lists' progress cell)
+- **Size and place in the code:** Small. look/lists.tsx, look/charts.ts, App.tsx (the lists' progress cell)
 - **Clip:** `videos/fill.mp4`
 
-### 8. Charts draw when you get there ★
+### 8. Charts draw when you get there ★ (built)
 
 - **Where:** Reports
 - **What it does:** The columns grow from the ground, month by month. The line draws from left to right, and the crews' bars fill.
-- **Today:** Columns and line already draw, but as the page opens, while they are still below the edge of the screen. By the time you scroll there, it's over.
+- **Before:** Columns and line already draw, but as the page opens, while they are still below the edge of the screen. By the time you scroll there, it's over.
 - **Numbers:** Columns 560 ms, 70 ms apart. Line 900 ms. Crew bars 760 ms.
 - **Details:** [Obys](https://www.details.so/inspo/obys-88dchv) (close: lines and figures that start when you reach them)
-- **Size and place in the code:** Small. charts/AppCharts.tsx, App.tsx (Crew Efficiency)
+- **Size and place in the code:** Small. look/charts.ts, charts/AppCharts.tsx, App.tsx (Crew Efficiency)
 - **Clip:** `videos/charts.mp4`
 
-### 9. Every month keeps its own column ★
+### 9. Every month keeps its own column ★ (built)
 
 - **Where:** Reports
 - **What it does:** Choose another period and October's column slides to its new place. Months that come in grow from the ground, and the line bends into its new shape.
-- **Today:** July's column turns into October's, because the chart only counts first, second, third. The line needs 1.5 s.
+- **Before:** July's column turns into October's, because the chart only counts first, second, third. The line needs 1.5 s.
 - **Numbers:** 460 ms for columns and line.
 - **Details:** [Synthesis](https://www.details.so/inspo/synthesis-df8d30) (the idea only: dots that regroup and stay the same dots)
-- **Size and place in the code:** Medium. charts/AppCharts.tsx
+- **Size and place in the code:** Medium. look/charts.ts, charts/AppCharts.tsx
 - **Note:** The chart's past and coming months are made up for the clips, so there is something to see.
 - **Clip:** `videos/morph.mp4`
 
@@ -128,25 +128,25 @@ Bars and lines that show how much, by getting there.
 
 Rows you can follow with your eyes when the order changes.
 
-### 10. Rows glide when you sort or filter ★
+### 10. Rows glide when you sort or filter ★ (built)
 
 - **Where:** All lists
 - **What it does:** Sort by progress and every row glides to its new place. Filter, and the rows that stay close up.
-- **Today:** Nothing moves. The list is suddenly in another order.
+- **Before:** Nothing moves. The list is suddenly in another order.
 - **Numbers:** 380 ms, 14 ms between rows.
 - **Details:** [Synthesis](https://www.details.so/inspo/synthesis-df8d30) (the idea only: things that glide into a new group)
-- **Size and place in the code:** Medium. App.tsx and inventory/InventoryPage.tsx (the lists' rows)
+- **Size and place in the code:** Medium. look/lists.tsx, App.tsx and inventory/InventoryPage.tsx (the lists' rows)
 - **Note:** Only for rows you can see. A long list doesn't get slower.
 - **Clip:** `videos/rows.mp4`
 
-### 11. The name flies into its panel ★
+### 11. The name flies into its panel ★ (built)
 
 - **Where:** Projects, Crews, Inventory
 - **What it does:** Click a project and its name flies from the row into the panel at the right. You see which row you opened.
-- **Today:** The panel slides in from the right. The name is just there.
+- **Before:** The panel slides in from the right. The name is just there.
 - **Numbers:** 440 ms, in a small arc.
 - **Details:** [Clou](https://www.details.so/inspo/clou-yb3ytu) (the idea only: a row that opens its own panel)
-- **Size and place in the code:** Medium. App.tsx (rows and side panel)
+- **Size and place in the code:** Medium. look/lists.tsx, App.tsx (rows and side panel)
 - **Clip:** `videos/fly.mp4`
 
 ### 12. A new row opens its place
@@ -184,14 +184,14 @@ Rows you can follow with your eyes when the order changes.
 
 The program shows that it heard you.
 
-### 15. Save turns into a check ★
+### 15. Save turns into a check ★ (built)
 
 - **Where:** All forms
 - **What it does:** The button shows a turning ring while it saves, and then a check. Only then does the panel close.
-- **Today:** The button says Saving Changes, and then the panel closes. You don't see that it worked.
+- **Before:** The button says Saving Changes, and then the panel closes. You don't see that it worked.
 - **Numbers:** Ring 760 ms a turn, check 240 ms. The panel closes about 0.3 s later than today.
 - **Details:** [Madar](https://www.details.so/inspo/madarplatform-yikdig) (partly: a button that changes shape, without a check)
-- **Size and place in the code:** Small. App.tsx, inventory/InventoryPage.tsx (the forms' buttons)
+- **Size and place in the code:** Small. look/save.ts, look/parts.css, and every form's button
 - **Note:** In the clip, saving is slowed down so you can see the ring.
 - **Clip:** `videos/save.mp4`
 
@@ -220,15 +220,15 @@ The program shows that it heard you.
 
 Atmosphere. Nice to have, never in the way.
 
-### 18. The picture comes to life once ★
+### 18. The picture comes to life once ★ (built)
 
 - **Where:** The top of every page
 - **What it does:** As a page opens, its picture does one small thing. The clock's hands turn, the calendar gets its check, the cards fan out, the crane swings its load, the vest sways.
-- **Today:** The picture arrives and floats gently.
+- **Before:** The picture arrives and floats gently.
 - **Numbers:** 0.7 to 1.8 s, once, while the page is already usable.
 - **Details:** No good example found. My own proposal.
-- **Size and place in the code:** Medium. look/Sky.tsx and the pictures
-- **Note:** Nine pictures have their gesture in this trial. The Gantt's tape measure and a few others still need one.
+- **Size and place in the code:** Medium. look/pictures.ts, look/Sky.tsx
+- **Note:** All 13 pictures have their own gesture. The clip shows five of them.
 - **Clip:** `videos/pictures.mp4`
 
 ### 19. Cards come up as you scroll
@@ -263,7 +263,6 @@ Atmosphere. Nice to have, never in the way.
 - **Note:** You'd see it a few times a year.
 - **Clip:** `videos/circle.mp4`
 
-
 ## Already there, so not on the list
 
 - Pages fade over, titles come in word by word, and the sky changes color
@@ -276,26 +275,30 @@ Atmosphere. Nice to have, never in the way.
 - Notifications come in one after the other, and the count pops
 - A row you jump to glows, and changes by others flash
 
-## How it gets built
+## How it was built
 
-Each step is one commit, and each works by itself. Tests run in both looks after every step.
+The picked ones, in this order. Tests ran in both looks. The movements have their own tests in `client/src/tests/look-moves.test.tsx`, less motion and the look before included.
 
-1. **The shared helper.** One small file, `client/src/look/moves.ts`: gliding to a new place, starting when something comes into view, and rolling a number. With its own tests, less motion included.
+1. **The shared helper.** One small file, `client/src/look/moves.ts`: gliding to a new place, starting when something comes into view, and counting a number up.
 2. **Schedule:** 1, 2, 4, 5 and 6. First the Kanban landing and the Gantt row change, because those two cure a jump you see today.
-3. **Lists:** 7, 10 and 11 (and 12, 13, 14 if picked).
+3. **Lists:** 7, 10 and 11.
 4. **Reports:** 8 and 9, together, because they are in the same file.
-5. **Buttons:** 15 (and 16, 17 if picked).
-6. **Pictures:** 18 (and 19, 20, 21 if picked).
-7. **Checking.** All tests in both looks; every movement in Light and Dark and on a phone; a Gantt with 200 jobs and a list with 200 rows. The longest gap between two frames has to stay under 34 ms while things move.
+5. **Buttons:** 15.
+6. **Pictures:** 18.
+7. **Checking.** All tests in both looks; all twelve in Light and Dark, five of them (1, 5, 8, 10, 15) at phone size too; a Gantt with 200 jobs and a list with 200 rows. The longest gap between two frames has to stay under 34 ms while things move.
+
+Measured on the built program in Chrome, on this Mac: the longest gap is 32 ms with the demo company, and 21 ms with 200 jobs or projects. One exception: a Gantt with 200 jobs has a gap of 0.08 s as it opens, just before its bars come in. Opening the week from the months on the Gantt takes about 0.3 s before the first picture, because the chart itself is drawn anew.
+
+One thing outside the list had to change for that. About 300 rules in the older style files began with `body:has(.app-shell…)`, and with those the browser went through the style of every element whenever anything was added to the page: 130 ms on the Gantt, in the middle of a movement. `client/look-layers.ts` now turns them into marks on the body (`client/src/look/BodyMarks.tsx`). They reach the same elements as before, in both looks.
 
 Number 3 is not in these steps. It needs a rule first: which jobs move along, what happens on a day off, and what if a crew is then booked twice.
 
-## What could go wrong
+## Good to know
 
-- **Gantt with many jobs (1, 2).** The trial stretches the width of each bar, which costs more than moving it. When building, the bar is scaled instead, and only bars on the screen move.
-- **Kanban (4, 6).** The trial shows a copy of the board until saving is done. In the program itself, the card should go to its new lane at once, and go back only if saving fails. That changes how saving works a little, so it gets its own tests.
-- **Charts (8, 9).** The chart tool moves by itself today. That has to be switched off for these two, or both move at once.
-- **Pictures (18).** They are now loaded as image files. To move their parts, they have to be put into the page as drawings.
+- **Kanban (4, 6).** A dropped card goes to its new lane at once and goes back only if saving fails. Before, it went home first and turned up in the new lane after saving. The look before still does that.
+- **Charts (8, 9).** The chart tool's own movement is off in the new look, or both would move at once.
+- **Pictures (18).** A picture is put into the page as a drawing while it plays its gesture, and ends exactly as the image it stands for.
+- **Waiting for you (7, 8).** What is still below the edge of the screen stands there finished until its edge comes in, so a print, a search or a screen reader never meets an empty chart.
 
 ## Where the times come from
 
@@ -303,7 +306,7 @@ Ten pages on Details were opened. The numbers there come from Details' own rebui
 
 ## How the clips were made
 
-They show the real program in its present look, in a private copy with the demo company. The movements were added from outside while filming (`tools/trial.js`), so they show how it will look, but they are not the code that would be built. Time stands still while each frame is made, so the clips say nothing about speed.
+They show the real program in its present look, in a private copy with the demo company. In the 12 that are built, everything that moves is the program's own. In the other nine the movement was added from outside while filming (`tools/trial.js`), so they show how it would look, but they are not the code that would be built. Time stands still while each frame is made, so the clips say nothing about speed.
 
 ```bash
 node docs/plans/animations/tools/page.mjs

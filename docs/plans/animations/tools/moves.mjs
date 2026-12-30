@@ -1,5 +1,5 @@
 // The list of movements. PLAN.md and the page are both made from it (tools/page.mjs), so they can't say different things.
-// rec: my recommendation. ref: [Details page, how close it is, what it shows]. "close", "partly" and "idea" say honestly how much of the movement it shows.
+// rec: my recommendation. built: it is in the program, and its clip shows the program itself. ref: [Details page, how close it is, what it shows]. "close", "partly" and "idea" say honestly how much of the movement it shows.
 const D = "https://www.details.so/inspo/";
 export const refs = {
   eleken: ["Eleken", D + "eleken-8d5f82"],
@@ -25,6 +25,7 @@ export const moves = [
     id: "gantt",
     group: "schedule",
     rec: true,
+    built: true,
     name: "The Gantt stretches when you zoom",
     where: "Gantt Chart",
     does: "Going from Month to Day or Week, every bar grows out of its old size to its new dates. Then the arrows draw themselves from job to job. When the page opens, the bars come in by date.",
@@ -35,12 +36,13 @@ export const moves = [
       ["obys", "partly", "lines that draw themselves"]
     ],
     size: "Medium",
-    code: "components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx"
+    code: "look/gantt.tsx, components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx"
   },
   {
     id: "settle",
     group: "schedule",
     rec: true,
+    built: true,
     name: "A moved bar settles in",
     where: "Gantt Chart",
     does: "Let go of a bar and it slides into its row. The rows that change places glide past each other, the arrows bend along, and the Undo line opens softly.",
@@ -48,7 +50,7 @@ export const moves = [
     how: "Rows and bar 360 ms with a small spring. Undo line 260 ms.",
     ref: [["aave", "partly", "neighbors that make room with a spring"]],
     size: "Medium",
-    code: "components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx"
+    code: "look/gantt.tsx, components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx"
   },
   {
     id: "ripple",
@@ -68,6 +70,7 @@ export const moves = [
     id: "kanban",
     group: "schedule",
     rec: true,
+    built: true,
     name: "Cards make room, and yours lands",
     where: "Kanban",
     does: "The other cards slide apart to open a gap. Your card lands exactly where you let go, the cards beside it give a little, and the counts above the lanes roll.",
@@ -75,12 +78,13 @@ export const moves = [
     how: "Making room 300 ms, landing 420 ms with a small spring, counts 260 ms.",
     ref: [["aave", "partly", "cards that make room, under the mouse, not while dragging"]],
     size: "Medium",
-    code: "schedule/parts/kanban.tsx, schedule/parts/carry.tsx"
+    code: "look/moves.ts, look/landing.ts, schedule/parts/kanban.tsx, schedule/parts/carry.tsx"
   },
   {
     id: "month",
     group: "schedule",
     rec: true,
+    built: true,
     name: "Months slide the way you go",
     where: "Month, and the week on the Gantt",
     does: "The next month comes in from the right, the one before from the left. The date at the top moves along.",
@@ -88,13 +92,14 @@ export const moves = [
     how: "420 ms for the calendar, 300 ms for the date.",
     ref: [["effortel", "partly", "stepping through years by direction, there up and down"]],
     size: "Small",
-    code: "schedule/parts/month.tsx, schedule/pages/GanttPage.tsx",
-    note: "The clip shows Month. The week arrows on the Gantt get the same."
+    code: "look/slide.tsx, look/gantt.tsx, schedule/parts/month.tsx",
+    note: "The clip shows Month. The week arrows on the Gantt do the same."
   },
   {
     id: "finish",
     group: "schedule",
     rec: true,
+    built: true,
     name: "A finished job gets its moment",
     where: "Kanban",
     does: "Drop a job in Complete and a check draws itself on the card, with one small burst of color. Just once, and it doesn't stop you from working on.",
@@ -102,12 +107,13 @@ export const moves = [
     how: "Check 380 ms, burst 820 ms, gone after 1 s.",
     ref: [],
     size: "Small",
-    code: "schedule/parts/kanban.tsx"
+    code: "look/landing.ts, schedule/parts/kanban.tsx"
   },
   {
     id: "fill",
     group: "numbers",
     rec: true,
+    built: true,
     name: "Progress bars fill up",
     where: "Projects, Crews, Field Updates",
     does: "Each bar fills to its number when it comes into view, and the number counts along. Row by row.",
@@ -115,12 +121,13 @@ export const moves = [
     how: "760 ms per bar, 55 ms between rows.",
     ref: [["dgrees", "partly", "one bar that fills in 2 s"]],
     size: "Small",
-    code: "App.tsx (the lists' progress cell)"
+    code: "look/lists.tsx, look/charts.ts, App.tsx (the lists' progress cell)"
   },
   {
     id: "charts",
     group: "numbers",
     rec: true,
+    built: true,
     name: "Charts draw when you get there",
     where: "Reports",
     does: "The columns grow from the ground, month by month. The line draws from left to right, and the crews' bars fill.",
@@ -129,12 +136,13 @@ export const moves = [
     how: "Columns 560 ms, 70 ms apart. Line 900 ms. Crew bars 760 ms.",
     ref: [["obys", "close", "lines and figures that start when you reach them"]],
     size: "Small",
-    code: "charts/AppCharts.tsx, App.tsx (Crew Efficiency)"
+    code: "look/charts.ts, charts/AppCharts.tsx, App.tsx (Crew Efficiency)"
   },
   {
     id: "morph",
     group: "numbers",
     rec: true,
+    built: true,
     name: "Every month keeps its own column",
     where: "Reports",
     does: "Choose another period and October's column slides to its new place. Months that come in grow from the ground, and the line bends into its new shape.",
@@ -142,13 +150,14 @@ export const moves = [
     how: "460 ms for columns and line.",
     ref: [["synthesis", "idea", "dots that regroup and stay the same dots"]],
     size: "Medium",
-    code: "charts/AppCharts.tsx",
+    code: "look/charts.ts, charts/AppCharts.tsx",
     note: "The chart's past and coming months are made up for the clips, so there is something to see."
   },
   {
     id: "rows",
     group: "lists",
     rec: true,
+    built: true,
     name: "Rows glide when you sort or filter",
     where: "All lists",
     does: "Sort by progress and every row glides to its new place. Filter, and the rows that stay close up.",
@@ -156,13 +165,14 @@ export const moves = [
     how: "380 ms, 14 ms between rows.",
     ref: [["synthesis", "idea", "things that glide into a new group"]],
     size: "Medium",
-    code: "App.tsx and inventory/InventoryPage.tsx (the lists' rows)",
+    code: "look/lists.tsx, App.tsx and inventory/InventoryPage.tsx (the lists' rows)",
     note: "Only for rows you can see. A long list doesn't get slower."
   },
   {
     id: "fly",
     group: "lists",
     rec: true,
+    built: true,
     name: "The name flies into its panel",
     where: "Projects, Crews, Inventory",
     does: "Click a project and its name flies from the row into the panel at the right. You see which row you opened.",
@@ -170,7 +180,7 @@ export const moves = [
     how: "440 ms, in a small arc.",
     ref: [["clou", "idea", "a row that opens its own panel"]],
     size: "Medium",
-    code: "App.tsx (rows and side panel)"
+    code: "look/lists.tsx, App.tsx (rows and side panel)"
   },
   {
     id: "added",
@@ -219,6 +229,7 @@ export const moves = [
     id: "save",
     group: "answers",
     rec: true,
+    built: true,
     name: "Save turns into a check",
     where: "All forms",
     does: "The button shows a turning ring while it saves, and then a check. Only then does the panel close.",
@@ -226,7 +237,7 @@ export const moves = [
     how: "Ring 760 ms a turn, check 240 ms. The panel closes about 0.3 s later than today.",
     ref: [["madar", "partly", "a button that changes shape, without a check"]],
     size: "Small",
-    code: "App.tsx, inventory/InventoryPage.tsx (the forms' buttons)",
+    code: "look/save.ts, look/parts.css, and every form's button",
     note: "In the clip, saving is slowed down so you can see the ring."
   },
   {
@@ -260,6 +271,7 @@ export const moves = [
     id: "pictures",
     group: "pages",
     rec: true,
+    built: true,
     name: "The picture comes to life once",
     where: "The top of every page",
     does: "As a page opens, its picture does one small thing. The clock's hands turn, the calendar gets its check, the cards fan out, the crane swings its load, the vest sways.",
@@ -267,8 +279,8 @@ export const moves = [
     how: "0.7 to 1.8 s, once, while the page is already usable.",
     ref: [],
     size: "Medium",
-    code: "look/Sky.tsx and the pictures",
-    note: "Nine pictures have their gesture in this trial. The Gantt's tape measure and a few others still need one."
+    code: "look/pictures.ts, look/Sky.tsx",
+    note: "All 13 pictures have their own gesture. The clip shows five of them."
   },
   {
     id: "rise",

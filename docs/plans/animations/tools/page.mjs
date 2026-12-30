@@ -14,11 +14,11 @@ const row = (m) => {
   const source = m.ref.length
     ? m.ref.map(([k, how, say]) => `[${refs[k][0]}](${refs[k][1]}) (${match[how].toLowerCase()}: ${say})`).join("; ")
     : none;
-  return `### ${n(m)}. ${m.name}${m.rec ? " ★" : ""}
+  return `### ${n(m)}. ${m.name}${m.rec ? " ★" : ""}${m.built ? " (built)" : ""}
 
 - **Where:** ${m.where}
 - **What it does:** ${m.does}
-- **Today:** ${m.today}
+- **${m.built ? "Before" : "Today"}:** ${m.today}
 - **Numbers:** ${m.how}
 - **Details:** ${source}
 - **Size and place in the code:** ${m.size}. ${m.code}${m.note ? `\n- **Note:** ${m.note}` : ""}
@@ -55,11 +55,15 @@ const card = (m) => `<li class="mv" id="${m.id}">
 <div class="clip"><video src="videos/${m.id}.mp4" poster="posters/${m.id}.jpg" muted loop playsinline preload="none" aria-label="${esc(m.name)}"></video>${buttons}</div>
 <div class="tx"><h3>${n(m)}. ${esc(m.name)}</h3><p class="wh">${esc(m.where)}</p>
 <p>${esc(m.does)}</p>
-<dl><div><dt>Today</dt><dd>${esc(m.today)}</dd></div><div><dt>Time</dt><dd>${esc(m.how)}</dd></div>
+<dl><div><dt>${m.built ? "Before" : "Today"}</dt><dd>${esc(m.today)}</dd></div><div><dt>Time</dt><dd>${esc(m.how)}</dd></div>
 <div><dt>From Details</dt><dd>${m.ref.length ? m.ref.map(([k, how, say]) => `<a href="${refs[k][1]}">${refs[k][0]}</a>, ${match[how].toLowerCase()}: ${esc(say)}`).join("<br>") : none}</dd></div>
 <div><dt>Work</dt><dd>${m.size}</dd></div></dl>
 ${m.note ? `<p class="nt">${esc(m.note)}</p>` : ""}
-<label class="pk"><input type="checkbox" id="pick-${m.id}" value="${n(m)}"${m.rec ? " checked" : ""}><span>Build this${m.rec ? "<i>★ Recommended</i>" : ""}</span></label></div></li>`;
+${
+  m.built
+    ? `<p class="bu">${icon('<path d="M5 12.5l4.6 4.6L19 7.6"/>')}Built: it's in the program</p>`
+    : `<label class="pk"><input type="checkbox" id="pick-${m.id}" value="${n(m)}"><span>Build this too</span></label>`
+}</div></li>`;
 const put = {
   BUTTONS: buttons,
   NAV: groups.map(([id, name]) => `<a href="#${id}">${name}</a>`).join(""),
@@ -76,8 +80,8 @@ const put = {
 };
 let html = readFileSync(join(HOME, "page/source.html"), "utf8");
 for (const [k, v] of Object.entries(put)) html = html.replace(`<!--${k}-->`, () => v);
-html = html.replace("/*LIST*/", () => JSON.stringify(moves.map((m) => ({ id: m.id, name: m.name, rec: m.rec }))));
+html = html.replace("/*LIST*/", () => JSON.stringify(moves.map((m) => ({ id: m.id, name: m.name, rec: m.rec, built: !!m.built }))));
 writeFileSync(join(HOME, "page/index.html"), html);
 console.log(
-  `PLAN.md and page/index.html (${Math.round(html.length / 1024)} KB), ${moves.length} movements, ${moves.filter((m) => m.rec).length} recommended`
+  `PLAN.md and page/index.html (${Math.round(html.length / 1024)} KB), ${moves.length} movements, ${moves.filter((m) => m.built).length} built`
 );

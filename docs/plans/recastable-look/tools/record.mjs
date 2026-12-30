@@ -1,5 +1,5 @@
 // Records the videos of the plan, one frame at a time: time in the program stands still while a frame is drawn, so nothing stutters.
-//   node docs/plans/recastable-look/tools/record.mjs <scene> [--peek]     scenes are in scenes.mjs; --peek keeps 1 frame in 12 and makes no video
+//   node docs/plans/recastable-look/tools/record.mjs <scene> [--peek]     scenes are in scenes.mjs; --peek keeps 1 frame in 12 (EVERY=12) and makes no video
 // Needs the program running through serve.mjs, Chrome, and Playwright from PLAYWRIGHT_FROM (any package.json next to an installed one). Not part of BuildFlow.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -15,6 +15,7 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? join(HERE, "pa
 const [, , name, flag] = process.argv;
 const scene = scenes[name];
 const peek = flag === "--peek";
+const EVERY = Number(process.env.EVERY ?? 12);
 const FPS = 60;
 const STEP = 1000 / FPS;
 if (!scene) {
@@ -79,6 +80,10 @@ const machine = (at) => {
   const hold = () => {
     for (const a of document.getAnimations()) {
       if (a.timeline !== document.timeline) continue; // moved by scrolling, not by time
+      if (a.id === "rc-waiting") {
+        seen.delete(a); // stands at its beginning until it is scrolled to (look/moves.ts, onSight); its time starts then
+        continue;
+      }
       let from = seen.get(a);
       if (from === undefined) {
         if (a.playState === "paused") continue;
@@ -87,6 +92,7 @@ const machine = (at) => {
         seen.set(a, from);
         a.pause();
       } else if (a.playState === "finished") continue;
+      else if (a.playState === "running") a.pause(); // started by hand after it was seen
       const t = (now - from) * (a.playbackRate || 1),
         end = a.effect?.getComputedTiming().endTime ?? 0;
       if (Number.isFinite(end) && t >= end) a.finish();
@@ -296,7 +302,7 @@ try {
         else await page.waitForTimeout(STEP);
         if (!rolling) continue;
         n++;
-        if (peek && n % 12) continue;
+        if (peek && n % EVERY) continue;
         const { data } = await cdp.send("Page.captureScreenshot", {
           format: "jpeg",
           quality: 92,
