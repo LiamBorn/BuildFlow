@@ -277,6 +277,20 @@ html[data-look="recastable"] .sched-cal-cell .sched-act {
 html[data-look="recastable"] .sched-cal-cell .sched-act:hover {
   background: var(--rc-field-hover);
 }
+/* another month slides in while the one before slides out (look/slide.tsx); the days' own way of coming in is for the first one */
+html[data-look="recastable"] :is(.sched-cal, .sched-monthbar-lead) {
+  position: relative;
+}
+html[data-look="recastable"] .sched-cal[data-slid] {
+  overflow: clip;
+}
+html[data-look="recastable"] .sched-cal[data-slid] :is(.sched-cal-cell, .sched-cal-blank) {
+  animation: none;
+}
+.rc-slid {
+  display: contents;
+  pointer-events: none;
+}
 /* Kanban: lanes on the page, cards on the lanes */
 html[data-look="recastable"] .kanban-page .schedule-board {
   padding: 0;
@@ -294,17 +308,83 @@ html[data-look="recastable"] .sched-kan-card {
   border-radius: 12px;
   background: var(--rc-inner);
   box-shadow: none;
+  /* `transform` is where a card stands while another is carried past it (look/moves.ts), so the hover lifts with `translate` */
   transition:
     background-color var(--rc-t-tint),
-    transform var(--rc-t-pop) var(--rc-out);
+    translate var(--rc-t-pop) var(--rc-out);
 }
 html[data-look="recastable"] .sched-kan-card:hover {
-  transform: translateY(-2px);
+  transform: none;
+  translate: 0 -2px;
   box-shadow: none;
   background: var(--rc-inner);
 }
 html[data-look="recastable"][data-rc-mode="dark"] .sched-kan-card:hover {
   background: var(--rc-field);
+}
+/* a finished job's moment (look/landing.ts): a check and one burst, over the board and out of every click's way */
+html[data-look="recastable"] .sched-kanban {
+  position: relative;
+}
+.rc-finish {
+  position: absolute;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.rc-finish > * {
+  position: absolute;
+}
+.rc-finish > b {
+  left: -22px;
+  top: -22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rc-finish svg {
+  width: 28px;
+  height: 28px;
+}
+.rc-finish path {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.rc-finish > span {
+  left: -30px;
+  top: -30px;
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+.rc-finish > i {
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.rc-finish > i:nth-of-type(even) {
+  border-radius: 50%;
+}
+.rc-finish > i:nth-of-type(4n + 2) {
+  background: #ffd45c;
+}
+.rc-finish > i:nth-of-type(4n + 3) {
+  background: #47a8fd;
+}
+.rc-finish > i:nth-of-type(4n) {
+  background: #ff8a5c;
 }
 /* a job in the hand */
 html[data-look="recastable"] :is(.sched-kan-card, .sched-act, .dash-block):is(.is-dragging, .is-overlay, .drag-overlay) {
@@ -420,6 +500,11 @@ html[data-look="recastable"] .gantt .gantt-content-header {
 }
 /* a panel opens and the columns get narrower: the bars move with them, they don't fly in */
 html[data-look="recastable"] [data-refitting] .gantt-feature {
+  transition: none;
+}
+/* look/gantt.tsx moves the chart while motion is wanted: the bars come in by date, stretch on a zoom and settle after a move */
+html[data-look="recastable"] .gantt-page .gantt[data-moves] :is(.gantt-feature, .gantt-links, .gantt-marker) {
+  animation: none;
   transition: none;
 }
 /* a bar's name that runs past the chart melts away at its edge */

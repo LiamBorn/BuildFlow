@@ -468,6 +468,7 @@ export const GanttSidebarItem: FC<GanttSidebarItemProps> = ({ feature, onSelectI
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       className={`gantt-sidebar-item${selected ? " is-selected" : ""}${className ? ` ${className}` : ""}`}
+      data-row={`side ${feature.id}`}
       // everything the row says, for a pane too narrow to show it all
       title={[feature.name, meta, trailing].filter((part) => typeof part === "string" && part).join(" · ")}
     >
@@ -822,7 +823,7 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
     .filter((day) => day.left + day.span > 0 && day.left < width);
 
   return (
-    <div className={`gantt-feature-row${className ? ` ${className}` : ""}`}>
+    <div className={`gantt-feature-row${className ? ` ${className}` : ""}`} data-row={feature.id}>
       {ghost && (
         <div
           className="gantt-ghost"

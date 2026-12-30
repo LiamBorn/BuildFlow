@@ -45,6 +45,7 @@ import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../pag
 import { callOffSentence, callOffTag, jobCallOffs } from "../callOffs";
 import { narrowViewport, useNarrowViewport } from "../hooks";
 import { lookOn } from "../../look/switch";
+import { GanttMoves } from "../../look/gantt";
 
 /** The chart's own ranges plus "week": a fitted seven-day window on the shared schedule week. */
 type PageRange = Range | "week";
@@ -712,6 +713,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
               ))}
               <GanttToday />
             </GanttTimeline>
+            {lookOn() && <GanttMoves scale={`${range} ${zoom}`} week={fit ? toIsoDate(fit.start) : null} rows={linkRows} />}
           </GanttProvider>
         )}
       </div>{" "}

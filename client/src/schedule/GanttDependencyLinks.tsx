@@ -8,6 +8,7 @@ import { useLayoutEffect, useState } from "react";
 import type { JobDependency } from "@buildflow/shared";
 import { cssZoomOf, getOffset, useGantt } from "../components/ui/gantt";
 import { linkAnchors, linkPath, type BarGeometry } from "./ganttLinks";
+import { lifted } from "../look/moves";
 
 // jsdom has no CSS.escape; job ids are plain, so a quote-safe fallback is enough
 const escapeId = (id: string) =>
@@ -37,7 +38,8 @@ export function GanttDependencyLinks({ links, rows, critical }: { links: JobDepe
         bars.set(row.id, {
           left: getOffset(row.startAt, gantt),
           right: getOffset(row.endAt, gantt),
-          y: (rect.top - listRect.top + rect.height / 2) / zoom
+          // a row still gliding to its place counts as already there
+          y: (rect.top - listRect.top + rect.height / 2) / zoom - lifted(el.parentElement)
         });
       }
       const names = new Map(rows.map((row) => [row.id, row.name]));

@@ -15,6 +15,8 @@ import type { ScheduleMonthCell } from "../month";
 import { formatScheduleDate } from "../week";
 import { TRADE_ORDER, tradeColorVar, tradeForText } from "./shared";
 import type { TradeKey } from "./shared";
+import { lookOn } from "../../look/switch";
+import { SlidingOut } from "../../look/slide";
 import { liveChangeLabel, useLiveChange } from "../live";
 import { allCalledOff, callOffCaption, callOffSentence, jobCallOffs, useCallOffs } from "../callOffs";
 
@@ -62,6 +64,7 @@ export function deriveScheduleMilestones(data: BootstrapPayload): ScheduleMilest
 
 export function ScheduleMonthView({
   cells,
+  month,
   jobsByDate,
   milestonesByDate,
   projects,
@@ -79,6 +82,8 @@ export function ScheduleMonthView({
   hoverStore
 }: {
   cells: ScheduleMonthCell[];
+  /** "2026-12": another month slides in from the side it lies on. */
+  month?: string;
   jobsByDate: Map<string, Job[]>;
   milestonesByDate: Map<string, ScheduleMilestone[]>;
   projects: Project[];
@@ -149,6 +154,7 @@ export function ScheduleMonthView({
           )
         )}
       </div>
+      {month && lookOn() && <SlidingOut of=".sched-cal-grid" at={month} far />}
     </div>
   );
 }

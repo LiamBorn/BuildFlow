@@ -36,6 +36,7 @@ import { scheduleAccessibility, spokenDay } from "../dragKeyboard";
 import { monthRebook } from "../rebook";
 import { ScheduleExportMenu } from "../ExportMenu";
 import { lookOn } from "../../look/switch";
+import { SlidingOut } from "../../look/slide";
 import type { ScheduleTarget } from "../links";
 import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../page";
 import { insertInGroup, moveInGroup, orderGroupItems } from "../boardOrder";
@@ -343,6 +344,7 @@ export function MonthPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
             <span className="sched-month-title">{monthLabel}</span>
             <span className="sched-month-range">{monthRange}</span>
           </span>
+          {lookOn() && <SlidingOut of=".sched-monthbar-heading" at={monthKey} />}
         </div>
         <div className="sched-monthbar-actions">
           <div className="sched-monthnav">
@@ -386,6 +388,7 @@ export function MonthPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
         order={order}
         hoverStore={hoverStore}
         cells={cells}
+        month={monthKey}
         jobsByDate={jobsByDate}
         milestonesByDate={milestonesByDate}
         projects={data.projects}
