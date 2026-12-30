@@ -321,7 +321,7 @@ Checked on 30 December 2026, after the sections' openings and the two black bars
 
 ## 11. Every section opens like Home
 
-Asked for on 29 December 2026: "Also redesign the other categories to match the same design as the 'Home'". Built on 30 December, on this branch only.
+Asked for on 29 December 2026: "Also redesign the other categories to match the same design as the 'Home'". Built on 30 December, and in the user's copy since that evening.
 
 | Page | Sky | Picture | The big bar | The blue chip | The other chips |
 |---|---|---|---|---|---|
