@@ -18,7 +18,6 @@
 |---|---|
 | `sections` | A walk through every section, each with its own sky and picture |
 | `compare` | Today and new on the same screen, with a line that slides across: Home, Schedule, Month, Kanban, Projects, Reports |
-| `open` | Opening the program and moving between the sections |
 | `dashboard` | Home from top to bottom, the panels, Customize |
 | `schedule` | Schedule, Month and Kanban, and a card dragged to another column |
 | `gantt` | The Gantt: a week, a month, a job in the panel at the right |

@@ -633,3 +633,12 @@ html[data-look="recastable"] .is-mine .tc-table :is(th, td):last-child {
     inset: -12px;
   }
 }
+
+/* ---- DelayIQs: an early warning gives the job's name a line of its own, its two labels stand under it ---- */
+html[data-look="recastable"] .diq-risk-head {
+  flex-wrap: wrap;
+}
+html[data-look="recastable"] .diq-risk-title {
+  order: -1;
+  flex: 1 0 100%;
+}

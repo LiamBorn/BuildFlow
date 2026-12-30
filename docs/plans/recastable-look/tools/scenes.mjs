@@ -80,23 +80,6 @@ export const scenes = {
       }
     }
   },
-  // 2. Opening the program and moving between sections.
-  open: {
-    at: AT,
-    async play(k) {
-      await k.open("#schedule", 1600);
-      await k.freeze();
-      k.roll();
-      await k.go(500);
-      await k.page_("dashboard", 2100);
-      await k.page_("schedule", 900);
-      await k.page_("month", 900);
-      await k.tap(pill(k, "Kanban"), { after: 1000 });
-      await k.page_("projects", 900);
-      await k.page_("inventory", 900);
-      await k.page_("reports", 1400);
-    }
-  },
   // 3. Home, top to bottom, and arranging it.
   dashboard: {
     at: AT,
