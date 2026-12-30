@@ -243,6 +243,30 @@ html[data-look="recastable"] .rc-chips:has(.rc-chips-views > :nth-child(8)) .rc-
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* and five all in one row, or three over two that fill theirs: never a gap at the end */
+html[data-look="recastable"] .hs-kpis:has(> :nth-child(5):last-child) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 1099px) {
+  html[data-look="recastable"] .hs-kpis:has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-look="recastable"] .hs-kpis > :nth-child(-n + 3):has(~ :nth-child(5):last-child) {
+    grid-column: span 2;
+  }
+  html[data-look="recastable"] .hs-kpis > :nth-child(4):has(+ :last-child),
+  html[data-look="recastable"] .hs-kpis > :nth-child(5):last-child {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .hs-kpis > :nth-child(-n + 4):has(~ :nth-child(5):last-child) {
+    grid-column: span 3;
+  }
+  html[data-look="recastable"] .hs-kpis > :nth-child(5):last-child {
+    grid-column: 1 / -1;
+  }
+}
 
 /* what the bar finds comes up clear of the buttons along the top */
 html[data-look="recastable"]
