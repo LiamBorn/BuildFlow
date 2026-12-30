@@ -39,9 +39,9 @@ The picked ones, in this order. Tests ran in both looks. The movements have thei
 4. **Reports:** 8 and 9, together, because they are in the same file.
 5. **Buttons:** 15.
 6. **Pictures:** 18.
-7. **Checking.** All tests in both looks; all twelve in Light and Dark, five of them (1, 5, 8, 10, 15) at phone size too; a Gantt with 200 jobs and a list with 200 rows. The longest gap between two frames has to stay under 34 ms while things move.
+7. **Checking.** All tests in both looks; all 21 in Light and Dark, nine of them (1, 5, 8, 10, 13, 15, 16, 19, 20) at phone size too; a Gantt with 200 jobs and a list with 200 rows. The longest gap between two frames has to stay under 34 ms while things move.
 
-Measured on the built program in Chrome, on this Mac: the longest gap is 32 ms with the demo company, and 21 ms with 200 jobs or projects. One exception: a Gantt with 200 jobs has a gap of 0.08 s as it opens, just before its bars come in. Opening the week from the months on the Gantt takes about 0.3 s before the first picture, because the chart itself is drawn anew.
+Measured on the built program in Chrome, on this Mac, with the demo company: the longest gap is 35 ms, with one exception, a new row's first picture (54 ms). With 200 jobs or projects the first twelve stay at 21 ms. Two exceptions there: a Gantt with 200 jobs has a gap of 0.08 s as it opens, just before its bars come in, and one of 0.07 s when linked jobs move along, as the saved plan is drawn. Opening the week from the months on the Gantt takes about 0.3 s before the first picture, because the chart itself is drawn anew.
 
 One thing outside the list had to change for that. About 300 rules in the older style files began with `body:has(.app-shell…)`, and with those the browser went through the style of every element whenever anything was added to the page: 130 ms on the Gantt, in the middle of a movement. `client/look-layers.ts` now turns them into marks on the body (`client/src/look/BodyMarks.tsx`). They reach the same elements as before, in both looks.
 
