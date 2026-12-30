@@ -99,7 +99,8 @@ html[data-look="recastable"] {
   --sky-animate-top: #98a1ff;
   --sky-animate-deep: #4352e3;
   --sky-animate-bright: #a4acff;
-  /* and one each for the pages after them: the theme colours Recastable offers in its Settings */
+  /* and one each for the pages after them: the theme colours Recastable offers in its Settings, the yellow of its
+     start screen's glow, and its own blue */
   --sky-orange: #ffa15e;
   --sky-orange-deep: #a63a0b;
   --sky-orange-bright: #ffa15e;

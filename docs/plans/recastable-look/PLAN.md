@@ -1,6 +1,6 @@
 # BuildFlow in Recastable's look: the plan
 
-28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built and switched on** (steps 1 to 11 of section 5) on this branch, after your yes on 29 December 2026. Left: step 12, clearing out the old style files.
+28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built and switched on** (steps 1 to 11 of section 5) on this branch, after your yes on 29 December 2026. On 30 December every section got an opening like Home's (section 11). Left: step 12, clearing out the old style files.
 
 **With the videos, as a private page:** https://claude.ai/artifact/HZv5uP9DthJfLnAnVuxR4N
 
@@ -16,6 +16,7 @@
 
 | File | Shows |
 |---|---|
+| `sections` | A walk through every section, each with its own sky and picture |
 | `compare` | Today and new on the same screen, with a line that slides across: Home, Schedule, Month, Kanban, Projects, Reports |
 | `open` | Opening the program and moving between the sections |
 | `dashboard` | Home from top to bottom, the panels, Customize |
@@ -91,7 +92,7 @@ Every number is Recastable's own, from `web/app/globals.css`, `web/lib/theme-col
 | Link | `#47a8fd` | `#0060c9` | |
 | Picked row | `#16324f` | `#dbe9fb` | |
 
-Skies: `#ff6f97` pink (Home, Schedule), `#63bffe` blue (Month), `#ffbc62` amber (Kanban), `#7b86ff` indigo (Gantt). They are the skies of Recastable's four skills. The other pages take the theme colors Recastable offers in its Settings: `#ffa15e` orange (Projects), `#b79dff` purple (Crews), `#e2b77c` bronze (Inventory), `#5ddc8b` green (Field Updates), `#f0517a` crimson (DelayIQs), `#ffc95a` yellow (Reports), `#ff85bd` magenta (TimeCard), `#1892fc` deep blue (Bookmarks).
+Skies: `#ff6f97` pink (Home, Schedule), `#63bffe` blue (Month), `#ffbc62` amber (Kanban), `#7b86ff` indigo (Gantt). They are the skies of Recastable's four skills. The other pages take the theme colors Recastable offers in its Settings, the yellow of its start screen's glow, and its own blue: `#ffa15e` orange (Projects), `#b79dff` purple (Crews), `#e2b77c` bronze (Inventory), `#5ddc8b` green (Field Updates), `#f0517a` crimson (DelayIQs), `#ffc95a` yellow (Reports), `#ff85bd` magenta (TimeCard), `#1892fc` deep blue (Bookmarks).
 
 ### Colors that mean something
 
@@ -114,7 +115,7 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 |---|---|
 | Font | Inter, like Recastable. The other fonts in Preferences stay |
 | Text | 15/22; small 13/18. Recastable has nothing under 12; BuildFlow's smallest labels are 10.5 to 11.5 in the model, like today, and go up to 12 in step 3 |
-| Table rows | 52 high (today 57). On a 1440 × 900 screen you see 6 whole rows in Projects (today 3), 8 in Crews (today 3), 8 in Inventory (today 4) |
+| Table rows | 52 high (before 57). On a 1440 × 900 screen you see 4 rows in Projects, Crews and Inventory under the opening (before the redesign 3, 3 and 4) |
 | Titles | page 34/40 bold; card 18/24; Settings 20/28 |
 | Corners | page 20, cards 16, Settings and sheets 24, menus 16, buttons fully round |
 | Buttons | 32, 36 or 44 high; at the top 36, on the phone 40 |
@@ -157,7 +158,7 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | New count | from .8 over 1.08, 250 ms | notifications |
 | Loading | a sheen every 1.5 s | gray shapes while a page loads |
 | Sheet on a phone | up 220 ms, down 160 ms | More, panels |
-| Rolling numbers | each digit rolls 420 ms, 40 ms apart | **Not in the model yet.** Built in step 4: the big numbers. Until then they count up like today |
+| Rolling numbers | each digit rolls 420 ms, 40 ms apart | the big numbers |
 
 **Less motion.** If your Mac or phone asks for less motion, everything jumps to its end in 1 ms, and the stars, the hat and the sheen stand still.
 
@@ -304,3 +305,32 @@ The 2 failing tests are the same in both looks, and failed before this work (bel
 - A Kanban drop crashed once (section 7).
 - Two client tests already failed before this work, at `1c42623`: `client-desk-skin`, "gives the right panels a dark mode", and `motion-language`, "lets the wheel out of every in-page region" (it points at the front page's own menu).
 - One server test has 24 December 2026 written into it and fails since that day: `permissions`, "moves a phase's finish in the workspace that asked". `desktop-inbox-live` failed once and passed the second time.
+
+## 11. Every section opens like Home
+
+Asked for on 29 December 2026: "Also redesign the other categories to match the same design as the 'Home'". Built on 30 December, on this branch only.
+
+| Page | Sky | Picture | The big bar | The blue chip | The other chips |
+|---|---|---|---|---|---|
+| Schedule | pink | blueprint | the filters | New Activity | Month, Gantt Chart, Kanban (keys 1 to 3), Export |
+| Month | blue | calendar | the filters | New job | the same three, Schedule |
+| Kanban | amber | cards | the filters | New Activity | the same three, Schedule |
+| Gantt Chart | indigo | tape measure | the filters | New Activity | the same three, Schedule, Today, Export |
+| Projects | orange | tower and crane | search | Add project | All projects, Active, At risk, Completed, Import schedule |
+| Crews | purple | safety vest | search | Add Crew | All crews, Available, On job, Overbooked |
+| Inventory | bronze | toolbox | search | Add item | All items, Equipment, Materials, Needs attention |
+| Field Updates | green | radio | search | Add Field Update | All updates, On site, Ready to start, DelayIQed, Complete |
+| DelayIQs | crimson | cone | search | Log DelayIQ | All delayIQs, Open, Monitoring, Resolved |
+| Reports | yellow | chart | the period | Export | the three charts further down |
+| TimeCard, Owner | magenta | clock | the week | Export | the eight sections |
+| TimeCard, Member | magenta | clock | the days of the week | Put in today | Put in time, History, Export |
+| Bookmarks | deep blue | star | find a page | Star a page | All pages and the seven groups |
+
+**Chosen without asking**
+
+- The list down the side is gone; it was the biggest difference from Home. The black pill turns between Projects and Crews, and between Field Updates and DelayIQs, with their counts. The menus of the black rail show the same counts, and on a phone the row of names at the top. Every page is one or two clicks away.
+- Search and Settings stay windows.
+- The opening is shorter than Home's (picture 218 × 168), so the figures show at 1440 × 900 without scrolling.
+- The second half of a title says something about the page: "Projects, 2 active", "Inventory, 3 need attention".
+
+**How it is made.** `client/src/look/sections.tsx` says which sky and picture a page has, and which pages a pill turns between. `Hero.tsx` holds one opening; Home and the sections both use it. The styles are in `openings.css`, the pictures in `client/public/look/`. With `?look=off` nothing changes.

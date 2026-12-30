@@ -508,8 +508,9 @@ html[data-look="recastable"] .hs-table td.hs-cell-wrap {
 
 /* ---- rolling numbers (look/Rolling.tsx): Recastable's .rc-roll, value for value ---- */
 /* a page may style any span on its cards (Reports makes them 8 px bars); the digits take nothing but the figure they are */
-html[data-look="recastable"] :is(.rc-roll, .rc-roll span) {
-  all: unset;
+html[data-look="recastable"] .rc-roll,
+html[data-look="recastable"] .rc-roll :where(span) {
+  all: unset; /* no stronger than the rules below, or the digits lose their frame and fly out of the card */
 }
 html[data-look="recastable"] .rc-roll {
   display: inline-block;

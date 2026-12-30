@@ -202,7 +202,7 @@ try {
     { ...look, compare: scene.compare }
   );
   const page = await ctx.newPage();
-  page.setDefaultTimeout(9000);
+  page.setDefaultTimeout(40000);
   const problems = new Set();
   page.on("pageerror", (e) => problems.add(String(e.stack).slice(0, 300)));
   // the person's own choices, and TimeCard switched on, without writing either to the database
@@ -406,7 +406,7 @@ try {
     /** Opens the program at its own speed and waits until it stands. */
     async open(hash = "#dashboard", settle = 1500) {
       await page.goto(`${BASE}/${hash}`);
-      await page.waitForSelector(scene.guest ? ".onb" : ".main-panel", { timeout: 25000 });
+      await page.waitForSelector(scene.guest ? ".onb" : ".main-panel", { timeout: 90000 });
       await page.waitForTimeout(settle);
     },
     HUB: {

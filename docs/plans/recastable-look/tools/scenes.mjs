@@ -25,11 +25,11 @@ export const scenes = {
         set = (n, v) => page.evaluate(([a, b]) => document.documentElement.style.setProperty(a, b), [n, v]);
       await page.route("**/__stage", (r) => r.fulfill({ contentType: "text/html", body: STAGE }));
       await page.goto(`${k.base}/__stage`);
-      await page.frameLocator("#now").locator(".main-panel").waitFor({ timeout: 25000 });
+      await page.frameLocator("#now").locator(".main-panel").waitFor({ timeout: 90000 });
       await page.evaluate(() => {
         document.getElementById("new").src = "/?look=recastable#schedule/month";
       });
-      await page.frameLocator("#new").locator(".main-panel").waitFor({ timeout: 25000 });
+      await page.frameLocator("#new").locator(".main-panel").waitFor({ timeout: 90000 });
       const nav = async (p) => {
         for (const id of ["now", "new"]) {
           await page.evaluate((i) => {
@@ -93,7 +93,7 @@ export const scenes = {
       await k.page_("month", 900);
       await k.tap(pill(k, "Kanban"), { after: 1000 });
       await k.page_("projects", 900);
-      await k.tap(pill(k, "Inventory"), { after: 900 });
+      await k.page_("inventory", 900);
       await k.page_("reports", 1400);
     }
   },
@@ -164,7 +164,7 @@ export const scenes = {
       await k.tap(pill(k, "Crews"), { after: 1100 });
       await k.tap(k.page.locator(".hs-table .hs-link").first(), { after: 1300 });
       await k.key("Escape", 600);
-      await k.tap(pill(k, "Inventory"), { after: 1100 });
+      await k.page_("inventory", 1100);
       await k.scroll(420, 1000);
       await k.go(700);
     }
@@ -198,12 +198,12 @@ export const scenes = {
       await k.freeze();
       k.roll();
       await k.go(300);
-      await k.tap(pill(k, "Reports"), { after: 1600 });
+      await k.page_("reports", 1600);
       await k.scroll(560, 1200);
       await k.go(700);
       await k.scroll(620, 1200);
       await k.go(700);
-      await k.tap(pill(k, "TimeCard"), { after: 1600 });
+      await k.page_("timecard", 1600);
       await k.scroll(560, 1200);
       await k.go(900);
     }
