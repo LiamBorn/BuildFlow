@@ -287,7 +287,7 @@ html[data-look="recastable"] .sched-cal[data-slid] {
 html[data-look="recastable"] .sched-cal[data-slid] :is(.sched-cal-cell, .sched-cal-blank) {
   animation: none;
 }
-.rc-slid {
+html[data-look="recastable"] .rc-slid {
   display: contents;
   pointer-events: none;
 }
@@ -326,17 +326,17 @@ html[data-look="recastable"][data-rc-mode="dark"] .sched-kan-card:hover {
 html[data-look="recastable"] .sched-kanban {
   position: relative;
 }
-.rc-finish {
+html[data-look="recastable"] .rc-finish {
   position: absolute;
   z-index: 5;
   width: 0;
   height: 0;
   pointer-events: none;
 }
-.rc-finish > * {
+html[data-look="recastable"] .rc-finish > * {
   position: absolute;
 }
-.rc-finish > b {
+html[data-look="recastable"] .rc-finish > b {
   left: -22px;
   top: -22px;
   display: grid;
@@ -346,18 +346,18 @@ html[data-look="recastable"] .sched-kanban {
   border-radius: 50%;
   background: currentColor;
 }
-.rc-finish svg {
+html[data-look="recastable"] .rc-finish svg {
   width: 28px;
   height: 28px;
 }
-.rc-finish path {
+html[data-look="recastable"] .rc-finish path {
   stroke: #fff;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
 }
-.rc-finish > span {
+html[data-look="recastable"] .rc-finish > span {
   left: -30px;
   top: -30px;
   box-sizing: border-box;
@@ -366,7 +366,7 @@ html[data-look="recastable"] .sched-kanban {
   border: 3px solid currentColor;
   border-radius: 50%;
 }
-.rc-finish > i {
+html[data-look="recastable"] .rc-finish > i {
   left: -4px;
   top: -4px;
   width: 8px;
@@ -374,17 +374,17 @@ html[data-look="recastable"] .sched-kanban {
   border-radius: 2px;
   background: currentColor;
 }
-.rc-finish > i:nth-of-type(even) {
+html[data-look="recastable"] .rc-finish > i:nth-of-type(even) {
   border-radius: 50%;
 }
-.rc-finish > i:nth-of-type(4n + 2) {
-  background: #ffd45c;
+html[data-look="recastable"] .rc-finish > i:nth-of-type(4n + 2) {
+  background: var(--rc-warn-solid);
 }
-.rc-finish > i:nth-of-type(4n + 3) {
-  background: #47a8fd;
+html[data-look="recastable"] .rc-finish > i:nth-of-type(4n + 3) {
+  background: var(--rc-info-solid);
 }
-.rc-finish > i:nth-of-type(4n) {
-  background: #ff8a5c;
+html[data-look="recastable"] .rc-finish > i:nth-of-type(4n) {
+  background: var(--rc-orange-solid);
 }
 /* a job in the hand */
 html[data-look="recastable"] :is(.sched-kan-card, .sched-act, .dash-block):is(.is-dragging, .is-overlay, .drag-overlay) {

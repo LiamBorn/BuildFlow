@@ -3,7 +3,7 @@
  * Complete gets its moment, once: a check that draws itself and one small burst. All of it lies over the board and lets every
  * click through.
  */
-import { EASE } from "./motion";
+import { EASE, play } from "./motion";
 import { MS, moving, spring } from "./moves";
 
 const wait = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
@@ -19,7 +19,8 @@ export async function landed(jobId: string): Promise<void> {
   const at = card ? lane.indexOf(card) : -1;
   lane.forEach((other, i) => {
     if (i === at || Math.abs(i - at) > 4) return;
-    other.animate(
+    play(
+      other,
       [{ translate: "none" }, { translate: `0 ${(i > at ? 5 : -5) / Math.abs(i - at)}px`, offset: 0.35 }, { translate: "none" }],
       { duration: 380, easing: EASE.out }
     );
@@ -47,7 +48,8 @@ export function finished(jobId: string) {
   board.append(layer);
   const ring = layer.querySelector("span"),
     disc = layer.querySelector("b");
-  ring?.animate(
+  play(
+    ring,
     [
       { scale: 0.5, opacity: 0.8 },
       { scale: 2.1, opacity: 0 }
@@ -59,7 +61,8 @@ export function finished(jobId: string) {
       far = 62 + ((i * 37) % 40);
     const at = (k: number, down: number, size: number, spin: number) =>
       `translate(${(Math.cos(turn) * far * k).toFixed(1)}px,${(Math.sin(turn) * far * k + down).toFixed(1)}px) scale(${size}) rotate(${spin}deg)`;
-    dot.animate(
+    play(
+      dot,
       [
         { transform: at(0, 0, 0.4, 0), opacity: 1 },
         { transform: at(1, 0, 1, 120 + i * 20), opacity: 1, offset: 0.55 },
@@ -68,14 +71,14 @@ export function finished(jobId: string) {
       { duration: 820, delay: 60, easing: EASE.power, fill: "both" }
     );
   });
-  disc?.animate([{ scale: 0 }, { scale: 1 }], { duration: 380, easing: spring(0.55), fill: "backwards" });
-  layer.querySelector("path")?.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+  play(disc, [{ scale: 0 }, { scale: 1 }], { duration: 380, easing: spring(0.55), fill: "backwards" });
+  play(layer.querySelector("path"), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
     duration: 260,
     delay: 140,
     easing: EASE.out,
     fill: "backwards"
   });
-  const gone = disc?.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.7)" }], {
+  const gone = play(disc, [{ opacity: 1 }, { opacity: 0, transform: "scale(.7)" }], {
     duration: 200,
     delay: 820,
     easing: EASE.out,

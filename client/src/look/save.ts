@@ -3,7 +3,7 @@
  * a ring on it (look/parts.css); once it is saved the ring becomes a check, and only then does the form go on and close.
  * The words stay in the button for whoever listens to it. In the look before, and with less motion, nothing waits.
  */
-import { EASE } from "./motion";
+import { EASE, play } from "./motion";
 import { moving } from "./moves";
 
 /** From the check's first stroke until the panel may go. */
@@ -33,6 +33,6 @@ export async function showSaved(): Promise<void> {
   const button = moving() ? document.querySelector<HTMLElement>('button[data-saving=""]') : null;
   if (!button) return;
   button.dataset.saving = "saved";
-  button.animate([{ scale: 1 }, { scale: 1.045, offset: 0.4 }, { scale: 1 }], { duration: 320, easing: EASE.out });
+  play(button, [{ scale: 1 }, { scale: 1.045, offset: 0.4 }, { scale: 1 }], { duration: 320, easing: EASE.out });
   await new Promise<void>((ok) => window.setTimeout(ok, SEEN));
 }

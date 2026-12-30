@@ -3,7 +3,7 @@
  * Stands next to the thing it follows. The old one is a copy without a voice or a hand: only the new one is the page.
  */
 import { Component, createRef } from "react";
-import { EASE } from "./motion";
+import { EASE, play } from "./motion";
 import { MS, moving } from "./moves";
 
 type Props = {
@@ -16,6 +16,15 @@ type Props = {
 };
 type Was = { old: HTMLElement; way: 1 | -1; x: number };
 const shift = (el: Element) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;
+/** Out, and then gone; one that is stopped goes on in another movement. */
+function leave(el: Element, frames: Keyframe[], options: KeyframeAnimationOptions) {
+  const move = play(el, frames, options);
+  if (!move) return el.remove();
+  move.finished.then(
+    () => el.remove(),
+    () => undefined
+  );
+}
 
 export class SlidingOut extends Component<Props> {
   private holder = createRef<HTMLSpanElement>();
@@ -31,7 +40,7 @@ export class SlidingOut extends Component<Props> {
     if (!el) return null;
     const old = el.cloneNode(true) as HTMLElement;
     old.style.cssText += `;position:absolute;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;margin:0`;
-    for (const one of old.querySelectorAll("[id]")) one.removeAttribute("id");
+    for (const one of [old, ...old.querySelectorAll("[id]")]) one.removeAttribute("id");
     return { old, way: this.props.at > before.at ? 1 : -1, x: shift(el) };
   }
 
@@ -43,17 +52,12 @@ export class SlidingOut extends Component<Props> {
     if (el.parentElement) el.parentElement.dataset.slid = ""; // its own way of coming in was for the first time
     if (!this.props.far) {
       holder.replaceChildren(old);
-      old
-        .animate([{ opacity: 1 }, { opacity: 0, transform: `translateX(${-way * 22}px)` }], {
-          duration: 160,
-          easing: EASE.out,
-          fill: "forwards"
-        })
-        .finished.then(
-          () => old.remove(),
-          () => undefined
-        );
-      el.animate([{ opacity: 0, transform: `translateX(${way * 26}px)` }, {}], {
+      leave(old, [{ opacity: 1 }, { opacity: 0, transform: `translateX(${-way * 22}px)` }], {
+        duration: 160,
+        easing: EASE.out,
+        fill: "forwards"
+      });
+      play(el, [{ opacity: 0, transform: `translateX(${way * 26}px)` }, {}], {
         duration: 300,
         delay: 90,
         easing: EASE.power,
@@ -68,13 +72,10 @@ export class SlidingOut extends Component<Props> {
     holder.append(old);
     for (const { one, from } of [...leaving, { one: old, from: x }]) {
       for (const running of one.getAnimations()) running.cancel();
-      one.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${from - x - wide}px)` }], time).finished.then(
-        () => one.remove(),
-        () => undefined
-      );
+      leave(one, [{ transform: `translateX(${from}px)` }, { transform: `translateX(${from - x - wide}px)` }], time);
     }
     for (const running of el.getAnimations()) if (running.id === "rc-slide") running.cancel();
-    el.animate([{ transform: `translateX(${x + wide}px)` }, { transform: "none" }], { ...time, fill: "none", id: "rc-slide" });
+    play(el, [{ transform: `translateX(${x + wide}px)` }, { transform: "none" }], { ...time, fill: "none", id: "rc-slide" });
   }
 
   render() {

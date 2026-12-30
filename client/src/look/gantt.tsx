@@ -5,7 +5,7 @@
  */
 import { Component, type RefObject } from "react";
 import { cssZoomOf, useGantt } from "../components/ui/gantt";
-import { EASE } from "./motion";
+import { EASE, play } from "./motion";
 import { MS, moving, spring } from "./moves";
 
 type Bar = { el: HTMLElement; x: number; w: number };
@@ -60,7 +60,8 @@ class Moves extends Component<Props> {
   private gone = false;
 
   private play(el: Element, frames: Keyframe[], options: KeyframeAnimationOptions) {
-    this.live.push(el.animate(frames, { fill: "backwards", ...options }));
+    const one = play(el, frames, { fill: "backwards", ...options });
+    if (one) this.live.push(one);
   }
   private stop() {
     for (const one of this.live) one.cancel();

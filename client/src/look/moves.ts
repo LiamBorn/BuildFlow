@@ -4,7 +4,7 @@
  * A new movement is added to the one still running, so nothing jumps when somebody is quicker than it.
  */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
-import { EASE, springAt, still } from "./motion";
+import { EASE, play, springAt, still } from "./motion";
 import { lookOn } from "./switch";
 
 /** Milliseconds, the times of the plan. */
@@ -46,7 +46,7 @@ function spot(el: HTMLElement): Spot {
 
 /** From an offset to its own place, on top of whatever is still moving it. */
 export function glide(el: Element, x: number, y: number, options: KeyframeAnimationOptions) {
-  return el.animate([{ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` }, { transform: "translate(0,0)" }], {
+  return play(el, [{ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` }, { transform: "translate(0,0)" }], {
     composite: "add",
     fill: "backwards",
     ...options
@@ -93,7 +93,7 @@ export function glider(box: () => HTMLElement | null, { items, name, ms, ease, g
         if (skip?.(el) || !((was && seen(was.y)) || seen(at.y))) continue;
         const delay = Math.min(turn, 14) * gap;
         if (!was) {
-          if (enter) el.animate([{ opacity: 0 }, {}], { duration: ms / 2, delay: delay + ms / 3, easing: EASE.out, fill: "backwards" });
+          if (enter) play(el, [{ opacity: 0 }, {}], { duration: ms / 2, delay: delay + ms / 3, easing: EASE.out, fill: "backwards" });
           continue;
         }
         // from far off the screen it only comes from its edge

@@ -4,7 +4,7 @@
  * In the look before it is a plain <tbody>.
  */
 import { useEffect, useLayoutEffect, useRef, type ComponentProps } from "react";
-import { EASE } from "./motion";
+import { EASE, play } from "./motion";
 import { MS, countUp, moving, spring, useGlider } from "./moves";
 
 // React keeps a row's element as long as the row is the same one, so the element itself says who it is
@@ -28,7 +28,7 @@ export function Rows({ fills, flies, ...props }: ComponentProps<"tbody"> & { fil
 
 function fill(bar: HTMLElement, delay: number) {
   if (!parseFloat(bar.style.width)) return;
-  bar.animate([{ width: "0%" }, {}], { duration: MS.fill, delay, easing: EASE.power, fill: "backwards" });
+  play(bar, [{ width: "0%" }, {}], { duration: MS.fill, delay, easing: EASE.power, fill: "backwards" });
   const number = bar.closest(".hs-progress")?.querySelector("b")?.firstChild;
   if (number instanceof Text) countUp(number, MS.fill, delay);
 }
@@ -87,15 +87,15 @@ function flight(link: HTMLElement, says: string, from: DOMRect, box: HTMLInputEl
   const grows = parseFloat(field.fontSize) / parseFloat(own.fontSize) - 1,
     pad = parseFloat(field.paddingLeft) + parseFloat(field.borderLeftWidth);
   const ink = field.color;
-  const hidden = box.animate([{ color: "transparent" }, { color: "transparent" }], { duration: FLIGHT * 2 });
-  link.animate([{ opacity: 0.25 }, { opacity: 0.25, offset: 0.7 }, {}], { duration: FLIGHT + 200 });
+  const hidden = play(box, [{ color: "transparent" }, { color: "transparent" }], { duration: FLIGHT * 2 });
+  play(link, [{ opacity: 0.25 }, { opacity: 0.25, offset: 0.7 }, {}], { duration: FLIGHT + 200 });
   const t0 = performance.now();
   const tick = () => {
     const t = Math.min(1, (performance.now() - t0) / FLIGHT);
     // there, closed again, or somebody is already typing: the field speaks for itself
     if (t === 1 || !box.isConnected || box.value !== says) {
       name.remove();
-      hidden.cancel();
+      hidden?.cancel();
       return;
     }
     const to = box.getBoundingClientRect(),

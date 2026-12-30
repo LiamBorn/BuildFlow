@@ -428,7 +428,7 @@ html[data-look="recastable"] .hs-table tbody tr {
 html[data-look="recastable"] .hs-table tbody[data-moved] > tr {
   animation: none;
 }
-.rc-flying {
+html[data-look="recastable"] .rc-flying {
   position: fixed;
   z-index: 400;
   top: 0;

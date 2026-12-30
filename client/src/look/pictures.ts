@@ -3,7 +3,7 @@
  * public/look/ is laid over the page's <img> as itself, so its parts can move; it ends exactly as drawn, and with less motion,
  * or when it can't be read, the picture simply stays the picture.
  */
-import { EASE } from "./motion";
+import { EASE, play } from "./motion";
 import { moving, spring } from "./moves";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -26,7 +26,7 @@ function go(el: SVGElement | undefined, frames: Keyframe[], duration: number, de
     if (from.includes("%")) el.style.transformBox = "fill-box";
     el.style.transformOrigin = from;
   }
-  el.animate(frames, { duration, delay, easing, fill: "backwards" });
+  play(el, frames, { duration, delay, easing, fill: "backwards" });
 }
 const turns = (...degrees: number[]) => degrees.map((d) => ({ rotate: `${d}deg` }));
 const drawn = (length: number) => [

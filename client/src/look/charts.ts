@@ -4,7 +4,7 @@
  * The chart library keeps drawing them; its own animation is off, because that one runs while nobody is looking.
  */
 import { useLayoutEffect, useRef } from "react";
-import { EASE } from "./motion";
+import { EASE, play } from "./motion";
 import { MS, moving, onSight, spring } from "./moves";
 import { lookOn } from "./switch";
 
@@ -38,16 +38,18 @@ const points = (line: SVGPathElement) => {
 type Points = ReturnType<typeof points>;
 const path = (way: Points) => `path("M${way.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L")}")`;
 /** How far a movement has come, its easing counted in. */
-const gone = (one: Animation | undefined) => (one ? (one.effect?.getComputedTiming().progress ?? 1) : 1);
+const gone = (one: Animation | null | undefined) => (one ? (one.effect?.getComputedTiming().progress ?? 1) : 1);
 const between = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** The first time: the lines of the grid, then the columns one after the other, or the line with its dots. */
 function draw(root: Element, months: string[]): Animation[] {
   const made: Animation[] = [];
-  const play = (el: Element, frames: Keyframe[], options: KeyframeAnimationOptions) =>
-    made.push(el.animate(frames, { fill: "backwards", ...options }));
+  const go = (el: Element, frames: Keyframe[], options: KeyframeAnimationOptions) => {
+    const one = play(el, frames, { fill: "backwards", ...options });
+    if (one) made.push(one);
+  };
   all(root, ".recharts-cartesian-grid line").forEach((line, i) =>
-    play(line, [{ clipPath: "inset(-2px 100% -2px 0)" }, { clipPath: "inset(-2px 0 -2px 0)" }], {
+    go(line, [{ clipPath: "inset(-2px 100% -2px 0)" }, { clipPath: "inset(-2px 0 -2px 0)" }], {
       duration: 380,
       delay: i * 30,
       easing: EASE.out
@@ -55,7 +57,7 @@ function draw(root: Element, months: string[]): Animation[] {
   );
   for (const [id, { el }] of columnsOf(root, months)) {
     const [series, month] = [Number(id[0]), months.indexOf(id.slice(2))];
-    play(el, [{ transform: "scaleY(0)" }, { transform: "none" }], {
+    go(el, [{ transform: "scaleY(0)" }, { transform: "none" }], {
       duration: 560,
       delay: 160 + month * 70 + series * 45,
       easing: spring(0.82)
@@ -65,7 +67,7 @@ function draw(root: Element, months: string[]): Animation[] {
   if (line) {
     const long = line.getTotalLength(),
       dash = `${long} ${long}`;
-    play(
+    go(
       line,
       [
         { strokeDasharray: dash, strokeDashoffset: long },
@@ -79,7 +81,7 @@ function draw(root: Element, months: string[]): Animation[] {
     );
     const dots = all(root, ".recharts-line-dot");
     dots.forEach((dot, i) =>
-      play(dot, [{ transform: "scale(0)" }, { transform: "none" }], {
+      go(dot, [{ transform: "scale(0)" }, { transform: "none" }], {
         duration: 260,
         delay: 220 + (i / Math.max(1, dots.length - 1)) * 760,
         easing: spring(0.55)
@@ -93,8 +95,8 @@ function draw(root: Element, months: string[]): Animation[] {
 function follow(root: HTMLElement, months: () => string[]) {
   let call: (() => void) | null = null;
   let seen = false;
-  const columns = new Map<string, { from: Column; at: Column; move?: Animation }>();
-  let line: { d: string; from: Points; at: Points; move?: Animation } | null = null;
+  const columns = new Map<string, { from: Column; at: Column; move?: Animation | null }>();
+  let line: { d: string; from: Points; at: Points; move?: Animation | null } | null = null;
   const time = { duration: CHANGE, easing: EASE.power, fill: "backwards" } as const;
 
   const shape = () => {
@@ -116,7 +118,8 @@ function follow(root: HTMLElement, months: () => string[]) {
       }
       const move =
         seen && at.w > 0 && at.h > 0
-          ? el.animate(
+          ? play(
+              el,
               [
                 {
                   transform: `translate(${(from.x - at.x).toFixed(1)}px,${(from.foot - at.foot).toFixed(1)}px) scale(${(from.w / at.w).toFixed(4)},${(from.h / at.h).toFixed(4)})`
@@ -125,7 +128,7 @@ function follow(root: HTMLElement, months: () => string[]) {
               ],
               { ...time, delay: old ? 0 : 90 }
             )
-          : undefined;
+          : null;
       columns.set(id, { from: move ? from : at, at, move });
     }
     for (const id of [...columns.keys()]) if (!now.has(id)) columns.delete(id);
@@ -136,16 +139,16 @@ function follow(root: HTMLElement, months: () => string[]) {
     else if (line?.d !== d) {
       const at = points(curve);
       let from = at,
-        move: Animation | undefined;
+        move: Animation | null = null;
       if (line && seen) {
         const k = gone(line.move),
           was = line;
         was.move?.cancel();
         from = was.at.map(([x, y], i) => [between(was.from[i][0], x, k), between(was.from[i][1], y, k)] as const);
-        move = curve.animate([{ d: path(from) }, { d: path(at) }], time);
+        move = play(curve, [{ d: path(from) }, { d: path(at) }], time);
         for (const dot of all(root, ".recharts-line-dot"))
-          dot.animate([{ opacity: 0 }, {}], { duration: 160, delay: CHANGE - 80, fill: "backwards" });
-        for (const word of ticksOf(root)) word.animate([{ opacity: 0 }, {}], { duration: 200, delay: 120, fill: "backwards" });
+          play(dot, [{ opacity: 0 }, {}], { duration: 160, delay: CHANGE - 80, fill: "backwards" });
+        for (const word of ticksOf(root)) play(word, [{ opacity: 0 }, {}], { duration: 200, delay: 120, fill: "backwards" });
       }
       line = { d, from, at, move };
     }
@@ -187,13 +190,14 @@ export function useFilled(selector: string) {
     const el = list.current;
     if (!el || !moving()) return undefined;
     return onSight(el, () =>
-      [...el.querySelectorAll(selector)].map((bar, i) =>
-        bar.animate([{ clipPath: "inset(0 100% 0 0 round 99px)" }, { clipPath: "inset(0 0% 0 0 round 99px)" }], {
-          duration: MS.fill,
-          delay: i * 60,
-          easing: EASE.power,
-          fill: "backwards"
-        })
+      [...el.querySelectorAll(selector)].flatMap(
+        (bar, i) =>
+          play(bar, [{ clipPath: "inset(0 100% 0 0 round 99px)" }, { clipPath: "inset(0 0% 0 0 round 99px)" }], {
+            duration: MS.fill,
+            delay: i * 60,
+            easing: EASE.power,
+            fill: "backwards"
+          }) ?? []
       )
     );
   }, [selector]);
