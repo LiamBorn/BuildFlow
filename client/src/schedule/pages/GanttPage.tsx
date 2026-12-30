@@ -41,11 +41,13 @@ import {
   type Range
 } from "../../components/ui/gantt";
 import type { ScheduleTarget } from "../links";
+import { daysBetween } from "../rebook";
 import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../page";
 import { callOffSentence, callOffTag, jobCallOffs } from "../callOffs";
 import { narrowViewport, useNarrowViewport } from "../hooks";
 import { lookOn } from "../../look/switch";
-import { GanttMoves } from "../../look/gantt";
+import { GanttMoves, type Wave } from "../../look/gantt";
+import { linkedMove, REBOOK_LIMIT, withLinked, type Linked } from "../ripple";
 
 /** The chart's own ranges plus "week": a fitted seven-day window on the shared schedule week. */
 type PageRange = Range | "week";
@@ -203,6 +205,8 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
   const [zoom, setZoom] = useState<number>(() => readPreference<number>("gantt:zoom", 100));
   // a moved bar shows at once; fresh server data — or a refused save — settles it
   const [overrides, setOverrides] = useState<Record<string, Partial<Job>>>({});
+  // the last move that took linked jobs along: look/gantt.tsx plays them one after the other
+  const [wave, setWave] = useState<Wave | null>(null);
   // everything the four schedule pages share, with the page's own moves on the jobs and the CPM readout built
   const page = useSchedulePage({ data: liveData, reload, onOpenPage, page: "gantt", overrides, cpm: true });
   const {
@@ -215,6 +219,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     weekRange,
     isThisWeek,
     holidays,
+    calendar,
     cpm,
     jobsById,
     projectsById,
@@ -261,7 +266,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     });
   }, [liveData.jobs]);
   // the plan with the page's own moves on it, and the part of it the shared filters show
-  const jobs = data.jobs;
+  const { jobs, assignments } = data;
   const visibleJobs = useMemo(() => scope.jobs.filter((job) => job.startDate && job.endDate), [scope.jobs]);
 
   const criticalIds = useMemo(
@@ -399,14 +404,18 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
   const legend = useMemo(() => STATUSES.filter((status) => visibleJobs.some((job) => job.status === status)), [visibleJobs]);
 
   const patchJob = useCallback(
-    async (job: Job, patch: Partial<Job>, done: string) => {
-      // the bar moves at once; fresh server data — or a refused save — settles it
-      setOverrides((current) => ({ ...current, [job.id]: { ...current[job.id], ...patch } }));
-      const result = await saveJob(job, patch, done);
+    async (job: Job, patch: Partial<Job>, done: string, linked?: Linked | null) => {
+      // the bar moves at once, and the jobs that go along with it; fresh server data — or a refused save — settles them
+      const held: Array<[string, Partial<Job>]> = [
+        [job.id, patch],
+        ...(linked?.jobs ?? []).map(({ job: one, startDate, endDate }): [string, Partial<Job>] => [one.id, { startDate, endDate }])
+      ];
+      setOverrides((current) => ({ ...current, ...Object.fromEntries(held.map(([id, change]) => [id, { ...current[id], ...change }])) }));
+      const result = await saveJob(job, patch, done, linked);
       if (!result.saved)
         setOverrides((current) => {
           const next = { ...current };
-          delete next[job.id];
+          for (const [id] of held) delete next[id];
           return next;
         });
       return result;
@@ -422,9 +431,25 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       const endDate = toIsoDate(addDays(endAt, -1));
       if (job.startDate === startDate && job.endDate === endDate) return;
       const label = `${job.name}: ${formatDate(startAt, "MMM d")} – ${formatDate(addDays(endAt, -1), "MMM d, yyyy")}`;
-      void patchJob(job, { startDate, endDate }, label);
+      // in the new look the jobs waiting for this one go along as far as their links need (../ripple.ts)
+      const linked = lookOn() ? linkedMove(job, { startDate, endDate }, { jobs, dependencies, assignments, calendar }) : null;
+      if (!linked) {
+        void patchJob(job, { startDate, endDate }, label);
+        return;
+      }
+      const many = `${linked.jobs.length} linked ${linked.jobs.length === 1 ? "job" : "jobs"}`;
+      if (withLinked(job, assignments, { startDate, endDate }, linked).moves.length > REBOOK_LIMIT) {
+        void patchJob(job, { startDate, endDate }, `${label} · ${many} not moved: too many for one step`);
+        return;
+      }
+      const was = (one: Job) => ({ id: one.id, startAt: parseIsoDate(one.startDate), endAt: addDays(parseIsoDate(one.endDate), 1) });
+      setWave([
+        { ...was(job), step: 0, days: daysBetween(job.startDate, startDate) || daysBetween(job.endDate, endDate) },
+        ...linked.jobs.map((one) => ({ ...was(one.job), step: one.step, days: one.days }))
+      ]);
+      void patchJob(job, { startDate, endDate }, `${label} · ${many} moved along`, linked);
     },
-    [jobsById, patchJob]
+    [jobsById, patchJob, jobs, dependencies, assignments, calendar]
   );
 
   // "Week": the chart fits exactly the shared schedule week, so the stepper here is the one every schedule page has
@@ -713,7 +738,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
               ))}
               <GanttToday />
             </GanttTimeline>
-            {lookOn() && <GanttMoves scale={`${range} ${zoom}`} week={fit ? toIsoDate(fit.start) : null} rows={linkRows} />}
+            {lookOn() && <GanttMoves scale={`${range} ${zoom}`} week={fit ? toIsoDate(fit.start) : null} rows={linkRows} wave={wave} />}
           </GanttProvider>
         )}
       </div>{" "}

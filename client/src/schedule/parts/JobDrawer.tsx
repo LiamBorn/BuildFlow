@@ -18,6 +18,7 @@ import { PRIORITIES, PRIORITY_LABEL, panelStatuses } from "../statusPalette";
 import { ScheduleDrawer } from "./ScheduleDrawer";
 import { CallOffTag, jobCallOffs, useCallOffs } from "../callOffs";
 import { saving } from "../../look/save";
+import { wrong } from "../../look/wrong";
 
 export function JobDrawer({
   job,
@@ -200,11 +201,24 @@ export function JobDrawer({
         <div className="gantt-drawer-row">
           <label>
             <span>Start</span>
-            <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} required />
+            <input
+              type="date"
+              value={startDate}
+              onChange={(event) => setStartDate(event.target.value)}
+              required
+              {...wrong(Boolean(error) && !startDate)}
+            />
           </label>
           <label>
             <span>Finish</span>
-            <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => setEndDate(event.target.value)} required />
+            <input
+              type="date"
+              value={endDate}
+              min={startDate || undefined}
+              onChange={(event) => setEndDate(event.target.value)}
+              required
+              {...wrong(Boolean(error) && endDate < startDate)}
+            />
           </label>
         </div>
         <label>

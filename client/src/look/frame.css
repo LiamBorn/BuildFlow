@@ -1123,6 +1123,18 @@ html[data-look="recastable"] .rc-sky-bob :is(img, svg) {
   }
 }
 
+/* the bell hangs from its crown when it rings (look/bell.ts) */
+html[data-look="recastable"] .notification-center .icon-button svg {
+  transform-origin: 50% 12%;
+}
+
+/* Light and Dark open as a circle (look/spread.ts), so the browser's own fade between the two pictures stays out of it */
+html[data-look="recastable"][data-rc-spreads]::view-transition-old(root),
+html[data-look="recastable"][data-rc-spreads]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* ---- the pill ---- */
 html[data-look="recastable"] .rc-pill {
   position: fixed;

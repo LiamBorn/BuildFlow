@@ -115,6 +115,7 @@ import { EXPORT_COLUMNS, downloadCsv, printHtml } from "./export";
 import { KanbanPage } from "./pages/KanbanPage";
 import { MonthPage } from "./pages/MonthPage";
 import { GanttPage } from "./pages/GanttPage";
+import { lookOn } from "../look/switch";
 import { SchedulePage } from "./pages/SchedulePage";
 import { scheduleTourSteps } from "./tour";
 import { SavedViewsFlyout } from "./SavedViewsBar";
@@ -1621,6 +1622,51 @@ describe("Dragging a bar on the chart", () => {
         ).toBe(true);
     } finally {
       restore();
+    }
+  });
+
+  it("takes the jobs waiting for it along in the new look, in one save with one way back", async () => {
+    vi.mocked(updateJob).mockClear();
+    vi.mocked(rebookSchedule).mockClear();
+    vi.mocked(rebookSchedule).mockResolvedValue({ assignments: [], removed: [], jobs: [] } as never);
+    const restore = withADraggableChart();
+    try {
+      const jobs = data.jobs.map((job) => (job.id === "j-pinecrest" ? { ...job, startDate: "2026-06-17", endDate: "2026-06-18" } : job));
+      const first = [...jobs].find((job) => job.id === "j-riverside-concrete")!;
+      const linked: BootstrapPayload = {
+        ...data,
+        jobs,
+        dependencies: [{ id: "dep-1", predecessorId: first.id, successorId: "j-pinecrest", type: "FS", lagDays: 0 }]
+      };
+      render(<GanttPage {...pageProps} data={linked} />);
+      const bar = document.querySelector(`[data-feature-id="${first.id}"] .gantt-bar`) as HTMLElement;
+      const pointer = (type: string, clientX: number) =>
+        Object.assign(new MouseEvent(type, { bubbles: true, clientX, clientY: 10, button: 0 }), { pointerId: 1 });
+      bar.dispatchEvent(pointer("pointerdown", 200));
+      bar.dispatchEvent(pointer("pointermove", 560));
+      bar.dispatchEvent(pointer("pointerup", 560));
+      await waitFor(() => expect(vi.mocked(rebookSchedule).mock.calls.length).toBe(1));
+      const ids = vi.mocked(rebookSchedule).mock.calls[0][0].map((move) => ("id" in move ? `${move.op} ${move.id}` : move.op));
+      expect(ids[0]).toBe(`job ${first.id}`);
+      if (!lookOn()) {
+        expect(ids).not.toContain("job j-pinecrest"); // the look before moves the one job, as it always did
+        return;
+      }
+      expect(ids).toEqual(expect.arrayContaining(["job j-pinecrest", "move as-2"]));
+      await waitFor(() => expect(notice()).toHaveTextContent("1 linked job moved along"));
+      fireEvent.click(within(notice() as HTMLElement).getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(vi.mocked(rebookSchedule).mock.calls.length).toBe(2));
+      expect(vi.mocked(rebookSchedule).mock.calls[1][0]).toEqual(
+        expect.arrayContaining([
+          { op: "job", id: first.id, startDate: first.startDate, endDate: first.endDate },
+          { op: "job", id: "j-pinecrest", startDate: "2026-06-17", endDate: "2026-06-18" },
+          { op: "move", id: "as-2", date: "2026-06-17" }
+        ])
+      );
+      await waitFor(() => expect(notice()).toHaveTextContent("the jobs behind it as they were"));
+    } finally {
+      restore();
+      vi.mocked(rebookSchedule).mockReset();
     }
   });
 

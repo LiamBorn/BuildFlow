@@ -56,6 +56,7 @@ import {
   windowsDuring
 } from "./weatherIQ";
 import { saving } from "../look/save";
+import { wrong } from "../look/wrong";
 import "./weather-iq.css";
 
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -116,6 +117,7 @@ function PlaceEditor({ where, place, onDone }: { where: WhereEdit; place?: strin
         <input
           autoFocus
           value={edit.query}
+          {...wrong(edit.notFound)}
           onChange={(event) => edit.setQuery(event.target.value)}
           placeholder={place || where.project.address || "Example: 78701, or Round Rock, TX"}
         />

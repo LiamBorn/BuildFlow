@@ -412,7 +412,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
                     <th className="hs-cell-actions two" aria-label="Row actions" />
                   </tr>
                 </thead>
-                <Rows flies>
+                <Rows flies all={items.map(rowKey)}>
                   {paged.map((item) => {
                     const KindIcon = KIND_ICON[item.kind];
                     const key = rowKey(item);

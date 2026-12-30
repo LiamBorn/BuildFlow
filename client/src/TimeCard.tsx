@@ -1502,7 +1502,7 @@ function TeamEntriesTable({ rows, projects, people }: { rows: TeamRow[]; project
             <th>Status</th>
           </tr>
         </thead>
-        <Rows>{body}</Rows>
+        <Rows all={all.map((entry) => entry.id)}>{body}</Rows>
       </table>
     </div>
   );
@@ -2385,7 +2385,7 @@ function MyEntriesTable({
               <th className="hs-cell-actions" aria-label="Remove" />
             </tr>
           </thead>
-          <Rows>{rows}</Rows>
+          <Rows all={all.map((entry) => entry.id)}>{rows}</Rows>
         </table>
       </div>
     </>

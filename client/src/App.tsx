@@ -297,6 +297,9 @@ import { Rows } from "./look/lists";
 import { BodyMarks } from "./look/BodyMarks";
 import { useFilled } from "./look/charts";
 import { saving, showSaved } from "./look/save";
+import { useRings } from "./look/bell";
+import { useRises } from "./look/rises";
+import { wrong } from "./look/wrong";
 
 /*
  * Time cards load when someone opens them, not when the landing page does.
@@ -18864,6 +18867,7 @@ function TopBar({
     if (isNotificationsOpen) readNotifications.markSeen(notificationItems.map((item) => item.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- opening is the moment; the ids are what is listed then
   }, [isNotificationsOpen, notificationItems]);
+  const bell = useRings(notificationItems, (item) => item.alertable && !isNotificationsOpen && !readNotifications.isSeen(item.id));
   const notificationPanelId = reportsMode ? "reports-notifications-panel" : "notifications-panel";
   const accountMenuId = reportsMode ? "reports-account-menu" : "account-menu";
   const notificationRef = useRef<HTMLDivElement | null>(null);
@@ -19039,6 +19043,7 @@ function TopBar({
         )}
         <div className="notification-center" ref={notificationRef}>
           <button
+            ref={bell}
             className="icon-button"
             type="button"
             aria-label="Notifications"
@@ -19908,6 +19913,7 @@ function WorkspaceSettingsPanel({
               value={orgName}
               onChange={(event) => setOrgName(event.target.value)}
               placeholder={orgLoaded ? "Your company" : "Loading…"}
+              {...wrong(Boolean(error) && orgLoaded && orgName.trim().length < 2)}
               autoComplete="organization"
             />
           </div>
@@ -20277,6 +20283,7 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
               value={name}
               onChange={(event) => setName(event.target.value)}
               autoComplete="name"
+              {...wrong(Boolean(fieldErrors.name))}
             />
           </div>
           {fieldErrors.name && <p className="acct-field-error">{fieldErrors.name}</p>}
@@ -20292,6 +20299,7 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
               disabled={!data.account}
+              {...wrong(Boolean(fieldErrors.email))}
             />
           </div>
           {fieldErrors.email ? (
@@ -21668,6 +21676,7 @@ function Dashboard({
   // id of the widget currently being dragged — mirrored from dnd-kit by DashDragLayer
   const [dashActiveId, setDashActiveId] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const rises = useRises(".ss-band, .dash-board > *");
 
   // Per-user, drag-to-rearrange layout. Keyed by the active user's id so the
   // arrangement is saved only on this user's device (localStorage), never to the
@@ -21682,10 +21691,10 @@ function Dashboard({
   const kpiLayout = usePersistentOrder(`bf:dash:kpis:${activeUser.id}`, DASH_KPI_DEFAULT);
   const dragSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
-  // Cursor parallax for the aurora background + cursor tint (matches welcome page).
+  // Cursor parallax for the aurora background + cursor tint (matches welcome page). The new look hides both, see useHudMotion.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || lookOn()) return;
     let raf = 0;
     const handleMove = (event: PointerEvent) => {
       cancelAnimationFrame(raf);
@@ -22681,7 +22690,7 @@ function Dashboard({
         onAdd={focusSection}
       />
 
-      <div className="dx-inner">
+      <div className="dx-inner" ref={rises}>
         {/* two-column command center: main flow (left) + approvals / alerts / recs rail (right).
             One DndContext wraps both columns so panels reorder within either one. */}
         {lookOn() ? (
@@ -23875,7 +23884,7 @@ function ProjectsPage({
                       <th className="hs-cell-actions" aria-label="Row actions" />
                     </tr>
                   </thead>
-                  <Rows fills flies>
+                  <Rows fills flies all={data.projects.map((project) => project.id)}>
                     {pagedProjects.map((project) => {
                       const manager = data.users.find((user) => user.id === project.managerId) ?? data.activeUser;
                       const forecast = scheduleStatus[project.id];
@@ -24747,7 +24756,7 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
                     <th className="hs-cell-actions" aria-label="Row actions" />
                   </tr>
                 </thead>
-                <Rows fills flies>
+                <Rows fills flies all={data.crews.map((crew) => crew.id)}>
                   {pagedCrewCards.map(({ crew, job, equipment }) => {
                     const statusLabel = crewStatusLabel(crew);
                     const crewTone = crew.status === "Available" ? "green" : crew.status === "Overbooked" ? "red" : "blue";
@@ -25853,7 +25862,7 @@ function FieldUpdatesPage({
                     <th className="hs-cell-actions" aria-label="Row actions" />
                   </tr>
                 </thead>
-                <Rows fills>
+                <Rows fills all={data.fieldUpdates.map((update) => update.id)}>
                   {pagedUpdates.map(({ update, user, project, job }) => {
                     const progress = fieldUpdateProgress(update);
                     const progressTone = update.status === "DelayIQed" ? "red" : update.status === "Ready to Start" ? "amber" : "green";
@@ -26334,6 +26343,7 @@ function FieldUpdatesPage({
                     rows={4}
                     value={editMessage}
                     onChange={(event) => setEditMessage(event.target.value)}
+                    {...wrong(Boolean(editError) && editMessage.trim().length < 3)}
                     placeholder="Crew progress, materials, safety notes..."
                   />
                 </label>
@@ -26815,7 +26825,7 @@ function DelayIQsPage({
                       {delaySortHeader("reported", "Reported")}
                     </tr>
                   </thead>
-                  <Rows>
+                  <Rows all={data.delayIQs.map((delayIQ) => delayIQ.id)}>
                     {pagedDelayIQs.map((delayIQ) => {
                       const severityTone = delayIQ.severity === "High" ? "red" : delayIQ.severity === "Medium" ? "amber" : "green";
                       const delayStatusTone = delayIQ.status === "Open" ? "red" : delayIQ.status === "Monitoring" ? "amber" : "green";
@@ -27133,8 +27143,9 @@ function ReportsPage({ data }: { data: BootstrapPayload }) {
       )
     );
 
+  const rises = useRises(".reports-kpi-card, .reports-card");
   return (
-    <div className="page-stack reports-page">
+    <div className="page-stack reports-page" ref={rises}>
       {look ? (
         <LookOpening
           page="reports"

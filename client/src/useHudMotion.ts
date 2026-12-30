@@ -4,6 +4,7 @@
  */
 import type { RefObject } from "react";
 import { useEffect } from "react";
+import { lookOn } from "./look/switch";
 
 /**
  * Defaults to false when matchMedia is absent — a server render, an old browser, or
@@ -25,7 +26,9 @@ export function useHudMotion(rootRef: RefObject<HTMLElement | null>) {
     // The parallax is decoration, so a reduced-motion reader gets neither it nor the rAF
     // loop that feeds it. This guard used to be missing while the reveal effect below had
     // it — same file, same hook, one guard.
-    if (prefersReducedMotion()) return;
+    // Nor does the new look, which hides the aurora (look/frame.css): a value written on the page's root restyles
+    // everything in it, 35 ms for every move of the mouse on a list of 25 rows.
+    if (prefersReducedMotion() || lookOn()) return;
     let raf = 0;
     const handleMove = (event: PointerEvent) => {
       cancelAnimationFrame(raf);

@@ -437,8 +437,29 @@ html[data-look="recastable"] .rc-flying {
   white-space: nowrap;
   pointer-events: none;
 }
-html[data-look="recastable"] .hs-table tbody tr:hover {
+html[data-look="recastable"] .hs-table tbody:not([data-gray]) tr:hover {
   background: var(--rc-panel-hover);
+}
+/* one gray behind the row under the mouse, and a deleted row's picture on its way out: both from look/lists.tsx */
+html[data-look="recastable"] .hs-table-wrap {
+  position: relative;
+  isolation: isolate;
+}
+html[data-look="recastable"] .rc-row-gray {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  background: var(--rc-panel-hover);
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-look="recastable"] .hs-table.rc-leaving {
+  position: absolute;
+  left: 0;
+  table-layout: fixed;
+  background: var(--rc-panel); /* the row that closes up comes from under it */
+  pointer-events: none;
 }
 html[data-look="recastable"] .hs-table tbody tr:is(.is-selected, .selected, [aria-selected="true"]) {
   background: var(--rc-select);

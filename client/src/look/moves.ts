@@ -8,7 +8,21 @@ import { EASE, play, springAt, still } from "./motion";
 import { lookOn } from "./switch";
 
 /** Milliseconds, the times of the plan. */
-export const MS = { settle: 360, room: 300, land: 420, rows: 380, rowGap: 14, zoom: 520, notice: 260, month: 420, fill: 760 } as const;
+export const MS = {
+  settle: 360,
+  room: 300,
+  land: 420,
+  rows: 380,
+  rowGap: 14,
+  zoom: 520,
+  notice: 260,
+  month: 420,
+  fill: 760,
+  out: 220,
+  point: 180,
+  rise: 420,
+  along: 420
+} as const;
 
 /** In the new look, with motion wanted, in a browser that can. */
 export const moving = () => lookOn() && typeof Element !== "undefined" && typeof Element.prototype.animate === "function" && !still();
@@ -28,7 +42,7 @@ export function spring(damping: number): string {
 
 type Spot = { x: number; y: number };
 /** Where something stands in the layout, whatever is moving it at the moment. */
-function spot(el: HTMLElement): Spot {
+export function spot(el: HTMLElement): Spot {
   let x = 0,
     y = 0;
   for (let n: Element | null = el; n instanceof HTMLElement; n = n.offsetParent) {
@@ -140,7 +154,7 @@ export function useGlider(box: RefObject<HTMLElement | null>, options: GliderOpt
 }
 
 /** What stands at its first frame until enough of it is in view. The recorder of the plan's videos knows it by this name. */
-const WAITING = "rc-waiting";
+export const WAITING = "rc-waiting";
 /**
  * Plays something once, when somebody gets to see it: it is set to its first frame as its edge comes in and goes once `share` of
  * it is in view. What nobody has reached yet stands there finished, so a print, a search or a screen reader never meets it empty.

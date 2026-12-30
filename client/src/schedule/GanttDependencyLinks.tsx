@@ -16,7 +16,7 @@ const escapeId = (id: string) =>
 
 export type GanttLinkRow = { id: string; name: string; startAt: Date; endAt: Date };
 
-type Drawn = { id: string; d: string; critical: boolean; title: string };
+type Drawn = { id: string; from: string; to: string; d: string; critical: boolean; title: string };
 
 export function GanttDependencyLinks({ links, rows, critical }: { links: JobDependency[]; rows: GanttLinkRow[]; critical: Set<string> }) {
   const gantt = useGantt();
@@ -52,6 +52,8 @@ export function GanttDependencyLinks({ links, rows, critical }: { links: JobDepe
         const lag = link.lagDays ? ` ${link.lagDays > 0 ? "+" : ""}${link.lagDays}d` : "";
         paths.push({
           id: link.id,
+          from: link.predecessorId,
+          to: link.successorId,
           d: linkPath(from, to),
           critical: critical.has(link.predecessorId) && critical.has(link.successorId),
           title: `${names.get(link.predecessorId)} → ${names.get(link.successorId)} (${link.type}${lag})`
@@ -90,6 +92,8 @@ export function GanttDependencyLinks({ links, rows, critical }: { links: JobDepe
         <path
           key={path.id}
           d={path.d}
+          data-from={path.from}
+          data-to={path.to}
           className={path.critical ? "is-critical" : undefined}
           markerEnd={`url(#${path.critical ? "gantt-arrow-critical" : "gantt-arrow"})`}
         >

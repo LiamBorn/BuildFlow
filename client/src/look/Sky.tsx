@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef } from "react";
 import { EASE, play } from "./motion";
+import { moving } from "./moves";
 import { comeAlive } from "./pictures";
 
 /** [px from the middle, px down (of 605), size, seconds a twinkle, where in it they start] */
@@ -32,8 +33,42 @@ const STAR = "M12 0C12.7 8.2 15.8 11.3 24 12C15.8 12.7 12.7 15.8 12 24C11.3 15.8
 
 export type SkyKind = "auto" | "ui" | "gfx" | "animate" | "orange" | "purple" | "bronze" | "green" | "crimson" | "yellow" | "pink" | "blue";
 
+/**
+ * The sky has depth: under the mouse the near stars shift more than the far ones, and the picture leans the other way
+ * (docs/plans/animations/PLAN.md, 20). It only works while there is something to catch up with and the sky is in view.
+ */
+function lean(sky: HTMLElement, picture: HTMLElement) {
+  const stars = [...sky.querySelectorAll<SVGElement>(".rc-sky-stars svg")].map((star) => ({
+    star,
+    near: (parseFloat(star.style.width) - 8) / 10
+  }));
+  const at = { x: 0, y: 0 },
+    to = { x: 0, y: 0 };
+  let frame = 0;
+  const step = () => {
+    at.x += (to.x - at.x) * 0.08;
+    at.y += (to.y - at.y) * 0.08;
+    for (const { star, near } of stars) star.style.translate = `${(-at.x * 60 * near).toFixed(2)}px ${(-at.y * 34 * near).toFixed(2)}px`;
+    picture.style.translate = `${(at.x * 22).toFixed(2)}px ${(at.y * 10).toFixed(2)}px`;
+    picture.style.rotate = `${(at.x * 5).toFixed(2)}deg`;
+    frame = Math.hypot(to.x - at.x, to.y - at.y) > 0.002 ? requestAnimationFrame(step) : 0;
+  };
+  const point = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse" || !moving() || sky.getBoundingClientRect().bottom <= 0) return;
+    to.x = event.clientX / window.innerWidth - 0.5;
+    to.y = Math.min(1, event.clientY / 380) - 0.5;
+    frame ||= requestAnimationFrame(step);
+  };
+  window.addEventListener("pointermove", point, { passive: true });
+  return () => {
+    window.removeEventListener("pointermove", point);
+    cancelAnimationFrame(frame);
+  };
+}
+
 /** `small` leaves a page more room under its opening than Home needs. */
 export function Sky({ kind, room, art, small = false }: { kind: SkyKind; room: number; art: string; small?: boolean }) {
+  const sky = useRef<HTMLDivElement>(null);
   const thing = useRef<HTMLDivElement>(null);
   const picture = useRef<HTMLImageElement>(null);
   // the picture grows in from 35% and 60 px lower: arriving, and at every change of sky
@@ -47,8 +82,9 @@ export function Sky({ kind, room, art, small = false }: { kind: SkyKind; room: n
     });
     return picture.current ? comeAlive(picture.current, art) : undefined;
   }, [art]);
+  useEffect(() => (sky.current && thing.current ? lean(sky.current, thing.current) : undefined), []);
   return (
-    <div className="rc-sky" data-sky={kind} aria-hidden="true" style={{ height: room }}>
+    <div className="rc-sky" ref={sky} data-sky={kind} aria-hidden="true" style={{ height: room }}>
       <div className="rc-sky-fill" />
       <div className="rc-sky-stars">
         {STARS.map(([x, y, size, seconds, start], i) => (

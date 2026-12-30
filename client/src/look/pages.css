@@ -507,6 +507,32 @@ html[data-look="recastable"] .gantt-page .gantt[data-moves] :is(.gantt-feature, 
   animation: none;
   transition: none;
 }
+/* a linked job that went along: an outline where it was, and how far it went */
+html[data-look="recastable"] .rc-was {
+  position: absolute;
+  top: 9px;
+  height: calc(var(--gantt-row-height) - 18px);
+  box-sizing: border-box;
+  border: 1.5px dashed var(--rc-muted);
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-look="recastable"] .rc-along {
+  position: absolute;
+  left: 50%;
+  top: -15px;
+  z-index: 6;
+  translate: -50% 0;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--rc-ink);
+  color: var(--rc-bg);
+  font: 600 12px/20px var(--rc-font);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
 /* a bar's name that runs past the chart melts away at its edge */
 html[data-look="recastable"] .gantt-page .gantt {
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);

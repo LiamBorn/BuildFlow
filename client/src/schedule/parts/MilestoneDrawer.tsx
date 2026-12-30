@@ -34,6 +34,7 @@ import { parseIsoDate } from "../../components/ui/gantt";
 import { ScheduleDrawer } from "./ScheduleDrawer";
 import type { ScheduleMilestone } from "./month";
 import { saving, showSaved } from "../../look/save";
+import { wrong } from "../../look/wrong";
 
 /** What the drawer saves: a phase's span, or the project's completion — whichever the marker is. */
 export type MilestoneEdit = { startDate?: string; endDate: string };
@@ -156,13 +157,23 @@ export function MilestoneDrawer({
             </label>
             <label>
               <span>Finish</span>
-              <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+              <input
+                type="date"
+                value={endDate}
+                onChange={(event) => setEndDate(event.target.value)}
+                {...wrong(Boolean(error) && (!endDate || endDate < startDate))}
+              />
             </label>
           </div>
         ) : (
           <label>
             <span>Target completion</span>
-            <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+            <input
+              type="date"
+              value={endDate}
+              onChange={(event) => setEndDate(event.target.value)}
+              {...wrong(Boolean(error) && !endDate)}
+            />
           </label>
         )}
         {moved && (

@@ -16,6 +16,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Check, ChevronDown, RotateCcw, Settings } from "lucide-react";
 import { isInOwnPopup } from "./components/ui/selectMenu";
+import { spreadFrom } from "./look/spread";
 import {
   FONT_GROUP_LABELS,
   FONT_OPTIONS,
@@ -65,7 +66,7 @@ function Segmented<T extends string>({
   value: T;
   options: Array<{ id: T; label: string }>;
   disabled?: boolean;
-  onChange: (value: T) => void;
+  onChange: (value: T, button: Element) => void;
 }) {
   return (
     <div className="pref-segmented" role="radiogroup" aria-label={label} data-disabled={disabled ? "true" : undefined}>
@@ -77,7 +78,7 @@ function Segmented<T extends string>({
           className="pref-seg"
           aria-checked={value === option.id}
           disabled={disabled}
-          onClick={() => onChange(option.id)}
+          onClick={(event) => onChange(option.id, event.currentTarget)}
         >
           {option.label}
         </button>
@@ -222,7 +223,12 @@ export function PreferencesMenu({
       </Field>
 
       <Field label="Theme Mode">
-        <Segmented label="Theme Mode" value={preferences.mode} options={MODE_OPTIONS} onChange={(mode) => onUpdate({ mode })} />
+        <Segmented
+          label="Theme Mode"
+          value={preferences.mode}
+          options={MODE_OPTIONS}
+          onChange={(mode, button) => spreadFrom(button, mode, () => onUpdate({ mode }))}
+        />
       </Field>
 
       <Field label="Page Layout">

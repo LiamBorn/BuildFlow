@@ -6,22 +6,34 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { useMemo, type ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const chart = vi.hoisted(() => ({ ref: { current: null as HTMLElement | null } }));
 const look = vi.hoisted(() => ({ on: true }));
 vi.mock("../look/switch", async (own) => ({ ...(await own<typeof LookSwitch>()), lookOn: () => look.on }));
-vi.mock("../components/ui/gantt", () => ({ useGantt: () => chart, cssZoomOf: () => 1 }));
+vi.mock("../components/ui/gantt", () => ({
+  useGantt: () => chart,
+  cssZoomOf: () => 1,
+  // ten pixels a day, from the first of June
+  getOffset: (at: Date) => (at.getDate() - 1) * 10,
+  getWidth: (from: Date, to: Date) => (to.getDate() - from.getDate()) * 10
+}));
 
+import { useRings } from "../look/bell";
 import { drawn, useDrawn, useFilled } from "../look/charts";
-import { GanttMoves } from "../look/gantt";
+import { GanttMoves, type Wave } from "../look/gantt";
 import { finished, landed } from "../look/landing";
 import { Rows } from "../look/lists";
 import { comeAlive } from "../look/pictures";
 import type * as LookSwitch from "../look/switch";
+import { useRises } from "../look/rises";
 import { saving, showSaved } from "../look/save";
 import { SECTIONS } from "../look/sections";
+import { Sky } from "../look/Sky";
 import { SlidingOut } from "../look/slide";
+import { spreadFrom } from "../look/spread";
+import { wrong } from "../look/wrong";
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "../../public");
 
@@ -55,7 +67,7 @@ beforeEach(() => {
       cancel: () => (move.stopped = true),
       pause: () => (move.paused = true),
       play: () => (move.paused = false),
-      effect: { getComputedTiming: () => ({ progress: 1 }) }
+      effect: { getComputedTiming: () => ({ progress: 1 }), updateTiming: () => undefined }
     };
     return made as unknown as Animation;
   } as unknown as typeof Element.prototype.animate;
@@ -175,6 +187,354 @@ describe("rows of a list", () => {
   });
 });
 
+describe("a list somebody adds to or deletes from", () => {
+  const List = ({ shown, all }: { shown: string[]; all: string[] }) => (
+    <div className="hs-table-wrap">
+      <table className="hs-table">
+        <Rows all={all}>
+          {shown.map((name) => (
+            <tr key={name}>
+              <td>
+                <b>{name}</b>
+              </td>
+            </tr>
+          ))}
+        </Rows>
+      </table>
+    </div>
+  );
+  const row = (name: string) => [...document.querySelectorAll("tr")].find((tr) => tr.textContent === name)!;
+
+  it("lets a new row drop in and glow once, and only that one", async () => {
+    const { rerender } = render(<List shown={["Ash", "Birch"]} all={["Ash", "Birch"]} />);
+    await settled();
+    moves = [];
+    rerender(<List shown={["Ash", "Cedar", "Birch"]} all={["Ash", "Birch", "Cedar"]} />);
+    const cell = row("Cedar").cells[0];
+    expect(of(cell)[0].frames.at(-1)).toEqual({ backgroundColor: "transparent" });
+    expect(of(cell.firstElementChild)[0].frames[0]).toEqual({ opacity: 0, transform: "translateY(-10px)" });
+    expect(of(row("Ash").cells[0])).toHaveLength(0);
+  });
+
+  it("lets a deleted row slide out as a picture nobody can press or hear, and takes it away again", async () => {
+    const { rerender } = render(<List shown={["Ash", "Birch"]} all={["Ash", "Birch"]} />);
+    rerender(<List shown={["Birch"]} all={["Birch"]} />);
+    const ghost = document.querySelector(".rc-leaving")!;
+    expect(ghost).toHaveTextContent("Ash");
+    expect(ghost).toHaveAttribute("aria-hidden", "true");
+    expect(ghost).toHaveAttribute("inert");
+    expect(document.querySelectorAll(".hs-table:not(.rc-leaving) tr")).toHaveLength(1);
+    of(ghost)[0].end();
+    await waitFor(() => expect(document.querySelector(".rc-leaving")).toBeNull());
+  });
+
+  it("does neither for a search, another page, the first load or an import", async () => {
+    const names = Array.from({ length: 9 }, (_, i) => `Tree ${i}`);
+    const { rerender } = render(<List shown={[]} all={[]} />);
+    rerender(<List shown={["Ash", "Birch"]} all={["Ash", "Birch"]} />);
+    rerender(<List shown={["Ash"]} all={["Ash", "Birch"]} />);
+    rerender(<List shown={["Birch"]} all={["Ash", "Birch"]} />);
+    rerender(<List shown={["Birch", ...names]} all={["Ash", "Birch", ...names]} />);
+    rerender(<List shown={["Ash"]} all={["Ash"]} />);
+    await settled();
+    expect(document.querySelector(".rc-leaving")).toBeNull();
+    expect(moves.filter((move) => move.frames.some((frame) => "backgroundColor" in frame))).toHaveLength(0);
+  });
+
+  it("carries one gray along behind the row under the mouse, and none for a finger", async () => {
+    render(<List shown={["Ash", "Birch"]} all={["Ash", "Birch"]} />);
+    const over = (name: string, pointerType: string) => {
+      const event = Object.assign(new MouseEvent("pointerover", { bubbles: true }), { pointerType });
+      act(() => void row(name).cells[0].dispatchEvent(event));
+    };
+    place(row("Birch"), { offsetTop: 40, offsetHeight: 40 });
+    over("Ash", "touch");
+    expect(document.querySelector(".rc-row-gray")).toBeNull();
+    over("Ash", "mouse");
+    over("Birch", "mouse");
+    const grays = document.querySelectorAll<HTMLElement>(".rc-row-gray");
+    expect(grays).toHaveLength(1);
+    expect(grays[0].style.transform).toBe("translateY(40px)");
+    expect(grays[0]).toHaveAttribute("aria-hidden", "true");
+    expect(document.querySelector("tbody")!.dataset.gray).toBe(""); // so the rows' own gray steps aside
+    act(() => void document.querySelector("tbody")!.dispatchEvent(new MouseEvent("pointerleave")));
+    expect(grays[0].style.opacity).toBe("0");
+  });
+
+  it.each(STILL)("simply changes %s", async (_, set) => {
+    set();
+    const { rerender } = render(<List shown={["Ash", "Birch"]} all={["Ash", "Birch"]} />);
+    rerender(<List shown={["Birch", "Cedar"]} all={["Birch", "Cedar"]} />);
+    await settled();
+    expect(moves).toHaveLength(0);
+    expect(document.querySelector(".rc-leaving")).toBeNull();
+    expect(document.querySelector("tbody")!.dataset.gray).toBeUndefined(); // the row's own gray stays
+  });
+});
+
+describe("a box that is wrong", () => {
+  const frame = () => act(async () => new Promise<void>((ok) => requestAnimationFrame(() => ok())));
+  const Form = ({ bad }: { bad: boolean }) => (
+    <form onSubmit={(event) => event.preventDefault()}>
+      <input aria-label="Finish" {...wrong(bad)} />
+      <input aria-label="Notes" />
+      <button>Save</button>
+    </form>
+  );
+  const box = () => document.querySelector("input")!;
+
+  it("shakes with a red edge when the form is sent, again when it is sent again, and only that one", async () => {
+    render(<Form bad />);
+    await frame();
+    expect(moves).toHaveLength(0); // not while somebody is still filling it in
+    fireEvent.submit(document.querySelector("form")!);
+    await frame();
+    expect(of(box()).map((move) => Object.keys(move.frames[0])[0])).toEqual(["translate", "boxShadow"]);
+    expect(moves).toHaveLength(2);
+    await act(async () => new Promise<void>((ok) => setTimeout(ok, 400)));
+    fireEvent.submit(document.querySelector("form")!);
+    await frame();
+    expect(of(box())).toHaveLength(4);
+  });
+
+  it("shakes when only the server finds it wrong, unless somebody is typing again", async () => {
+    const { rerender } = render(<Form bad={false} />);
+    fireEvent.submit(document.querySelector("form")!);
+    await frame();
+    rerender(<Form bad />);
+    await settled();
+    expect(of(box())).toHaveLength(2);
+    rerender(<Form bad={false} />);
+    fireEvent.submit(document.querySelector("form")!);
+    fireEvent.input(box());
+    moves = [];
+    rerender(<Form bad />);
+    await settled();
+    expect(moves).toHaveLength(0);
+  });
+
+  it("shakes when the browser itself finds it empty", () => {
+    render(<input aria-label="Name" required />);
+    (document.querySelector("input") as HTMLInputElement).checkValidity();
+    expect(of(document.querySelector("input"))).toHaveLength(2);
+  });
+
+  it.each(STILL)("is only marked %s", async (_, set) => {
+    set();
+    render(<Form bad />);
+    fireEvent.submit(document.querySelector("form")!);
+    await frame();
+    expect(box()).toHaveAttribute("aria-invalid", "true");
+    expect(moves).toHaveLength(0);
+  });
+});
+
+describe("the bell", () => {
+  const Bell = ({ ids }: { ids: string[] }) => {
+    const items = useMemo(() => ids.map((id) => ({ id })), [ids]);
+    return (
+      <button ref={useRings(items, (item) => !item.id.startsWith("old"))}>
+        <svg />
+        <span className="bubble">{ids.length}</span>
+      </button>
+    );
+  };
+
+  it("rings once for what has come in, and never for what was there or is no news", () => {
+    const { rerender } = render(<Bell ids={["a"]} />);
+    expect(moves).toHaveLength(0);
+    rerender(<Bell ids={["b", "c", "a"]} />);
+    expect(of(document.querySelector("svg"))).toHaveLength(1);
+    expect(of(document.querySelector(".bubble"))).toHaveLength(1);
+    rerender(<Bell ids={["b", "c", "a"]} />);
+    rerender(<Bell ids={["b", "a"]} />);
+    rerender(<Bell ids={["old 1", "b", "a"]} />);
+    expect(moves).toHaveLength(2);
+  });
+
+  it.each(STILL)("stays quiet %s", (_, set) => {
+    set();
+    const { rerender } = render(<Bell ids={["a"]} />);
+    rerender(<Bell ids={["b", "a"]} />);
+    expect(moves).toHaveLength(0);
+  });
+});
+
+describe("blocks further down a page", () => {
+  type Seen = (at: { block: Element; top: number; height?: number }[]) => void;
+  let near: Seen, reached: Seen;
+  let watched: Set<Element>[];
+  /** Two watchers, as the page makes them: the first looks further down than the second. An edge at 600. */
+  beforeEach(() => {
+    const made: Seen[] = [];
+    watched = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        own = new Set<Element>();
+        constructor(tell: IntersectionObserverCallback, { rootMargin }: IntersectionObserverInit) {
+          const edge = 600 + Number.parseInt(rootMargin!.split(" ")[2], 10);
+          watched.push(this.own);
+          made.push((at) =>
+            tell(
+              at
+                .filter(({ block }) => this.own.has(block))
+                .map(({ block, top, height = 100 }) => ({
+                  target: block,
+                  isIntersecting: top < edge && top + height > 0,
+                  boundingClientRect: { top, bottom: top + height, height },
+                  rootBounds: { top: 0, bottom: edge }
+                })) as unknown as IntersectionObserverEntry[],
+              this as unknown as IntersectionObserver
+            )
+          );
+          [near, reached] = made;
+        }
+        observe = (el: Element) => void this.own.add(el);
+        unobserve = (el: Element) => void this.own.delete(el);
+        disconnect = () => this.own.clear();
+      }
+    );
+  });
+  const Page = () => (
+    <div ref={useRises(".card")}>
+      <i className="card" />
+      <i className="card" />
+      <i className="card" />
+    </div>
+  );
+  const cards = () => [...document.querySelectorAll(".card")];
+
+  it("wait below the edge and come up when you reach them, the ones on screen are left alone", () => {
+    render(<Page />);
+    const [first, second, third] = cards();
+    act(() => near([first, second, third].map((block, i) => ({ block, top: [100, 700, 2000][i] }))));
+    expect(moves.map((move) => move.el)).toEqual([second]);
+    expect(moves[0].paused).toBe(true);
+    act(() => reached([{ block: second, top: 580 }]));
+    expect(moves[0].paused).toBe(false);
+    expect(moves[0].stopped).toBe(false);
+    expect(watched.some((own) => own.has(second))).toBe(false); // once is enough
+  });
+
+  it("are simply there after a jump past them, and for a print", () => {
+    render(<Page />);
+    const [first, second] = cards();
+    act(() =>
+      near([
+        { block: first, top: 700 },
+        { block: second, top: 900 }
+      ])
+    );
+    act(() => near([{ block: first, top: -900 }]));
+    expect(of(first)[0].stopped).toBe(true);
+    expect(of(second)[0].stopped).toBe(false);
+    // scrolled back up, so it is out of reach again: nothing stays unseen that a later jump could pass unnoticed
+    act(() => near([{ block: second, top: 1400 }]));
+    expect(of(second)[0].stopped).toBe(true);
+    act(() => near([{ block: second, top: 900 }]));
+    expect(of(second)[1].paused).toBe(true);
+    act(() => void window.dispatchEvent(new Event("beforeprint")));
+    expect(of(second)[1].stopped).toBe(true);
+  });
+
+  it.each(STILL)("are simply there %s", (_, set) => {
+    set();
+    render(<Page />);
+    expect(watched).toHaveLength(0);
+    expect(moves).toHaveLength(0);
+  });
+});
+
+describe("the sky", () => {
+  const point = (pointerType: string) =>
+    act(async () => {
+      const event = Object.assign(new MouseEvent("pointermove", { clientX: window.innerWidth, clientY: 380 }), { pointerType });
+      window.dispatchEvent(event);
+      await new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())));
+    });
+  const shown = () => {
+    vi.stubGlobal("fetch", async () => ({ ok: false }));
+    render(<Sky kind="blue" room={380} art="/look/hat.svg" />);
+    box(document.querySelector(".rc-sky")!, 0, 0, 900, 380);
+    return {
+      stars: [...document.querySelectorAll<SVGElement>(".rc-sky-stars svg")],
+      picture: document.querySelector<HTMLElement>(".rc-sky-bob > div")!
+    };
+  };
+
+  it("has depth under the mouse: near stars go further than far ones, the picture leans the other way", async () => {
+    const { stars, picture } = shown();
+    await point("mouse");
+    const x = (el: HTMLElement | SVGElement) => Number.parseFloat(el.style.translate);
+    const bySize = [...stars].sort((a, b) => Number.parseFloat(a.style.width) - Number.parseFloat(b.style.width));
+    expect(x(bySize.at(-1)!)).toBeLessThan(x(bySize[0]));
+    expect(x(bySize[0])).toBeLessThan(0);
+    expect(x(picture)).toBeGreaterThan(0);
+  });
+
+  it("keeps still for a finger", async () => {
+    const { picture } = shown();
+    await point("touch");
+    expect(picture.style.translate).toBe("");
+  });
+
+  it.each(STILL)("keeps still %s", async (_, set) => {
+    set();
+    const { picture } = shown();
+    await point("mouse");
+    expect(picture.style.translate).toBe("");
+  });
+});
+
+describe("Light and Dark", () => {
+  const root = document.documentElement;
+  const spreads = vi.fn();
+  beforeEach(() => {
+    root.dataset.rcMode = "light";
+    spreads.mockReset();
+    Object.assign(document, {
+      startViewTransition: (change: () => void) => {
+        spreads();
+        change();
+        return { ready: Promise.resolve(), finished: new Promise<void>((ok) => setTimeout(ok, 5)) };
+      }
+    });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(document, "startViewTransition");
+    delete root.dataset.rcMode;
+  });
+  const press = (mode: string) => {
+    const change = vi.fn();
+    const button = document.createElement("button");
+    box(button, 100, 200, 40, 20);
+    spreadFrom(button, mode, change);
+    expect(change).toHaveBeenCalledTimes(1);
+  };
+
+  it("open from the middle of the button that was pressed", async () => {
+    press("dark");
+    await settled();
+    expect(moves[0].options.pseudoElement).toBe("::view-transition-new(root)");
+    expect(moves[0].frames[0]).toEqual({ clipPath: "circle(0px at 120px 210px)" });
+    await waitFor(() => expect("rcSpreads" in root.dataset).toBe(false));
+  });
+
+  it("change at once when the page already looks like that, and in a browser that can't", () => {
+    press("light");
+    Reflect.deleteProperty(document, "startViewTransition");
+    press("dark");
+    expect(spreads).not.toHaveBeenCalled();
+  });
+
+  it.each(STILL)("change at once %s", (_, set) => {
+    set();
+    press("dark");
+    expect(spreads).not.toHaveBeenCalled();
+  });
+});
+
 describe("the Kanban", () => {
   const board = () => {
     document.body.innerHTML = `<div class="sched-kanban"><div class="sched-kan-lane"><i class="sched-kan-dot"></i><div class="sched-kan-cards">
@@ -257,8 +617,9 @@ describe("the Gantt", () => {
     box(one, a[0], 40, a[1], 20);
     box(two, b[0], 80, b[1], 20);
   };
-  const Chart = ({ scale = "month 100", week = null, rows = jobs }: { scale?: string; week?: string | null; rows?: { id: string }[] }) => (
-    <GanttMoves scale={scale} week={week} rows={rows} />
+  type Shown = { scale?: string; week?: string | null; rows?: { id: string }[]; wave?: Wave | null };
+  const Chart = ({ scale = "month 100", week = null, rows = jobs, wave = null }: Shown) => (
+    <GanttMoves scale={scale} week={week} rows={rows} wave={wave} />
   );
   beforeEach(() => {
     const el = document.createElement("div");
@@ -320,6 +681,65 @@ describe("the Gantt", () => {
       { transform: "translateX(-250.0px)", width: "100.0px" },
       { transform: "none", width: "200.0px" }
     ]);
+  });
+
+  describe("a move that takes linked jobs along", () => {
+    const june = (day: number) => new Date(2026, 5, day);
+    const wave: Wave = [
+      { id: "a", step: 0, days: 2, startAt: june(1), endAt: june(3) },
+      { id: "b", step: 1, days: 3, startAt: june(4), endAt: june(6) }
+    ];
+    const bar = (id: string) => document.querySelector<HTMLElement>(`[data-feature-id="${id}"]`)!;
+    /** The drop: the bar in the hand is let go, and the one behind it gets its new dates in the same commit. */
+    const drop = async (rerender: (ui: ReactElement) => void) => {
+      bar("a").classList.add("is-dragging");
+      const now = vi.spyOn(window, "queueMicrotask").mockImplementation((go) => {
+        bar("a").classList.remove("is-dragging");
+        bar("b").style.left = "330px";
+        lay([100, 200], [330, 100]);
+        Promise.resolve().then(go);
+      });
+      rerender(<Chart rows={[...jobs]} wave={wave} />);
+      await settled();
+      now.mockRestore();
+    };
+
+    it("plays them after it, with an outline where each was and how far it went", async () => {
+      const { rerender } = render(<Chart />);
+      await settled();
+      moves = [];
+      await drop(rerender);
+      const [slides] = of(bar("b"));
+      expect(slides.frames[0].transform).toBe("translateX(-30.0px)");
+      expect(Number(slides.options.delay)).toBeGreaterThan(0);
+      expect([...document.querySelectorAll(".rc-along")].map((tag) => tag.textContent)).toEqual(["+2 days", "+3 days"]);
+      const was = document.querySelectorAll<HTMLElement>(".rc-was");
+      expect([was[1].style.left, was[1].style.width]).toEqual(["30px", "20px"]);
+      expect(document.querySelectorAll('.rc-was:not([aria-hidden="true"]), .rc-along:not([aria-hidden="true"])')).toHaveLength(0);
+    });
+
+    it("plays on when the server's copy of it arrives, and clears up when something else moves", async () => {
+      const { rerender } = render(<Chart />);
+      await settled();
+      moves = [];
+      await drop(rerender);
+      const [slides] = of(bar("b"));
+      rerender(<Chart rows={[...jobs]} wave={wave} />);
+      await settled();
+      expect(slides.stopped).toBe(false);
+      rerender(<Chart scale="month 200" rows={[...jobs]} wave={wave} />);
+      await settled();
+      expect(slides.stopped).toBe(true);
+      expect(document.querySelectorAll(".rc-was, .rc-along")).toHaveLength(0);
+    });
+
+    it.each(STILL)("is simply there %s", async (_, set) => {
+      set();
+      const { rerender } = render(<Chart />);
+      await drop(rerender);
+      expect(moves).toHaveLength(0);
+      expect(document.querySelectorAll(".rc-was, .rc-along")).toHaveLength(0);
+    });
   });
 
   it("does not let bars travel when a filter shows other jobs", async () => {

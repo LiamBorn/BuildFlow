@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, rebookSchedule, updateJob } from "../api";
 import { clashSentence, withConflictAsk } from "./conflicts";
 import { jobMove } from "./rebook";
+import { withLinked, type Linked } from "./ripple";
 import { scheduleKeyboardCoordinates } from "./dragKeyboard";
 import { formatScheduleDate } from "./week";
 import { useMakesRoom } from "../look/moves";
@@ -358,7 +359,8 @@ export type JobSaveResult = {
   /** The change is on the server, but the board could not refresh — the notice says so. */
   stale?: boolean;
 };
-export type JobSave = (job: Job, patch: Partial<Job>, done: string) => Promise<JobSaveResult>;
+/** `linked` is what goes along behind the job (./ripple.ts): saved, asked about and undone with it. */
+export type JobSave = (job: Job, patch: Partial<Job>, done: string, linked?: Linked | null) => Promise<JobSaveResult>;
 
 const sameValue = (a: unknown, b: unknown) => a === b || ((a === "" || a == null) && (b === "" || b == null));
 
@@ -381,7 +383,7 @@ export function useJobSave({
 }): JobSave {
   const settle = useSettleWrite(reload, say);
   return useCallback<JobSave>(
-    async (job, patch, done) => {
+    async (job, patch, done, linked) => {
       // only what actually changed travels: a drawer sends every field, a drag two dates
       const changes = Object.fromEntries(
         Object.entries(patch).filter(([key, value]) => !sameValue(value, job[key as keyof Job]))
@@ -390,7 +392,7 @@ export function useJobSave({
         say(done);
         return { saved: true };
       }
-      const move = jobMove(job, assignments, changes);
+      const move = linked ? withLinked(job, assignments, changes, linked) : jobMove(job, assignments, changes);
       // for a plain edit, the values the fields had (a field that was empty stays as the server has it)
       const was = Object.fromEntries(
         Object.keys(changes)
@@ -444,7 +446,7 @@ export function useJobSave({
             failed(error);
             return;
           }
-          await settle({ done: `${job.name} as it was` });
+          await settle({ done: linked ? `${job.name} and the jobs behind it as they were` : `${job.name} as it was` });
         }
       });
       return { saved: true, stale: !fresh };
