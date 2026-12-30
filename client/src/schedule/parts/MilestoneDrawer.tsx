@@ -33,6 +33,7 @@ import type { Phase, Project } from "@buildflow/shared";
 import { parseIsoDate } from "../../components/ui/gantt";
 import { ScheduleDrawer } from "./ScheduleDrawer";
 import type { ScheduleMilestone } from "./month";
+import { saving, showSaved } from "../../look/save";
 
 /** What the drawer saves: a phase's span, or the project's completion — whichever the marker is. */
 export type MilestoneEdit = { startDate?: string; endDate: string };
@@ -89,6 +90,7 @@ export function MilestoneDrawer({
     try {
       const result = await onSave(isPhase ? { startDate, endDate } : { endDate });
       if (result && !result.saved && result.problem) setError(result.problem);
+      else await showSaved();
     } finally {
       setBusy(false);
     }
@@ -176,7 +178,7 @@ export function MilestoneDrawer({
           </p>
         )}
         <div className="gantt-drawer-actions">
-          <button className="hs-btn hs-btn-primary" type="submit" disabled={busy}>
+          <button className="hs-btn hs-btn-primary" type="submit" disabled={busy} {...saving(busy)}>
             {busy ? "Saving…" : "Save changes"}
           </button>
           <button className="hs-btn" type="button" onClick={onClose}>

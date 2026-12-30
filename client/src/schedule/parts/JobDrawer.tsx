@@ -17,6 +17,7 @@ import { type JobSaveResult } from "../hooks";
 import { PRIORITIES, PRIORITY_LABEL, panelStatuses } from "../statusPalette";
 import { ScheduleDrawer } from "./ScheduleDrawer";
 import { CallOffTag, jobCallOffs, useCallOffs } from "../callOffs";
+import { saving } from "../../look/save";
 
 export function JobDrawer({
   job,
@@ -216,7 +217,7 @@ export function JobDrawer({
           </p>
         )}
         <div className="gantt-drawer-actions">
-          <button className="hs-btn hs-btn-primary" type="submit" disabled={busy}>
+          <button className="hs-btn hs-btn-primary" type="submit" disabled={busy} {...saving(busy)}>
             {busy ? "Saving…" : "Save changes"}
           </button>
           <button className="hs-btn" type="button" onClick={onClose}>

@@ -39,6 +39,7 @@ import { formatDate } from "../formatDate";
 import { LookOpening } from "../look/Hero";
 import { lookOn } from "../look/switch";
 import { Rows } from "../look/lists";
+import { saving, showSaved } from "../look/save";
 import { TextReveal } from "../motion";
 import { useRecordFocus, type RecordFocusRequest } from "../recordFocus";
 import { useModalDialog } from "../schedule/hooks";
@@ -633,6 +634,7 @@ function InventoryItemDrawer({
         if (editing) await updateMaterial(editing.id, input);
         else await createMaterial(input);
       }
+      await showSaved();
       await onSaved();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The item could not be saved.");
@@ -757,7 +759,7 @@ function InventoryItemDrawer({
             <button className="pdx-cancel" type="button" onClick={onClose}>
               Cancel
             </button>
-            <button className="pdx-save" disabled={!canSubmit || busy} type="submit">
+            <button className="pdx-save" disabled={!canSubmit || busy} type="submit" {...saving(busy)}>
               {saveLabel}
             </button>
           </div>

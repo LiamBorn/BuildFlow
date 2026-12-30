@@ -295,6 +295,7 @@ import { goTo, LookBar, LookHero, LookOpening } from "./look/Hero";
 import { SECTIONS } from "./look/sections";
 import { Rows } from "./look/lists";
 import { useFilled } from "./look/charts";
+import { saving, showSaved } from "./look/save";
 
 /*
  * Time cards load when someone opens them, not when the landing page does.
@@ -19847,6 +19848,7 @@ function WorkspaceSettingsPanel({
     setError("");
     try {
       await apiRenameOrg(orgName.trim());
+      await showSaved();
       setNotice("Company name saved.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save the name.");
@@ -19862,6 +19864,7 @@ function WorkspaceSettingsPanel({
     try {
       await onChangeBusinessType(trade);
       await reload();
+      await showSaved();
       setNotice(`BuildFlow is now tuned for ${trade.toLowerCase()} work. Your projects and crews are untouched.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not change the trade.");
@@ -19907,7 +19910,12 @@ function WorkspaceSettingsPanel({
             />
           </div>
         </div>
-        <button type="submit" className="acct-primary settings-inline-submit" disabled={busy === "name" || !orgLoaded}>
+        <button
+          type="submit"
+          className="acct-primary settings-inline-submit"
+          disabled={busy === "name" || !orgLoaded}
+          {...saving(busy === "name")}
+        >
           {busy === "name" ? "Saving…" : "Save name"}
         </button>
       </form>
@@ -19936,6 +19944,7 @@ function WorkspaceSettingsPanel({
           className="acct-primary settings-inline-submit"
           disabled={busy === "trade" || !isBusinessTypeId(trade) || trade === data.businessType}
           onClick={saveTrade}
+          {...saving(busy === "trade")}
         >
           {busy === "trade" ? "Applying…" : "Apply trade"}
         </button>
@@ -20212,6 +20221,7 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
     try {
       const result = await apiUpdateAccount(patch);
       await reload();
+      await showSaved();
       setNotice(
         result.verificationSent
           ? `Saved. We sent a confirmation link to ${result.account.email} — open it to confirm the new address.`
@@ -20288,7 +20298,7 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
             <p className="acct-hint">Changing it sends a confirmation link to the new address.</p>
           )}
         </div>
-        <button type="submit" className="acct-primary settings-inline-submit" disabled={busy || !data.account}>
+        <button type="submit" className="acct-primary settings-inline-submit" disabled={busy || !data.account} {...saving(busy)}>
           {busy ? "Saving…" : "Save"}
         </button>
       </form>
@@ -23037,6 +23047,7 @@ function ProjectEditorDialog({
     try {
       const savedProject =
         mode === "create" ? await createProject(currentProjectInput) : await updateProject(project!.id, currentProjectInput);
+      await showSaved();
       await onSaved(savedProject);
       setIsProjectSubmitting(false);
       onClose();
@@ -23193,7 +23204,7 @@ function ProjectEditorDialog({
             <button className="pdx-cancel" type="button" onClick={onClose}>
               Cancel
             </button>
-            <button className="pdx-save" disabled={!canSubmitProject || isProjectSubmitting} type="submit">
+            <button className="pdx-save" disabled={!canSubmitProject || isProjectSubmitting} type="submit" {...saving(isProjectSubmitting)}>
               {isProjectSubmitting ? submittingLabel : submitLabel}
             </button>
           </div>
@@ -24417,6 +24428,7 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
       } else {
         await createCrew(currentCrewInput);
       }
+      await showSaved();
       closeCrewModal();
       await reload();
     } catch (error) {
@@ -24997,7 +25009,7 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
                     Cancel
                   </button>
                   {/* Text-only, matching the Projects dialog's Save button. */}
-                  <button className="pdx-save" disabled={!canSubmit || isSubmitting} type="submit">
+                  <button className="pdx-save" disabled={!canSubmit || isSubmitting} type="submit" {...saving(isSubmitting)}>
                     {crewSubmitLabel}
                   </button>
                 </div>
@@ -25389,6 +25401,7 @@ function FieldUpdatesPage({
         // progress needs a job to hang on; drop the number if the link was cleared
         percentComplete: editReportProgress && editJobId ? editPercentComplete : undefined
       });
+      await showSaved();
       setLastVariance(result.variance);
       closeEditUpdate();
       await reload();
@@ -25476,6 +25489,7 @@ function FieldUpdatesPage({
         // update must stay a log entry and never touch the schedule.
         percentComplete: reportProgress && canReportProgress ? percentComplete : undefined
       });
+      await showSaved();
       setMessage("");
       setAttachments([]);
       setAttachmentError("");
@@ -26210,7 +26224,12 @@ function FieldUpdatesPage({
               </div>
             )}
 
-            <button className="primary-button" disabled={!canSubmitFieldUpdate || isSubmittingFieldUpdate || isReadingFiles} type="submit">
+            <button
+              className="primary-button"
+              disabled={!canSubmitFieldUpdate || isSubmittingFieldUpdate || isReadingFiles}
+              type="submit"
+              {...saving(isSubmittingFieldUpdate)}
+            >
               <Plus size={17} /> {isSubmittingFieldUpdate ? "Adding Field Update" : "Add Field Update"}
             </button>
           </form>
@@ -26334,7 +26353,7 @@ function FieldUpdatesPage({
                   <button type="button" className="outline-button" onClick={closeEditUpdate}>
                     Cancel
                   </button>
-                  <button type="submit" className="primary-button" disabled={isSavingEdit}>
+                  <button type="submit" className="primary-button" disabled={isSavingEdit} {...saving(isSavingEdit)}>
                     {isSavingEdit ? "Saving..." : "Save changes"}
                   </button>
                 </div>

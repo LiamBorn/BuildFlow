@@ -68,6 +68,7 @@ import { SCHEDULE_VIEW_KEYS, useScheduleViewKeys } from "./viewKeys";
 import { TextReveal } from "../motion";
 import { LookGo, LookOpening, type LookChip } from "../look/Hero";
 import { lookOn } from "../look/switch";
+import { showSaved } from "../look/save";
 import { WEEK_DAYS, dayOf, formatScheduleDate, formatScheduleWeekRange, initialWeekStart, mondayOf, scheduleWeekDays } from "./week";
 
 export type SchedulePageInput = {
@@ -362,6 +363,7 @@ export function useSchedulePage({
         const job = await createJob(input);
         // a "no" leaves the new job unbooked, in the landing's queue
         const booked = (await withConflictAsk((force) => assignJob({ jobId: job.id, crewId, date }, { force }), ask)) !== null;
+        if (booked) await showSaved();
         setPicker(null);
         /* EVERY PAGE MOVES TO THE NEW JOB. The week and the month are one shared context so that a
            page "opens where the last one left off" — which is right for browsing and wrong the
@@ -1040,7 +1042,10 @@ export function SchedulePageFrame({
           onSave={async (patch) => {
             // the drawer stays open on a failure and says so in place; it closes when the change is in
             const result = await patchJob(selectedJob, patch, `${selectedJob.name} saved`);
-            if (result.saved) closeDrawer();
+            if (result.saved) {
+              await showSaved();
+              closeDrawer();
+            }
             return result;
           }}
         />

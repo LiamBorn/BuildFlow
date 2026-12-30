@@ -14,6 +14,7 @@ import { AnimatedFigure } from "./components/ui/animated-figure";
 import { LookBar, LookOpening } from "./look/Hero";
 import { lookOn } from "./look/switch";
 import { Rows } from "./look/lists";
+import { saving as savingMark, showSaved } from "./look/save";
 import { TextReveal } from "./motion";
 import { useHudMotion } from "./useHudMotion";
 import {
@@ -2084,6 +2085,7 @@ function MyTimeForm({
     setSaving(true);
     try {
       const entry = await createTimeEntry(input);
+      await showSaved();
       onAdded(entry);
       setSaved(entry);
       // ready for the next stretch: the day and the project stay, the times and the note go
@@ -2226,7 +2228,7 @@ function MyTimeForm({
                 : "Put in when you clocked in and out"}
             </em>
           </span>
-          <button type="submit" className="hs-btn hs-btn-primary" disabled={saving}>
+          <button type="submit" className="hs-btn hs-btn-primary" disabled={saving} {...savingMark(saving)}>
             <Plus size={16} aria-hidden="true" />
             {saving ? "Saving…" : "Submit time"}
           </button>

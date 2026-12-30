@@ -1,9 +1,11 @@
 /**
  * The sky: Recastable's ModeSky with a picture of BuildFlow's own where its animal was: the hard hat on Home, and one for each
- * other page (sections.tsx). All decoration, hidden from screen readers, and still with less motion.
+ * other page (sections.tsx), which does one small thing as its page opens (pictures.ts). All decoration, hidden from screen
+ * readers, and still with less motion.
  */
 import { useEffect, useRef } from "react";
 import { EASE, play } from "./motion";
+import { comeAlive } from "./pictures";
 
 /** [px from the middle, px down (of 605), size, seconds a twinkle, where in it they start] */
 const STARS = [
@@ -33,6 +35,7 @@ export type SkyKind = "auto" | "ui" | "gfx" | "animate" | "orange" | "purple" | 
 /** `small` leaves a page more room under its opening than Home needs. */
 export function Sky({ kind, room, art, small = false }: { kind: SkyKind; room: number; art: string; small?: boolean }) {
   const thing = useRef<HTMLDivElement>(null);
+  const picture = useRef<HTMLImageElement>(null);
   // the picture grows in from 35% and 60 px lower: arriving, and at every change of sky
   useEffect(() => {
     play(thing.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: 50, fill: "backwards" });
@@ -42,6 +45,7 @@ export function Sky({ kind, room, art, small = false }: { kind: SkyKind; room: n
       easing: EASE.pop,
       fill: "backwards"
     });
+    return picture.current ? comeAlive(picture.current, art) : undefined;
   }, [art]);
   return (
     <div className="rc-sky" data-sky={kind} aria-hidden="true" style={{ height: room }}>
@@ -68,7 +72,7 @@ export function Sky({ kind, room, art, small = false }: { kind: SkyKind; room: n
         <div className="rc-sky-halo" />
         <div className="rc-sky-bob">
           <div ref={thing}>
-            <img src={art} alt="" />
+            <img ref={picture} src={art} alt="" />
           </div>
         </div>
       </div>

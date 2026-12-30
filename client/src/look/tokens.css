@@ -150,8 +150,10 @@ html[data-look="recastable"] {
   --rc-t-palette-out: 250ms;
   --rc-t-drawer-fade: 350ms;
   --rc-t-sky: 380ms;
+  --rc-t-check: 240ms;
   --rc-t-roll: 420ms;
   --rc-t-drawer: 510ms;
+  --rc-t-ring: 760ms;
   --rc-t-recess: 800ms;
   --rc-t-bob: 1700ms;
   --rc-t-twinkle: 2.5s;

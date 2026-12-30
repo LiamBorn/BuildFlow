@@ -621,6 +621,52 @@ html[data-look="recastable"] .rc-roll [data-old]::before {
   }
 }
 
+/* ---- a save you can see (save.ts): the button's words make way for a turning ring, and the ring for a check ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look="recastable"] button[data-saving] {
+    --rc-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5L19.5 7'/%3E%3C/svg%3E");
+    position: relative;
+    -webkit-text-fill-color: transparent;
+    opacity: 1;
+  }
+  html[data-look="recastable"] button[data-saving] > * {
+    opacity: 0;
+  }
+  html[data-look="recastable"] button[data-saving]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    border: 2.5px solid color-mix(in srgb, currentcolor 28%, transparent);
+    border-top-color: currentcolor;
+    border-radius: 50%;
+    background: none;
+    animation: rc-ring var(--rc-t-ring) linear infinite;
+  }
+  html[data-look="recastable"] button[data-saving="saved"]::after {
+    border: 0;
+    border-radius: 0;
+    background: currentcolor;
+    mask: var(--rc-check) center / 100% no-repeat;
+    animation: rc-check var(--rc-t-check) var(--rc-out) both;
+  }
+}
+@keyframes rc-ring {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes rc-check {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 /* ---- nothing under 12 px: the sizes that are a share of the figure beside them (fixed sizes get their floor from look-layers.ts) ---- */
 html[data-look="recastable"] .af-unit {
   font-size: max(0.5em, 12px);
