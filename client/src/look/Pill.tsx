@@ -2,9 +2,9 @@
  * The black pill that grows out of the page's right edge and turns between a section's pages: Schedule, Month, Kanban, Gantt;
  * Projects and Crews; Field Updates and DelayIQs.
  * Recastable's SkillPill, drawn the same way: one path joined to the frame by inside curves, a lens that stays put while the
- * names travel through it, and the same three springs. One thing differs on purpose: the wheel does not turn it, because a
- * flick over a board must scroll the board. A section of two has nothing to turn round to, so there the names stand still and
- * the lens springs from one to the other.
+ * names travel through it, and the same three springs. The wheel anywhere over the black turns it one page a notch, round and
+ * round, and then waits 250 ms so a flick doesn't skip past; beside the pill the wheel scrolls the page, as always. In a
+ * section of two the other page stands both over and under the lens (its second is a drawing only), so it goes round as well.
  */
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -23,6 +23,8 @@ const SHUT = 30;
 const ABOVE = 22;
 const TAB_B = 30;
 const TAB_H = 64;
+/** The pause after a step of the wheel. */
+const WHEEL_PAUSE_MS = 250;
 const SCROLL: Spring = [0.84, 10.8];
 const OPEN_W: Spring = [0.7, 16];
 const OPEN_H: Spring = [0.46, 9.6];
@@ -69,28 +71,28 @@ export type PillState = "open" | "tab" | "none";
 const KEPT = "buildflow.look.pill";
 
 /** Everything that moves is drawn outside React, one frame at a time. */
-function drive(el: HTMLElement, count: number, onState: (state: PillState) => void) {
+function drive(el: HTMLElement, count: number, onState: (state: PillState) => void, onTurn: (index: number) => void) {
   const q = <T extends Element>(s: string) => el.querySelector(s) as T;
   const shape = q<SVGPathElement>("path");
   const box = q<HTMLElement>(".rc-pill-box");
+  const hit = q<HTMLElement>(".rc-pill-hit");
   const content = q<HTMLElement>(".rc-pill-content");
   const lens = q<HTMLElement>(".rc-pill-lens");
   const hide = q<HTMLElement>(".rc-pill-hide");
   const tab = q<HTMLElement>(".rc-pill-tab");
-  const buttons = [...el.querySelectorAll<HTMLElement>(".rc-pill-one")];
-  const discs = buttons.map((b) => b.children[0] as HTMLElement);
-  const names = buttons.map((b) => b.children[1] as HTMLElement);
-  const wheel = count > 2;
-  // how far the pill reaches over and under its middle
-  const up = wheel ? UP : UP - PITCH / 2;
-  const down = wheel ? DOWN : DOWN - PITCH / 2;
-  const full = up + down;
+  // the pages, and after them the second drawings a section of two has
+  const ones = [...el.querySelectorAll<HTMLElement>(".rc-pill-one")];
+  const discs = ones.map((b) => b.children[0] as HTMLElement);
+  const names = ones.map((b) => b.children[1] as HTMLElement);
   let frame: number | null = null;
   let last = 0;
   let hovered: number | null = null;
   let edge = window.innerWidth;
   let wantY = window.innerHeight * 0.54;
   let [pos, vel, goal, now] = [0, 0, 0, 0];
+  /** Which way the next turn goes (1 down the list, -1 up); 0 is the short way round. */
+  let way = 0;
+  let turnedAt = -1e9;
   let to = 0;
   let from = [0, 0];
   let since = -1e4;
@@ -106,11 +108,15 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
   let hidden = kept();
   let was = hidden;
   let tuckedAt = -1e9;
+  const round = (i: number) => ((i % count) + count) % count;
   const goalOf = (i: number) => {
-    if (!wheel) return i;
-    let d = (((i - goal) % count) + count) % count;
-    if (d > count / 2) d -= count;
-    return goal + d;
+    const d = round(i - goal);
+    return goal + (way < 0 || (way === 0 && d > count / 2) ? d - count : d);
+  };
+  /** How far from the lens one stands, in steps: a page always the short way, its second drawing on the other side. */
+  const away = (k: number) => {
+    const d = round(k - pos + count / 2) - count / 2;
+    return k < count ? d : d < 0 ? d + count : d - count;
   };
   const tell = () => onState(!to ? "none" : hidden ? "tab" : "open");
   function tuckNow(time: number) {
@@ -146,7 +152,7 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
       if (Math.abs(pos - goal) < 0.0005 && Math.abs(vel) < 0.005) [pos, vel] = [goal, 0];
       else moving = true;
     }
-    const want = Math.max(up + 12, Math.min(wantY, window.innerHeight - down - 12));
+    const want = Math.max(UP + 12, Math.min(wantY, window.innerHeight - DOWN - 12));
     if (quiet || !started || Math.abs(want - y) > 600) [y, yVel] = [want, 0];
     else {
       [y, yVel] = spring(y, yVel, want, [1, 14], dt);
@@ -170,9 +176,9 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     const tk = tuckNow(time);
     if (tk.moving) moving = true;
     const B = (BULGE + (TAB_B - BULGE) * tk.w) * Math.max(0, wide);
-    const out = SHUT + (full - SHUT) * Math.max(0, open);
+    const out = SHUT + (UP + DOWN - SHUT) * Math.max(0, open);
     const tall = out + (TAB_H - out) * tk.h;
-    const middle = (y + (down - up) / 2) * (1 - tk.h) + y * tk.h;
+    const middle = (y + (DOWN - UP) / 2) * (1 - tk.h) + y * tk.h;
     const y0 = middle - tall / 2;
     const y1 = middle + tall / 2;
     shape.setAttribute("d", bump(edge, B, y0, y1));
@@ -184,22 +190,25 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     box.style.visibility = gone && !to ? "hidden" : "visible";
     const px = edge - BULGE / 2;
     const live = to === 1 && !hidden;
-    const eye = wheel ? y : y + (pos - (count - 1) / 2) * PITCH;
-    lens.style.transform = `translate(${px - LENS / 2}px, ${eye - LENS / 2}px)`;
+    hit.style.transform = `translate(${edge - B}px, ${y0}px)`;
+    hit.style.width = `${B}px`;
+    hit.style.height = `${tall}px`;
+    hit.style.pointerEvents = live && open > 0.5 ? "auto" : "none";
+    lens.style.transform = `translate(${px - LENS / 2}px, ${y - LENS / 2}px)`;
     content.style.opacity = String(tk.shown);
-    hide.style.transform = `translate(${px - 12}px, ${y - up + HIDE_ROW - 12}px)`;
+    hide.style.transform = `translate(${px - 12}px, ${y - UP + HIDE_ROW - 12}px)`;
     hide.style.pointerEvents = live && tk.shown > 0.5 ? "auto" : "none";
     tab.style.transform = `translate(${edge - TAB_B}px, ${y - TAB_H / 2}px)`;
     tab.style.opacity = String(tk.tab);
     tab.style.pointerEvents = to === 1 && hidden ? "auto" : "none";
-    buttons.forEach((b, i) => {
-      const d = wheel ? ((((i - pos + count / 2) % count) + count) % count) - count / 2 : i - pos;
+    ones.forEach((b, i) => {
+      const d = away(i);
       const far = Math.abs(d);
       const near = Math.max(0, 1 - far);
       const s = 1 + (MID - 1) * near;
       const alpha = 1 - smooth(seg(far, 1, 1.5));
       const over = hovered === i ? Math.min(1, far) : 0;
-      b.style.transform = `translate(${px - BULGE / 2}px, ${eye + d * PITCH - ABOVE}px)`;
+      b.style.transform = `translate(${px - BULGE / 2}px, ${y + d * PITCH - ABOVE}px)`;
       b.style.pointerEvents = alpha > 0.5 && live ? "auto" : "none";
       discs[i].style.transform = `scale(${s / MID})`;
       discs[i].style.opacity = String(alpha);
@@ -215,7 +224,7 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     last = performance.now();
     frame = requestAnimationFrame(draw);
   }
-  buttons.forEach((b, i) => {
+  ones.forEach((b, i) => {
     b.addEventListener("pointerenter", () => {
       hovered = i;
       kick();
@@ -224,7 +233,35 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
       hovered = null;
       kick();
     });
+    // the one you point at comes to the lens from where it stands
+    b.addEventListener("click", () => turn(Math.sign(away(i)), i % count));
   });
+  /** Turns the list to a page, at once, and opens it; focus inside the pill goes along. */
+  function turn(by: number, index: number) {
+    if (index === now) return;
+    way = by;
+    const inside = el.contains(document.activeElement);
+    aim(index);
+    if (inside) ones[index].focus({ preventScroll: true });
+    kick();
+    onTurn(index);
+  }
+  function aim(index: number) {
+    goal = goalOf(index);
+    now = index;
+    way = 0;
+  }
+  const onWheel = (event: WheelEvent) => {
+    // a pinch zooms the window, here as anywhere
+    if (event.ctrlKey || Math.abs(event.deltaY) < 1 || !to || hidden) return;
+    event.preventDefault();
+    // by the event's own clock: a flick made while a page was still opening doesn't turn on afterwards
+    if (event.timeStamp - turnedAt < WHEEL_PAUSE_MS) return;
+    turnedAt = event.timeStamp;
+    const by = event.deltaY > 0 ? 1 : -1;
+    turn(by, round(now + by));
+  };
+  box.addEventListener("wheel", onWheel, { passive: false });
   const tuck = (want: number) => {
     was = tuckNow(performance.now()).h;
     hidden = want;
@@ -244,11 +281,9 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     show(index: number | null) {
       const want = index === null ? 0 : 1;
       if (index !== null && index !== now) {
+        aim(index);
         // the first time it opens it opens on the right page, rather than turning to it
-        const next = to ? goalOf(index) : index;
-        if (!to) [pos, vel] = [next, 0];
-        goal = next;
-        now = index;
+        if (!to) [pos, vel] = [goal, 0];
       }
       if (want !== to) {
         // hidden or shown on another section's pill in the meantime
@@ -261,6 +296,8 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
       tell();
       kick();
     },
+    /** one page on (1) or back (-1) */
+    step: (by: number) => turn(by, round(now + by)),
     place(nextEdge: number, nextY: number) {
       edge = nextEdge;
       wantY = nextY;
@@ -268,6 +305,7 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     },
     stop() {
       if (frame !== null) cancelAnimationFrame(frame);
+      box.removeEventListener("wheel", onWheel);
     }
   };
 }
@@ -290,8 +328,12 @@ export function Pill({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const engine = useRef<ReturnType<typeof drive> | null>(null);
+  const pick = useRef((_index: number) => {});
   useEffect(() => {
-    const run = drive(ref.current!, items.length, onState);
+    pick.current = (i) => onPick(items[i].id);
+  });
+  useEffect(() => {
+    const run = drive(ref.current!, items.length, onState, (i) => pick.current(i));
     engine.current = run;
     return () => run.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one engine for the pill's life
@@ -313,16 +355,26 @@ export function Pill({
     if (!by || index < 0 || !(event.target as HTMLElement).closest(".rc-pill-one")) return;
     event.preventDefault();
     event.stopPropagation();
-    const next = (index + by + items.length) % items.length;
-    ref.current?.querySelectorAll<HTMLElement>(".rc-pill-one")[next].focus({ preventScroll: true });
-    onPick(items[next].id);
+    engine.current?.step(by);
   };
+  const face = (item: PillItem) => (
+    <>
+      <span className="rc-pill-disc" data-sky={item.sky}>
+        {item.icon}
+      </span>
+      <span className="rc-pill-name">
+        {item.label} {item.count !== undefined && <span className="rc-pill-count">{item.count}</span>}
+      </span>
+    </>
+  );
   return (
     <div className="rc-pill" ref={ref} data-sky={sky.current} role="radiogroup" aria-label={`${name} pages`} onKeyDown={turn}>
       <svg className="rc-pill-shape" aria-hidden="true">
         <path d="" />
       </svg>
       <div className="rc-pill-box">
+        {/* the wheel works anywhere over the black, not only on a page */}
+        <span className="rc-pill-hit" aria-hidden="true" />
         <div className="rc-pill-content">
           <span className="rc-pill-lens" aria-hidden="true" />
           {items.map((item, i) => (
@@ -333,16 +385,16 @@ export function Pill({
               role="radio"
               aria-checked={i === index}
               tabIndex={i === index ? 0 : -1}
-              onClick={() => i !== index && onPick(item.id)}
             >
-              <span className="rc-pill-disc" data-sky={item.sky}>
-                {item.icon}
-              </span>
-              <span className="rc-pill-name">
-                {item.label} {item.count !== undefined && <span className="rc-pill-count">{item.count}</span>}
-              </span>
+              {face(item)}
             </button>
           ))}
+          {items.length === 2 &&
+            items.map((item) => (
+              <span key={item.id} className="rc-pill-one" aria-hidden="true">
+                {face(item)}
+              </span>
+            ))}
           <button type="button" className="rc-pill-hide" aria-label={`Hide the ${name} pages`}>
             <ChevronRight size={16} />
           </button>

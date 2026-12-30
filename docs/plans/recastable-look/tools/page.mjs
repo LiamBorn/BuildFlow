@@ -73,7 +73,7 @@ const moves = [
     "The black pill turns",
     "spring",
     600,
-    "The round pictures roll like a wheel, the picked one is 20% bigger. With two pages the ring springs from one to the other."
+    "The ring stands still and the pages roll through it, round and round. Scroll over the pill, click, or use the arrow keys."
   ],
   ["Highlight in a list", "150", 150, "Slides to the open one. Settings."],
   ["Drawer opens", "800", 800, "The page steps back on Recastable's own curve and shows Bookmarks behind it."],

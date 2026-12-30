@@ -5,7 +5,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { enterDashboard, installAppHarness, state } from "../test/appHarness";
 import { bootstrapFixture } from "../test/fixture";
@@ -169,6 +169,31 @@ describe("the new look's frame", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Crews" })).toBeInTheDocument();
     // only the open section's pill is on the page
     expect(screen.getAllByRole("radiogroup", { name: / pages$/ }).filter((one) => !one.inert)).toEqual([pill]);
+  });
+
+  it("turns with the wheel over the pill, one page a notch, round and round, in a section of two as well", async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Operations/ }));
+    const pill = await screen.findByRole("radiogroup", { name: "Operations pages" });
+    const lit = () => pill.querySelector('[aria-checked="true"]')?.textContent?.replace(/\s*\d*$/, "");
+    /** Turns the wheel at a moment; false when the page behind the pill is kept from scrolling. */
+    const wheel = (deltaY: number, at: number) => {
+      const over = pill.querySelector(".rc-pill-hit")!;
+      const notch = createEvent.wheel(over, { deltaY });
+      Object.defineProperty(notch, "timeStamp", { value: at });
+      return fireEvent(over, notch);
+    };
+    await waitFor(() => expect(lit()).toBe("Projects"));
+    expect(within(pill).getAllByRole("radio"), "the second drawings are for the eye only").toHaveLength(2);
+    expect(wheel(100, 1000)).toBe(false);
+    await waitFor(() => expect(lit()).toBe("Crews"));
+    // a flick doesn't skip past: nothing more for 250 ms, and the page doesn't move either
+    expect(wheel(100, 1200)).toBe(false);
+    expect(lit()).toBe("Crews");
+    // on in the same direction, round to the first; and back
+    wheel(100, 1260);
+    await waitFor(() => expect(lit()).toBe("Projects"));
+    wheel(-100, 1600);
+    await waitFor(() => expect(lit()).toBe("Crews"));
   });
 
   it("opens the bookmarks drawer with the focus inside, and Escape puts it back", async () => {

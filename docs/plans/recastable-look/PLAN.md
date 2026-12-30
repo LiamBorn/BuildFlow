@@ -140,7 +140,7 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | Stars | 18, each 1.7 to 3.2 s, endless | every sky |
 | The picture arrives | from 35% and 60 px lower, 420 ms `(.22,1,.36,1)` | every page |
 | The picture floats | 6 px up and down, 1700 ms each way, endless | every page |
-| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger. With two pages the names stand still and the ring springs between them | Schedule, Operations, Field |
+| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger. The ring stands still and the pages roll through it, round and round: a wheel notch over the pill is one page, then 250 ms rest. With two pages the other one stands above and below | Schedule, Operations, Field |
 | Rail picture | 108% under the mouse 120 ms, 94% pressed 160 ms, the light behind it 200 ms | rail |
 | Highlight in a list | slides to the open one, 150 ms, move | Settings |
 | Drawer | page steps back in 800 ms on Recastable's own spring curve, back in 510 ms `(.17,.84,.44,1)`; 16 px gap, 40% shade; the list comes from 80 px left in 940 ms | Bookmarks |
@@ -168,7 +168,6 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | The animals in the sky | They are Recastable's own faces | A yellow hard hat, drawn for BuildFlow after the one it already uses (pick 1) |
 | Movements made with GSAP | BuildFlow doesn't have that package and doesn't need it | The browser's own animations and the package BuildFlow already has (framer-motion), with the same numbers |
 | Page change by the browser (View Transitions) | BuildFlow already has its own page change, and I keep it so nothing breaks around it | The same fade with the same times |
-| Turning the pill with the mouse wheel | You would switch pages by accident while scrolling a schedule | Click, or the keys 1 to 3 like today |
 | Titles and boards on the sky | Recastable's screens are short, yours scroll | The sky scrolls away with the page, and what passes under the round buttons melts away |
 | The video editor, projects, chats | BuildFlow has none of this | Left out |
 

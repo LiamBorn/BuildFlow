@@ -1100,6 +1100,11 @@ html[data-look="recastable"] :is(.rc-pill-box, .rc-pill-content) {
   position: absolute;
   inset: 0;
 }
+html[data-look="recastable"] .rc-pill-hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
 html[data-look="recastable"] .rc-pill-lens {
   position: absolute;
   left: 0;
@@ -1138,6 +1143,18 @@ html[data-look="recastable"] .rc-pill-disc {
 html[data-look="recastable"] .rc-pill-disc svg {
   width: 19px;
   height: 19px;
+}
+/* pointing at a page grows its disc a little, a press dips it (the size it has in the lens is Pill.tsx's own) */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look="recastable"] .rc-pill-disc {
+    transition: scale var(--rc-t-quick) linear;
+  }
+  html[data-look="recastable"] .rc-pill-one:not([aria-checked="true"]):hover .rc-pill-disc {
+    scale: 1.08;
+  }
+  html[data-look="recastable"] .rc-pill-one:active .rc-pill-disc {
+    scale: 0.94;
+  }
 }
 html[data-look="recastable"] .rc-pill-name {
   position: absolute;
@@ -1190,6 +1207,7 @@ html[data-look="recastable"] .rc-pill-dot {
 }
 html[data-look="recastable"] .rc-pill :focus-visible {
   outline-color: #fff;
+  outline-offset: -2px; /* inside the shape, which would cut it */
   border-radius: 14px;
 }
 /* how many a page holds, beside its name */
