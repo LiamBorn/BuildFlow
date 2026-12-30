@@ -1,5 +1,5 @@
 // The list of movements. PLAN.md and the page are both made from it (tools/page.mjs), so they can't say different things.
-// rec: my recommendation. built: it is in the program, and its clip shows the program itself. ref: [Details page, how close it is, what it shows]. "close", "partly" and "idea" say honestly how much of the movement it shows.
+// rec: what I recommended first. built: it is in the program, and its clip shows the program itself. ref: [Details page, how close it is, what it shows]. "close", "partly" and "idea" say honestly how much of the movement it shows.
 const D = "https://www.details.so/inspo/";
 export const refs = {
   eleken: ["Eleken", D + "eleken-8d5f82"],
@@ -56,15 +56,16 @@ export const moves = [
     id: "ripple",
     group: "schedule",
     rec: false,
+    built: true,
     name: "Linked jobs move along",
     where: "Gantt Chart",
-    does: "Move one job and the jobs that wait for it slide along, one after the other. Each shows how many days it moved, and a dashed outline shows where it was.",
-    today: "Only the job you drag moves. The jobs behind it stay where they are.",
-    how: "420 ms per job, 90 ms between jobs, 130 ms between one link and the next. The tags leave after 1.1 s.",
+    does: "Move one job and the jobs that wait for it move along, one after the other. Each shows how many days it moved, and a dashed outline shows where it was. One Undo puts everything back.",
+    today: "Only the job you dragged moved. The jobs behind it stayed where they were.",
+    how: "420 ms per job, 90 ms between jobs, 130 ms between one link and the next. The last one starts within 0.9 s, however many there are. The tags leave after 1.1 s.",
     ref: [["eleken", "idea", "one bar lands, then the next"]],
     size: "Large",
-    code: "server: rebooking, schedule/GanttDependencyLinks.tsx",
-    note: "This is more than an animation: the program would really have to change the dates of the other jobs. That is a new function, so decide it apart from the rest. In the clip it is acted out."
+    code: "schedule/ripple.ts (which jobs move), schedule/hooks.tsx, schedule/pages/GanttPage.tsx, look/gantt.tsx",
+    note: "This one really changes dates. A waiting job moves only later, and only as far as its link needs. Finished jobs and jobs pinned to a date stay. Crew bookings go with their job, and if a crew would be booked twice, you are asked first. It works when you drag on the Gantt."
   },
   {
     id: "kanban",
@@ -186,44 +187,47 @@ export const moves = [
     id: "added",
     group: "lists",
     rec: false,
+    built: true,
     name: "A new row opens its place",
     where: "All lists",
     does: "Save a new project and the rows move apart. The new one drops in and glows once.",
-    today: "The panel closes and the row is there, marked light blue.",
+    today: "The panel closed and the row was there, marked light blue.",
     how: "Making room 380 ms, glow 1.7 s.",
     ref: [
       ["clou", "partly", "a row that opens under another"],
       ["obys", "partly", "extra rows that arrive one by one"]
     ],
     size: "Small",
-    code: "with number 10"
+    code: "look/lists.tsx"
   },
   {
     id: "gone",
     group: "lists",
     rec: false,
+    built: true,
     name: "A deleted row closes",
     where: "All lists",
     does: "The row slides away to the left and the rows below move up.",
-    today: "The row is suddenly gone.",
+    today: "The row was suddenly gone.",
     how: "Out 220 ms, closing up 420 ms.",
     ref: [["clou", "partly", "a row that closes again in 500 ms"]],
     size: "Small",
-    code: "with number 10"
+    code: "look/lists.tsx"
   },
   {
     id: "highlight",
     group: "lists",
     rec: false,
+    built: true,
     name: "One highlight glides along",
     where: "All lists",
     does: "The gray behind the row under your mouse glides from row to row.",
-    today: "Each row turns gray by itself, in 100 ms.",
+    today: "Each row turned gray by itself, in 100 ms.",
     how: "180 ms.",
     ref: [["offforum", "partly", "schedule rows that light up under the mouse"]],
     size: "Small",
-    code: "look/pages.css and the lists",
-    note: "Pretty, but you see it all day long. That is why I leave it out."
+    code: "look/lists.tsx, look/parts.css",
+    note: "Only for a mouse. On a phone nothing changes."
   },
   {
     id: "save",
@@ -244,28 +248,31 @@ export const moves = [
     id: "shake",
     group: "answers",
     rec: false,
+    built: true,
     name: "The wrong box shakes its head",
     where: "All forms, shown on TimeCard",
     does: "Fill in something that can't be right, and exactly those boxes shake once, with a red edge.",
-    today: "A red line of text appears below. The boxes themselves show nothing.",
+    today: "A red line of text appeared below. The boxes themselves showed nothing.",
     how: "380 ms, 7 px at most. Red edge 1.5 s.",
     ref: [],
     size: "Medium",
-    code: "every form says which box is wrong"
+    code: "look/wrong.ts, and the forms say which box is wrong",
+    note: "Also for empty boxes that have to be filled in, everywhere."
   },
   {
     id: "bell",
     group: "answers",
     rec: false,
+    built: true,
     name: "The bell rings by itself",
     where: "Top right, every page",
     does: "When something new comes in, the bell swings and the red number pops up.",
-    today: "The bell only swings when your mouse is on it. The number already pops.",
-    how: "900 ms, once per message.",
+    today: "The bell only swung when your mouse was on it. The number already popped.",
+    how: "900 ms, once, however much comes in together.",
     ref: [],
     size: "Small",
-    code: "App.tsx (the bell)",
-    note: "In the clip, the messages are acted out."
+    code: "look/bell.ts, App.tsx (the bell)",
+    note: "In the clip, the two messages are made up."
   },
   {
     id: "pictures",
@@ -286,25 +293,27 @@ export const moves = [
     id: "rise",
     group: "pages",
     rec: false,
+    built: true,
     name: "Cards come up as you scroll",
     where: "Home, Reports",
     does: "Blocks further down fade in and rise when you reach them.",
-    today: "Everything rises once, as the page opens.",
+    today: "Everything rose once, as the page opened.",
     how: "420 ms, 34 px, 45 ms apart.",
     ref: [["obys", "close", "rows that rise when you reach them"]],
     size: "Small",
-    code: "motion/Reveal.tsx",
-    note: "Lovely on a website. In a program you scroll fast, and then you are waiting for it."
+    code: "look/rises.ts",
+    note: "Only for blocks you scroll to. Jump past them and they are simply there."
   },
   {
     id: "sky",
     group: "pages",
     rec: false,
+    built: true,
     name: "The sky gets depth",
     where: "The top of every page",
     does: "Move your mouse and the near stars move more than the far ones. The picture leans the other way.",
-    today: "The stars twinkle in place.",
-    how: "Follows the mouse, up to 30 px.",
+    today: "The stars twinkled in place.",
+    how: "Follows the mouse. Near stars up to 30 px, far ones hardly at all.",
     ref: [["synthesis", "idea", "dots that move away from the mouse"]],
     size: "Small",
     code: "look/Sky.tsx"
@@ -313,15 +322,15 @@ export const moves = [
     id: "circle",
     group: "pages",
     rec: false,
+    built: true,
     name: "Dark opens as a circle",
     where: "Settings, Preferences",
     does: "Choose Dark and it spreads over the screen from the button, like a drop of ink. Light does the same.",
-    today: "The colors change at once.",
+    today: "The colors changed at once.",
     how: "620 ms.",
     ref: [["latente", "partly", "a scene that goes from evening to day"]],
     size: "Small",
-    code: "look/switch.ts, PreferencesMenu.tsx",
-    note: "You'd see it a few times a year."
+    code: "look/spread.ts, PreferencesMenu.tsx"
   }
 ];
 export const there = [

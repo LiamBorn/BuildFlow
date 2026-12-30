@@ -2,13 +2,13 @@
 
 Private page with the clips: https://claude.ai/artifact/KvVoYLoedUameNVzhFa9HJ
 
-Status: the 12 recommended movements (★) are built, on 2026-12-30, after the user said "Build the 12 recommended animations and then add it to the program". The other nine are not. Clips of the 12 show the program itself; clips of the nine show a trial.
+Status: all 21 are built, on 2026-12-30. First the 12 recommended ones (★), after the user said "Build the 12 recommended animations and then add it to the program", then the rest, after "Build the other nine animations too". Every clip shows the program itself.
 
 The page with the clips is made from this folder (see the end). This file is made from `tools/moves.mjs` and `tools/plan-source.md` by `tools/page.mjs`: change those, not this file.
 
 ## In short
 
-- 21 movements. ★ marks the ones I recommended, and all of those are built: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 18.
+- 21 movements. All of them are built. ★ marks the ones I recommended first: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 18.
 - The design stays exactly as it is: no new colors, sizes, texts or places. Only how things get from A to B changes.
 - No new packages. The browser's own animation and what is already installed can do all of this.
 - Ten references from Details were used for ideas and times. Their speeds are for websites (0.5 to 2 s). BuildFlow is a program you work in, so most of these take 0.2 to 0.6 s. Filling bars, charts and pictures take about a second; nobody waits for those.
@@ -47,15 +47,15 @@ Jobs really move here, so this is where it helps most.
 - **Size and place in the code:** Medium. look/gantt.tsx, components/ui/gantt.tsx, schedule/GanttDependencyLinks.tsx
 - **Clip:** `videos/settle.mp4`
 
-### 3. Linked jobs move along
+### 3. Linked jobs move along (built)
 
 - **Where:** Gantt Chart
-- **What it does:** Move one job and the jobs that wait for it slide along, one after the other. Each shows how many days it moved, and a dashed outline shows where it was.
-- **Today:** Only the job you drag moves. The jobs behind it stay where they are.
-- **Numbers:** 420 ms per job, 90 ms between jobs, 130 ms between one link and the next. The tags leave after 1.1 s.
+- **What it does:** Move one job and the jobs that wait for it move along, one after the other. Each shows how many days it moved, and a dashed outline shows where it was. One Undo puts everything back.
+- **Before:** Only the job you dragged moved. The jobs behind it stayed where they were.
+- **Numbers:** 420 ms per job, 90 ms between jobs, 130 ms between one link and the next. The last one starts within 0.9 s, however many there are. The tags leave after 1.1 s.
 - **Details:** [Eleken](https://www.details.so/inspo/eleken-8d5f82) (the idea only: one bar lands, then the next)
-- **Size and place in the code:** Large. server: rebooking, schedule/GanttDependencyLinks.tsx
-- **Note:** This is more than an animation: the program would really have to change the dates of the other jobs. That is a new function, so decide it apart from the rest. In the clip it is acted out.
+- **Size and place in the code:** Large. schedule/ripple.ts (which jobs move), schedule/hooks.tsx, schedule/pages/GanttPage.tsx, look/gantt.tsx
+- **Note:** This one really changes dates. A waiting job moves only later, and only as far as its link needs. Finished jobs and jobs pinned to a date stay. Crew bookings go with their job, and if a crew would be booked twice, you are asked first. It works when you drag on the Gantt.
 - **Clip:** `videos/ripple.mp4`
 
 ### 4. Cards make room, and yours lands ★ (built)
@@ -149,35 +149,35 @@ Rows you can follow with your eyes when the order changes.
 - **Size and place in the code:** Medium. look/lists.tsx, App.tsx (rows and side panel)
 - **Clip:** `videos/fly.mp4`
 
-### 12. A new row opens its place
+### 12. A new row opens its place (built)
 
 - **Where:** All lists
 - **What it does:** Save a new project and the rows move apart. The new one drops in and glows once.
-- **Today:** The panel closes and the row is there, marked light blue.
+- **Before:** The panel closed and the row was there, marked light blue.
 - **Numbers:** Making room 380 ms, glow 1.7 s.
 - **Details:** [Clou](https://www.details.so/inspo/clou-yb3ytu) (partly: a row that opens under another); [Obys](https://www.details.so/inspo/obys-88dchv) (partly: extra rows that arrive one by one)
-- **Size and place in the code:** Small. with number 10
+- **Size and place in the code:** Small. look/lists.tsx
 - **Clip:** `videos/added.mp4`
 
-### 13. A deleted row closes
+### 13. A deleted row closes (built)
 
 - **Where:** All lists
 - **What it does:** The row slides away to the left and the rows below move up.
-- **Today:** The row is suddenly gone.
+- **Before:** The row was suddenly gone.
 - **Numbers:** Out 220 ms, closing up 420 ms.
 - **Details:** [Clou](https://www.details.so/inspo/clou-yb3ytu) (partly: a row that closes again in 500 ms)
-- **Size and place in the code:** Small. with number 10
+- **Size and place in the code:** Small. look/lists.tsx
 - **Clip:** `videos/gone.mp4`
 
-### 14. One highlight glides along
+### 14. One highlight glides along (built)
 
 - **Where:** All lists
 - **What it does:** The gray behind the row under your mouse glides from row to row.
-- **Today:** Each row turns gray by itself, in 100 ms.
+- **Before:** Each row turned gray by itself, in 100 ms.
 - **Numbers:** 180 ms.
 - **Details:** [Offforum](https://www.details.so/inspo/offforum-c7bb71) (partly: schedule rows that light up under the mouse)
-- **Size and place in the code:** Small. look/pages.css and the lists
-- **Note:** Pretty, but you see it all day long. That is why I leave it out.
+- **Size and place in the code:** Small. look/lists.tsx, look/parts.css
+- **Note:** Only for a mouse. On a phone nothing changes.
 - **Clip:** `videos/highlight.mp4`
 
 ## Buttons and answers
@@ -195,25 +195,26 @@ The program shows that it heard you.
 - **Note:** In the clip, saving is slowed down so you can see the ring.
 - **Clip:** `videos/save.mp4`
 
-### 16. The wrong box shakes its head
+### 16. The wrong box shakes its head (built)
 
 - **Where:** All forms, shown on TimeCard
 - **What it does:** Fill in something that can't be right, and exactly those boxes shake once, with a red edge.
-- **Today:** A red line of text appears below. The boxes themselves show nothing.
+- **Before:** A red line of text appeared below. The boxes themselves showed nothing.
 - **Numbers:** 380 ms, 7 px at most. Red edge 1.5 s.
 - **Details:** No good example found. My own proposal.
-- **Size and place in the code:** Medium. every form says which box is wrong
+- **Size and place in the code:** Medium. look/wrong.ts, and the forms say which box is wrong
+- **Note:** Also for empty boxes that have to be filled in, everywhere.
 - **Clip:** `videos/shake.mp4`
 
-### 17. The bell rings by itself
+### 17. The bell rings by itself (built)
 
 - **Where:** Top right, every page
 - **What it does:** When something new comes in, the bell swings and the red number pops up.
-- **Today:** The bell only swings when your mouse is on it. The number already pops.
-- **Numbers:** 900 ms, once per message.
+- **Before:** The bell only swung when your mouse was on it. The number already popped.
+- **Numbers:** 900 ms, once, however much comes in together.
 - **Details:** No good example found. My own proposal.
-- **Size and place in the code:** Small. App.tsx (the bell)
-- **Note:** In the clip, the messages are acted out.
+- **Size and place in the code:** Small. look/bell.ts, App.tsx (the bell)
+- **Note:** In the clip, the two messages are made up.
 - **Clip:** `videos/bell.mp4`
 
 ## Whole pages
@@ -231,36 +232,35 @@ Atmosphere. Nice to have, never in the way.
 - **Note:** All 13 pictures have their own gesture. The clip shows five of them.
 - **Clip:** `videos/pictures.mp4`
 
-### 19. Cards come up as you scroll
+### 19. Cards come up as you scroll (built)
 
 - **Where:** Home, Reports
 - **What it does:** Blocks further down fade in and rise when you reach them.
-- **Today:** Everything rises once, as the page opens.
+- **Before:** Everything rose once, as the page opened.
 - **Numbers:** 420 ms, 34 px, 45 ms apart.
 - **Details:** [Obys](https://www.details.so/inspo/obys-88dchv) (close: rows that rise when you reach them)
-- **Size and place in the code:** Small. motion/Reveal.tsx
-- **Note:** Lovely on a website. In a program you scroll fast, and then you are waiting for it.
+- **Size and place in the code:** Small. look/rises.ts
+- **Note:** Only for blocks you scroll to. Jump past them and they are simply there.
 - **Clip:** `videos/rise.mp4`
 
-### 20. The sky gets depth
+### 20. The sky gets depth (built)
 
 - **Where:** The top of every page
 - **What it does:** Move your mouse and the near stars move more than the far ones. The picture leans the other way.
-- **Today:** The stars twinkle in place.
-- **Numbers:** Follows the mouse, up to 30 px.
+- **Before:** The stars twinkled in place.
+- **Numbers:** Follows the mouse. Near stars up to 30 px, far ones hardly at all.
 - **Details:** [Synthesis](https://www.details.so/inspo/synthesis-df8d30) (the idea only: dots that move away from the mouse)
 - **Size and place in the code:** Small. look/Sky.tsx
 - **Clip:** `videos/sky.mp4`
 
-### 21. Dark opens as a circle
+### 21. Dark opens as a circle (built)
 
 - **Where:** Settings, Preferences
 - **What it does:** Choose Dark and it spreads over the screen from the button, like a drop of ink. Light does the same.
-- **Today:** The colors change at once.
+- **Before:** The colors changed at once.
 - **Numbers:** 620 ms.
 - **Details:** [Latente](https://www.details.so/inspo/latentelight-fdbca3) (partly: a scene that goes from evening to day)
-- **Size and place in the code:** Small. look/switch.ts, PreferencesMenu.tsx
-- **Note:** You'd see it a few times a year.
+- **Size and place in the code:** Small. look/spread.ts, PreferencesMenu.tsx
 - **Clip:** `videos/circle.mp4`
 
 ## Already there, so not on the list
@@ -291,14 +291,35 @@ Measured on the built program in Chrome, on this Mac: the longest gap is 32 ms w
 
 One thing outside the list had to change for that. About 300 rules in the older style files began with `body:has(.app-shell…)`, and with those the browser went through the style of every element whenever anything was added to the page: 130 ms on the Gantt, in the middle of a movement. `client/look-layers.ts` now turns them into marks on the body (`client/src/look/BodyMarks.tsx`). They reach the same elements as before, in both looks.
 
-Number 3 is not in these steps. It needs a rule first: which jobs move along, what happens on a day off, and what if a crew is then booked twice.
+### The other nine
+
+1. **Lists:** 12, 13 and 14, in the same file as 7, 10 and 11.
+2. **Answers:** 16 and 17. For 16 each form had to say which of its boxes is wrong, so a screen reader hears it now too.
+3. **Pages:** 19, 20 and 21.
+4. **Number 3,** the only one that changes what the program does. Its rule is in `client/src/schedule/ripple.ts` with its own tests in `ripple.test.ts`.
+
+### The rule of number 3
+
+It is the rule BuildFlow already had for a job that finishes late (`server/src/variance.ts`), now also for a bar you drag on the Gantt:
+
+- A job moves along if a link says it waits for the moved one, or for another job that moves along.
+- It moves only as far as its link needs. A job with room to spare takes up the delay and stays put.
+- It never moves earlier.
+- Finished jobs stay, and so do jobs that must start on their own day.
+- Days off count as days off, as everywhere in the schedule.
+- Crew bookings go with their job. If a crew would be booked twice, the one question that was always there comes first, for all of it together.
+- It is one save and one Undo.
+- The server takes at most 200 changes at once. If there would be more, only the dragged job moves, and the line above the chart says so.
+- It is for dragging on the Gantt. Changing dates in a job's panel, on Month or in the look before moves that one job, as it always did.
 
 ## Good to know
 
 - **Kanban (4, 6).** A dropped card goes to its new lane at once and goes back only if saving fails. Before, it went home first and turned up in the new lane after saving. The look before still does that.
 - **Charts (8, 9).** The chart tool's own movement is off in the new look, or both would move at once.
 - **Pictures (18).** A picture is put into the page as a drawing while it plays its gesture, and ends exactly as the image it stands for.
-- **Waiting for you (7, 8).** What is still below the edge of the screen stands there finished until its edge comes in, so a print, a search or a screen reader never meets an empty chart.
+- **A new or deleted row (12, 13).** Up to six at once. A bigger change, such as an import, is simply there.
+- **Dark as a circle (21).** The browser draws it from a picture of the page before. Where a browser can't do that, the colors change at once, as they did.
+- **Waiting for you (7, 8, 19).** What is still below the edge of the screen stands there finished until its edge comes in, so a print, a search or a screen reader never meets an empty chart.
 
 ## Where the times come from
 
@@ -306,7 +327,7 @@ Ten pages on Details were opened. The numbers there come from Details' own rebui
 
 ## How the clips were made
 
-They show the real program in its present look, in a private copy with the demo company. In the 12 that are built, everything that moves is the program's own. In the other nine the movement was added from outside while filming (`tools/trial.js`), so they show how it would look, but they are not the code that would be built. Time stands still while each frame is made, so the clips say nothing about speed.
+They show the real program in its present look, in a private copy with the demo company. Everything that moves is the program's own. Time stands still while each frame is made, so the clips say nothing about speed.
 
 ```bash
 node docs/plans/animations/tools/page.mjs

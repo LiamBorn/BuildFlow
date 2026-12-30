@@ -2,13 +2,13 @@
 
 Private page with the clips: https://claude.ai/artifact/KvVoYLoedUameNVzhFa9HJ
 
-Status: the 12 recommended movements (★) are built, on 2026-12-30, after the user said "Build the 12 recommended animations and then add it to the program". The other nine are not. Clips of the 12 show the program itself; clips of the nine show a trial.
+Status: all 21 are built, on 2026-12-30. First the 12 recommended ones (★), after the user said "Build the 12 recommended animations and then add it to the program", then the rest, after "Build the other nine animations too". Every clip shows the program itself.
 
 The page with the clips is made from this folder (see the end). This file is made from `tools/moves.mjs` and `tools/plan-source.md` by `tools/page.mjs`: change those, not this file.
 
 ## In short
 
-- 21 movements. ★ marks the ones I recommended, and all of those are built: <!--STARS-->.
+- 21 movements. All of them are built. ★ marks the ones I recommended first: <!--STARS-->.
 - The design stays exactly as it is: no new colors, sizes, texts or places. Only how things get from A to B changes.
 - No new packages. The browser's own animation and what is already installed can do all of this.
 - Ten references from Details were used for ideas and times. Their speeds are for websites (0.5 to 2 s). BuildFlow is a program you work in, so most of these take 0.2 to 0.6 s. Filling bars, charts and pictures take about a second; nobody waits for those.
@@ -45,14 +45,35 @@ Measured on the built program in Chrome, on this Mac: the longest gap is 32 ms w
 
 One thing outside the list had to change for that. About 300 rules in the older style files began with `body:has(.app-shell…)`, and with those the browser went through the style of every element whenever anything was added to the page: 130 ms on the Gantt, in the middle of a movement. `client/look-layers.ts` now turns them into marks on the body (`client/src/look/BodyMarks.tsx`). They reach the same elements as before, in both looks.
 
-Number 3 is not in these steps. It needs a rule first: which jobs move along, what happens on a day off, and what if a crew is then booked twice.
+### The other nine
+
+1. **Lists:** 12, 13 and 14, in the same file as 7, 10 and 11.
+2. **Answers:** 16 and 17. For 16 each form had to say which of its boxes is wrong, so a screen reader hears it now too.
+3. **Pages:** 19, 20 and 21.
+4. **Number 3,** the only one that changes what the program does. Its rule is in `client/src/schedule/ripple.ts` with its own tests in `ripple.test.ts`.
+
+### The rule of number 3
+
+It is the rule BuildFlow already had for a job that finishes late (`server/src/variance.ts`), now also for a bar you drag on the Gantt:
+
+- A job moves along if a link says it waits for the moved one, or for another job that moves along.
+- It moves only as far as its link needs. A job with room to spare takes up the delay and stays put.
+- It never moves earlier.
+- Finished jobs stay, and so do jobs that must start on their own day.
+- Days off count as days off, as everywhere in the schedule.
+- Crew bookings go with their job. If a crew would be booked twice, the one question that was always there comes first, for all of it together.
+- It is one save and one Undo.
+- The server takes at most 200 changes at once. If there would be more, only the dragged job moves, and the line above the chart says so.
+- It is for dragging on the Gantt. Changing dates in a job's panel, on Month or in the look before moves that one job, as it always did.
 
 ## Good to know
 
 - **Kanban (4, 6).** A dropped card goes to its new lane at once and goes back only if saving fails. Before, it went home first and turned up in the new lane after saving. The look before still does that.
 - **Charts (8, 9).** The chart tool's own movement is off in the new look, or both would move at once.
 - **Pictures (18).** A picture is put into the page as a drawing while it plays its gesture, and ends exactly as the image it stands for.
-- **Waiting for you (7, 8).** What is still below the edge of the screen stands there finished until its edge comes in, so a print, a search or a screen reader never meets an empty chart.
+- **A new or deleted row (12, 13).** Up to six at once. A bigger change, such as an import, is simply there.
+- **Dark as a circle (21).** The browser draws it from a picture of the page before. Where a browser can't do that, the colors change at once, as they did.
+- **Waiting for you (7, 8, 19).** What is still below the edge of the screen stands there finished until its edge comes in, so a print, a search or a screen reader never meets an empty chart.
 
 ## Where the times come from
 
@@ -60,7 +81,7 @@ Ten pages on Details were opened. The numbers there come from Details' own rebui
 
 ## How the clips were made
 
-They show the real program in its present look, in a private copy with the demo company. In the 12 that are built, everything that moves is the program's own. In the other nine the movement was added from outside while filming (`tools/trial.js`), so they show how it would look, but they are not the code that would be built. Time stands still while each frame is made, so the clips say nothing about speed.
+They show the real program in its present look, in a private copy with the demo company. Everything that moves is the program's own. Time stands still while each frame is made, so the clips say nothing about speed.
 
 ```bash
 node docs/plans/animations/tools/page.mjs

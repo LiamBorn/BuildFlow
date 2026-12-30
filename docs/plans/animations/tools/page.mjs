@@ -59,11 +59,7 @@ const card = (m) => `<li class="mv" id="${m.id}">
 <div><dt>From Details</dt><dd>${m.ref.length ? m.ref.map(([k, how, say]) => `<a href="${refs[k][1]}">${refs[k][0]}</a>, ${match[how].toLowerCase()}: ${esc(say)}`).join("<br>") : none}</dd></div>
 <div><dt>Work</dt><dd>${m.size}</dd></div></dl>
 ${m.note ? `<p class="nt">${esc(m.note)}</p>` : ""}
-${
-  m.built
-    ? `<p class="bu">${icon('<path d="M5 12.5l4.6 4.6L19 7.6"/>')}Built: it's in the program</p>`
-    : `<label class="pk"><input type="checkbox" id="pick-${m.id}" value="${n(m)}"><span>Build this too</span></label>`
-}</div></li>`;
+<p class="bu">${icon('<path d="M5 12.5l4.6 4.6L19 7.6"/>')}Built: it's in the program</p></div></li>`;
 const put = {
   BUTTONS: buttons,
   NAV: groups.map(([id, name]) => `<a href="#${id}">${name}</a>`).join(""),
