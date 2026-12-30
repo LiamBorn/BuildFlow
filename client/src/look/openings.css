@@ -265,12 +265,12 @@ html[data-look="recastable"] .rc-how {
   color: var(--rc-muted);
 }
 /* on the chart it shares a row with the legend while the two fit */
-html[data-look="recastable"] .gantt-page .rc-how {
+html[data-look="recastable"] .gantt-chart .rc-how {
   float: right;
   margin: 14px 16px 0 0;
   font-size: 12px;
 }
-html[data-look="recastable"] .gantt-page .gantt-legend {
+html[data-look="recastable"] .gantt-chart .gantt-legend {
   gap: 4px;
 }
 html[data-look="recastable"] .schedule-page .schedule-control-row {
@@ -389,11 +389,19 @@ html[data-look="recastable"] .schedule-page .kpi-grid.schedule-kpis .kpi-card {
     justify-content: center;
   }
   html[data-look="recastable"] .rc-hero .filter-strip > .rc-hero-go {
+    grid-column: -2 / -1;
     margin: 0 0 0 auto;
   }
 }
 
 /* ---- a phone: the section's pages stand over the picture, the filters make a small card, the chips run in one row ---- */
+/* on an upright tablet the bar may stand as wide as the page, or "All Crew Types" is cut */
+@media (min-width: 768px) and (max-width: 1099px) {
+  html[data-look="recastable"] .is-section > .rc-hero-filters {
+    width: calc(100% + 96px);
+    margin-inline: -48px;
+  }
+}
 @media (max-width: 767px) {
   html[data-look="recastable"] .main-panel:has(.rc-phone-pages) .rc-sky-spot.is-small {
     top: 112px;
@@ -430,6 +438,10 @@ html[data-look="recastable"] .schedule-page .kpi-grid.schedule-kpis .kpi-card {
   }
   html[data-look="recastable"] .rc-hero .sched-filters > .filter-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* without the Statuses button the arrow would stand in a row of its own */
+  html[data-look="recastable"] .rc-hero .filter-strip:not(:has(> .outline-button, > .sched-filters-clear)) > .rc-hero-go {
+    display: none;
   }
   html[data-look="recastable"] .is-section .rc-hero-bar:has(.tc-bar-week) {
     height: auto;
