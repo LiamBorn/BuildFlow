@@ -196,6 +196,32 @@ describe("the new look's frame", () => {
     await waitFor(() => expect(lit()).toBe("Crews"));
   });
 
+  it("tucks the bar at the left into its edge and pops it back out, with the focus on the arrow that is left", async () => {
+    const shell = document.querySelector<HTMLElement>(".app-shell")!;
+    const black = document.querySelector(".rc-rail-shape path")!;
+    const arrow = (name: string) => screen.getByRole("button", { name });
+    fireEvent.click(arrow("Hide the sidebar"));
+    expect(shell.dataset.rcRail).toBe("in");
+    expect(document.activeElement).toBe(arrow("Show the sidebar"));
+    await waitFor(() => expect(shell.dataset.rcRail).toBeUndefined());
+    // the tab that stays: level with the pill's, 64 px tall, with the page's colour in its dot
+    expect(black.getAttribute("d")).not.toBe("");
+    expect(shell.style.getPropertyValue("--rc-tab-y")).toMatch(/px$/);
+    expect(arrow("Show the sidebar").dataset.sky).toBeTruthy();
+    expect(document.querySelector<HTMLElement>(".bfm-page")!.style.translate, "nothing is left where the movement put it").toBe("");
+
+    fireEvent.click(arrow("Show the sidebar"));
+    expect(shell.dataset.rcRail).toBe("out");
+    expect(document.activeElement).toBe(arrow("Hide the sidebar"));
+    // pressed again before it is out: it turns round
+    fireEvent.click(arrow("Hide the sidebar"));
+    expect(shell.dataset.rcRail).toBe("in");
+    fireEvent.click(arrow("Show the sidebar"));
+    await waitFor(() => expect(shell.dataset.rcRail).toBeUndefined(), { timeout: 3000 });
+    expect(black.getAttribute("d"), "the bar's own black again").toBe("");
+    expect(document.querySelector<HTMLElement>(".hs-rail")!.style.clipPath).toBe("");
+  });
+
   it("opens the bookmarks drawer with the focus inside, and Escape puts it back", async () => {
     const opener = document.querySelector<HTMLButtonElement>(".rc-top-left")!;
     opener.focus();

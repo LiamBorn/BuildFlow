@@ -9,54 +9,30 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { springAt, still } from "./motion";
+import { bump, OPEN_H, OPEN_W, R, seg, SHUT, std, TAB_B, TAB_H, tuckAt, type Spring } from "./tuck";
 
 const PITCH = 80;
 const LENS = 50;
 const DISC = 30;
 const MID = 1.2;
 const BULGE = 70;
-const R = 20;
 const HIDE_ROW = 20;
 const UP = PITCH + DISC / 2 + 34 + HIDE_ROW;
 const DOWN = PITCH + DISC / 2 + 60;
-const SHUT = 30;
+/** Where the lens stands: a little under the middle of the window, and never so low or high that the pill leaves it. The tab the
+ * left bar leaves behind stands level with it. */
+export const lensY = (tall: number) => Math.max(UP + 12, Math.min(tall * 0.54, tall - DOWN - 12));
 const ABOVE = 22;
-const TAB_B = 30;
-const TAB_H = 64;
 /** The pause after a step of the wheel. */
 const WHEEL_PAUSE_MS = 250;
 const SCROLL: Spring = [0.84, 10.8];
-const OPEN_W: Spring = [0.7, 16];
-const OPEN_H: Spring = [0.46, 9.6];
-type Spring = [damping: number, omega: number];
 
-const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const smooth = (p: number) => p * p * (3 - 2 * p);
-/** cubic-bezier(.4,0,.2,1) */
-function std(p: number) {
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 24; i += 1) {
-    const m = (lo + hi) / 2;
-    const x = 3 * (1 - m) * (1 - m) * m * 0.4 + 3 * (1 - m) * m * m * 0.2 + m ** 3;
-    if (x < p) lo = m;
-    else hi = m;
-  }
-  const m = (lo + hi) / 2;
-  return 3 * (1 - m) * m * m + m ** 3;
-}
 const mix = (a: number[], b: number[], p: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(" ")})`;
 const ON = [255, 255, 255];
 const OFF = [161, 161, 170];
 const HOVER = [228, 228, 231];
 
-/** The bump from y0 to y1, B px out of the edge at x, joined to it by inside curves. */
-function bump(x: number, B: number, y0: number, y1: number) {
-  if (B < 0.25 || y1 - y0 < 1) return "";
-  const r = Math.min(R, B * 0.34, (y1 - y0) / 2);
-  const f = Math.min(R, B * 0.37);
-  return `M${x + 2} ${y0 - f}H${x}A${f} ${f} 0 0 1 ${x - f} ${y0}H${x - B + r}A${r} ${r} 0 0 0 ${x - B} ${y0 + r}V${y1 - r}A${r} ${r} 0 0 0 ${x - B + r} ${y1}H${x - f}A${f} ${f} 0 0 1 ${x} ${y1 + f}H${x + 2}Z`;
-}
 function spring(x: number, v: number, goal: number, [damping, omega]: Spring, dt: number): [number, number] {
   for (let left = dt; left > 0; left -= 1 / 240) {
     const s = Math.min(1 / 240, left);
@@ -88,7 +64,6 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
   let last = 0;
   let hovered: number | null = null;
   let edge = window.innerWidth;
-  let wantY = window.innerHeight * 0.54;
   let [pos, vel, goal, now] = [0, 0, 0, 0];
   /** Which way the next turn goes (1 down the list, -1 up); 0 is the short way round. */
   let way = 0;
@@ -119,26 +94,7 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     return k < count ? d : d < 0 ? d + count : d - count;
   };
   const tell = () => onState(!to ? "none" : hidden ? "tab" : "open");
-  function tuckNow(time: number) {
-    const t = (time - tuckedAt) / 1000;
-    if (still() || t > 1.6) return { h: hidden, w: hidden, shown: 1 - hidden, tab: hidden, moving: false };
-    if (hidden)
-      return {
-        h: was + (1 - was) * std(seg(t, 0, 0.26)),
-        w: was + (1 - was) * std(seg(t, 0.08, 0.32)),
-        shown: 1 - seg(t, 0, 0.12),
-        tab: seg(t, 0.22, 0.36),
-        moving: true
-      };
-    const h = was * (1 - springAt(...OPEN_H, t));
-    return {
-      h,
-      w: was * (1 - springAt(...OPEN_W, t)),
-      shown: Math.min(1, Math.max(0, (1 - h - 0.45) / 0.4)),
-      tab: 1 - seg(t, 0, 0.09),
-      moving: true
-    };
-  }
+  const tuckNow = (time: number) => tuckAt(hidden, was, still() ? Infinity : (time - tuckedAt) / 1000);
   function draw() {
     frame = null;
     const time = performance.now();
@@ -152,7 +108,7 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
       if (Math.abs(pos - goal) < 0.0005 && Math.abs(vel) < 0.005) [pos, vel] = [goal, 0];
       else moving = true;
     }
-    const want = Math.max(UP + 12, Math.min(wantY, window.innerHeight - DOWN - 12));
+    const want = lensY(window.innerHeight);
     if (quiet || !started || Math.abs(want - y) > 600) [y, yVel] = [want, 0];
     else {
       [y, yVel] = spring(y, yVel, want, [1, 14], dt);
@@ -298,9 +254,8 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     },
     /** one page on (1) or back (-1) */
     step: (by: number) => turn(by, round(now + by)),
-    place(nextEdge: number, nextY: number) {
+    place(nextEdge: number) {
       edge = nextEdge;
-      wantY = nextY;
       kick();
     },
     stop() {
@@ -344,7 +299,7 @@ export function Pill({
   if (index >= 0) sky.current = items[index].sky;
   useEffect(() => engine.current?.show(index < 0 ? null : index), [index]);
   useEffect(() => {
-    const place = () => engine.current?.place(edge, window.innerHeight * 0.54);
+    const place = () => engine.current?.place(edge);
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);

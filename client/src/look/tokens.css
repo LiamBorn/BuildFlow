@@ -69,7 +69,8 @@ html[data-look="recastable"] {
   --rc-rail-off: #a1a1aa;
   --rc-rail-hover: #e4e4e7;
   --rc-rail-icon: #d4d4d8;
-  --rc-rail-w: 72px;
+  --rc-rail-full: 72px; /* the bar at the left, out */
+  --rc-rail-w: 72px; /* where the page begins beside it: 8px while it is tucked in */
   --rc-edge: 8px;
   --rc-frame-r: 20px;
   --rc-panel-w: 352px;

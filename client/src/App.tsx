@@ -292,6 +292,7 @@ import { downloadCsv, toCsv } from "./schedule/export";
 import { lookOn, useLook } from "./look/switch"; // the look the program wears (docs/plans/recastable-look)
 import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
 import { goTo, LookBar, LookHero, LookOpening } from "./look/Hero";
+import { SECTIONS } from "./look/sections";
 
 /*
  * Time cards load when someone opens them, not when the landing page does.
@@ -3334,6 +3335,7 @@ function App() {
           field: data.fieldUpdates.length,
           delayIQs: data.delayIQs.length
         },
+        railHidden: shown.page !== "settings" && isSidebarCollapsed,
         bookmarks,
         links: linkBookmarks,
         viewLink: () => (isSchedulePage(shown.page) ? scheduleLinkFor(shown.page, readScheduleContext(data.activeUser.id), data) : null),
@@ -18495,8 +18497,16 @@ function Sidebar({
   return (
     <>
       {collapsed && (
-        <button type="button" className="hs-rail-show" aria-label="Show the sidebar" title="Show the sidebar" onClick={onToggleCollapsed}>
+        <button
+          type="button"
+          className="hs-rail-show"
+          aria-label="Show the sidebar"
+          title="Show the sidebar"
+          data-sky={onSearch && SECTIONS[page]?.sky}
+          onClick={onToggleCollapsed}
+        >
           <ChevronRight size={18} />
+          {onSearch && <span className="rc-pill-dot" />}
         </button>
       )}
       <aside className={`sidebar hs-rail${collapsed ? " is-hidden" : ""}`} aria-label="Primary navigation" onMouseLeave={scheduleClose}>
@@ -18513,7 +18523,10 @@ function Sidebar({
             className="hs-rail-btn hs-rail-hide"
             aria-label="Hide the sidebar"
             title="Hide the sidebar"
-            onClick={onToggleCollapsed}
+            onClick={() => {
+              setOpenHubId(null);
+              onToggleCollapsed?.();
+            }}
           >
             <ChevronLeft size={20} />
           </button>

@@ -56,6 +56,8 @@ import {
   SquarePen,
   type LucideIcon
 } from "lucide-react";
+import { SECTIONS } from "../look/sections";
+import { lookOn } from "../look/switch";
 
 /** A row: a page to open, or an action (the Inbox, a setting). */
 export type SideEntry =
@@ -303,19 +305,21 @@ export function LabeledSidebar({
     };
   }, [createOpen]);
 
-  if (collapsed) {
-    return (
-      <button
-        type="button"
-        className="hs-rail-show lbl-show"
-        aria-label="Show the sidebar"
-        title="Show the sidebar"
-        onClick={onToggleCollapsed}
-      >
-        <ChevronRight size={18} />
-      </button>
-    );
-  }
+  const showTab = collapsed && (
+    <button
+      type="button"
+      className="hs-rail-show lbl-show"
+      aria-label="Show the sidebar"
+      title="Show the sidebar"
+      data-sky={lookOn() ? SECTIONS[page]?.sky : undefined}
+      onClick={onToggleCollapsed}
+    >
+      <ChevronRight size={18} />
+      {lookOn() && <span className="rc-pill-dot" />}
+    </button>
+  );
+  // the new look keeps the hidden column, out of reach, so that its names can fade as it tucks in (look/Rail.tsx)
+  if (collapsed && !lookOn()) return showTab;
 
   const open = (target: string) => {
     const addOn = lockedFor(target);
@@ -383,8 +387,13 @@ export function LabeledSidebar({
     );
   };
 
-  return (
-    <aside className="lbl-side" aria-label="Primary navigation">
+  const column = (
+    <aside
+      className={collapsed ? "lbl-side is-hidden" : "lbl-side"}
+      aria-label="Primary navigation"
+      aria-hidden={collapsed || undefined}
+      inert={collapsed}
+    >
       {/* the divider is the handle: drag to resize, click to close (the reference's tip says so) */}
       <div
         className="lbl-resize"
@@ -512,6 +521,12 @@ export function LabeledSidebar({
         </div>
       </div>
     </aside>
+  );
+  return (
+    <>
+      {showTab}
+      {column}
+    </>
   );
 }
 

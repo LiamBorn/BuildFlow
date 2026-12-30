@@ -92,6 +92,8 @@ html[data-look="recastable"] :is(.dx-bg, .dx-cursor) {
 /* every page: one column 1160 px wide in the middle, 24 px in, 48 px under it. A pill in the page's edge takes its room from the
    margin first; only a page with less margin than that gives up some of its own width. */
 html[data-look="recastable"] .app-shell {
+  --rc-rail-w: var(--rc-rail-full);
+  --rc-tab-room: 24px;
   --rc-page-w: 1208px;
   --rc-pill-room: 24px;
 }
@@ -110,7 +112,8 @@ html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .bookma
   width: 100%;
   max-width: var(--rc-page-w);
   margin: 0 auto;
-  padding: 60px max(24px, var(--rc-pill-room) - max(0px, (100% - var(--rc-page-w)) / 2)) 48px 24px;
+  padding: 60px max(24px, var(--rc-pill-room) - max(0px, (100% - var(--rc-page-w)) / 2)) 48px
+    max(24px, var(--rc-tab-room) - max(0px, (100% - var(--rc-page-w)) / 2));
   box-sizing: border-box;
   gap: 20px;
   background: none;
@@ -124,7 +127,7 @@ html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .bookma
 }
 @media (min-width: 1280px) {
   html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .bookmarks-page, .schedule-page, .dash-rx) {
-    padding-left: max(24px, var(--rc-pill-room) - max(0px, (100% - var(--rc-page-w)) / 2));
+    padding-left: max(24px, max(var(--rc-pill-room), var(--rc-tab-room)) - max(0px, (100% - var(--rc-page-w)) / 2));
   }
 }
 
@@ -134,7 +137,7 @@ html[data-look="recastable"] .hs-rail {
   left: 0;
   top: 0;
   bottom: 0;
-  width: var(--rc-rail-w);
+  width: var(--rc-rail-full);
   height: auto;
   min-height: 0;
   max-height: none;
@@ -154,14 +157,39 @@ html[data-look="recastable"] .hs-rail {
   transform: none;
   backdrop-filter: none;
   box-sizing: border-box;
-  transition: transform var(--rc-t-move) var(--rc-out);
 }
-html[data-look="recastable"] .hs-rail.is-hidden {
-  transform: translateX(-100%);
+html[data-look="recastable"] :is(.hs-rail.is-hidden, .lbl-side.is-hidden, .sidebar-collapsed .reports-account-menu) {
   visibility: hidden;
-  transition:
-    transform var(--rc-t-leave) var(--rc-in),
-    visibility 0s var(--rc-t-leave);
+}
+/* tucking in and popping out (Rail.tsx): the black is a drawing, cut to the same shape as the names on it. While it pops out the
+   page still reaches to the edge under it, and is laid out already where it will stand. */
+html[data-look="recastable"] .rc-rail-shape {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 14;
+  pointer-events: none;
+}
+html[data-look="recastable"] .rc-rail-shape path {
+  fill: var(--rc-rail);
+}
+html[data-look="recastable"] .app-shell :is(.hs-rail, .lbl-side, .reports-account-menu) {
+  transition: none;
+  animation: none; /* it springs out when the program opens; BuildFlow's own arrival would hold on to its opacity */
+}
+html[data-look="recastable"] .app-shell[data-rc-rail] :is(.hs-rail, .lbl-side, .reports-account-menu) {
+  visibility: visible;
+  background: none;
+}
+html[data-look="recastable"] .app-shell[data-rc-rail="out"] {
+  --rc-rail-w: 8px;
+}
+html[data-look="recastable"] .app-shell[data-rc-rail] .content-scroll {
+  overflow-x: hidden;
+}
+html[data-look="recastable"] .app-shell[data-rc-rail="out"] .content-scroll {
+  padding-left: calc(var(--rc-rail-full) - 8px);
 }
 html[data-look="recastable"] .hs-rail::before,
 html[data-look="recastable"] .hs-rail::after {
@@ -212,11 +240,11 @@ html[data-look="recastable"] .rc-rail-logo:active {
   transition-duration: var(--rc-t-press);
 }
 html[data-look="recastable"] .hs-rail-list {
-  margin-top: 16px;
+  margin-top: 4px;
 }
 html[data-look="recastable"] .hs-rail-slot {
   width: 100%;
-  height: clamp(50px, calc((100vh - 200px) / 9.6), 60px);
+  height: clamp(50px, calc((100vh - 216px) / 9.6), 60px);
   display: flex;
   justify-content: center;
   order: 5;
@@ -331,21 +359,18 @@ html[data-look="recastable"] .hs-rail-tag {
   box-shadow: 0 0 0 2px var(--rc-rail);
   padding: 0;
 }
-/* hide the rail: a small chevron that shows when the rail is under the pointer, like the pill's */
+/* tuck the bar in: the pill's own small arrow, under the logo, always there */
 html[data-look="recastable"] .hs-rail-btn.hs-rail-hide {
-  position: absolute;
-  top: 57px;
   width: 24px;
-  height: 18px;
+  height: 24px;
+  margin-top: 4px;
+  border-radius: 50%;
   display: grid;
-  grid-template-rows: 18px;
-  opacity: 0;
-  color: var(--rc-rail-off);
-  transition: opacity var(--rc-t-tint);
+  grid-template-rows: 24px;
+  color: var(--rc-rail-icon);
 }
-html[data-look="recastable"] .hs-rail:hover .hs-rail-hide,
-html[data-look="recastable"] .hs-rail-hide:focus-visible {
-  opacity: 1;
+html[data-look="recastable"] .hs-rail-btn.hs-rail-hide:hover {
+  background: var(--rc-lens);
 }
 html[data-look="recastable"] .hs-rail-hide::before,
 html[data-look="recastable"] .hs-rail-hide::after {
@@ -357,29 +382,46 @@ html[data-look="recastable"] .hs-rail-hide svg {
 }
 html[data-look="recastable"] .hs-rail-show {
   position: fixed;
-  left: 0;
-  top: 50%;
-  margin-top: -32px;
+  left: 8px;
+  top: calc(var(--rc-tab-y, 54vh) - 32px);
   width: 30px;
   height: 64px;
   border: 0;
-  border-radius: 0 14px 14px 0;
-  background: var(--rc-rail);
+  border-radius: 0 10px 10px 0;
+  background: none;
   color: var(--rc-rail-icon);
   display: grid;
   place-items: center;
-  z-index: 61;
+  align-content: center;
+  gap: 6px;
+  z-index: 15;
   box-shadow: none;
   padding: 0;
+  cursor: pointer;
+  animation: rc-tab-in var(--rc-t-palette) var(--rc-t-sheet) backwards;
+}
+@keyframes rc-tab-in {
+  from {
+    opacity: 0;
+  }
+}
+html[data-look="recastable"] .hs-rail-show:focus-visible {
+  outline-color: #fff;
+  outline-offset: -2px;
+}
+html[data-look="recastable"] .hs-rail-show svg {
+  width: 16px;
+  height: 16px;
 }
 html[data-look="recastable"] .app-shell.sidebar-collapsed {
   --rc-rail-w: 8px;
+  --rc-tab-room: 46px;
 }
 
 /* a low window: smaller lenses first, then the icons alone (their names stay as labels for screen readers and tooltips) */
 @media (max-height: 719px) and (min-width: 768px) {
   html[data-look="recastable"] .hs-rail-slot {
-    height: 50px;
+    height: 49px;
   }
   html[data-look="recastable"] .hs-rail-btn:not(.hs-rail-hide) {
     height: 49px;
@@ -403,10 +445,10 @@ html[data-look="recastable"] .app-shell.sidebar-collapsed {
     padding: 6px 0 66px;
   }
   html[data-look="recastable"] .hs-rail-list {
-    margin-top: 8px;
+    margin-top: 2px;
   }
   html[data-look="recastable"] .hs-rail-slot {
-    height: clamp(30px, calc((100vh - 136px) / 10), 40px);
+    height: clamp(30px, calc((100vh - 158px) / 10), 40px);
   }
   html[data-look="recastable"] .hs-rail-btn:not(.hs-rail-hide) {
     height: 100%;
@@ -738,9 +780,6 @@ html[data-look="recastable"] .reports-avatar {
   display: block;
   padding: 0;
 }
-html[data-look="recastable"] .app-shell.sidebar-collapsed .reports-account-menu {
-  display: none;
-}
 html[data-look="recastable"] .app-shell {
   container-type: normal;
 }
@@ -974,6 +1013,7 @@ html[data-look="recastable"] .rc-sky {
   right: 0;
   top: 0;
   z-index: 0;
+  overflow-x: clip;
   pointer-events: none;
   transition:
     --sky var(--rc-t-sky) var(--rc-sine),
@@ -983,7 +1023,7 @@ html[data-look="recastable"] .rc-sky {
 }
 html[data-look="recastable"] .rc-sky-fill {
   position: absolute;
-  inset: 0;
+  inset: 0 -220px; /* wider than the page, for when it glides along with the bar at the left */
   background:
     radial-gradient(
       ellipse 820px 66% at 50% 49.6%,
@@ -1451,8 +1491,8 @@ html[data-look="recastable"] .rc-scrim {
 
 /* ---- the other sidebar, with names: the same black column, wider ---- */
 @media (min-width: 768px) {
-  html[data-look="recastable"] .app-shell[data-bf-sidebar="labeled"]:not(.sidebar-collapsed) {
-    --rc-rail-w: var(--lbl-user-w, 244px);
+  html[data-look="recastable"] .app-shell[data-bf-sidebar="labeled"] {
+    --rc-rail-full: var(--lbl-user-w, 244px);
   }
   html[data-look="recastable"] .app-shell[data-bf-sidebar="labeled"] .reports-account-menu {
     display: none;
@@ -1489,7 +1529,7 @@ html[data-look="recastable"] .rc-scrim {
     left: 0;
     top: 0;
     bottom: 0;
-    width: var(--rc-rail-w);
+    width: var(--rc-rail-full);
     height: auto;
     max-height: none;
     margin: 0;

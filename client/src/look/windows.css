@@ -944,7 +944,7 @@ html[data-look="recastable"] .rc-window .pref-menu {
   }
 }
 /* the rail stays put while a job is open: the panel has its own room now */
-html[data-look="recastable"] body.bf-job-drawer-open :is(.hs-rail, .lbl-side) {
+html[data-look="recastable"] body.bf-job-drawer-open :is(.hs-rail:not(.is-hidden), .lbl-side) {
   transform: none;
   translate: none;
   visibility: visible;

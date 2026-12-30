@@ -20,6 +20,7 @@ import {
 import { useHoldFocus } from "./focus";
 import { EASE, play, still } from "./motion";
 import { Pill, type PillState } from "./Pill";
+import { RailTuck } from "./Rail";
 import { SECTIONS, TURNS } from "./sections";
 import { Sky } from "./Sky";
 import { dressLook } from "./switch";
@@ -34,6 +35,8 @@ export type LookProps = {
   font: string | null;
   pages: LookPage[];
   counts: Record<string, number>;
+  /** The bar at the left is tucked into its edge. */
+  railHidden: boolean;
   bookmarks: string[];
   links: Link[];
   viewLink: () => Link | null;
@@ -351,6 +354,7 @@ export function LookFrame(props: LookProps) {
   const phone = usePhone();
   return (
     <>
+      <RailTuck hidden={props.railHidden} />
       <Drawer {...props} open={drawer} onClose={() => setDrawer(false)} />
       <button
         type="button"
