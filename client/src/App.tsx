@@ -293,6 +293,8 @@ import { lookOn, useLook } from "./look/switch"; // the look the program wears (
 import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
 import { goTo, LookBar, LookHero, LookOpening } from "./look/Hero";
 import { SECTIONS } from "./look/sections";
+import { Rows } from "./look/lists";
+import { useFilled } from "./look/charts";
 
 /*
  * Time cards load when someone opens them, not when the landing page does.
@@ -23860,7 +23862,7 @@ function ProjectsPage({
                       <th className="hs-cell-actions" aria-label="Row actions" />
                     </tr>
                   </thead>
-                  <tbody>
+                  <Rows fills flies>
                     {pagedProjects.map((project) => {
                       const manager = data.users.find((user) => user.id === project.managerId) ?? data.activeUser;
                       const forecast = scheduleStatus[project.id];
@@ -23962,7 +23964,7 @@ function ProjectsPage({
                         </tr>
                       );
                     })}
-                  </tbody>
+                  </Rows>
                 </table>
               </div>
             ) : (
@@ -24731,7 +24733,7 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
                     <th className="hs-cell-actions" aria-label="Row actions" />
                   </tr>
                 </thead>
-                <tbody>
+                <Rows fills flies>
                   {pagedCrewCards.map(({ crew, job, equipment }) => {
                     const statusLabel = crewStatusLabel(crew);
                     const crewTone = crew.status === "Available" ? "green" : crew.status === "Overbooked" ? "red" : "blue";
@@ -24791,7 +24793,7 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
                       </tr>
                     );
                   })}
-                </tbody>
+                </Rows>
               </table>
             </div>
           ) : (
@@ -25835,7 +25837,7 @@ function FieldUpdatesPage({
                     <th className="hs-cell-actions" aria-label="Row actions" />
                   </tr>
                 </thead>
-                <tbody>
+                <Rows fills>
                   {pagedUpdates.map(({ update, user, project, job }) => {
                     const progress = fieldUpdateProgress(update);
                     const progressTone = update.status === "DelayIQed" ? "red" : update.status === "Ready to Start" ? "amber" : "green";
@@ -25918,7 +25920,7 @@ function FieldUpdatesPage({
                       </tr>
                     );
                   })}
-                </tbody>
+                </Rows>
               </table>
             </div>
           ) : (
@@ -26792,7 +26794,7 @@ function DelayIQsPage({
                       {delaySortHeader("reported", "Reported")}
                     </tr>
                   </thead>
-                  <tbody>
+                  <Rows>
                     {pagedDelayIQs.map((delayIQ) => {
                       const severityTone = delayIQ.severity === "High" ? "red" : delayIQ.severity === "Medium" ? "amber" : "green";
                       const delayStatusTone = delayIQ.status === "Open" ? "red" : delayIQ.status === "Monitoring" ? "amber" : "green";
@@ -26833,7 +26835,7 @@ function DelayIQsPage({
                         </tr>
                       );
                     })}
-                  </tbody>
+                  </Rows>
                 </table>
               </div>
             ) : (
@@ -26980,6 +26982,7 @@ function DelayIQsPage({
 }
 
 function ReportsPage({ data }: { data: BootstrapPayload }) {
+  const crewBars = useFilled(".reports-efficiency-row > span > i");
   /* Every figure below is computed from the workspace's own records. Each one
      names what it counted in `basis`, so a number that reads oddly can be traced
      without opening the code — and an empty workspace says "no data yet" instead
@@ -27226,7 +27229,7 @@ function ReportsPage({ data }: { data: BootstrapPayload }) {
               looking as though the select above had filtered it */}
           <p className="reports-chart-window">current utilization</p>
         </header>
-        <div className="reports-efficiency-list">
+        <div className="reports-efficiency-list" ref={crewBars}>
           {reportSeries.crews.length === 0 && (
             <InlineEmptyState icon={Users} title="No crews yet" detail="Crew utilization appears once a crew exists." />
           )}

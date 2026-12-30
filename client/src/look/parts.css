@@ -424,6 +424,19 @@ html[data-look="recastable"] .hs-table tbody tr {
   transition: background-color var(--rc-t-tint);
   background: none;
 }
+/* the rows have come in; from here look/lists.tsx moves them */
+html[data-look="recastable"] .hs-table tbody[data-moved] > tr {
+  animation: none;
+}
+.rc-flying {
+  position: fixed;
+  z-index: 400;
+  top: 0;
+  left: 0;
+  transform-origin: 0 50%;
+  white-space: nowrap;
+  pointer-events: none;
+}
 html[data-look="recastable"] .hs-table tbody tr:hover {
   background: var(--rc-panel-hover);
 }

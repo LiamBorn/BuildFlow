@@ -727,3 +727,15 @@ html[data-look="recastable"] .diq-risk-title {
   order: -1;
   flex: 1 0 100%;
 }
+
+/* the charts on Reports draw when you get there (look/charts.ts); a column grows and shrinks on its own ground */
+html[data-look="recastable"] .recharts-responsive-container[data-drawn] {
+  animation: none;
+}
+html[data-look="recastable"] [data-drawn] :is(path.recharts-rectangle, .recharts-line-dot) {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+}
+html[data-look="recastable"] [data-drawn] .recharts-line-dot {
+  transform-origin: center;
+}

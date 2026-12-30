@@ -38,6 +38,7 @@ import { AnimatedFigure } from "../components/ui/animated-figure";
 import { formatDate } from "../formatDate";
 import { LookOpening } from "../look/Hero";
 import { lookOn } from "../look/switch";
+import { Rows } from "../look/lists";
 import { TextReveal } from "../motion";
 import { useRecordFocus, type RecordFocusRequest } from "../recordFocus";
 import { useModalDialog } from "../schedule/hooks";
@@ -410,7 +411,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
                     <th className="hs-cell-actions two" aria-label="Row actions" />
                   </tr>
                 </thead>
-                <tbody>
+                <Rows flies>
                   {paged.map((item) => {
                     const KindIcon = KIND_ICON[item.kind];
                     const key = rowKey(item);
@@ -469,7 +470,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
                       </tr>
                     );
                   })}
-                </tbody>
+                </Rows>
               </table>
             </div>
           ) : (

@@ -13,6 +13,7 @@ import {
 import { AnimatedFigure } from "./components/ui/animated-figure";
 import { LookBar, LookOpening } from "./look/Hero";
 import { lookOn } from "./look/switch";
+import { Rows } from "./look/lists";
 import { TextReveal } from "./motion";
 import { useHudMotion } from "./useHudMotion";
 import {
@@ -1500,7 +1501,7 @@ function TeamEntriesTable({ rows, projects, people }: { rows: TeamRow[]; project
             <th>Status</th>
           </tr>
         </thead>
-        <tbody>{body}</tbody>
+        <Rows>{body}</Rows>
       </table>
     </div>
   );
@@ -2382,7 +2383,7 @@ function MyEntriesTable({
               <th className="hs-cell-actions" aria-label="Remove" />
             </tr>
           </thead>
-          <tbody>{rows}</tbody>
+          <Rows>{rows}</Rows>
         </table>
       </div>
     </>

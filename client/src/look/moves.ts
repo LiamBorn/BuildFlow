@@ -60,17 +60,23 @@ export type GliderOptions = {
   name: (el: HTMLElement) => string | undefined;
   ms: number;
   ease: string;
+  /** Each a little after the one above it. */
+  gap?: number;
+  /** What was not there before fades in. */
+  enter?: boolean;
   /** Goes to its place some other way: a card in the hand. */
   skip?: (el: HTMLElement) => boolean;
 };
 
 /** Remembers where everything in a box stands, and lets what changed places glide there. */
-export function glider(box: () => HTMLElement | null, { items, name, ms, ease, skip }: GliderOptions) {
+export function glider(box: () => HTMLElement | null, { items, name, ms, ease, gap = 0, enter = false, skip }: GliderOptions) {
   let last = new Map<string, Spot>();
   let asked = false;
   const look = (move: boolean) => {
     const stop = box();
     const now = new Map<string, Spot>();
+    const known = last.size > 0;
+    let turn = 0;
     if (stop) {
       const from = spot(stop);
       const top = stop.getBoundingClientRect().top;
@@ -82,9 +88,22 @@ export function glider(box: () => HTMLElement | null, { items, name, ms, ease, s
         at.x -= from.x;
         at.y -= from.y;
         now.set(id, at);
-        const was = move ? last.get(id) : undefined;
-        if (!was || skip?.(el) || !(seen(was.y) || seen(at.y))) continue;
-        if (Math.abs(was.x - at.x) + Math.abs(was.y - at.y) > 1.5) glide(el, was.x - at.x, was.y - at.y, { duration: ms, easing: ease });
+        if (!move || !known) continue;
+        const was = last.get(id);
+        if (skip?.(el) || !((was && seen(was.y)) || seen(at.y))) continue;
+        const delay = Math.min(turn, 14) * gap;
+        if (!was) {
+          if (enter) el.animate([{ opacity: 0 }, {}], { duration: ms / 2, delay: delay + ms / 3, easing: EASE.out, fill: "backwards" });
+          continue;
+        }
+        // from far off the screen it only comes from its edge
+        const far = window.innerHeight;
+        const x = was.x - at.x,
+          y = Math.max(-far, Math.min(far, was.y - at.y));
+        if (Math.abs(x) + Math.abs(y) < 1.5) continue;
+        turn += 1;
+        stop.dataset.moved = ""; // the way a sheet lets things come in is over: an element put elsewhere would start it again
+        glide(el, x, y, { duration: ms, delay, easing: ease });
       }
     }
     last = now;
@@ -120,50 +139,65 @@ export function useGlider(box: RefObject<HTMLElement | null>, options: GliderOpt
   return own;
 }
 
-/** What waits at its first frame until somebody can see it. The recorder of the plan's videos knows it by this name. */
+/** What stands at its first frame until enough of it is in view. The recorder of the plan's videos knows it by this name. */
 const WAITING = "rc-waiting";
-/** Sets movements up at their first frame and lets them go once `share` of the thing is in view. Gives back how to call it off. */
-export function onSight(el: Element, start: () => Animation[], share = 0.35, go?: () => void): () => void {
-  const held = start();
-  if (held.length === 0 || typeof IntersectionObserver === "undefined") return () => undefined;
-  for (const one of held) {
-    one.id = WAITING;
-    one.pause();
-  }
+/**
+ * Plays something once, when somebody gets to see it: it is set to its first frame as its edge comes in and goes once `share` of
+ * it is in view. What nobody has reached yet stands there finished, so a print, a search or a screen reader never meets it empty.
+ */
+export function onSight(el: Element, start: () => Animation[], share = 0.35): () => void {
+  if (typeof IntersectionObserver === "undefined") return () => undefined;
+  let held: Animation[] | null = null;
+  const hold = () => {
+    held ??= start();
+    for (const one of held) {
+      one.id = WAITING;
+      one.pause();
+    }
+  };
+  const drop = () => {
+    for (const one of held ?? []) one.cancel();
+    held = null;
+  };
   const watch = new IntersectionObserver(
     (all) => {
-      if (!all.some((entry) => entry.isIntersecting)) return;
+      const now = all[all.length - 1];
+      if (!now.isIntersecting) return drop();
+      if (!held) hold();
+      if (now.intersectionRatio < share && now.intersectionRect.height < window.innerHeight / 2) return;
       watch.disconnect();
-      for (const one of held) {
+      for (const one of held ?? []) {
         one.id = "";
         one.play();
       }
-      go?.();
+      held = null;
     },
-    { threshold: share }
+    { threshold: [0, share] }
   );
   watch.observe(el);
+  const at = el.getBoundingClientRect();
+  if (at.bottom > 0 && at.top < window.innerHeight) hold();
   return () => {
     watch.disconnect();
-    for (const one of held) if (one.id === WAITING) one.cancel();
+    drop();
   };
 }
 
-/** Counts a number up in the text it already stands in, and stops at once if the page writes another number there. */
+/** Counts a number up in the text it already stands in ("62" or "62%"), and stops at once if the page writes something else there. */
 export function countUp(text: Text, ms: number, delay: number) {
   const end = text.data;
-  const to = Number(end);
-  if (!Number.isFinite(to) || to <= 0) return;
-  let mine = "0";
+  const [, digits, unit] = /^(\d+)(\D*)$/.exec(end) ?? [];
+  const to = Number(digits);
+  if (!to) return;
   const t0 = performance.now() + delay;
+  let mine = `0${unit}`;
   text.data = mine;
   const tick = () => {
     if (text.data !== mine) return;
-    const t = Math.min(1, Math.max(0, (performance.now() - t0) / ms));
-    mine = t < 1 ? String(Math.round(to * (1 - (1 - t) ** 3))) : end;
+    const t = text.isConnected ? Math.min(1, Math.max(0, (performance.now() - t0) / ms)) : 1;
+    mine = t < 1 ? `${Math.round(to * (1 - (1 - t) ** 3))}${unit}` : end;
     text.data = mine;
-    if (t < 1 && text.isConnected) requestAnimationFrame(tick);
-    else if (!text.isConnected) text.data = end;
+    if (t < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
