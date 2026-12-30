@@ -4,7 +4,7 @@
    what needs attention in three columns under it. look/Board.tsx draws the head and the foot; the sizes are Month's own.
    ========================================================================== */
 html[data-look="recastable"] .hs-index,
-html[data-look="recastable"] :is(.reports-page, .bookmarks-page, .tc-page, .schedule-page) {
+html[data-look="recastable"] :is(.reports-page, .tc-page, .schedule-page) {
   --rc-tile-r: 12px;
 }
 
@@ -939,35 +939,6 @@ html[data-look="recastable"] .tc-page .tc-audit {
 }
 html[data-look="recastable"] .tc-page .tc-format-chip {
   background: var(--rc-panel-hover);
-}
-
-/* ---- Bookmarks: a page is a white tile ---- */
-html[data-look="recastable"] .bookmarks-page .hs-index-card {
-  padding: 18px 20px 20px;
-}
-html[data-look="recastable"] .bookmarks-page .bm-groups {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-}
-html[data-look="recastable"] .bookmarks-page .bm-group {
-  margin: 0;
-  padding: 0;
-}
-html[data-look="recastable"] .bookmarks-page .bm-tiles {
-  gap: 6px;
-}
-html[data-look="recastable"] .bookmarks-page .bm-tile {
-  border-radius: 12px;
-  background: var(--rc-inner);
-}
-html[data-look="recastable"] .bookmarks-page .bm-tile:hover {
-  background: var(--rc-field-hover);
-  box-shadow: none;
-  transform: none;
-}
-html[data-look="recastable"] .bookmarks-page .bm-tile-star {
-  background: var(--rc-panel);
 }
 
 /* ---- a short form under a list stands in one row ---- */

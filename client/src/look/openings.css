@@ -335,11 +335,6 @@ html[data-look="recastable"] .tc-bar-days button[aria-pressed="true"] {
   background: var(--rc-select);
   color: var(--rc-select-ink);
 }
-html[data-look="recastable"] .bm-none {
-  margin: 0;
-  color: var(--rc-muted);
-  font: 400 14px/20px var(--rc-font);
-}
 /* the Schedule: how the plan stands and what decides its end, side by side */
 html[data-look="recastable"] .rc-facts {
   display: grid;

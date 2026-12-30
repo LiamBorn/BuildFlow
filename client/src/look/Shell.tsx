@@ -199,7 +199,7 @@ function Drawer({ open, onClose, ...props }: LookProps & { open: boolean; onClos
             {pinned ? `Unpin this view · ${link.label}` : `Bookmark this view · ${link.label}`}
           </button>
         )}
-        {here && here.id !== "bookmarks" && (
+        {here && (
           <button type="button" className="rc-drawer-add" onClick={() => props.onToggleBookmark(here.id)}>
             <Star size={16} aria-hidden="true" />
             {hereOn ? `Remove ${here.label}` : `Bookmark ${here.label}`}
@@ -216,7 +216,7 @@ const TABS: Array<{ id: string; label: string; icon: LucideIcon; covers: string[
   { id: "schedule", label: "Schedule", icon: CalendarDays, covers: ["schedule", "month", "kanban", "gantt"] },
   { id: "search", label: "Search", icon: Search, covers: [] },
   { id: "field", label: "Field", icon: ClipboardList, covers: ["field", "delayIQs"] },
-  { id: "more", label: "More", icon: Ellipsis, covers: ["bookmarks", "projects", "crews", "inventory", "reports", "timecard"] }
+  { id: "more", label: "More", icon: Ellipsis, covers: ["updates", "projects", "crews", "inventory", "reports", "timecard"] }
 ];
 function Tabs(props: LookProps) {
   const [open, setOpen] = useState(false);
@@ -285,6 +285,7 @@ function Tabs(props: LookProps) {
                 >
                   <Icon size={20} aria-hidden="true" />
                   <span>{page.label}</span>
+                  {props.tag(page.id) && <span className="rc-new">{props.tag(page.id)}</span>}
                   {locked && <CircleArrowUp size={16} aria-label="Add-on" />}
                   {props.counts[page.id] !== undefined && <span className="rc-count">{props.counts[page.id]}</span>}
                 </button>

@@ -16,7 +16,7 @@ import App from "../App";
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "../../public");
 const PAGES = [
   "Dashboard",
-  "Bookmarks",
+  "Updates",
   "Schedule",
   "Month",
   "Kanban",
@@ -103,7 +103,7 @@ describe("the new look's frame", () => {
       await waitFor(() => expect(scroll.querySelector("h1")?.textContent, page).toMatch(words), { timeout: 8000 });
       expect(scroll.querySelectorAll("h1"), page).toHaveLength(1);
       const first = scroll.querySelector(figures);
-      if (page !== "Bookmarks") expect(first, page).not.toBeNull();
+      if (page !== "Updates") expect(first, page).not.toBeNull();
       if (first) expect(scroll.querySelector("h1")!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING, page).toBeTruthy();
     }
   });
@@ -111,28 +111,23 @@ describe("the new look's frame", () => {
   it("reaches every page from the rail and its menus", () => {
     const hubs = within(screen.getByRole("navigation", { name: "Hubs" }));
     const found: string[] = [];
-    for (const hub of ["Home", "Bookmarks", "Schedule", "Operations", "Resources", "Field", "Reporting", "TimeCard"]) {
+    for (const hub of ["Home", "Updates", "Schedule", "Operations", "Resources", "Field", "Reporting", "TimeCard"]) {
       const button = hubs.getByRole("button", { name: new RegExp(`^${hub}`) });
       const own = button.getAttribute("data-tutorial-id");
       if (own) found.push(own.replace("nav-", ""));
       fireEvent.mouseEnter(button.parentElement!);
       document.querySelectorAll(".hs-flyout [data-tutorial-id]").forEach((el) => found.push(el.getAttribute("data-tutorial-id")!.slice(4)));
     }
-    const ids = "dashboard bookmarks schedule month kanban gantt projects crews inventory field delayIQs reports timecard".split(" ");
+    const ids = "dashboard updates schedule month kanban gantt projects crews inventory field delayIQs reports timecard".split(" ");
     expect(ids.filter((id) => !found.includes(id))).toEqual([]);
   });
 
   it("opens every page like Home, from the phone's More sheet: a sky, a picture of its own, the bar, and one blue chip", async () => {
-    // "What's new" opens once for somebody new, a moment after Home, and the frame waits behind it
-    const news = () => document.querySelector(".hs-upd-dialog");
-    await waitFor(() => expect(news()).not.toBeNull(), { timeout: 4000 });
-    await waitFor(() => {
-      if (news()) fireEvent.keyDown(document.body, { key: "Escape" });
-      expect(news()).toBeNull();
-    });
+    // Updates is a page to read, as Recastable's: its name and the posts (updates-page.test.tsx)
+    const pages = PAGES.filter((page) => page !== "Updates");
     const skies: string[] = [];
     const pictures: string[] = [];
-    for (const page of PAGES) {
+    for (const page of pages) {
       fireEvent.click(moreTab());
       fireEvent.click(
         [...document.querySelectorAll<HTMLElement>(".rc-more-row")].find((row) => row.querySelector("span")?.textContent === page)!
@@ -153,7 +148,7 @@ describe("the new look's frame", () => {
       expect(hero.querySelectorAll(".rc-hero-bar, .rc-hero-filters"), page).toHaveLength(1);
       expect(hero.querySelectorAll(".rc-chip.is-main"), page).toHaveLength(1);
     }
-    expect(new Set(pictures).size).toBe(PAGES.length);
+    expect(new Set(pictures).size).toBe(pages.length);
     // Home has a sky of its own; every other page stands under Month's
     const [home, ...others] = skies;
     expect(new Set(others).size).toBe(1);

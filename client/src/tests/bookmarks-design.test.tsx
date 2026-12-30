@@ -78,7 +78,8 @@ beforeAll(async () => {
 describe("the Bookmarks page's categories (the Dashboard's design)", () => {
   installAppHarness();
 
-  it("says each category's hub on its section, and every hue the sheet names is a hub the page shows", async () => {
+  // today's look: the new one has the Updates page there, and the bookmarks in the drawer
+  it.skipIf(lookOn())("says each category's hub on its section, and every hue the sheet names is a hub the page shows", async () => {
     render(<App />);
     await enterDashboard();
     // the top bar's quick-access star is also named Bookmarks: take the rail's hub button
@@ -95,14 +96,9 @@ describe("the Bookmarks page's categories (the Dashboard's design)", () => {
 
     // the banner is the first card's head, and what the card holds stands under it (section 90h)
     const first = document.querySelector(".bookmarks-page .hs-index-main > .hs-index-card") as HTMLElement;
-    const headed = lookOn() ? "rc-bar" : "hs-index-head";
-    expect([...first.children].map((child) => child.className)).toEqual([headed, "bm-empty"]);
-    const head = first.querySelector(`.${headed}`) as HTMLElement;
-    // in the new look the page's name opens the page, and the card is headed by what it holds
-    if (lookOn()) {
-      expect(document.querySelector(".bookmarks-page .rc-hero h1")).toHaveAccessibleName("Bookmarks");
-      expect(within(head).getByRole("heading", { level: 2 })).toHaveTextContent("Starred");
-    } else expect(within(head).getByRole("heading", { level: 1 })).toHaveTextContent("Bookmarks");
+    expect([...first.children].map((child) => child.className)).toEqual(["hs-index-head", "bm-empty"]);
+    const head = first.querySelector(".hs-index-head") as HTMLElement;
+    expect(within(head).getByRole("heading", { level: 1 })).toHaveTextContent("Bookmarks");
     expect(head.querySelector("p")).toHaveTextContent("0 pages starred");
   });
 
@@ -185,8 +181,8 @@ describe("the Bookmarks page's sheet (skin section 90)", () => {
     }
     expect(declsAt(`${S} .bookmarks-page .bm-tile-icon`).background).toBe("var(--edl-disc)");
     expect(declsAt(`${GROUP} > h2 svg`).background).toBe("var(--edl-disc)");
-    // the page lists the rail's hubs in its order, less Bookmarks itself (its one page is this one)
-    const listed = HUBS.filter((hub) => hub !== "bookmarks");
+    // the page lists the rail's hubs in its order, less Bookmarks itself (its one page is this one), or Updates in its place
+    const listed = HUBS.filter((hub) => hub !== "bookmarks" && hub !== "updates");
     expect(listed.length).toBeGreaterThanOrEqual(6);
     for (let i = 1; i < listed.length; i += 1) {
       expect(hue(listed[i]!)["--edl-disc-ink"], `${listed[i - 1]} beside ${listed[i]}`).not.toBe(hue(listed[i - 1]!)["--edl-disc-ink"]);

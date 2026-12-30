@@ -186,27 +186,6 @@ const GESTURES: Record<string, (svg: SVGSVGElement) => void> = {
     const left = around(...parts); // over its left edge
     go(left, turns(0, -13, 0, 0, 0, -5, 0, 0, 0), 1300, 260, SWAY, "40px 184px");
     go(around(...left.children), turns(0, 0, 0, 9, 0, 0, 0, 2, 0), 1300, 260, SWAY, "220px 184px");
-  },
-  // Bookmarks: the star turns into place and glints
-  star: (svg) => {
-    go(around(own(svg)), turns(-144, 0), 900, 120, spring(0.6), "130px 104px");
-    const glint = document.createElementNS(SVG, "path");
-    glint.setAttribute("d", "M190 8C192 32 198 38 222 40C198 42 192 48 190 72C188 48 182 42 158 40C182 38 188 32 190 8Z");
-    glint.setAttribute("fill", "#fff");
-    glint.style.opacity = "0";
-    svg.append(glint);
-    go(
-      glint,
-      [
-        { opacity: 0, scale: 0, rotate: "-30deg" },
-        { opacity: 1, scale: 1, rotate: "10deg", offset: 0.45 },
-        { opacity: 0, scale: 0, rotate: "40deg" }
-      ],
-      620,
-      760,
-      SWAY,
-      "50% 50%"
-    );
   }
 };
 

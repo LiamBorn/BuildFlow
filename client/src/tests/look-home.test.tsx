@@ -15,13 +15,6 @@ describe("Home in the new look", () => {
     window.localStorage.setItem("buildflow.look", "recastable");
     render(<App />);
     await enterDashboard();
-    // "What's new" opens once for somebody new, a moment after Home, and takes the first Escape once it is listening
-    const news = () => document.querySelector(".hs-upd-dialog");
-    await waitFor(() => expect(news()).not.toBeNull());
-    await waitFor(() => {
-      if (news()) fireEvent.keyDown(document.body, { key: "Escape" });
-      expect(news()).toBeNull();
-    });
   });
   const hero = () => document.querySelector<HTMLElement>(".rc-hero")!;
 

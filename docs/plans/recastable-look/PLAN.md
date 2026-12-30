@@ -38,7 +38,7 @@ The short version. The full list has 1,231 lines, one per item, with the words o
 | BuildFlow today | In Recastable it is like | New |
 |---|---|---|
 | Top bar | Round buttons over the page | The bar is gone. Bookmarks at the top left; Upgrade, Confirm email and the bell at the top right |
-| Icon sidebar | The black rail | Black rail, 72 px, a picture with its name under it: Home, Search, Schedule, Operations, Resources, Field, Reporting, TimeCard, Bookmarks. Settings and your account at the bottom |
+| Icon sidebar | The black rail | Black rail, 72 px, a picture with its name under it: Home, Search, Schedule, Operations, Resources, Field, Reporting, TimeCard, Updates (section 13; Bookmarks until 30 December). Settings and your account at the bottom |
 | Labeled sidebar | (Recastable has none) | Stays as a choice in Settings: the same black, wider, with names and groups |
 | Dashboard banner | The start screen: a sky, a creature, a greeting, the prompt box | A pink sky with a yellow hard hat, "Good morning, Matt", a big search box, and numbered chips for the first four Quick Actions |
 | Dashboard panels (all 13) | Cards | The same board under the sky. Move, resize, Customize, + and Reset layout stay |
@@ -339,7 +339,7 @@ Asked for on 29 December 2026: "Also redesign the other categories to match the 
 | Reports | yellow | chart | the period | Export | the three charts further down |
 | TimeCard, Owner | magenta | clock | the week | Export | the eight sections |
 | TimeCard, Member | magenta | clock | the days of the week | Put in today | Put in time, History, Export |
-| Bookmarks | deep blue | star | find a page | Star a page | All pages and the seven groups |
+| Bookmarks (gone since section 13) | deep blue | star | find a page | Star a page | All pages and the seven groups |
 
 **Chosen without asking**
 
@@ -369,10 +369,36 @@ Asked for on 30 December 2026: look at how Month is designed and give all other 
 **Chosen without asking**
 
 - Where a list was too wide for tiles, two facts share a column, one above the other: target and forecast, type and contract. On Projects the place and the address stand under the name. No fact is gone.
-- Bookmarks says "Starred" and "All pages" on two cards of the same kind.
 - The Gantt, the Kanban and wide lists still scroll inside their own card on a small screen.
 - Settings stays a window, and the panels at the right stay as they were.
 
 **How it is made.** `client/src/look/Board.tsx` holds the pieces (head, stamp, steps, foot), `client/src/look/board.css` the styles; `App.tsx`, `InventoryPage.tsx`, `KanbanPage.tsx` and `GanttPage.tsx` use them only in the new look. Tests: `client/src/tests/look-board.test.tsx`.
 
 **Checked on the finished build:** every page in Light and in Dark (of TimeCard's eight sections only one in Dark), and in Light at 1470, 1280, 820 and 390 px: no page scrolls sideways and no words are cut. Home is the same as before, pixel for pixel, in Light and Dark. With `?look=off` all 13 pages look the same as before. Filters, clearing, ticking, pressing a row, and the Gantt's four scales were used by hand on the finished build. **Not checked:** Safari, Firefox, a real phone, a screen reader.
+
+## 13. Updates, where Bookmarks was
+
+Asked for on 30 December 2026, with a picture of Recastable's Updates page: show recent updates "the same way for BuildFlow", make a system for them, and "remove 'Bookmarks' page and replace it with 'Updates'".
+
+| Part of Recastable | In BuildFlow |
+|---|---|
+| The Updates page | The same page: its name, the gray card "What's new" with how many updates since when, then a post for each, newest first: a colored badge, the title, the day at the right, a sentence, the details, and a link that opens the page |
+| New marks | What was added since your last visit says New while the page is open. Nothing is marked on a first visit |
+| The megaphone in the bar | Updates stands where Bookmarks was, with a blue dot until the page has been opened. The megaphone moves under the mouse as Recastable's does. On a phone it is a row under More |
+| The small card at the top left of Home | The newest three, one at a time, in the sky's empty corner: Back, Next, Got it, All updates, Esc and the arrow keys. It covers nothing. Closed once, it stays away until something is added. On a tablet or a phone it stands above the search bar |
+
+**The list.** 41 updates since 15 July 2026, with the days taken from the history of the code. Nothing about the AI is in it, because the AI is out of the program.
+
+**To add an update**, put one entry at the top of `UPDATES` in `client/src/updates/updates.ts`. The page, the dot and the card on Home follow by themselves, and `client/src/tests/updates-page.test.tsx` checks the entry.
+
+**Chosen without asking**
+
+- Starred pages are all kept. The Bookmarks button at the top left still opens them on every page, and pages are starred there or in the menus of the bar.
+- What somebody has seen is kept per person, on their device.
+- Somebody new who gets the tour doesn't get the card: everything is new to them.
+- The window "What's new" that opened after signing in no longer does in the new look: the card replaces it. The front page's own list of releases and the "new version" notice stay as they were.
+- With `?look=off` the Bookmarks page and that window are still there.
+
+**How it is made.** `client/src/updates/`: `updates.ts` (the list), `seen.ts` (what was seen), `UpdatesPage.tsx`, `WhatsNew.tsx` (the card). `client/src/look/`: `updates.css`, `Megaphone.tsx`.
+
+**Checked on the finished build:** the page and Home with the card, in Light and Dark, at 1470, 1147, 820, 390 and 320 px: nothing is cut or covered, no page scrolls sideways, every text has enough contrast. The card, the links, the dot and the New marks were used by hand. **Not checked:** Safari, Firefox, a real phone, a screen reader.

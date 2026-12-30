@@ -6,3 +6,4 @@ import "./openings.css";
 import "./board.css";
 import "./windows.css";
 import "./start.css";
+import "./updates.css";

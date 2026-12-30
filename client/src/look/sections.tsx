@@ -18,8 +18,7 @@ export const SECTIONS: Record<string, { sky: SkyKind; art: string }> = {
   field: { sky: "ui", art: "radio" },
   delayIQs: { sky: "ui", art: "cone" },
   reports: { sky: "ui", art: "bars" },
-  timecard: { sky: "ui", art: "clock" },
-  bookmarks: { sky: "ui", art: "star" }
+  timecard: { sky: "ui", art: "clock" }
 };
 
 /** The sections with more than one page: the black pill turns between them (on a phone, the row of names at the top). */

@@ -160,8 +160,8 @@ export function LabeledSidebar({
   createItems: SideCreateItem[];
   primary: SideEntry[];
   groups: SideGroup[];
-  /** The newest product update, as the reference's card at the foot. */
-  whatsNew?: { title: string; onOpen: () => void } | null;
+  /** The newest product update, as the reference's card at the foot. `page`: it opens the Updates page, not a dialog. */
+  whatsNew?: { title: string; onOpen: () => void; page?: boolean } | null;
   onNavigate: (page: string) => void;
   /** The add-on a page belongs to when the workspace does not have it yet. */
   lockedFor: (page: string) => string | null;
@@ -485,7 +485,7 @@ export function LabeledSidebar({
           ))}
         </nav>
         {whatsNew && (
-          <button type="button" className="lbl-news" onClick={whatsNew.onOpen} aria-haspopup="dialog">
+          <button type="button" className="lbl-news" onClick={whatsNew.onOpen} aria-haspopup={whatsNew.page ? undefined : "dialog"}>
             <span className="lbl-news-eyebrow">What&rsquo;s new</span>
             <span className="lbl-news-title">{whatsNew.title}</span>
           </button>

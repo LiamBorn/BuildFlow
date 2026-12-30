@@ -290,7 +290,12 @@ import { buildReportSeries, laborHoursWorked, PERIOD_LABEL, type ReportPeriod } 
 import { REPORT_CSV_COLUMNS, reportCsvRows, reportFilename } from "./reports/export";
 import { downloadCsv, toCsv } from "./schedule/export";
 import { lookOn, useLook } from "./look/switch"; // the look the program wears (docs/plans/recastable-look)
+import { Megaphone } from "./look/Megaphone";
 import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
+import { markSeen, useUnseenUpdates } from "./updates/seen";
+import { UPDATES } from "./updates/updates";
+import { UpdatesPage, type OpenUpdate } from "./updates/UpdatesPage";
+import { WhatsNew } from "./updates/WhatsNew";
 import { goTo, LookBar, LookHero, LookOpening } from "./look/Hero";
 import { BoardFoot, BoardHead, Dot, Pages, SortedBy, Two, rangeOf, type BoardTone } from "./look/Board";
 import { SECTIONS } from "./look/sections";
@@ -330,6 +335,7 @@ type Page =
   | "welcome"
   | "dashboard"
   | "bookmarks"
+  | "updates"
   | "schedule"
   | "gantt"
   | "kanban"
@@ -700,7 +706,8 @@ const GETTING_IN: WelcomeView[] = [
 
 const navItems: Array<{ page: Page; label: string; icon: typeof Grid2X2 }> = [
   { page: "dashboard", label: "Dashboard", icon: Grid2X2 },
-  { page: "bookmarks", label: "Bookmarks", icon: Star },
+  // the new look has the Updates page where the Bookmarks page was; its bookmarks open from the button at the top left
+  lookOn() ? { page: "updates", label: "Updates", icon: Megaphone } : { page: "bookmarks", label: "Bookmarks", icon: Star },
   { page: "schedule", label: "Schedule", icon: CalendarDays },
   { page: "gantt", label: "Gantt Chart", icon: ChartGantt },
   { page: "month", label: "Month", icon: CalendarDays },
@@ -719,8 +726,10 @@ const navItems: Array<{ page: Page; label: string; icon: typeof Grid2X2 }> = [
 // Single-page hubs navigate straight to their page on click.
 const navHubs: Array<{ id: string; label: string; icon: typeof Grid2X2; pages: Page[] }> = [
   { id: "home", label: "Home", icon: Grid2X2, pages: ["dashboard"] },
-  // Bookmarks is its own category: one page, straight off the rail.
-  { id: "bookmarks", label: "Bookmarks", icon: Star, pages: ["bookmarks"] },
+  // a category of one page, straight off the rail
+  lookOn()
+    ? { id: "updates", label: "Updates", icon: Megaphone, pages: ["updates"] }
+    : { id: "bookmarks", label: "Bookmarks", icon: Star, pages: ["bookmarks"] },
   { id: "schedule", label: "Schedule", icon: CalendarDays, pages: ["schedule", "month", "kanban", "gantt"] },
   { id: "operations", label: "Operations", icon: Building2, pages: ["projects", "crews"] },
   // Sales hub — HubSpot's CRM analogue; Contacts is its first page.
@@ -3080,6 +3089,8 @@ function App() {
   const showTutorialOnce = (setupKey: string, userId: string) => {
     if (readStoredTutorialStatus(setupKey, userId)) return;
     writeStoredTutorialStatus("started", userId);
+    // everything is new to somebody who is shown around: the card on Home waits for the next update
+    markSeen("card", userId);
     setTutorialStatus("active");
   };
 
@@ -3195,8 +3206,10 @@ function App() {
   // ---- "What's new" on login: surface the newest product update this user has
   // not acknowledged yet. Acknowledgement is stored per user on this device. ----
   const [pendingUpdate, setPendingUpdate] = useState<UpdateEntryData | null>(null);
+  const unseenUpdates = useUnseenUpdates(activeUser?.id ?? "anon");
   useEffect(() => {
-    if (!activeUser || typeof window === "undefined") return;
+    // the new look says it in a small card on Home and on its Updates page (updates/)
+    if (!activeUser || typeof window === "undefined" || lookOn()) return;
     const latest = UPDATE_ENTRIES[0];
     if (!latest) return;
     const seen = window.localStorage.getItem(`bf:updates:seen:${activeUser.id}`);
@@ -3287,12 +3300,19 @@ function App() {
         target === "reports" ||
         target === "timecard" ||
         target === "field" ||
-        target === "bookmarks")
+        target === "bookmarks" ||
+        target === "updates")
     ) {
       setPageEntrance((count) => count + 1);
     }
     setPage(target);
   };
+
+  /** The pill or the dot beside a page's name: a new page, or updates nobody here has read yet. */
+  const tagFor = (target: string): PageReleaseTag | null =>
+    target === "updates" ? (unseenUpdates > 0 ? "New" : null) : pageReleaseTag(target as Page);
+  const openUpdate: OpenUpdate = ({ page: target, view }) =>
+    view ? openSettingsView(view as SettingsView) : target === "settings" ? openSettingsPage() : openAppPage(target as Page);
 
   const topBar = (
     <TopBar
@@ -3348,7 +3368,7 @@ function App() {
         links: linkBookmarks,
         viewLink: () => (isSchedulePage(shown.page) ? scheduleLinkFor(shown.page, readScheduleContext(data.activeUser.id), data) : null),
         locked: (target) => lockedAddOnForPage(target as Page) !== null,
-        tag: (target) => pageReleaseTag(target as Page),
+        tag: tagFor,
         onOpen: (target) => navigateFromSidebar(target as Page),
         onLocked: (target) => setAddOnPrompt(lockedAddOnForPage(target as Page)),
         onSearch: () => setPaletteOpen(true),
@@ -3423,11 +3443,17 @@ function App() {
                   "BuildFlow",
                 onAddWorkspace: workspaces && workspaces.remaining > 0 ? () => void handleCreateWorkspace() : null
               })}
-              whatsNew={UPDATE_ENTRIES[0] ? { title: UPDATE_ENTRIES[0].title, onOpen: () => setPendingUpdate(UPDATE_ENTRIES[0]) } : null}
+              whatsNew={
+                look
+                  ? { title: UPDATES[0].title, onOpen: () => navigateFromSidebar("updates"), page: true }
+                  : UPDATE_ENTRIES[0]
+                    ? { title: UPDATE_ENTRIES[0].title, onOpen: () => setPendingUpdate(UPDATE_ENTRIES[0]) }
+                    : null
+              }
               onNavigate={(target) => navigateFromSidebar(target as Page)}
               lockedFor={(target) => lockedAddOnForPage(target as Page)}
               onRequestAddOn={(addOn) => setAddOnPrompt(addOn as OnboardingProductId)}
-              tagFor={(target) => pageReleaseTag(target as Page)}
+              tagFor={tagFor}
               onOpenSettings={openSettingsPage}
               /* the brand and the person at the ends of the column: the EduLearn trial (2026-09-28, skin §88) */
               brand={{ name: "BuildFlow", tagline: "Plan. Build. Deliver.", logo: "/buildflow-logo.png" }}
@@ -3454,6 +3480,7 @@ function App() {
               scheduleViews={<SavedViewsFlyout data={data} onOpenPage={openAppPage} />}
               onSearch={look ? () => setPaletteOpen(true) : undefined}
               counts={lookProps?.counts}
+              tagFor={tagFor}
             />
           ))}
         <main className={shown.page === "settings" ? "main-panel settings-main-panel" : "main-panel"}>
@@ -3485,6 +3512,11 @@ function App() {
                   key={pageEntrance}
                   onOpenBilling={() => openSettingsView("billing")}
                   onOpenSearch={() => setPaletteOpen(true)}
+                  news={
+                    look && tutorialStatus !== "active" ? (
+                      <WhatsNew userId={activeUser.id} onOpen={openUpdate} onAll={() => navigateFromSidebar("updates")} />
+                    ) : undefined
+                  }
                   data={data}
                   activeUser={activeUser}
                   setPage={setPage}
@@ -3513,6 +3545,7 @@ function App() {
                   onToggleLink={toggleLinkBookmark}
                 />
               )}
+              {shown.page === "updates" && <UpdatesPage key={pageEntrance} userId={activeUser.id} onOpen={openUpdate} />}
               {shown.page === "schedule" && <SchedulePage key={pageEntrance} data={data} reload={reload} onOpenPage={openAppPage} />}
               {shown.page === "gantt" && (
                 <GanttPage
@@ -18310,66 +18343,28 @@ function BookmarksPage({
     );
   };
 
-  // the new look opens the page like Home: its bar finds a page by name and its chips pick a category
-  const look = lookOn();
-  const [find, setFind] = useState("");
-  const [hubId, setHubId] = useState<string>("all");
-  const found = <T extends { hub: (typeof navHubs)[number]; pages: Page[] }>(groups: T[]) =>
-    groups
-      .filter(({ hub }) => hubId === "all" || hub.id === hubId)
-      .map((group) => ({
-        ...group,
-        pages: group.pages.filter((target) => navItemByPage[target]?.label.toLowerCase().includes(find.trim().toLowerCase()))
-      }))
-      .filter((group) => group.pages.length > 0);
   const everyGroup = navHubs
     .map((hub) => ({ hub, pages: hub.pages.filter((hubPage) => hubPage !== "bookmarks") }))
     .filter((group) => group.pages.length > 0);
-  const starredGroups = found(grouped);
-  const starredCount = `${total} ${total === 1 ? "page" : "pages"} starred${links.length > 0 ? ` · ${links.length} ${links.length === 1 ? "view" : "views"}` : ""}`;
-  const allGroups = found(everyGroup);
 
   return (
     <div className="page-stack bookmarks-page hs-index">
-      {look && (
-        <LookOpening
-          page="bookmarks"
-          name="Bookmarks"
-          rest={`${total} ${total === 1 ? "page" : "pages"} starred`}
-          id="bookmarks-title"
-          tutorialId="bookmarks-page-title"
-          tag={<PageReleaseTag page="bookmarks" />}
-          sub="The pages and schedule views you starred, one click away."
-          search={{ label: "Find a page", value: find, onChange: setFind, to: ".bookmarks-page .hs-index-card" }}
-          main={{ label: "Star a page", icon: <Star size={16} />, onClick: () => goTo('[aria-labelledby="bookmarks-all-title"]') }}
-          views={{
-            label: "Page categories",
-            list: [
-              { id: "all", label: "All pages", count: everyGroup.reduce((count, group) => count + group.pages.length, 0) },
-              ...everyGroup.map(({ hub, pages }) => ({ id: hub.id, label: hub.label, count: pages.length }))
-            ],
-            current: hubId,
-            onPick: setHubId
-          }}
-        />
-      )}
       <div className="hs-index-main">
         <section className="hs-index-card" aria-labelledby="bookmarks-title">
-          {look ? (
-            <BoardHead stamp={["Starred", total + links.length]} title="Starred" range={starredCount} />
-          ) : (
-            <div className="hs-index-head">
-              <h1 className="hs-index-title" id="bookmarks-title" data-tutorial-id="bookmarks-page-title">
-                <TextReveal text="Bookmarks" nested />
-                <PageReleaseTag page="bookmarks" />
-              </h1>
-              <p className="bm-count">{starredCount}</p>
-            </div>
-          )}
+          <div className="hs-index-head">
+            <h1 className="hs-index-title" id="bookmarks-title" data-tutorial-id="bookmarks-page-title">
+              <TextReveal text="Bookmarks" nested />
+              <PageReleaseTag page="bookmarks" />
+            </h1>
+            <p className="bm-count">
+              {total} {total === 1 ? "page" : "pages"} starred
+              {links.length > 0 ? ` · ${links.length} ${links.length === 1 ? "view" : "views"}` : ""}
+            </p>
+          </div>
 
           {total > 0 ? (
             <div className="bm-groups">
-              {starredGroups.map(({ hub, pages }) => {
+              {grouped.map(({ hub, pages }) => {
                 const HubIcon = hub.icon;
                 return (
                   <section className="bm-group" data-hub={hub.id} key={hub.id}>
@@ -18381,15 +18376,14 @@ function BookmarksPage({
                   </section>
                 );
               })}
-              {starredGroups.length === 0 && <p className="bm-none">None of your starred pages match.</p>}
             </div>
           ) : links.length > 0 ? null : (
             <div className="bm-empty">
               <Star size={22} />
               <strong>No bookmarks yet</strong>
               <span>
-                Star any page below, or hover a category in the sidebar and use the star there. Bookmarks show up{" "}
-                {lookOn() ? "behind the Bookmarks button" : "in the star menu"} at the top of every screen.
+                Star any page below, or hover a category in the sidebar and use the star there. Bookmarks show up in the star menu at the
+                top of every screen.
               </span>
             </div>
           )}
@@ -18410,22 +18404,14 @@ function BookmarksPage({
         </section>
 
         <section className="hs-index-card" aria-labelledby="bookmarks-all-title">
-          {look ? (
-            <BoardHead
-              stamp={["Pages", everyGroup.reduce((count, group) => count + group.pages.length, 0)]}
-              title={<span id="bookmarks-all-title">All pages</span>}
-              range="Star a page to pin it to quick access"
-            />
-          ) : (
-            <div className="hs-index-head">
-              <h1 className="hs-index-title" id="bookmarks-all-title">
-                <TextReveal text="All pages" nested />
-              </h1>
-              <p className="bm-count">Star a page to pin it to quick access</p>
-            </div>
-          )}
+          <div className="hs-index-head">
+            <h1 className="hs-index-title" id="bookmarks-all-title">
+              <TextReveal text="All pages" nested />
+            </h1>
+            <p className="bm-count">Star a page to pin it to quick access</p>
+          </div>
           <div className="bm-groups">
-            {allGroups.map(({ hub, pages }) => {
+            {everyGroup.map(({ hub, pages }) => {
               const HubIcon = hub.icon;
               return (
                 <section className="bm-group" data-hub={hub.id} key={hub.id}>
@@ -18437,7 +18423,6 @@ function BookmarksPage({
                 </section>
               );
             })}
-            {allGroups.length === 0 && <p className="bm-none">No page has that name.</p>}
           </div>
         </section>
       </div>
@@ -18458,7 +18443,8 @@ function Sidebar({
   onToggleBookmark,
   scheduleViews,
   onSearch,
-  counts
+  counts,
+  tagFor = (target) => pageReleaseTag(target)
 }: {
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -18478,6 +18464,7 @@ function Sidebar({
   onSearch?: () => void;
   /** The new look: how many each page holds, beside its name. */
   counts?: Partial<Record<Page, number>>;
+  tagFor?: (page: Page) => PageReleaseTag | null;
 }) {
   const highlightedPages = new Set(selectedProductIds.flatMap(programPages));
   // The add-on a page belongs to when that add-on isn't in the workspace yet.
@@ -18560,7 +18547,7 @@ function Sidebar({
             const isOpen = hub.id === openHubId;
             const isRecommended = !isActive && hub.pages.some((hubPage) => highlightedPages.has(hubPage));
             const isSingle = hub.pages.length === 1;
-            const hubTag = hub.pages.map((hubPage) => pageReleaseTag(hubPage)).find((tag): tag is PageReleaseTag => tag !== null) ?? null;
+            const hubTag = hub.pages.map((hubPage) => tagFor(hubPage)).find((tag): tag is PageReleaseTag => tag !== null) ?? null;
             return (
               <div key={hub.id} className="hs-rail-slot" data-hub={hub.id} onMouseEnter={(event) => openHub(hub.id, event.currentTarget)}>
                 <button
@@ -18568,6 +18555,7 @@ function Sidebar({
                   className={["hs-rail-btn", isActive ? "active" : "", isOpen ? "open" : "", isRecommended ? "recommended" : ""]
                     .filter(Boolean)
                     .join(" ")}
+                  data-name={hub.label}
                   aria-label={hubTag ? `${hub.label} (${hubTag})` : hub.label}
                   title={hubTag ? `${hub.label} · ${hubTag}` : hub.label}
                   aria-haspopup={isSingle ? undefined : "menu"}
@@ -18617,7 +18605,7 @@ function Sidebar({
               const ItemIcon = item.icon;
               const lockedAddOn = lockedAddOnForPage(hubPage);
               const addOnTip = lockedAddOn ? addOnTipCopy(lockedAddOn) : null;
-              const releaseTag = pageReleaseTag(hubPage);
+              const releaseTag = tagFor(hubPage);
               const bookmarked = bookmarks.includes(hubPage);
               // the Bookmarks page is where bookmarks live; starring it would be circular
               const starrable = hubPage !== "bookmarks";
@@ -21568,8 +21556,11 @@ function Dashboard({
   onCreateWorkspace,
   workspaceBusy = false,
   workspaceError = null,
-  onOpenSearch
+  onOpenSearch,
+  news
 }: {
+  /** The new look's card with the newest updates (updates/WhatsNew.tsx). */
+  news?: ReactNode;
   /** The ⌘K search, for the new look's big bar (look/Hero.tsx). */
   onOpenSearch?: () => void;
   /** Opens Settings › Billing; the dashboard shows the way there when a trial has ended. */
@@ -22706,6 +22697,7 @@ function Dashboard({
             switcher={heroSwitcher}
             greeting={hsGreeting.text}
             sub="Your hub for construction scheduling, insights, and execution."
+            news={news}
             meta={heroMeta}
             quote="“Plan the work, then work the plan.”"
             cta={{ label: "Open the Schedule", onClick: () => setPage("schedule") }}

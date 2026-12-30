@@ -147,7 +147,7 @@ describe("the Labeled sidebar", () => {
       "Field Updates",
       "DelayIQs",
       "Reports",
-      "Bookmarks",
+      lookOn() ? "Updates (New)" : "Bookmarks",
       "Less"
     ]);
 
@@ -194,8 +194,12 @@ describe("the Labeled sidebar", () => {
     if (close) fireEvent.click(close);
     expect(screen.queryByRole("button", { name: "Close what's new" })).toBeNull();
     fireEvent.click(within(sidebar()).getByRole("button", { name: /^What.s new/ }));
-    expect(await screen.findByRole("button", { name: "Close what's new" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Close what's new" }));
+    // the new look has a page of updates; today's look has the window with the newest
+    if (lookOn()) expect(await screen.findByRole("heading", { level: 1, name: "Updates" })).toBeInTheDocument();
+    else {
+      expect(await screen.findByRole("button", { name: "Close what's new" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Close what's new" }));
+    }
 
     // (Import, rather than People: the People panel asks the server for the team, which this fake server does not answer)
     fireEvent.click(within(group("Try")).getByRole("button", { name: "Import a schedule" }));

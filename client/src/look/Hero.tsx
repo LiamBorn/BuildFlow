@@ -32,6 +32,7 @@ function Opening({
   topIn,
   title,
   sub,
+  news,
   bar,
   meta,
   chips,
@@ -46,6 +47,8 @@ function Opening({
   topIn?: string;
   title: ReactNode;
   sub: ReactNode;
+  /** The card with the newest updates: it stands in the sky's corner, or here, above the bar. */
+  news?: ReactNode;
   bar: ReactNode;
   meta?: ReactNode;
   chips: ReactNode;
@@ -101,6 +104,7 @@ function Opening({
       <p className="rc-hero-sub hs-home-sub" data-rise="">
         {sub}
       </p>
+      {news}
       {bar}
       {meta && (
         <div className="rc-hero-meta" data-rise="">
@@ -118,6 +122,7 @@ export function LookHero({
   switcher,
   greeting,
   sub,
+  news,
   meta,
   quote,
   cta,
@@ -130,6 +135,7 @@ export function LookHero({
   switcher?: ReactNode;
   greeting: string;
   sub: string;
+  news?: ReactNode;
   meta: ReactNode;
   quote: string;
   cta: { label: string; onClick: () => void };
@@ -158,6 +164,7 @@ export function LookHero({
         </h1>
       }
       sub={sub}
+      news={news}
       bar={
         <div className="rc-hero-bar" data-rise="">
           <button type="button" className="rc-hero-field" onClick={onSearch}>

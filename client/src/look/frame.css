@@ -108,7 +108,7 @@ html[data-look="recastable"] .app-shell[data-bf-layout="full"] {
     --rc-pill-room: 46px;
   }
 }
-html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .bookmarks-page, .schedule-page, .dash-rx) {
+html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .schedule-page, .dash-rx) {
   width: 100%;
   max-width: var(--rc-page-w);
   margin: 0 auto;
@@ -126,7 +126,7 @@ html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .bookma
   overflow: visible;
 }
 @media (min-width: 1280px) {
-  html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .bookmarks-page, .schedule-page, .dash-rx) {
+  html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .schedule-page, .dash-rx) {
     padding-left: max(24px, max(var(--rc-pill-room), var(--rc-tab-room)) - max(0px, (100% - var(--rc-page-w)) / 2));
   }
 }
@@ -260,7 +260,7 @@ html[data-look="recastable"] .hs-rail-slot[data-hub="home"] {
 html[data-look="recastable"] .rc-rail-search {
   order: 2;
 }
-html[data-look="recastable"] .hs-rail-slot[data-hub="bookmarks"] {
+html[data-look="recastable"] .hs-rail-slot[data-hub="updates"] {
   order: 9;
 }
 /* one place in the rail: a 40 px lens with the icon, its name under it */
@@ -313,6 +313,10 @@ html[data-look="recastable"] .hs-rail-btn::after {
   opacity: 1;
   transform: none;
   transition: color var(--rc-t-tint);
+}
+/* its name, without the "(New)" that its label says for a screen reader */
+html[data-look="recastable"] .hs-rail-btn[data-name]::after {
+  content: attr(data-name);
 }
 html[data-look="recastable"] .hs-rail-btn svg {
   position: relative;
@@ -1328,7 +1332,7 @@ html[data-look="recastable"] :is(.rc-tabs, .rc-phone-pages, .rc-more-layer) {
     clip-path: none;
     bottom: calc(52px + env(safe-area-inset-bottom));
   }
-  html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .bookmarks-page, .schedule-page, .dash-rx) {
+  html[data-look="recastable"] .bfm-page > :is(.page-stack, .reports-page, .schedule-page, .dash-rx) {
     padding: 72px 16px 32px;
   }
   html[data-look="recastable"] .rc-tabs {

@@ -258,7 +258,8 @@ describe("the Dashboard's entrance", () => {
     await remounted(".settings-rx", before);
   });
 
-  it("plays again on the Bookmarks page when its rail button is clicked while it is already showing", async () => {
+  // today's look; the new one has Updates there, which is a page to read (updates-page.test.tsx)
+  it.skipIf(lookOn())("plays again on the Bookmarks page when its rail button is clicked while it is already showing", async () => {
     render(<App />);
     await enterDashboard();
     // the top bar's quick-access star is also named Bookmarks: take the rail's hub button

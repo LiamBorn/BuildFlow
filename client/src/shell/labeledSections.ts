@@ -6,7 +6,7 @@
  *   reference                       BuildFlow
  *   Inbox · My issues               Inbox (the bell's list) · My time (TimeCard)
  *   Workspace: Projects · Views ·   Workspace: Projects · Crews · More (Inventory, Field Updates,
- *     More                            DelayIQs, Reports, Bookmarks)
+ *     More                            DelayIQs, Reports, Updates)
  *   Your teams + : a team, folding  Your team + : the workspace, folding its home (the Dashboard)
  *     Home · Issues · Projects ·      and the Schedule's pages; + adds a workspace
  *     Views
@@ -33,6 +33,8 @@ import {
   Users,
   Warehouse
 } from "lucide-react";
+import { Megaphone } from "../look/Megaphone";
+import { lookOn } from "../look/switch";
 import type { SideCreateItem, SideEntry, SideGroup } from "./LabeledSidebar";
 
 const page = (id: string, label: string, icon: SideEntry["icon"]): SideEntry => ({ kind: "page", page: id, label, icon });
@@ -76,7 +78,7 @@ export function labeledSections({
           page("field", "Field Updates", ClipboardList),
           page("delayIQs", "DelayIQs", ShieldAlert),
           page("reports", "Reports", LineChart),
-          page("bookmarks", "Bookmarks", Star)
+          lookOn() ? page("updates", "Updates", Megaphone) : page("bookmarks", "Bookmarks", Star)
         ]
       },
       {

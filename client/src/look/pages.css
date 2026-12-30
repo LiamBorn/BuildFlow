@@ -3,7 +3,7 @@
    ========================================================================== */
 /* the pictures in the present banners stay out: the sky and the pill say which page this is */
 html[data-look="recastable"]
-  :is(.hs-index-head, .page-title, .schedule-title-row, .tc-hero, .sched-board-topline, .field-rx, .delayIQ-rx, .bookmarks-page)::before,
+  :is(.hs-index-head, .page-title, .schedule-title-row, .tc-hero, .sched-board-topline, .field-rx, .delayIQ-rx)::before,
 html[data-look="recastable"] :is(.hs-index-head, .page-title, .schedule-title-row, .tc-hero, .sched-board-topline)::after {
   content: none;
 }
@@ -426,10 +426,6 @@ html[data-look="recastable"] .rc-hero > :is([class*="customize-hint"], .dash-cus
   text-align: left;
 }
 
-html[data-look="recastable"] .bookmarks-page :is(h2, h3) + p {
-  margin-bottom: 16px;
-}
-
 /* found by the contrast check */
 html[data-look="recastable"] .hs-avatar.tone-blue {
   background: var(--rc-accent);
@@ -607,9 +603,6 @@ html[data-look="recastable"] .inventory-page {
 }
 html[data-look="recastable"] :is(.field-updates-page, .delayIQ-rx) {
   --rc-empty-art: url("/dashboard/field-art.svg");
-}
-html[data-look="recastable"] .bookmarks-page {
-  --rc-empty-art: url("/dashboard/bookmarks-art.svg");
 }
 html[data-look="recastable"] .schedule-page {
   --rc-empty-art: url("/dashboard/schedule-art.svg");
