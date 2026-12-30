@@ -36,6 +36,10 @@ import type { BootstrapPayload, Equipment, Material } from "@buildflow/shared";
 import { createEquipment, createMaterial, deleteEquipment, deleteMaterial, updateEquipment, updateMaterial } from "../api";
 import { AnimatedFigure } from "../components/ui/animated-figure";
 import { formatDate } from "../formatDate";
+import { LookOpening } from "../look/Hero";
+import { lookOn } from "../look/switch";
+import { Rows } from "../look/lists";
+import { saving, showSaved } from "../look/save";
 import { TextReveal } from "../motion";
 import { useRecordFocus, type RecordFocusRequest } from "../recordFocus";
 import { useModalDialog } from "../schedule/hooks";
@@ -172,6 +176,8 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
   // a new item starts as the kind the planner is looking at
   const openAdd = () => setEditor({ mode: "add", kind: view === "materials" ? "material" : "equipment" });
 
+  // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
+  const look = lookOn();
   return (
     <div className="page-stack inventory-page inv-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -182,19 +188,53 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
       <div className="dx-cursor" aria-hidden="true" />
 
       {/* the title and its actions open the page, as the Dashboard's banner (skin §91) */}
-      <div className="hs-index-head">
-        <h1 className="hs-index-title" id="inventory-index-title" data-tutorial-id="inventory-page-title">
-          <TextReveal text="Inventory" nested />
-          <button type="button" aria-label="Show all items" title="All items" onClick={() => setView("all")}>
-            <ChevronDown size={16} />
-          </button>
-        </h1>
-        <div className="hs-index-actions">
-          <button className="hs-btn hs-btn-primary" type="button" onClick={openAdd}>
-            <Plus size={16} /> Add item
-          </button>
+      {look ? (
+        <LookOpening
+          page="inventory"
+          name="Inventory"
+          rest={
+            counts.attention > 0
+              ? `${counts.attention} ${counts.attention === 1 ? "needs" : "need"} attention`
+              : `${counts.ready} ready to use`
+          }
+          id="inventory-index-title"
+          tutorialId="inventory-page-title"
+          sub="Equipment and materials: where they are, and what is ready."
+          search={{
+            label: "Search inventory",
+            value: query,
+            onChange: (value) => {
+              setQuery(value);
+              setIndexPage(1);
+            },
+            to: '[aria-labelledby="inventory-index-title"]'
+          }}
+          main={{ label: "Add item", icon: <Plus size={16} />, onClick: openAdd }}
+          views={{
+            label: "Inventory views",
+            list: views.map((option) => ({ ...option, count: viewCount(option.id) })),
+            current: view,
+            onPick: (id) => {
+              setView(id as typeof view);
+              setIndexPage(1);
+            }
+          }}
+        />
+      ) : (
+        <div className="hs-index-head">
+          <h1 className="hs-index-title" id="inventory-index-title" data-tutorial-id="inventory-page-title">
+            <TextReveal text="Inventory" nested />
+            <button type="button" aria-label="Show all items" title="All items" onClick={() => setView("all")}>
+              <ChevronDown size={16} />
+            </button>
+          </h1>
+          <div className="hs-index-actions">
+            <button className="hs-btn hs-btn-primary" type="button" onClick={openAdd}>
+              <Plus size={16} /> Add item
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="hs-kpis">
         <div className="hs-kpi">
@@ -245,42 +285,46 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
 
       <div className="hs-index-main">
         <section className="hs-index-card" aria-labelledby="inventory-index-title">
-          <div className="hs-views" role="tablist" aria-label="Inventory views">
-            {views.map((option) => {
-              const ViewIcon = option.icon;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === option.id}
-                  className={`hs-view${view === option.id ? " active" : ""}`}
-                  onClick={() => {
-                    setView(option.id);
-                    setIndexPage(1);
-                  }}
-                >
-                  <ViewIcon />
-                  {option.label}
-                  <span className="hs-view-count">{viewCount(option.id)}</span>
-                </button>
-              );
-            })}
-          </div>
+          {!look && (
+            <div className="hs-views" role="tablist" aria-label="Inventory views">
+              {views.map((option) => {
+                const ViewIcon = option.icon;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === option.id}
+                    className={`hs-view${view === option.id ? " active" : ""}`}
+                    onClick={() => {
+                      setView(option.id);
+                      setIndexPage(1);
+                    }}
+                  >
+                    <ViewIcon />
+                    {option.label}
+                    <span className="hs-view-count">{viewCount(option.id)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="hs-toolbar">
-            <label className="hs-search">
-              <Search size={15} />
-              <input
-                aria-label="Search inventory"
-                placeholder="Search inventory"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setIndexPage(1);
-                }}
-              />
-            </label>
+            {!look && (
+              <label className="hs-search">
+                <Search size={15} />
+                <input
+                  aria-label="Search inventory"
+                  placeholder="Search inventory"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setIndexPage(1);
+                  }}
+                />
+              </label>
+            )}
             <button
               type="button"
               className={`hs-chip${activeFilters ? " active" : ""}`}
@@ -368,7 +412,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
                     <th className="hs-cell-actions two" aria-label="Row actions" />
                   </tr>
                 </thead>
-                <tbody>
+                <Rows flies>
                   {paged.map((item) => {
                     const KindIcon = KIND_ICON[item.kind];
                     const key = rowKey(item);
@@ -427,7 +471,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
                       </tr>
                     );
                   })}
-                </tbody>
+                </Rows>
               </table>
             </div>
           ) : (
@@ -590,6 +634,7 @@ function InventoryItemDrawer({
         if (editing) await updateMaterial(editing.id, input);
         else await createMaterial(input);
       }
+      await showSaved();
       await onSaved();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The item could not be saved.");
@@ -714,7 +759,7 @@ function InventoryItemDrawer({
             <button className="pdx-cancel" type="button" onClick={onClose}>
               Cancel
             </button>
-            <button className="pdx-save" disabled={!canSubmit || busy} type="submit">
+            <button className="pdx-save" disabled={!canSubmit || busy} type="submit" {...saving(busy)}>
               {saveLabel}
             </button>
           </div>

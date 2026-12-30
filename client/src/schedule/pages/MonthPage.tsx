@@ -35,6 +35,8 @@ import {
 import { scheduleAccessibility, spokenDay } from "../dragKeyboard";
 import { monthRebook } from "../rebook";
 import { ScheduleExportMenu } from "../ExportMenu";
+import { lookOn } from "../../look/switch";
+import { SlidingOut } from "../../look/slide";
 import type { ScheduleTarget } from "../links";
 import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../page";
 import { insertInGroup, moveInGroup, orderGroupItems } from "../boardOrder";
@@ -317,6 +319,7 @@ export function MonthPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       title="Month"
       titleTutorialId="month-page-title"
       sub="Every job on its start day, with milestones and holidays. Drag any chip to another day — a job takes its crews with it, a milestone moves the date it marks — open a busy day to reach everything on it, or click a day to add a job."
+      opening={{ name: "Month", rest: monthLabel, main: { label: "New job", icon: <PlusCircle size={16} />, onClick: newJob } }}
       releaseTag={releaseTag}
       onOpenSchedule={onOpenSchedule}
       controls={
@@ -341,6 +344,7 @@ export function MonthPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
             <span className="sched-month-title">{monthLabel}</span>
             <span className="sched-month-range">{monthRange}</span>
           </span>
+          {lookOn() && <SlidingOut of=".sched-monthbar-heading" at={monthKey} />}
         </div>
         <div className="sched-monthbar-actions">
           <div className="sched-monthnav">
@@ -369,16 +373,22 @@ export function MonthPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
               <ChevronRight size={16} />
             </button>
           </div>
-          <span className="sched-monthbar-rule" aria-hidden="true" />
-          <button type="button" className="sched-new-activity" onClick={newJob}>
-            <PlusCircle size={16} /> New job
-          </button>
+          {/* the new look's opening has it, as its blue button */}
+          {!lookOn() && (
+            <>
+              <span className="sched-monthbar-rule" aria-hidden="true" />
+              <button type="button" className="sched-new-activity" onClick={newJob}>
+                <PlusCircle size={16} /> New job
+              </button>
+            </>
+          )}
         </div>
       </div>
       <ScheduleMonthView
         order={order}
         hoverStore={hoverStore}
         cells={cells}
+        month={monthKey}
         jobsByDate={jobsByDate}
         milestonesByDate={milestonesByDate}
         projects={data.projects}

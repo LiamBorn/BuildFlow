@@ -1,6 +1,6 @@
 # BuildFlow in Recastable's look: the plan
 
-28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built and switched on** (steps 1 to 11 of section 5) on this branch, after your yes on 29 December 2026. Left: step 12, clearing out the old style files.
+28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built and switched on** (steps 1 to 11 of section 5) on this branch, after your yes on 29 December 2026. On 30 December every section got an opening like Home's (section 11). Left: step 12, clearing out the old style files.
 
 **With the videos, as a private page:** https://claude.ai/artifact/HZv5uP9DthJfLnAnVuxR4N
 
@@ -16,8 +16,8 @@
 
 | File | Shows |
 |---|---|
+| `sections` | A walk through every section, each with its own sky and picture |
 | `compare` | Today and new on the same screen, with a line that slides across: Home, Schedule, Month, Kanban, Projects, Reports |
-| `open` | Opening the program and moving between the sections |
 | `dashboard` | Home from top to bottom, the panels, Customize |
 | `schedule` | Schedule, Month and Kanban, and a card dragged to another column |
 | `gantt` | The Gantt: a week, a month, a job in the panel at the right |
@@ -42,8 +42,8 @@ The short version. The full list has 1,231 lines, one per item, with the words o
 | Labeled sidebar | (Recastable has none) | Stays as a choice in Settings: the same black, wider, with names and groups |
 | Dashboard banner | The start screen: a sky, a creature, a greeting, the prompt box | A pink sky with a yellow hard hat, "Good morning, Matt", a big search box, and numbered chips for the first four Quick Actions |
 | Dashboard panels (all 13) | Cards | The same board under the sky. Move, resize, Customize, + and Reset layout stay |
-| Schedule, Month, Kanban, Gantt | The four skills in the black pill | A black pill in the right edge switches between the four. Each has its own sky: pink, blue, orange, indigo |
-| Projects, Crews, Inventory, Field Updates, DelayIQs, Reports, TimeCard | Library pages with a list down the side | A list down the left side with all seven and their counts. The pages keep their cards, tabs, filters and tables |
+| Schedule, Month, Kanban, Gantt | The four skills in the black pill | A black pill in the right edge switches between the four. Each opens like Home, with its own sky and picture: a pink blueprint, a blue calendar, amber cards, an indigo tape measure |
+| Projects, Crews, Inventory, Field Updates, DelayIQs, Reports, TimeCard | Library pages with a list down the side | Each opens like Home: its own sky and picture, the page's search as the big box, its views as the numbered chips. The pill turns between Projects and Crews and between Field Updates and DelayIQs. No list down the side. The pages keep their cards, filters and tables |
 | Search and ⌘K | The search window over a blurred page | The same window, from the rail, from the big box on Home and with ⌘K |
 | Bookmarks menu | The drawer behind the page | The page steps back and the list lies behind it |
 | Notifications, a job, New job, Add a section | The panel on the right | A panel at the right, 352 px. The page makes room, so you still see the board |
@@ -91,7 +91,7 @@ Every number is Recastable's own, from `web/app/globals.css`, `web/lib/theme-col
 | Link | `#47a8fd` | `#0060c9` | |
 | Picked row | `#16324f` | `#dbe9fb` | |
 
-Skies: `#ff6f97` pink (Home, Schedule), `#63bffe` blue (Month), `#ffbc62` orange (Kanban), `#7b86ff` indigo (Gantt). They are the skies of Recastable's four skills.
+Skies: `#ff6f97` pink (Home, Schedule), `#63bffe` blue (Month), `#ffbc62` amber (Kanban), `#7b86ff` indigo (Gantt). They are the skies of Recastable's four skills. The other pages take the theme colors Recastable offers in its Settings, the yellow of its start screen's glow, and its own blue: `#ffa15e` orange (Projects), `#b79dff` purple (Crews), `#e2b77c` bronze (Inventory), `#5ddc8b` green (Field Updates), `#f0517a` crimson (DelayIQs), `#ffc95a` yellow (Reports), `#ff85bd` magenta (TimeCard), `#1892fc` deep blue (Bookmarks).
 
 ### Colors that mean something
 
@@ -114,16 +114,17 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 |---|---|
 | Font | Inter, like Recastable. The other fonts in Preferences stay |
 | Text | 15/22; small 13/18. Recastable has nothing under 12; BuildFlow's smallest labels are 10.5 to 11.5 in the model, like today, and go up to 12 in step 3 |
-| Table rows | 52 high (today 57). On a 1440 × 900 screen you see 6 whole rows in Projects (today 3), 8 in Crews (today 3), 8 in Inventory (today 4) |
+| Table rows | 52 high (before 57). On a 1440 × 900 screen you see 4 rows in Projects, Crews and Inventory under the opening (before the redesign 3, 3 and 4) |
 | Titles | page 34/40 bold; card 18/24; Settings 20/28 |
 | Corners | page 20, cards 16, Settings and sheets 24, menus 16, buttons fully round |
 | Buttons | 32, 36 or 44 high; at the top 36, on the phone 40 |
-| Rail | 72 wide; list down the side 240; panel at the right 352; forms 440 |
+| Rail | 72 wide; panel at the right 352; forms 440 |
 | Settings window | 960 × 680 (pick 2) |
 | Search window | 560 wide, corners 20 |
 | Bottom tabs | 52 high |
 | Switch | 40 × 24 |
-| Steps | list down the side from 1180 px; panel beside the page from 1280 px, below that on top of it; phone below 768 px |
+| How a page opens | picture 218 × 168 (Home 260 × 200), title 34/40, box 56 high and 680 wide (the Schedule pages' filters 900), chips 38. The figures start at 460 to 480 px |
+| Steps | panel beside the page from 1280 px, below that on top of it; phone below 768 px |
 
 ## 4. Every movement
 
@@ -132,16 +133,17 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | Movement | Numbers | Where in BuildFlow |
 |---|---|---|
 | Page change | old out 120, new in 120 ms, no sliding | every section |
-| Greeting | each word up from under an edge, 105%, 380 ms, 35 ms apart | Home, title of Schedule |
-| Chips | 8 px up, 240 ms, 45 ms apart, after 260 ms | Home |
+| Titles | each word up from under an edge, 105%, 380 ms, 35 ms apart | every page |
+| Chips | 8 px up, 240 ms, 45 ms apart, after 260 ms | every page |
 | Cards | rise 8 px, 180 ms, 40 ms apart, the first eight | every page |
-| Sky | colors blend 380 ms, sine | between Schedule, Month, Kanban, Gantt |
+| Sky | colors blend 380 ms, sine | from page to page |
 | Stars | 18, each 1.7 to 3.2 s, endless | every sky |
-| The hard hat arrives | from 35% and 60 px lower, 420 ms `(.22,1,.36,1)` | Home |
-| The hard hat floats | 6 px up and down, 1700 ms each way, endless | Home |
-| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger | the four Schedule pages |
+| The picture arrives | from 35% and 60 px lower, 420 ms `(.22,1,.36,1)` | every page |
+| The picture floats | 6 px up and down, 1700 ms each way, endless | every page |
+| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger. The ring stands still and the pages roll through it, round and round: a wheel notch over the pill is one page, then 250 ms rest. The list turns at once; the page opens when the wheel has rested 380 ms, so rolling past three opens only the last. A click and the arrow keys open it straight away. With two pages the other one stands above and below | Schedule, Operations, Field |
+| Both black bars pop in and out | the same springs, opening .7/16 and .46/9.6. In: the names fade in 120 ms, the height draws in to 64 px in 260, then the width to 30 px, done after 320. A small tab stays, level on both sides, with a dot in the page's color. Out: the width springs first, then the height, a little too far and back. The page glides along to its new middle. The left bar also pops out once when the program opens | rail, wide sidebar, pill |
 | Rail picture | 108% under the mouse 120 ms, 94% pressed 160 ms, the light behind it 200 ms | rail |
-| Highlight in a list | slides to the open one, 150 ms, move | list down the side, Settings |
+| Highlight in a list | slides to the open one, 150 ms, move | Settings |
 | Drawer | page steps back in 800 ms on Recastable's own spring curve, back in 510 ms `(.17,.84,.44,1)`; 16 px gap, 40% shade; the list comes from 80 px left in 940 ms | Bookmarks |
 | Panel at the right | 24 px and a fade, in 180, out 120 ms | notifications, jobs, forms |
 | Search window | in 130 after 50 ms, from 98%; out 250 ms; the page blurs by 12 px | search, ⌘K |
@@ -156,7 +158,7 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | New count | from .8 over 1.08, 250 ms | notifications |
 | Loading | a sheen every 1.5 s | gray shapes while a page loads |
 | Sheet on a phone | up 220 ms, down 160 ms | More, panels |
-| Rolling numbers | each digit rolls 420 ms, 40 ms apart | **Not in the model yet.** Built in step 4: the big numbers. Until then they count up like today |
+| Rolling numbers | each digit rolls 420 ms, 40 ms apart | the big numbers |
 
 **Less motion.** If your Mac or phone asks for less motion, everything jumps to its end in 1 ms, and the stars, the hat and the sheen stand still.
 
@@ -167,13 +169,12 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | The animals in the sky | They are Recastable's own faces | A yellow hard hat, drawn for BuildFlow after the one it already uses (pick 1) |
 | Movements made with GSAP | BuildFlow doesn't have that package and doesn't need it | The browser's own animations and the package BuildFlow already has (framer-motion), with the same numbers |
 | Page change by the browser (View Transitions) | BuildFlow already has its own page change, and I keep it so nothing breaks around it | The same fade with the same times |
-| Turning the pill with the mouse wheel | You would switch pages by accident while scrolling a schedule | Click, or the keys 1 to 3 like today |
 | Titles and boards on the sky | Recastable's screens are short, yours scroll | The sky scrolls away with the page, and what passes under the round buttons melts away |
 | The video editor, projects, chats | BuildFlow has none of this | Left out |
 
 ## 5. How it gets built
 
-**Done: steps 1 to 11.** Left: 12 (clear out).
+**Done: steps 1 to 11, and every section opened like Home (asked for on 29 December).** Left: 12 (clear out).
 
 The model already holds most of it: `client/src/look/` (about 6,300 lines) and small hooks in five files. Building means making it the real look, not a coat on top. **No new packages.** Inter comes from Google Fonts, like today.
 
@@ -184,7 +185,7 @@ After every step the program works, all tests run, and you get pictures.
 | 1. Take in the other chat's work | Its later fixes (`cf5df81`, `36879f7`, `2df7ecf`, `75435ca`: sign-up, owner's pages, front page). **I ask you before I merge.** They touch the same `App.tsx`; a dry run on 29 December found no clash | all tests, every section by eye |
 | 2. Switch into the program | The small part that puts today's styles under the new ones moves from my launcher into `vite.config.ts`. The switch stays off | today's look pixel for pixel the same |
 | 3. Colors, type, parts | tokens, buttons, fields, chips, tables, menus, tips | contrast of every pair, Dark and Light, all color sets |
-| 4. Frame | rail, both sidebars, round buttons, side list, pill, skies, page change, rolling numbers | six window sizes, keyboard, less motion |
+| 4. Frame | rail, both sidebars, round buttons, pill, skies, page change, rolling numbers | six window sizes, keyboard, less motion |
 | 5. Home and Bookmarks | sky, greeting, search, all 13 panels, drawer | every line of the full list, drag, resize, reset |
 | 6. Schedule, Month, Kanban, Gantt | with the panels for jobs | dragging, linking, exporting, printing, undo |
 | 7. Lists, Field, Reports, TimeCard | with the forms, Owner's and Member's TimeCard | every table, filter and form |
@@ -209,7 +210,7 @@ Steps 5 to 9 can come in any order. If you want to use it early, the switch can 
 | `css-integrity` | Stays and also reads the new sheets: every name exists, every animation exists |
 | `dark-mode-gaps` | Stays; its four checks point at the new Dark |
 
-New tests, all written: `look-switch` (on for everyone; off changes nothing), `look-frame` (every section is reachable from the rail, from the side list and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
+New tests, all written: `look-switch` (on for everyone; off changes nothing), `look-frame` (every page opens like Home with a sky and a picture of its own; every page is reachable from the rail, its section's pill and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
 
 The whole suite runs in both looks: `npx vitest run` for the new one and `VITE_LOOK=off npx vitest run` for the one before. Six tests describe only today's layout and are skipped with the look on; their new versions are in `look-home` and `look-frame`.
 
@@ -293,6 +294,18 @@ Checked on 29 December 2026 on the finished build, in Chrome on this Mac, with t
 
 The 2 failing tests are the same in both looks, and failed before this work (below). The server was not changed.
 
+Checked on 30 December 2026, after the sections' openings and the two black bars:
+
+| What | Result |
+|---|---|
+| Client tests, new look, after the last change | 1,198 of 1,204 pass, 6 skipped (they describe only the look before), none fail |
+| Client tests, the look before (`VITE_LOOK=off`), after the last change | All 1,204 pass |
+| The look before, 12 pages | The same words and parts as before the left bar was changed |
+| The wheel over the black pill, real wheel events, finished build | One page a notch, both ways, round and round, in all three sections. The ring stays put. The list is never more than 1.3 px off Recastable's spring, 95% there in 350 ms (Recastable 340). Longest gap between two pictures while it turns: 18 to 21 ms, once 42; the Gantt's own opening afterwards has one of 180 |
+| Round the wheel | A flick of 70 events passes one page every 250 ms and opens only the last. Right beside the pill the Kanban and the Projects table scroll as always. Leaving through the left bar or ⌘K drops the page that was still waiting |
+| The two bars popping in and out | By mouse, by keyboard and pressed again half way; the focus goes to the arrow that is left; with less motion at once. Home, Projects and Gantt: it starts within 0.1 s and runs at 60 pictures a second with one slower one |
+| The left bar tucked in, 13 pages at 768, 1024, 1280 and 1440 px | Its tab covers no word and no button, nothing scrolls sideways |
+
 **Not checked:** Safari and Firefox, a real phone or tablet (only their sizes in Chrome), and a screen reader.
 
 **Seen on the way, not part of this** (none of it is changed):
@@ -301,5 +314,37 @@ The 2 failing tests are the same in both looks, and failed before this work (bel
 - The font picked in Preferences is lost after a reload.
 - Buttons that do nothing today: "Statement of compliance" and "Generate WH-347" in TimeCard, the buttons on the plan cards in Billing, and most switches in Settings save but change nothing.
 - A Kanban drop crashed once (section 7).
+- The old style files hold 255 rules that start with `body:has(…)`. Each time anything is added to the page the browser checks them all: 20 ms on DelayIQs, 1 ms without them (8 ms in the look before). It is why DelayIQs takes 0.6 s the first time it opens. They go in step 12, or get a class instead.
+- On a developer's copy only: reloading while on Projects can keep the loading picture up, because two overlapping requests for the data cancel each other and it asks again without end. Also with the look before; not on the finished build.
 - Two client tests already failed before this work, at `1c42623`: `client-desk-skin`, "gives the right panels a dark mode", and `motion-language`, "lets the wheel out of every in-page region" (it points at the front page's own menu).
 - One server test has 24 December 2026 written into it and fails since that day: `permissions`, "moves a phase's finish in the workspace that asked". `desktop-inbox-live` failed once and passed the second time.
+
+## 11. Every section opens like Home
+
+Asked for on 29 December 2026: "Also redesign the other categories to match the same design as the 'Home'". Built on 30 December, on this branch only.
+
+| Page | Sky | Picture | The big bar | The blue chip | The other chips |
+|---|---|---|---|---|---|
+| Schedule | pink | blueprint | the filters | New Activity | Month, Gantt Chart, Kanban (keys 1 to 3), Export |
+| Month | blue | calendar | the filters | New job | the same three, Schedule |
+| Kanban | amber | cards | the filters | New Activity | the same three, Schedule |
+| Gantt Chart | indigo | tape measure | the filters | New Activity | the same three, Schedule, Today, Export |
+| Projects | orange | tower and crane | search | Add project | All projects, Active, At risk, Completed, Import schedule |
+| Crews | purple | safety vest | search | Add Crew | All crews, Available, On job, Overbooked |
+| Inventory | bronze | toolbox | search | Add item | All items, Equipment, Materials, Needs attention |
+| Field Updates | green | radio | search | Add Field Update | All updates, On site, Ready to start, DelayIQed, Complete |
+| DelayIQs | crimson | cone | search | Log DelayIQ | All delayIQs, Open, Monitoring, Resolved |
+| Reports | yellow | chart | the period | Export | the three charts further down |
+| TimeCard, Owner | magenta | clock | the week | Export | the eight sections |
+| TimeCard, Member | magenta | clock | the days of the week | Put in today | Put in time, History, Export |
+| Bookmarks | deep blue | star | find a page | Star a page | All pages and the seven groups |
+
+**Chosen without asking**
+
+- The list down the side is gone; it was the biggest difference from Home. The black pill turns between Projects and Crews, and between Field Updates and DelayIQs, with their counts. The menus of the black rail show the same counts, and on a phone the row of names at the top. Every page is one or two clicks away.
+- The bar at the left has the pill's own small arrow under the logo, always there, where it used to show only under the mouse. Tucked in, it leaves the same tab as the pill. The choice is kept on the device, as before. `⌘\` still does it for the wide sidebar.
+- Search and Settings stay windows.
+- The opening is shorter than Home's (picture 218 × 168), so the figures show at 1440 × 900 without scrolling.
+- The second half of a title says something about the page: "Projects, 2 active", "Inventory, 3 need attention".
+
+**How it is made.** `client/src/look/sections.tsx` says which sky and picture a page has, and which pages a pill turns between. `tuck.ts` holds how a black bar pops in and out, once, for `Pill.tsx` and `Rail.tsx`. `Hero.tsx` holds one opening; Home and the sections both use it. The styles are in `openings.css`, the pictures in `client/public/look/`. With `?look=off` nothing changes.

@@ -12,6 +12,7 @@ import type { FormEvent } from "react";
 import { formatScheduleDate } from "../week";
 import { scheduleStatusFilterOptions } from "./shared";
 import { PRIORITIES, PRIORITY_LABEL } from "../statusPalette";
+import { saving } from "../../look/save";
 
 export function ScheduleJobPickerDialog({
   crew,
@@ -237,7 +238,7 @@ export function ScheduleJobPickerDialog({
               <button type="button" className="outline-button" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="primary-button" data-tutorial-id="schedule-job-submit" disabled={busy}>
+              <button type="submit" className="primary-button" data-tutorial-id="schedule-job-submit" disabled={busy} {...saving(busy)}>
                 {busy ? "Scheduling..." : "Create & Schedule Job"}
               </button>
             </div>

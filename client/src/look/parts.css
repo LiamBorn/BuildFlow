@@ -424,6 +424,19 @@ html[data-look="recastable"] .hs-table tbody tr {
   transition: background-color var(--rc-t-tint);
   background: none;
 }
+/* the rows have come in; from here look/lists.tsx moves them */
+html[data-look="recastable"] .hs-table tbody[data-moved] > tr {
+  animation: none;
+}
+html[data-look="recastable"] .rc-flying {
+  position: fixed;
+  z-index: 400;
+  top: 0;
+  left: 0;
+  transform-origin: 0 50%;
+  white-space: nowrap;
+  pointer-events: none;
+}
 html[data-look="recastable"] .hs-table tbody tr:hover {
   background: var(--rc-panel-hover);
 }
@@ -508,8 +521,9 @@ html[data-look="recastable"] .hs-table td.hs-cell-wrap {
 
 /* ---- rolling numbers (look/Rolling.tsx): Recastable's .rc-roll, value for value ---- */
 /* a page may style any span on its cards (Reports makes them 8 px bars); the digits take nothing but the figure they are */
-html[data-look="recastable"] :is(.rc-roll, .rc-roll span) {
-  all: unset;
+html[data-look="recastable"] .rc-roll,
+html[data-look="recastable"] .rc-roll :where(span) {
+  all: unset; /* no stronger than the rules below, or the digits lose their frame and fly out of the card */
 }
 html[data-look="recastable"] .rc-roll {
   display: inline-block;
@@ -604,6 +618,56 @@ html[data-look="recastable"] .rc-roll [data-old]::before {
   }
   html[data-look="recastable"] .rc-roll-new {
     animation: rc-roll-rise var(--rc-t-sheet) var(--rc-out) both;
+  }
+}
+
+/* ---- a save you can see (save.ts): the button's words make way for a turning ring, and the ring for a check ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look="recastable"] button[data-saving] {
+    --rc-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5L19.5 7'/%3E%3C/svg%3E");
+    position: relative;
+    -webkit-text-fill-color: transparent;
+    opacity: 1;
+  }
+  html[data-look="recastable"] button[data-saving] > * {
+    opacity: 0;
+  }
+  html[data-look="recastable"] button[data-saving]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    border: 2.5px solid color-mix(in srgb, currentcolor 28%, transparent);
+    border-top-color: currentcolor;
+    border-radius: 50%;
+    background: none;
+    animation: rc-ring var(--rc-t-ring) linear infinite;
+  }
+  html[data-look="recastable"] button[data-saving="saved"]::after {
+    border: 0;
+    border-radius: 0;
+    background: currentcolor;
+    mask: var(--rc-check) center / 100% no-repeat;
+    animation: rc-check var(--rc-t-check) var(--rc-out) both;
+  }
+  /* the panel leaves as a copy of itself (components/ui/panelExit.tsx), and in there the check has been drawn already */
+  html[data-look="recastable"] .bf-panel-exit button[data-saving="saved"]::after {
+    animation: none;
+  }
+}
+@keyframes rc-ring {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes rc-check {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 

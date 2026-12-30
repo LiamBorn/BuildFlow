@@ -15,6 +15,7 @@ import App from "../App";
 import { bootstrapFixture } from "../test/fixture";
 import { enterDashboard, installAppHarness, openSchedule, respondToBuildflowApi } from "../test/appHarness";
 import { DASH_GAP } from "../dashGrid";
+import { lookOn } from "../look/switch";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sheet = postcss.parse(readFileSync(join(SRC, "schedule-board.css"), "utf8"));
@@ -36,7 +37,11 @@ const declsOf = (selector: string): Record<string, string> => {
 
 /* The fixture workspace is set up and booked, so the first-run section stays away: the frame's three
    blocks, then the page's own, then the rail's three — the order the page read in. */
-const SECTION_ORDER = ["kpis", "filters", "savedViews", "views", "digest", "variances", "queue", "alerts", "crews", "milestones"];
+/** The new look has the filters and the saved views in the page's opening, as on the other Schedule pages. */
+const IN_THE_OPENING = lookOn() ? ["filters", "savedViews"] : [];
+const SECTION_ORDER = ["kpis", "filters", "savedViews", "views", "digest", "variances", "queue", "alerts", "crews", "milestones"].filter(
+  (id) => !IN_THE_OPENING.includes(id)
+);
 const KEY = `bf:schedule:layout:schedule:${bootstrapFixture.activeUser.id}`;
 const panels = () => [...document.querySelectorAll<HTMLElement>(".sched-board-host .dash-block")];
 const settingsWrites = (mock: ReturnType<typeof vi.fn>) =>

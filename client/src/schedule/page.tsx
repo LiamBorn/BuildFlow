@@ -11,7 +11,7 @@
  */
 import { DndContext, type DragEndEvent, type DragOverEvent } from "@dnd-kit/core";
 import { dragModifiers } from "../dragZoom";
-import { AlertTriangle, Bookmark, CalendarDays, Gauge, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Bookmark, CalendarDays, Gauge, Plus, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import {
   holidayMap,
@@ -64,8 +64,11 @@ import { getUnassignedJobs } from "./scheduleUtils";
 import { SavedViewsBar } from "./SavedViewsBar";
 import { ScheduleFilters } from "./ScheduleFilters";
 import { useScheduleContext, type SchedulePage as SchedulePageId } from "./useScheduleContext";
-import { useScheduleViewKeys } from "./viewKeys";
+import { SCHEDULE_VIEW_KEYS, useScheduleViewKeys } from "./viewKeys";
 import { TextReveal } from "../motion";
+import { LookGo, LookOpening, type LookChip } from "../look/Hero";
+import { lookOn } from "../look/switch";
+import { showSaved } from "../look/save";
 import { WEEK_DAYS, dayOf, formatScheduleDate, formatScheduleWeekRange, initialWeekStart, mondayOf, scheduleWeekDays } from "./week";
 
 export type SchedulePageInput = {
@@ -360,6 +363,7 @@ export function useSchedulePage({
         const job = await createJob(input);
         // a "no" leaves the new job unbooked, in the landing's queue
         const booked = (await withConflictAsk((force) => assignJob({ jobId: job.id, crewId, date }, { force }), ask)) !== null;
+        if (booked) await showSaved();
         setPicker(null);
         /* EVERY PAGE MOVES TO THE NEW JOB. The week and the month are one shared context so that a
            page "opens where the last one left off" — which is right for browsing and wrong the
@@ -628,6 +632,18 @@ export type SchedulePageFrameProps = {
   title: ReactNode;
   titleTutorialId?: string;
   sub: ReactNode;
+  /** How the new look opens the page (look/Hero.tsx): its name, what is true of it now, and what goes with the chips. */
+  opening: {
+    name: string;
+    rest: string;
+    whole?: boolean;
+    /** What the page's blue button does; "New Activity" when the page has none of its own. */
+    main?: ComponentProps<typeof LookOpening>["main"];
+    chips?: LookChip[];
+    actions?: ReactNode;
+    /** The control row under the opening, for what is not a button of the page's. */
+    controls?: ReactNode;
+  };
   releaseTag?: ReactNode;
   /** A band between the hero and the control row (the landing's status band). */
   band?: ReactNode;
@@ -667,6 +683,7 @@ export function SchedulePageFrame({
   title,
   titleTutorialId,
   sub,
+  opening,
   releaseTag,
   band,
   motion = false,
@@ -700,6 +717,7 @@ export function SchedulePageFrame({
     selectedJob,
     closeDrawer,
     patchJob,
+    newActivity,
     projectsById,
     crewNamesForJob,
     jobsById,
@@ -723,8 +741,31 @@ export function SchedulePageFrame({
   const rootRef = useRef<HTMLDivElement>(null);
   useHudMotion(rootRef);
 
+  const look = lookOn();
   /* The board: the frame's own blocks first — they read the same on every page — then the
      page's sections, then the alerts where the page leaves them to the frame. */
+  const barSections: ScheduleSection[] = [
+    {
+      id: "filters",
+      title: "Filters",
+      icon: SlidersHorizontal,
+      group: "Tools",
+      blurb: "Narrow every schedule view by project, crew type, crew and status.",
+      body: <ScheduleFilters data={data} context={context} onChange={updateContext} {...filters} />,
+      h: 3
+    },
+    {
+      id: "savedViews",
+      title: "Saved views",
+      icon: Bookmark,
+      group: "Tools",
+      blurb: "Name the filters on screen and apply them again with one click.",
+      body: (
+        <SavedViewsBar data={data} context={context} page={page.page} onChange={updateContext} onOpenPage={onOpenPage} reload={reload} />
+      ),
+      h: 3
+    }
+  ];
   const boardSections: ScheduleSection[] = sections
     ? [
         {
@@ -734,35 +775,10 @@ export function SchedulePageFrame({
           group: "Performance",
           blurb: "Working days, bookings, crew utilisation and what is still unbooked this week.",
           body: <ScheduleKpiGrid kpis={kpis} />,
-          h: 4
+          h: look ? 3 : 4
         },
-        {
-          id: "filters",
-          title: "Filters",
-          icon: SlidersHorizontal,
-          group: "Tools",
-          blurb: "Narrow every schedule view by project, crew type, crew and status.",
-          body: <ScheduleFilters data={data} context={context} onChange={updateContext} {...filters} />,
-          h: 3
-        },
-        {
-          id: "savedViews",
-          title: "Saved views",
-          icon: Bookmark,
-          group: "Tools",
-          blurb: "Name the filters on screen and apply them again with one click.",
-          body: (
-            <SavedViewsBar
-              data={data}
-              context={context}
-              page={page.page}
-              onChange={updateContext}
-              onOpenPage={onOpenPage}
-              reload={reload}
-            />
-          ),
-          h: 3
-        },
+        // in the new look these two stand in the opening, on every Schedule page
+        ...(look ? [] : barSections),
         ...sections,
         ...(showAlerts
           ? [
@@ -788,6 +804,77 @@ export function SchedulePageFrame({
   );
   const panelTitles: Record<string, string> = Object.fromEntries(boardSections.map((section) => [section.id, section.title]));
 
+  const savedViews = (
+    <SavedViewsBar data={data} context={context} page={page.page} onChange={updateContext} onOpenPage={onOpenPage} reload={reload} />
+  );
+  // the first sentence stands under the title; what to do with the board stands at the board
+  const said = typeof sub === "string" && sub.length > 110 ? sub.indexOf(". ") + 1 : 0;
+  const how = said ? <p className="rc-how">{(sub as string).slice(said).trim()}</p> : null;
+  const boardControls = sections && !boardHost.stacked && (
+    <BoardLayoutControls
+      customizing={boardHost.customizing}
+      pickerOpen={boardHost.pickerOpen}
+      onToggleCustomize={() => boardHost.setCustomizing((current) => !current)}
+      onReset={() => {
+        boardHost.board.reset();
+        boardHost.setCustomizing(false);
+      }}
+      onAdd={() => boardHost.setPickerOpen(true)}
+    />
+  );
+  /* The new look: the filters are the big bar, and the numbered chips are the views with the keys that open them (viewKeys.ts). */
+  const lookHead = look && (
+    <LookOpening
+      page={page.page}
+      name={opening.name}
+      rest={opening.rest}
+      whole={opening.whole}
+      tutorialId={titleTutorialId}
+      tag={releaseTag}
+      top={eyebrow}
+      sub={said ? (sub as string).slice(0, said) : sub}
+      bar={
+        <div className="rc-hero-filters" data-rise="">
+          <ScheduleFilters
+            data={data}
+            context={context}
+            onChange={updateContext}
+            {...filters}
+            end={<LookGo to={sections ? ".dash-board" : ".schedule-board"} label="Show the board" />}
+          />
+        </div>
+      }
+      main={opening.main ?? { label: "New Activity", icon: <Plus size={16} />, onClick: newActivity }}
+      chips={[
+        ...(onOpenPage
+          ? SCHEDULE_VIEW_KEYS.map((view) => ({
+              id: view.page,
+              label: view.label,
+              n: view.key,
+              here: view.page === page.page,
+              title: `${view.label} · press ${view.key}`,
+              onClick: () => view.page !== page.page && onOpenPage(view.page)
+            }))
+          : []),
+        ...(onOpenSchedule && page.page !== "schedule"
+          ? [
+              {
+                id: "schedule",
+                label: "Schedule",
+                icon: <CalendarDays size={16} />,
+                title: "Back to the Schedule overview",
+                onClick: onOpenSchedule
+              }
+            ]
+          : []),
+        ...(opening.chips ?? [])
+      ]}
+      actions={opening.actions}
+      meta={savedViews}
+    >
+      {boardControls}
+    </LookOpening>
+  );
   const titleRow = (
     <div className="schedule-title-row dx-hero" data-reveal={motion || undefined}>
       <span className="dx-eyebrow">
@@ -829,27 +916,27 @@ export function SchedulePageFrame({
         <div
           className={`dash-rx hs-home sched-board-host${boardHost.customizing ? " is-customizing" : ""}${boardHost.editing ? " is-rearranging" : ""}`}
         >
-          <div className="sched-board-topline">
-            {titleRow}
-            {!boardHost.stacked && (
-              <BoardLayoutControls
-                customizing={boardHost.customizing}
-                pickerOpen={boardHost.pickerOpen}
-                onToggleCustomize={() => boardHost.setCustomizing((current) => !current)}
-                onReset={() => {
-                  boardHost.board.reset();
-                  boardHost.setCustomizing(false);
-                }}
-                onAdd={() => boardHost.setPickerOpen(true)}
-              />
-            )}
-          </div>
+          {lookHead || (
+            <div className="sched-board-topline">
+              {titleRow}
+              {boardControls}
+            </div>
+          )}
           {boardHost.customizing && <BoardCustomizeHint />}
           {boardHost.customizing && boardHost.board.hidden.length > 0 && (
             <HiddenPanelChips hidden={boardHost.board.hidden} titles={panelTitles} onShow={boardHost.board.show} />
           )}
-          {band}
-          {controlRow}
+          {look ? (
+            <div className="rc-facts">
+              {band}
+              {opening.controls}
+            </div>
+          ) : (
+            <>
+              {band}
+              {controlRow}
+            </>
+          )}
           <ScheduleNotice notice={notice} news={news} />
           <DashBoard
             layout={boardHost.shown}
@@ -883,19 +970,25 @@ export function SchedulePageFrame({
         </div>
       ) : (
         <>
-          {titleRow}
+          {lookHead || (
+            <>
+              {titleRow}
 
-          {band}
-          {controlRow}
+              {band}
+              {controlRow}
 
-          <ScheduleFilters data={data} context={context} onChange={updateContext} {...filters} />
-          <SavedViewsBar data={data} context={context} page={page.page} onChange={updateContext} onOpenPage={onOpenPage} reload={reload} />
+              <ScheduleFilters data={data} context={context} onChange={updateContext} {...filters} />
+              {savedViews}
+            </>
+          )}
 
           <ScheduleKpiGrid kpis={kpis} />
+          {look && opening.controls}
 
           {board ? (
             <section className="schedule-board" aria-label={boardLabel} data-tutorial-id={boardTutorialId}>
               <ScheduleNotice notice={notice} news={news} />
+              {look && how}
               {children}
             </section>
           ) : (
@@ -949,7 +1042,10 @@ export function SchedulePageFrame({
           onSave={async (patch) => {
             // the drawer stays open on a failure and says so in place; it closes when the change is in
             const result = await patchJob(selectedJob, patch, `${selectedJob.name} saved`);
-            if (result.saved) closeDrawer();
+            if (result.saved) {
+              await showSaved();
+              closeDrawer();
+            }
             return result;
           }}
         />

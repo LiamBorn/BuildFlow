@@ -16,6 +16,7 @@
  */
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ReactElement } from "react";
+import { drawn, useDrawn } from "../look/charts";
 
 export type DonutSlice = { name: string; value: number; color: string };
 export type ImpactBar = { name: string; days: number };
@@ -84,8 +85,9 @@ export function ImpactBarChart({ data }: { data: ImpactBar[] }) {
 
 /** Reports › planned against actual hours by month. */
 export function PlannedActualChart({ data }: { data: PlannedActualRow[] }) {
+  const root = useDrawn(data.map((row) => row.month));
   return (
-    <ResponsiveContainer width="100%" height={260}>
+    <ResponsiveContainer width="100%" height={260} ref={root}>
       <BarChart data={data} barGap={8} margin={{ top: 10, right: 18, bottom: 4, left: -8 }}>
         <CartesianGrid stroke="var(--bf-line-solid)" strokeDasharray="4 6" vertical={false} />
         <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--bf-ink-faint)", fontSize: 12 }} />
@@ -97,8 +99,8 @@ export function PlannedActualChart({ data }: { data: PlannedActualRow[] }) {
           tick={{ fill: "var(--bf-ink-faint)", fontSize: 12 }}
         />
         <Tooltip cursor={{ fill: "var(--bf-hover)" }} />
-        <Bar dataKey="planned" fill="var(--bf-color-series-1)" radius={[5, 5, 0, 0]} barSize={22} />
-        <Bar dataKey="actual" fill="var(--bf-color-series-2)" radius={[5, 5, 0, 0]} barSize={22} />
+        <Bar dataKey="planned" fill="var(--bf-color-series-1)" radius={[5, 5, 0, 0]} barSize={22} {...drawn()} />
+        <Bar dataKey="actual" fill="var(--bf-color-series-2)" radius={[5, 5, 0, 0]} barSize={22} {...drawn()} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -106,8 +108,9 @@ export function PlannedActualChart({ data }: { data: PlannedActualRow[] }) {
 
 /** Reports › backlog forecast. The tooltip is App.tsx's own, passed in rather than moved. */
 export function BacklogChart({ data, tooltip }: { data: BacklogRow[]; tooltip: ReactElement }) {
+  const root = useDrawn(data.map((row) => row.month));
   return (
-    <ResponsiveContainer width="100%" height={260}>
+    <ResponsiveContainer width="100%" height={260} ref={root}>
       <LineChart data={data} margin={{ top: 10, right: 18, bottom: 6, left: -8 }}>
         <CartesianGrid stroke="var(--bf-line-solid)" strokeDasharray="4 6" vertical={false} />
         <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "var(--bf-ink-faint)", fontSize: 12 }} />
@@ -124,6 +127,7 @@ export function BacklogChart({ data, tooltip }: { data: BacklogRow[]; tooltip: R
           dataKey="backlog"
           stroke="var(--bf-color-series-2)"
           strokeWidth={3}
+          {...drawn()}
           dot={{ fill: "var(--bf-color-series-2)", r: 5, stroke: "var(--bf-color-series-2)" }}
           activeDot={{ fill: "var(--bf-color-series-2)", r: 6, stroke: "#ffffff", strokeWidth: 3 }}
         />

@@ -13,6 +13,7 @@ import { clashSentence, withConflictAsk } from "./conflicts";
 import { jobMove } from "./rebook";
 import { scheduleKeyboardCoordinates } from "./dragKeyboard";
 import { formatScheduleDate } from "./week";
+import { useMakesRoom } from "../look/moves";
 
 /**
  * Mouse drags start after 4px; touch lifts a card after a 250ms press so a
@@ -84,9 +85,11 @@ export function useScheduleNotice() {
 export function ScheduleNotice({ notice, news = null }: { notice: ScheduleNoticeState | null; news?: string | null }) {
   const [running, setRunning] = useState(false);
   const action = notice?.action;
+  const line = useRef<HTMLDivElement | null>(null);
+  useMakesRoom(line, `${notice?.text ?? ""} ${news ?? ""}`);
   return (
     // the region stays in the page with nothing in it: a live region created together with its message is often not read out
-    <div className="gantt-status-live" role="status" aria-live="polite">
+    <div className="gantt-status-live" role="status" aria-live="polite" ref={line}>
       {notice && (
         <p className={`gantt-status${notice.error ? " is-error" : ""}`}>
           {notice.text}

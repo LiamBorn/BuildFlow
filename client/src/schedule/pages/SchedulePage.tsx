@@ -638,6 +638,24 @@ export function SchedulePage({
     }
   ];
 
+  const cpmSummary = cpm && <ScheduleCpmSummary cpm={cpm} busy={busy} onSetBaseline={() => void saveBaseline()} />;
+  const exportMenu = (buttonClassName: string) => (
+    <ScheduleExportMenu
+      scope={{
+        jobs,
+        assignments: weekAssignments,
+        crews,
+        projects: data.projects,
+        window: { start: weekStartIso, end: weekEndIso }
+      }}
+      weekDays={weekIso}
+      sheetTitle={`Week of ${weekRange}`}
+      filename={`buildflow-schedule-${weekStartIso}`}
+      buttonClassName={buttonClassName}
+      onNotice={say}
+    />
+  );
+
   return (
     <SchedulePageFrame
       page={page}
@@ -650,28 +668,20 @@ export function SchedulePage({
         </>
       }
       sub="Status, alerts, field variances and the unbooked queue in one place. Open a view to change the plan."
+      opening={{
+        name: "The whole plan",
+        rest: "at a glance.",
+        whole: true,
+        actions: exportMenu("rc-chip is-bare"),
+        controls: cpmSummary
+      }}
       band={<ScheduleStatusBand compact projects={data.projects} />}
       controls={
         <>
-          <div className="filter-strip">
-            {cpm && <ScheduleCpmSummary cpm={cpm} busy={busy} onSetBaseline={() => void saveBaseline()} />}
-          </div>
+          <div className="filter-strip">{cpmSummary}</div>
           <div className="filter-strip schedule-view-controls">
             {/* the same export as every view: this week's bookings, the crew sheets, the feeds */}
-            <ScheduleExportMenu
-              scope={{
-                jobs,
-                assignments: weekAssignments,
-                crews,
-                projects: data.projects,
-                window: { start: weekStartIso, end: weekEndIso }
-              }}
-              weekDays={weekIso}
-              sheetTitle={`Week of ${weekRange}`}
-              filename={`buildflow-schedule-${weekStartIso}`}
-              buttonClassName="outline-button"
-              onNotice={say}
-            />
+            {exportMenu("outline-button")}
             <button type="button" className="sched-new-activity" onClick={newActivity}>
               <Plus size={16} /> New Activity
             </button>

@@ -19,10 +19,20 @@ export const floorText = (code: string) =>
     .replace(/(font-size:\s*)([\d.]+)px(?=\s*(?:!important\s*)?[;}])/g, (_, head: string, size: string) => head + floor(size))
     .replace(/(\sfont:\s[^;{}]*?)(?<![\d.\w-])([\d.]+)px(?=\s*\/|\s)/g, (_, head: string, size: string) => head + floor(size));
 
+/**
+ * Some 300 old rules reach the dialogs, which stand outside the shell, with `body:has(.app-shell.hs-shell.bf-shell…)`. With that in
+ * a sheet, the browser goes through the style of every element of the page whenever anything is added anywhere: 0.13 s on the
+ * Gantt, in the middle of a movement. The shell writes the same marks on the body instead (look/BodyMarks.tsx), and the rule
+ * reads them there: the same elements, with the same weight.
+ */
+const FROM_BODY = /body:has\(\s*\.app-shell\.hs-shell\.bf-shell((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g;
+export const readBody = (code: string) =>
+  code.replace(FROM_BODY, (_, marks: string) => `body:is(.shell-on.shell-on.shell-on${marks.trimEnd().replace(/data-bf-/g, "data-on-")})`);
+
 export const wrapSheet = (code: string, isLook: boolean) =>
   isLook
-    ? `${ORDER}\n${code}`
-    : `${(code.match(HEAD) ?? []).join("\n")}\n${ORDER}\n@layer legacy {\n${floorText(code.replace(HEAD, ""))}\n}\n`;
+    ? `${ORDER}\n${readBody(code)}`
+    : `${(code.match(HEAD) ?? []).join("\n")}\n${ORDER}\n@layer legacy {\n${floorText(readBody(code.replace(HEAD, "")))}\n}\n`;
 
 /** Paths with forward slashes, the way Vite writes a module's id. */
 const slashes = (path: string) => path.replace(/\\/g, "/");

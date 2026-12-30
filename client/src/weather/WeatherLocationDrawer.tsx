@@ -15,6 +15,7 @@ import { MapPin, X } from "lucide-react";
 import type { Project, SiteWeatherForecast } from "@buildflow/shared";
 import { useModalDialog } from "../schedule/hooks";
 import { useLocationEdit } from "./useLocationEdit";
+import { saving } from "../look/save";
 
 const HOW: Record<SiteWeatherForecast["locatedBy"], string> = {
   custom: "Set for WeatherIQ",
@@ -113,7 +114,7 @@ export function WeatherLocationDrawer({
             <button className="pdx-cancel" type="button" onClick={onClose}>
               Cancel
             </button>
-            <button className="pdx-save" disabled={!canSave} type="submit">
+            <button className="pdx-save" disabled={!canSave} type="submit" {...saving(busy === "save")}>
               {busy === "save" ? "Finding it" : "Save location"}
             </button>
           </div>

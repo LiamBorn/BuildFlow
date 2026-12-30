@@ -7,7 +7,7 @@
  * ../kanbanOrder; the arrangement is kept as the person's own setting.
  */
 import type { Job, Project } from "@buildflow/shared";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -20,6 +20,19 @@ import { formatScheduleDate } from "../week";
 import { ScheduleBadge, tradeColorVar, tradeForText } from "./shared";
 import { liveChangeLabel, useLiveChange } from "../live";
 import { CallOffTag, allCalledOff, jobCallOffs, useCallOffs } from "../callOffs";
+import { MS, moving, spring, useGlider, type Glider } from "../../look/moves";
+import { Rolling } from "../../look/Rolling";
+import { lookOn } from "../../look/switch";
+
+/** The cards that make room: every card glides from where it was to where the lane now has it, except the empty place of the one in the hand. */
+const ROOM = {
+  items: ".sched-kan-card",
+  name: (card: HTMLElement) => card.dataset.job,
+  ms: MS.room,
+  ease: spring(0.8),
+  skip: (card: HTMLElement) => card.classList.contains("dragging")
+};
+const stayPut = () => false;
 
 export function ScheduleKanbanView({
   jobs,
@@ -46,6 +59,8 @@ export function ScheduleKanbanView({
   hoverStore?: HoverStore;
 }) {
   const projectName = (id: string) => projects.find((project) => project.id === id)?.name ?? "";
+  const board = useRef<HTMLDivElement | null>(null);
+  const room = useGlider(board, ROOM);
   if (jobs.length === 0) {
     return (
       <div className="schedule-empty-state">
@@ -55,7 +70,7 @@ export function ScheduleKanbanView({
     );
   }
   return (
-    <div className="sched-kanban" data-tutorial-id="kanban-lanes">
+    <div className="sched-kanban" data-tutorial-id="kanban-lanes" ref={board}>
       {KANBAN_LANES.map((lane) => (
         <ScheduleKanbanLane
           key={lane.key}
@@ -69,6 +84,7 @@ export function ScheduleKanbanView({
           onOpenProject={onOpenProject}
           onOpenJob={onOpenJob}
           pendingId={pendingId}
+          room={room}
         />
       ))}
     </div>
@@ -88,7 +104,8 @@ export function ScheduleKanbanLane({
   focusedJobId,
   onOpenProject,
   onOpenJob,
-  pendingId
+  pendingId,
+  room
 }: {
   lane: (typeof KANBAN_LANES)[number];
   /** The jobs whose own lane this is. What it SHOWS may differ while a card is carried over it. */
@@ -103,6 +120,8 @@ export function ScheduleKanbanLane({
   onOpenProject: (projectId: string) => void;
   onOpenJob?: (job: Job) => void;
   pendingId?: string | null;
+  /** Lets the cards glide to where the lane now has them. */
+  room?: Glider;
 }) {
   // the lane's own space, below its cards: a drop here is "the end of this lane"
   const { setNodeRef, isOver } = useDroppable({ id: `kanban-${lane.key}`, data: { status: lane.status, lane: lane.key } });
@@ -117,12 +136,14 @@ export function ScheduleKanbanLane({
   const all = carried && hover?.section === lane.key ? placeInLane(ordered, carried, hover.overId) : ordered;
   const shown = all.length > limit ? all.slice(0, limit) : all;
   const hidden = all.length - shown.length;
+  // every time the lane is drawn, a card may stand somewhere else; looking costs one read, and only when it is drawn
+  useLayoutEffect(() => room?.soon());
   return (
     <section ref={setNodeRef} className={`sched-kan-lane tone-${lane.tone}${isOver ? " drop-over" : ""}`}>
       <header className="sched-kan-head">
         <span className="sched-kan-dot" />
         <h3>{lane.label}</h3>
-        <b>{all.length}</b>
+        <b>{lookOn() ? <Rolling text={String(all.length)} /> : all.length}</b>
       </header>
       <div className="sched-kan-cards">
         {/* the cards this lane is showing, as a list: the gap that opens while a card is carried
@@ -138,6 +159,7 @@ export function ScheduleKanbanLane({
               onOpenProject={onOpenProject}
               onOpenJob={onOpenJob}
               pending={pendingId === job.id}
+              room={room}
             />
           ))}
         </SortableContext>
@@ -159,7 +181,8 @@ export function ScheduleKanbanCard({
   isFocused,
   onOpenProject,
   onOpenJob,
-  pending = false
+  pending = false,
+  room
 }: {
   job: Job;
   /** The lane this card is in, so a drop knows the list it came from. */
@@ -169,20 +192,25 @@ export function ScheduleKanbanCard({
   onOpenProject: (projectId: string) => void;
   onOpenJob?: (job: Job) => void;
   pending?: boolean;
+  room?: Glider;
 }) {
   const tone = tradeForText(`${job.phase} ${job.name}`);
   /* The card is a sortable item, and its id is the JOB's id: that is what the lane's order is
      written in, and what a drop reads off `over`. The drag data carries the rest. */
+  // the glider moves every card by one rule, also from lane to lane; dnd-kit's own slide would come on top of it
+  const glides = room !== undefined && moving();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: job.id,
-    data: { jobId: job.id, status: job.status, lane }
+    data: { jobId: job.id, status: job.status, lane },
+    ...(glides && { animateLayoutChanges: stayPut })
   });
+  useLayoutEffect(() => room?.soon(), [room, transform?.x, transform?.y, isDragging]);
   /* `dragging` is the slot the card leaves behind (the one in the air is the carry layer's), and
      the transform is how the OTHER cards move aside to open the gap it will land in. */
   const style: CSSProperties = {
     "--sc-tone": tradeColorVar(tone),
     transform: CSS.Transform.toString(transform),
-    transition
+    transition: glides ? undefined : transition
   } as CSSProperties;
   const live = useLiveChange(job.id);
   // a day of it called off through WeatherIQ: the card says which, in the bad tone (../callOffs)
@@ -192,6 +220,7 @@ export function ScheduleKanbanCard({
     <button
       type="button"
       ref={setNodeRef}
+      data-job={job.id}
       className={`sched-kan-card${isDragging ? " dragging" : ""}${isFocused ? " focused" : ""}${pending ? " is-pending" : ""}${live ? " is-live" : ""}${
         callOffs.length > 0 ? " is-called-off" : ""
       }${allCalledOff(job, callOffs) ? " is-all-off" : ""}`}

@@ -65,10 +65,10 @@ html[data-look="recastable"] .rc-hero-word > span {
   display: block;
 }
 html[data-look="recastable"] .rc-hero-word.is-sky {
-  color: var(--sky-auto-bright);
+  color: var(--sky-word);
 }
 html[data-look="recastable"][data-rc-mode="light"] .rc-hero-word.is-sky {
-  color: color-mix(in srgb, var(--sky-auto-deep) 82%, #000);
+  color: color-mix(in srgb, var(--sky-word) 82%, #000);
 }
 html[data-look="recastable"] .rc-hero-sub {
   margin: 6px 0 20px;
@@ -240,31 +240,6 @@ html[data-look="recastable"]
   border-color: var(--rc-line);
 }
 
-/* ---- Schedule, Month, Kanban, Gantt: the title stands on the sky ---- */
-html[data-look="recastable"] .schedule-page .dx-title em {
-  font-style: normal;
-  color: var(--sky-word-now);
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-html[data-look="recastable"] .schedule-page {
-  --sky-word-now: var(--sky-auto-bright);
-}
-html[data-look="recastable"][data-rc-mode="light"] .schedule-page {
-  --sky-word-now: var(--sky-auto-deep);
-}
-html[data-look="recastable"] .schedule-page :is(.dx-eyebrow, .dx-sub) {
-  color: var(--rc-ink);
-}
-html[data-look="recastable"] .schedule-title-row {
-  display: block;
-}
-html[data-look="recastable"] .schedule-title-row .dx-title {
-  margin: 2px 0 4px;
-}
-html[data-look="recastable"] .schedule-title-row .dx-sub {
-  max-width: 620px;
-}
 html[data-look="recastable"] .sched-board-host {
   margin: 0;
   padding: 0;
@@ -279,22 +254,6 @@ html[data-look="recastable"] .sched-board-host {
 }
 html[data-look="recastable"] .sched-board-host > .dx-inner {
   max-width: none;
-}
-html[data-look="recastable"] .sched-board-topline {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-html[data-look="recastable"] .sched-board-topline > .schedule-title-row {
-  order: -1;
-  flex: 1;
-  min-width: 0;
-}
-html[data-look="recastable"] .sched-board-topline > :not(.schedule-title-row) {
-  position: static;
-  margin: 0;
-  flex: none;
 }
 /* Month: white squares on the card, no lines */
 html[data-look="recastable"] .sched-cal-cell {
@@ -318,6 +277,20 @@ html[data-look="recastable"] .sched-cal-cell .sched-act {
 html[data-look="recastable"] .sched-cal-cell .sched-act:hover {
   background: var(--rc-field-hover);
 }
+/* another month slides in while the one before slides out (look/slide.tsx); the days' own way of coming in is for the first one */
+html[data-look="recastable"] :is(.sched-cal, .sched-monthbar-lead) {
+  position: relative;
+}
+html[data-look="recastable"] .sched-cal[data-slid] {
+  overflow: clip;
+}
+html[data-look="recastable"] .sched-cal[data-slid] :is(.sched-cal-cell, .sched-cal-blank) {
+  animation: none;
+}
+html[data-look="recastable"] .rc-slid {
+  display: contents;
+  pointer-events: none;
+}
 /* Kanban: lanes on the page, cards on the lanes */
 html[data-look="recastable"] .kanban-page .schedule-board {
   padding: 0;
@@ -335,17 +308,83 @@ html[data-look="recastable"] .sched-kan-card {
   border-radius: 12px;
   background: var(--rc-inner);
   box-shadow: none;
+  /* `transform` is where a card stands while another is carried past it (look/moves.ts), so the hover lifts with `translate` */
   transition:
     background-color var(--rc-t-tint),
-    transform var(--rc-t-pop) var(--rc-out);
+    translate var(--rc-t-pop) var(--rc-out);
 }
 html[data-look="recastable"] .sched-kan-card:hover {
-  transform: translateY(-2px);
+  transform: none;
+  translate: 0 -2px;
   box-shadow: none;
   background: var(--rc-inner);
 }
 html[data-look="recastable"][data-rc-mode="dark"] .sched-kan-card:hover {
   background: var(--rc-field);
+}
+/* a finished job's moment (look/landing.ts): a check and one burst, over the board and out of every click's way */
+html[data-look="recastable"] .sched-kanban {
+  position: relative;
+}
+html[data-look="recastable"] .rc-finish {
+  position: absolute;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+html[data-look="recastable"] .rc-finish > * {
+  position: absolute;
+}
+html[data-look="recastable"] .rc-finish > b {
+  left: -22px;
+  top: -22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: currentColor;
+}
+html[data-look="recastable"] .rc-finish svg {
+  width: 28px;
+  height: 28px;
+}
+html[data-look="recastable"] .rc-finish path {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+html[data-look="recastable"] .rc-finish > span {
+  left: -30px;
+  top: -30px;
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+html[data-look="recastable"] .rc-finish > i {
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+html[data-look="recastable"] .rc-finish > i:nth-of-type(even) {
+  border-radius: 50%;
+}
+html[data-look="recastable"] .rc-finish > i:nth-of-type(4n + 2) {
+  background: var(--rc-warn-solid);
+}
+html[data-look="recastable"] .rc-finish > i:nth-of-type(4n + 3) {
+  background: var(--rc-info-solid);
+}
+html[data-look="recastable"] .rc-finish > i:nth-of-type(4n) {
+  background: var(--rc-orange-solid);
 }
 /* a job in the hand */
 html[data-look="recastable"] :is(.sched-kan-card, .sched-act, .dash-block):is(.is-dragging, .is-overlay, .drag-overlay) {
@@ -353,17 +392,6 @@ html[data-look="recastable"] :is(.sched-kan-card, .sched-act, .dash-block):is(.i
 }
 
 /* ---- the lists ---- */
-html[data-look="recastable"] .hs-index-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-}
-html[data-look="recastable"] .hs-index-actions {
-  margin: 0;
-  position: static;
-}
 html[data-look="recastable"] .hs-view .hs-view-count {
   min-width: 20px;
   padding: 0 6px;
@@ -388,17 +416,6 @@ html[data-look="recastable"] :is(.hs-count-pill, .crew-legend, .crews-legend) {
 html[data-look="recastable"] .hs-panel :is(.cc-alert, .hs-panel-row, .proj-mile) {
   border: 0;
   background: none;
-}
-
-/* ---- Bookmarks: the title on the page, the pages in cards ---- */
-html[data-look="recastable"] .bookmarks-page .hs-index-card:first-of-type {
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
-html[data-look="recastable"] .bookmarks-page h2.hs-index-title {
-  font: 600 18px/24px var(--rc-font);
-  letter-spacing: 0;
 }
 
 /* arranging a board: the hint on one quiet card */
@@ -455,34 +472,6 @@ html[data-look="recastable"] .hs-row-sub {
   }
 }
 
-/* the Schedule's head: its words on the left, the board's controls on the right of the same row */
-html[data-look="recastable"] .sched-rx .sched-board-topline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 16px;
-}
-html[data-look="recastable"] .sched-rx .sched-board-topline > .schedule-title-row {
-  grid-area: 1 / 1;
-  width: auto;
-  max-width: none;
-  margin: 0;
-  justify-self: start;
-}
-html[data-look="recastable"] .sched-rx .sched-board-topline > .hs-home-topline-actions {
-  grid-area: 1 / 2;
-  margin: 0;
-  width: auto;
-}
-@media (max-width: 767px) {
-  html[data-look="recastable"] .sched-rx .sched-board-topline {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  html[data-look="recastable"] .sched-rx .sched-board-topline > .hs-home-topline-actions {
-    grid-area: 2 / 1;
-    justify-self: start;
-  }
-}
 @media (max-width: 767px) {
   html[data-look="recastable"] .rc-hero .bfws {
     width: auto;
@@ -511,6 +500,11 @@ html[data-look="recastable"] .gantt .gantt-content-header {
 }
 /* a panel opens and the columns get narrower: the bars move with them, they don't fly in */
 html[data-look="recastable"] [data-refitting] .gantt-feature {
+  transition: none;
+}
+/* look/gantt.tsx moves the chart while motion is wanted: the bars come in by date, stretch on a zoom and settle after a move */
+html[data-look="recastable"] .gantt-page .gantt[data-moves] :is(.gantt-feature, .gantt-links, .gantt-marker) {
+  animation: none;
   transition: none;
 }
 /* a bar's name that runs past the chart melts away at its edge */
@@ -723,4 +717,25 @@ html[data-look="recastable"] .is-mine .tc-table :is(th, td):last-child {
     position: absolute;
     inset: -12px;
   }
+}
+
+/* ---- DelayIQs: an early warning gives the job's name a line of its own, its two labels stand under it ---- */
+html[data-look="recastable"] .diq-risk-head {
+  flex-wrap: wrap;
+}
+html[data-look="recastable"] .diq-risk-title {
+  order: -1;
+  flex: 1 0 100%;
+}
+
+/* the charts on Reports draw when you get there (look/charts.ts); a column grows and shrinks on its own ground */
+html[data-look="recastable"] .recharts-responsive-container[data-drawn] {
+  animation: none;
+}
+html[data-look="recastable"] [data-drawn] :is(path.recharts-rectangle, .recharts-line-dot) {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+}
+html[data-look="recastable"] [data-drawn] .recharts-line-dot {
+  transform-origin: center;
 }

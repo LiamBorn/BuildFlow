@@ -67,7 +67,7 @@ describe("the TimeCard page keeps everything it showed", () => {
     }
 
     const sections = within(screen.getByRole("tablist", { name: "TimeCard sections" })).getAllByRole("tab");
-    expect(sections.map((section) => section.textContent?.replace(/\d+$/, ""))).toEqual(SECTIONS.map(([name]) => name));
+    expect(sections.map((section) => section.textContent?.replace(/\s*\d*$/, ""))).toEqual(SECTIONS.map(([name]) => name));
   });
 
   it("shows every card each section had", () => {

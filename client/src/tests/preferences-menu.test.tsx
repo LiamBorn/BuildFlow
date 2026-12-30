@@ -121,9 +121,13 @@ describe("the top bar's Preferences panel", () => {
   it("switches theme mode, and tells the browser so its own chrome follows", async () => {
     const panel = await openPreferences();
     expect(shell().dataset.bfMode).toBe("light");
+    // the dialogs stand outside the shell and read the same marks on the body
+    expect(document.body).toHaveClass("shell-on");
+    expect(document.body.dataset.onMode).toBe("light");
 
     choose(panel, "Theme Mode", "Dark");
     await waitFor(() => expect(shell().dataset.bfMode).toBe("dark"));
+    expect(document.body.dataset.onMode).toBe("dark");
 
     choose(panel, "Theme Mode", "System");
     await waitFor(() => expect(shell().dataset.bfMode).toBe("system"));

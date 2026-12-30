@@ -10,6 +10,7 @@
  */
 import { useState } from "react";
 import { clearWeatherLocation, setWeatherLocation } from "../api";
+import { showSaved } from "../look/save";
 
 export function useLocationEdit(
   projectId: string,
@@ -29,6 +30,7 @@ export function useLocationEdit(
     try {
       await work();
       await onSaved();
+      await showSaved();
       setBusy("");
       onDone();
     } catch (failure) {

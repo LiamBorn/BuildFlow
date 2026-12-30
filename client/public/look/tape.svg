@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" fill="none">
+  <!-- A tape measure, pulled out, drawn for BuildFlow in the hard hat's style (hat.svg) -->
+  <defs><radialGradient id="g" cx="0.34" cy="0.2" r="0.95"><stop offset="0.0" stop-color="#fff1b8"/><stop offset="0.33" stop-color="#ffd45c"/><stop offset="0.67" stop-color="#f8b02c"/><stop offset="1.0" stop-color="#d97f0c"/></radialGradient><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#6b7280"/><stop offset="0.33" stop-color="#3b424d"/><stop offset="0.67" stop-color="#232831"/><stop offset="1.0" stop-color="#12151b"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#fffbe0"/><stop offset="0.5" stop-color="#ffe680"/><stop offset="1.0" stop-color="#f4bd2e"/></linearGradient><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#ffffff"/><stop offset="0.33" stop-color="#e3e8ee"/><stop offset="0.67" stop-color="#b4bdc8"/><stop offset="1.0" stop-color="#75808d"/></linearGradient><filter id="s" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <g transform="rotate(-5 130 104)">
+    <path d="M120 142H244V172H120Z" fill="#a4690a"/><path d="M120 138H244V168H120Z" fill="url(#b)"/>
+    <path d="M150 146V166M158 146V160M166 146V160M174 146V160M182 146V166M190 146V160M198 146V160M206 146V160M214 146V166M222 146V160M230 146V160M238 146V160" stroke="#5b3a02" stroke-width="2.500"/>
+    <path d="M238 134H249A3 3 0 0 1 252 137V181A4 4 0 0 1 244 181V172H238Z" fill="url(#m)"/>
+    <path d="M24 84C24 44 52 24 92 24S162 46 162 86V150C162 164 154 174 140 174H44C32 174 24 166 24 154Z" fill="#171a20"/>
+    <path d="M24 78C24 38 52 18 92 18S162 40 162 80V146C162 160 154 168 140 168H44C32 168 24 160 24 148Z" fill="url(#d)"/>
+    <path d="M36 80C36 46 60 29 92 29S150 48 150 82V140C150 150 145 156 136 156H50C41 156 36 151 36 142Z" fill="url(#g)"/>
+    <circle cx="93" cy="96" r="41" fill="#b56a06" opacity=".45"/><circle cx="93" cy="93" r="40" fill="url(#d)"/><circle cx="93" cy="93" r="27" fill="url(#m)"/><path d="M93 76V93L105 101" stroke="#232831" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="64" cy="52" rx="20" ry="9" transform="rotate(-34 64 52)" fill="#fff" opacity="0.6" filter="url(#s)"/>
+  </g>
+</svg>

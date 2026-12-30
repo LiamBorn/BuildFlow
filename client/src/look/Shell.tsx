@@ -1,17 +1,14 @@
 /**
- * The parts around every page in the new look: the list down the side, the drawer behind the page, the pill, the phone's tabs
+ * The parts around every page in the new look: the sky, the drawer behind the page, the pills, the phone's tabs
  * and the window Settings opens in. The rail is BuildFlow's own Sidebar, dressed by frame.css, so nothing it does is lost.
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   CalendarDays,
-  CalendarRange,
-  ChartNoAxesGantt,
   CircleArrowUp,
   ClipboardList,
   Ellipsis,
   Grid2X2,
-  Kanban,
   Link2,
   Menu,
   MessageSquareText,
@@ -22,8 +19,10 @@ import {
 } from "lucide-react";
 import { useHoldFocus } from "./focus";
 import { EASE, play, still } from "./motion";
-import { Pill, type PillItem, type PillState } from "./Pill";
-import { Sky, type SkyKind } from "./Sky";
+import { Pill, type PillState } from "./Pill";
+import { RailTuck } from "./Rail";
+import { SECTIONS, TURNS } from "./sections";
+import { Sky } from "./Sky";
 import { dressLook } from "./switch";
 
 export type LookPage = { id: string; label: string; icon: LucideIcon };
@@ -36,6 +35,8 @@ export type LookProps = {
   font: string | null;
   pages: LookPage[];
   counts: Record<string, number>;
+  /** The bar at the left is tucked into its edge. */
+  railHidden: boolean;
   bookmarks: string[];
   links: Link[];
   viewLink: () => Link | null;
@@ -63,99 +64,19 @@ function watchPhone(tell: () => void) {
 const usePhone = () => useSyncExternalStore(watchPhone, onPhone, () => false);
 const shell = () => document.querySelector<HTMLElement>(".app-shell.hs-shell");
 
-/** Each Schedule page has its own sky, as each of Recastable's skills has. */
-const SKY_OF: Record<string, SkyKind> = { schedule: "auto", month: "ui", kanban: "gfx", gantt: "animate" };
-const PILL: PillItem[] = [
-  { id: "schedule", label: "Schedule", icon: <CalendarDays size={16} />, sky: "auto" },
-  { id: "month", label: "Month", icon: <CalendarRange size={16} />, sky: "ui" },
-  { id: "kanban", label: "Kanban", icon: <Kanban size={16} />, sky: "gfx" },
-  { id: "gantt", label: "Gantt", icon: <ChartNoAxesGantt size={16} />, sky: "animate" }
-];
-const GROUPS: Array<{ title: string; pages: string[] }> = [
-  { title: "Operations", pages: ["projects", "crews"] },
-  { title: "Resources", pages: ["inventory"] },
-  { title: "Field", pages: ["field", "delayIQs"] },
-  { title: "Reporting", pages: ["reports"] },
-  { title: "TimeCard", pages: ["timecard"] }
-];
-export const hasSideList = (page: string) => GROUPS.some((group) => group.pages.includes(page));
-
-// ---------- the list down the side ----------
-function SideList(props: LookProps) {
-  const list = useRef<HTMLDivElement>(null);
-  const light = useRef<HTMLSpanElement>(null);
-  const names = useId();
-  useLayoutEffect(() => {
-    const on = list.current?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
-    if (!light.current) return;
-    light.current.hidden = !on;
-    if (on) light.current.style.transform = `translateY(${on.offsetTop}px)`;
-  }, [props.page]);
-  return (
-    <aside className="rc-side" aria-label="Pages">
-      <button type="button" className="rc-side-search" onClick={props.onSearch}>
-        <Search size={16} aria-hidden="true" />
-        Search BuildFlow
-      </button>
-      <div className="rc-side-list" ref={list}>
-        <span className="rc-side-light" ref={light} aria-hidden="true" />
-        {GROUPS.map((group) => (
-          <section key={group.title} role="group" aria-labelledby={`${names}${group.title}`}>
-            <p className="rc-side-title" id={`${names}${group.title}`}>
-              {group.title}
-            </p>
-            {group.pages.map((id) => {
-              const page = props.pages.find((entry) => entry.id === id);
-              if (!page) return null;
-              const starred = props.bookmarks.includes(id);
-              const locked = props.locked(id);
-              const tag = props.tag(id);
-              return (
-                <div className="rc-side-row" key={id}>
-                  <button
-                    type="button"
-                    aria-current={props.page === id ? "page" : undefined}
-                    onClick={() => (locked ? props.onLocked(id) : props.onOpen(id))}
-                  >
-                    <span>{page.label}</span>
-                    {tag && <em className="rc-tag">{tag}</em>}
-                    {locked && <CircleArrowUp size={16} aria-label="Add-on" />}
-                    {props.counts[id] !== undefined && <span className="rc-count">{props.counts[id]}</span>}
-                  </button>
-                  <button
-                    type="button"
-                    className={`rc-side-star${starred ? " is-on" : ""}`}
-                    aria-pressed={starred}
-                    aria-label={starred ? `Remove ${page.label} from bookmarks` : `Bookmark ${page.label}`}
-                    onClick={() => props.onToggleBookmark(id)}
-                  >
-                    <Star size={14} />
-                  </button>
-                </div>
-              );
-            })}
-          </section>
-        ))}
-      </div>
-    </aside>
-  );
-}
-
-/** Inside the scroller, so it leaves with the page: Home's big sky with the hard hat, a low band on each Schedule page. */
+/** Inside the scroller, so it leaves with the page: the sky in the page's own colour, with its picture. */
 export function LookSky({ page }: { page: string }) {
-  const home = page === "dashboard";
-  const kind = home ? "auto" : SKY_OF[page];
-  return kind ? <Sky kind={kind} room={home ? 380 : 200} art={home ? "/look/hat.svg" : undefined} /> : null;
+  const own = SECTIONS[page];
+  return own ? <Sky kind={own.sky} room={380} art={`/look/${own.art}.svg`} small={page !== "dashboard"} /> : null;
 }
 
-/** Inside the page's frame, behind and beside the page itself. */
+/** Inside the page's frame: the buttons along its top edge and, on a phone, the names of the section's pages. */
 export function LookInside(props: LookProps) {
-  const sky = SKY_OF[props.page];
+  const turn = TURNS.find(({ pages }) => pages.some((item) => item.id === props.page));
   const phone = usePhone();
   const starred = props.bookmarks.length + props.links.length;
   return (
     <>
-      {hasSideList(props.page) && <SideList {...props} />}
       <div className="rc-top-row">
         <button type="button" className="rc-top rc-top-left" onClick={openDrawer} aria-label={`Bookmarks (${starred})`}>
           <Menu size={18} aria-hidden="true" />
@@ -164,11 +85,17 @@ export function LookInside(props: LookProps) {
         </button>
         <div className="rc-top-slot" id="rc-top-slot" />
       </div>
-      {sky && phone && (
-        <div className="rc-phone-pages" role="radiogroup" aria-label="Schedule pages">
-          {PILL.map((item) => (
-            <button key={item.id} type="button" role="radio" aria-checked={item.id === props.page} onClick={() => props.onOpen(item.id)}>
-              {item.label}
+      {turn && phone && (
+        <div className="rc-phone-pages" role="radiogroup" aria-label={`${turn.name} pages`}>
+          {turn.pages.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="radio"
+              aria-checked={item.id === props.page}
+              onClick={() => (props.locked(item.id) ? props.onLocked(item.id) : props.onOpen(item.id))}
+            >
+              {item.label} {props.counts[item.id] !== undefined && <span className="rc-count">{props.counts[item.id]}</span>}
             </button>
           ))}
         </div>
@@ -417,14 +344,17 @@ export function LookFrame(props: LookProps) {
     watch.observe(main);
     return () => watch.disconnect();
   }, []);
-  const onState = useCallback((state: PillState) => {
+  // one pill at a time is out: what the page leaves free on its right is that one's
+  const states = useRef<Record<string, PillState>>({});
+  const onState = useCallback((name: string, state: PillState) => {
+    states.current[name] = state;
     const el = shell();
-    if (el) el.dataset.rcPill = state;
+    if (el) el.dataset.rcPill = Object.values(states.current).find((one) => one !== "none") ?? "none";
   }, []);
-  const pill = SKY_OF[props.page] && !drawer ? props.page : null;
   const phone = usePhone();
   return (
     <>
+      <RailTuck hidden={props.railHidden} />
       <Drawer {...props} open={drawer} onClose={() => setDrawer(false)} />
       <button
         type="button"
@@ -434,7 +364,17 @@ export function LookFrame(props: LookProps) {
         aria-hidden={!drawer}
         onClick={() => setDrawer(false)}
       />
-      <Pill items={PILL} current={pill} onPick={props.onOpen} edge={edge} onState={onState} />
+      {TURNS.map(({ name, pages }) => (
+        <Pill
+          key={name}
+          name={name}
+          items={pages.map((item) => ({ ...item, count: props.counts[item.id] }))}
+          current={!drawer && pages.some((item) => item.id === props.page) ? props.page : null}
+          onPick={(id) => (props.locked(id) ? props.onLocked(id) : props.onOpen(id))}
+          edge={edge}
+          onState={(state) => onState(name, state)}
+        />
+      ))}
       {phone && <Tabs {...props} />}
     </>
   );

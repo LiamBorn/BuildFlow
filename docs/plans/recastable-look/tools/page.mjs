@@ -63,14 +63,25 @@ function rows2(area) {
 
 const moves = [
   ["Page change", "120 out, 120 in", 240, "A short fade, nothing slides. Every section."],
-  ["The greeting", "380 a word", 380, "Each word comes up from under an edge, 35 ms after the one before. Home and schedule titles."],
+  ["Titles", "380 a word", 380, "Each word comes up from under an edge, 35 ms after the one before. Every page."],
   ["Cards arriving", "180", 180, "8 px up, 40 ms apart, the first eight. Every page."],
-  ["Sky changes color", "380", 380, "The colors blend. Between Schedule, Month, Kanban and Gantt."],
-  ["The hard hat arrives", "420", 420, "From small and 60 px lower. Home."],
-  ["The hard hat floats", "1,700 each way", 1000, "6 px up and down, endless.", 1],
+  ["Sky changes color", "380", 380, "The colors blend from page to page."],
+  ["The picture arrives", "420", 420, "From small and 60 px lower. Every page."],
+  ["The picture floats", "1,700 each way", 1000, "6 px up and down, endless.", 1],
   ["Stars", "1,700 to 3,200", 1000, "18 of them glow, endless.", 1],
-  ["The black pill turns", "spring", 600, "The round pictures roll like a wheel, the picked one is 20% bigger."],
-  ["Highlight in a list", "150", 150, "Slides to the open one. Side list, Settings."],
+  [
+    "The black pill turns",
+    "spring",
+    600,
+    "The ring stands still and the pages roll through it, round and round. Scroll over the pill, click, or use the arrow keys. Rolling past pages opens only the last one."
+  ],
+  [
+    "Both black bars pop in and out",
+    "spring",
+    600,
+    "The small arrow tucks a bar into its edge and leaves a tab. The tab springs it back out, a little too far and back."
+  ],
+  ["Highlight in a list", "150", 150, "Slides to the open one. Settings."],
   ["Drawer opens", "800", 800, "The page steps back on Recastable's own curve and shows Bookmarks behind it."],
   ["Drawer closes", "510", 510, "The page comes back."],
   ["Panel on the right", "180 in, 120 out", 180, "24 px and a fade. Jobs, notifications, forms."],
@@ -172,7 +183,32 @@ const picks = [
   ])
 ].join("\n");
 
+const choice = (title, say) => `<li class="ask"><h3>${title}</h3><p>${say}</p></li>`;
+const chose = [
+  choice(
+    "The list down the side is gone",
+    "It was the biggest difference from Home. The black pill turns between Projects and Crews, and between Field Updates and DelayIQs, with how many each holds. The menus of the black bar show the same numbers. Every page is one or two clicks away."
+  ),
+  choice(
+    "A color for each page",
+    "Schedule keeps its pink, like Home. The others: Month blue, Kanban amber, Gantt indigo, Projects orange, Crews purple, Inventory bronze, Field Updates green, DelayIQs crimson, Reports yellow, TimeCard magenta, Bookmarks deep blue. All are Recastable's."
+  ),
+  choice(
+    "What the big bar does",
+    "On the lists it searches that page. On the four schedule pages it holds the filters, on Reports the period, on TimeCard the week."
+  ),
+  choice(
+    "What the chips are",
+    "The page's views with their number in front, like All projects and At risk. The main button is the blue one: Add project, New Activity, Export, Put in today."
+  ),
+  choice(
+    "A shorter opening than Home's",
+    "The picture is a little smaller, so the first figures show on a laptop without scrolling. On the Gantt you see the first rows."
+  )
+].join("\n");
+
 const put = {
+  CHOSE: chose,
   SHORT: short,
   FULL: full,
   MOVES: moves,

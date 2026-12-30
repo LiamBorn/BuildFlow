@@ -1,9 +1,11 @@
 /**
- * The sky: Recastable's ModeSky with BuildFlow's hard hat where its animal was. Big behind the greeting on Home, a low band
- * behind the title on the Schedule pages. All decoration, hidden from screen readers, and still with less motion.
+ * The sky: Recastable's ModeSky with a picture of BuildFlow's own where its animal was: the hard hat on Home, and one for each
+ * other page (sections.tsx), which does one small thing as its page opens (pictures.ts). All decoration, hidden from screen
+ * readers, and still with less motion.
  */
 import { useEffect, useRef } from "react";
 import { EASE, play } from "./motion";
+import { comeAlive } from "./pictures";
 
 /** [px from the middle, px down (of 605), size, seconds a twinkle, where in it they start] */
 const STARS = [
@@ -28,11 +30,13 @@ const STARS = [
 ];
 const STAR = "M12 0C12.7 8.2 15.8 11.3 24 12C15.8 12.7 12.7 15.8 12 24C11.3 15.8 8.2 12.7 0 12C8.2 11.3 11.3 8.2 12 0Z";
 
-export type SkyKind = "auto" | "ui" | "gfx" | "animate";
+export type SkyKind = "auto" | "ui" | "gfx" | "animate" | "orange" | "purple" | "bronze" | "green" | "crimson" | "yellow" | "pink" | "blue";
 
-export function Sky({ kind, room, art }: { kind: SkyKind; room: number; art?: string }) {
+/** `small` leaves a page more room under its opening than Home needs. */
+export function Sky({ kind, room, art, small = false }: { kind: SkyKind; room: number; art: string; small?: boolean }) {
   const thing = useRef<HTMLDivElement>(null);
-  // the hat grows in from 35% and 60 px lower: arriving, and at every change of sky
+  const picture = useRef<HTMLImageElement>(null);
+  // the picture grows in from 35% and 60 px lower: arriving, and at every change of sky
   useEffect(() => {
     play(thing.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: 50, fill: "backwards" });
     play(thing.current, [{ transform: "translateY(60px) scale(.35)" }, { transform: "none" }], {
@@ -41,9 +45,8 @@ export function Sky({ kind, room, art }: { kind: SkyKind; room: number; art?: st
       easing: EASE.pop,
       fill: "backwards"
     });
-  }, [kind]);
-  // a low band has the page's title on its left: its stars keep to the right, so none sits behind a letter
-  const low = room < 300;
+    return picture.current ? comeAlive(picture.current, art) : undefined;
+  }, [art]);
   return (
     <div className="rc-sky" data-sky={kind} aria-hidden="true" style={{ height: room }}>
       <div className="rc-sky-fill" />
@@ -52,11 +55,10 @@ export function Sky({ kind, room, art }: { kind: SkyKind; room: number; art?: st
           <svg
             key={i}
             viewBox="0 0 24 24"
-            className={low && (y * room) / 605 > 76 ? "is-deep" : undefined}
             style={{
               width: size,
               height: size,
-              left: `calc(50% + ${(low ? Math.abs(x) + 60 : x) - size / 2}px)`,
+              left: `calc(50% + ${x - size / 2}px)`,
               top: (y * room) / 605 - size / 2,
               animationDuration: `${seconds}s`,
               animationDelay: `${(-start * seconds).toFixed(2)}s`
@@ -66,16 +68,14 @@ export function Sky({ kind, room, art }: { kind: SkyKind; room: number; art?: st
           </svg>
         ))}
       </div>
-      {art && (
-        <div className="rc-sky-spot">
-          <div className="rc-sky-halo" />
-          <div className="rc-sky-bob">
-            <div ref={thing}>
-              <img src={art} alt="" />
-            </div>
+      <div className={`rc-sky-spot${small ? " is-small" : ""}`}>
+        <div className="rc-sky-halo" />
+        <div className="rc-sky-bob">
+          <div ref={thing}>
+            <img ref={picture} src={art} alt="" />
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 // What happens in each video. Everything on screen is the demo workspace's made-up data.
 const AT = "2026-12-28T09:12:00"; // the videos all happen on one morning
-const side = (k, name) => k.page.locator(".rc-side button", { hasText: new RegExp("^" + name) }).first();
 const pill = (k, name) => k.page.locator(".rc-pill button", { hasText: new RegExp("^" + name) }).first();
+const lens = { x: 1398, y: 486 }; // where the pill's ring stands in a 1440 x 900 window
 const rail = (label) => `.hs-rail-btn[aria-label="${label}"]`;
 /** Gets a page ready before the video starts. */
 const ready = async (k, page, settle = 900) => {
@@ -26,11 +26,11 @@ export const scenes = {
         set = (n, v) => page.evaluate(([a, b]) => document.documentElement.style.setProperty(a, b), [n, v]);
       await page.route("**/__stage", (r) => r.fulfill({ contentType: "text/html", body: STAGE }));
       await page.goto(`${k.base}/__stage`);
-      await page.frameLocator("#now").locator(".main-panel").waitFor({ timeout: 25000 });
+      await page.frameLocator("#now").locator(".main-panel").waitFor({ timeout: 90000 });
       await page.evaluate(() => {
         document.getElementById("new").src = "/?look=recastable#schedule/month";
       });
-      await page.frameLocator("#new").locator(".main-panel").waitFor({ timeout: 25000 });
+      await page.frameLocator("#new").locator(".main-panel").waitFor({ timeout: 90000 });
       const nav = async (p) => {
         for (const id of ["now", "new"]) {
           await page.evaluate((i) => {
@@ -79,23 +79,6 @@ export const scenes = {
         k.roll(false);
         await k.thaw();
       }
-    }
-  },
-  // 2. Opening the program and moving between sections.
-  open: {
-    at: AT,
-    async play(k) {
-      await k.open("#schedule", 1600);
-      await k.freeze();
-      k.roll();
-      await k.go(500);
-      await k.page_("dashboard", 2100);
-      await k.page_("schedule", 900);
-      await k.page_("month", 900);
-      await k.tap(pill(k, "Kanban"), { after: 1000 });
-      await k.page_("projects", 900);
-      await k.tap(side(k, "Inventory"), { after: 900 });
-      await k.page_("reports", 1400);
     }
   },
   // 3. Home, top to bottom, and arranging it.
@@ -160,12 +143,12 @@ export const scenes = {
     at: AT,
     async play(k) {
       await ready(k, "projects", 1200);
-      await k.tap(k.page.locator(".hs-view", { hasText: "At risk" }), { after: 900 });
-      await k.tap(k.page.locator(".hs-view", { hasText: "All projects" }), { after: 700 });
-      await k.tap(side(k, "Crews"), { after: 1100 });
+      await k.tap(k.page.locator(".rc-chip", { hasText: "At risk" }), { after: 900 });
+      await k.tap(k.page.locator(".rc-chip", { hasText: "All projects" }), { after: 700 });
+      await k.tap(pill(k, "Crews"), { after: 1100 });
       await k.tap(k.page.locator(".hs-table .hs-link").first(), { after: 1300 });
       await k.key("Escape", 600);
-      await k.tap(side(k, "Inventory"), { after: 1100 });
+      await k.page_("inventory", 1100);
       await k.scroll(420, 1000);
       await k.go(700);
     }
@@ -181,7 +164,7 @@ export const scenes = {
       await k.scroll(-360, 700);
       await k.tap(k.page.getByRole("button", { name: "Add Field Update" }).first(), { after: 1400 });
       await k.key("Escape", 700);
-      await k.tap(side(k, "DelayIQs"), { after: 1200 });
+      await k.tap(pill(k, "DelayIQs"), { after: 1200 });
       await k.tap(k.page.getByRole("button", { name: "Log DelayIQ" }).first(), { after: 1400 });
       await k.key("Escape", 700);
       await k.scroll(360, 900);
@@ -199,12 +182,12 @@ export const scenes = {
       await k.freeze();
       k.roll();
       await k.go(300);
-      await k.tap(side(k, "Reports"), { after: 1600 });
+      await k.page_("reports", 1600);
       await k.scroll(560, 1200);
       await k.go(700);
       await k.scroll(620, 1200);
       await k.go(700);
-      await k.tap(side(k, "TimeCard"), { after: 1600 });
+      await k.page_("timecard", 1600);
       await k.scroll(560, 1200);
       await k.go(900);
     }
@@ -332,6 +315,59 @@ export const scenes = {
       await k.tap(pill(k, "Gantt"), { after: 1200 });
       await k.page_("projects", 1100);
       await k.page_("reports", 1200);
+    }
+  },
+  // 15. Every section one after the other, each with its own sky and picture: through the rail, and with the pill inside a section.
+  sections: {
+    at: AT,
+    async play(k) {
+      await ready(k, "dashboard", 1500);
+      await k.page_("schedule", 1000);
+      await k.wheel(lens, 3, { gap: 1300 });
+      await k.page_("projects", 700);
+      await k.tap(".rc-hero-field input", { after: 150 });
+      await k.type(".rc-hero-field input", "medical", 55);
+      await k.go(700);
+      await k.tap(".rc-hero-clear", { after: 500 });
+      await k.tap(pill(k, "Crews"), { after: 700 });
+      await k.tap(k.page.locator(".rc-chip", { hasText: "On job" }), { after: 900 });
+      await k.page_("inventory", 800);
+      await k.tap('[aria-label="Hide the sidebar"]', { after: 1000 });
+      await k.tap('[aria-label="Show the sidebar"]', { after: 1300 });
+      await k.page_("field", 1000);
+      await k.wheel(lens, 1, { gap: 1300 });
+      await k.page_("reports", 700);
+      await k.tap(k.page.locator(".rc-chip", { hasText: "Crew Efficiency" }), { after: 1500 });
+      await k.page_("timecard", 1100);
+      await k.page_("bookmarks", 1200);
+    }
+  },
+
+  // The mouse wheel over the black pill: two pages, then four; at the end three notches in one go, which opens only the last page.
+  wheel: {
+    at: AT,
+    async play(k) {
+      await ready(k, "projects", 1500);
+      await k.wheel(lens, 2, { gap: 1050 });
+      await k.wheel(lens, 1, { by: -100, gap: 1000 });
+      await k.page_("schedule", 500);
+      await k.wheel(lens, 2, { gap: 1050 });
+      await k.wheel(lens, 3, { gap: 280 });
+      await k.go(1300);
+    }
+  },
+
+  // Both black bars tuck into their edges and spring back out.
+  bars: {
+    at: AT,
+    async play(k) {
+      await ready(k, "crews", 1500);
+      await k.tap('[aria-label="Hide the sidebar"]', { after: 900 });
+      await k.tap('[aria-label="Show the sidebar"]', { after: 1300 });
+      await k.tap('[aria-label="Hide the Operations pages"]', { after: 700 });
+      await k.tap('[aria-label="Hide the sidebar"]', { after: 1000 });
+      await k.tap('[aria-label="Show the sidebar"]', { after: 1100 });
+      await k.tap('[aria-label="Show the Operations pages"]', { after: 1500 });
     }
   }
 };

@@ -1,20 +1,21 @@
 // Records the videos of the plan, one frame at a time: time in the program stands still while a frame is drawn, so nothing stutters.
-//   node docs/plans/recastable-look/tools/record.mjs <scene> [--peek]     scenes are in scenes.mjs; --peek keeps 1 frame in 12 and makes no video
+//   node docs/plans/recastable-look/tools/record.mjs <scene> [--peek]     scenes are in scenes.mjs; --peek keeps 1 frame in 12 (EVERY=12) and makes no video
 // Needs the program running through serve.mjs, Chrome, and Playwright from PLAYWRIGHT_FROM (any package.json next to an installed one). Not part of BuildFlow.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { scenes } from "./scenes.mjs";
 
 const HERE = import.meta.dirname;
+const { scenes } = await import(process.env.SCENES ?? "./scenes.mjs"); // SCENES: another plan's own file of scenes
 const WORK = process.env.WORK ?? "/tmp/buildflow-look";
 const BASE = process.env.BASE ?? "http://127.0.0.1:5200";
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? join(HERE, "package.json"))(process.env.PLAYWRIGHT ?? "playwright-core");
 const [, , name, flag] = process.argv;
 const scene = scenes[name];
 const peek = flag === "--peek";
+const EVERY = Number(process.env.EVERY ?? 12);
 const FPS = 60;
 const STEP = 1000 / FPS;
 if (!scene) {
@@ -26,6 +27,8 @@ const SIZE = {
   phone: { width: 390, height: 844, scale: 2, mbit: 3 },
   tablet: { width: 768, height: 1024, scale: 1.5, mbit: 3.5 }
 }[scene.kind ?? "mac"];
+const CUT = scene.cut ?? { x: 0, y: 0, width: SIZE.width, height: SIZE.height }; // the part of the window that is filmed
+const ZOOM = scene.cut ? (scene.wide ?? 1440) / scene.cut.width / SIZE.scale : 1;
 
 /** The time machine: it runs in every page, before anything else. Live until __freeze(), then time only passes with __step(ms). */
 const machine = (at) => {
@@ -77,6 +80,10 @@ const machine = (at) => {
   const hold = () => {
     for (const a of document.getAnimations()) {
       if (a.timeline !== document.timeline) continue; // moved by scrolling, not by time
+      if (a.id === "rc-waiting") {
+        seen.delete(a); // stands at its beginning until it is scrolled to (look/moves.ts, onSight); its time starts then
+        continue;
+      }
       let from = seen.get(a);
       if (from === undefined) {
         if (a.playState === "paused") continue;
@@ -85,6 +92,7 @@ const machine = (at) => {
         seen.set(a, from);
         a.pause();
       } else if (a.playState === "finished") continue;
+      else if (a.playState === "running") a.pause(); // started by hand after it was seen
       const t = (now - from) * (a.playbackRate || 1),
         end = a.effect?.getComputedTiming().endTime ?? 0;
       if (Number.isFinite(end) && t >= end) a.finish();
@@ -202,7 +210,7 @@ try {
     { ...look, compare: scene.compare }
   );
   const page = await ctx.newPage();
-  page.setDefaultTimeout(9000);
+  page.setDefaultTimeout(40000);
   const problems = new Set();
   page.on("pageerror", (e) => problems.add(String(e.stack).slice(0, 300)));
   // the person's own choices, and TimeCard switched on, without writing either to the database
@@ -222,6 +230,7 @@ try {
     if (!j) return r.fulfill({ response: res });
     const d = j.data ?? j;
     if (Array.isArray(d.selectedProducts) && !d.selectedProducts.includes("time-cards")) d.selectedProducts.push("time-cards");
+    scene.data?.(d);
     d.userSettings = { ...(d.userSettings ?? {}), "app:preferences": JSON.stringify(prefs) };
     return r.fulfill({ response: res, json: j });
   });
@@ -293,12 +302,12 @@ try {
         else await page.waitForTimeout(STEP);
         if (!rolling) continue;
         n++;
-        if (peek && n % 12) continue;
+        if (peek && n % EVERY) continue;
         const { data } = await cdp.send("Page.captureScreenshot", {
           format: "jpeg",
           quality: 92,
           optimizeForSpeed: true,
-          clip: { x: 0, y: 0, width: SIZE.width, height: SIZE.height, scale: peek ? 0.4 : 1 }
+          clip: { ...CUT, scale: (peek ? 0.4 : 1) * ZOOM }
         });
         await last;
         last = writeFile(join(out, `${String(drawn++).padStart(5, "0")}.jpg`), Buffer.from(data, "base64"));
@@ -338,6 +347,14 @@ try {
         await show({ s: 1 });
       }
       if (after) await kit.go(after);
+    },
+    /** Turns the mouse wheel over something, one notch after the other. */
+    async wheel(target, notches, { by = 100, gap = 1000 } = {}) {
+      await kit.mouse(target);
+      for (let i = 0; i < notches; i++) {
+        await page.mouse.wheel(0, by);
+        await kit.go(gap);
+      }
     },
     /** Presses, carries it somewhere, and lets go. */
     async drag(from, to, { ms = 1100, after = 600 } = {}) {
@@ -406,7 +423,7 @@ try {
     /** Opens the program at its own speed and waits until it stands. */
     async open(hash = "#dashboard", settle = 1500) {
       await page.goto(`${BASE}/${hash}`);
-      await page.waitForSelector(scene.guest ? ".onb" : ".main-panel", { timeout: 25000 });
+      await page.waitForSelector(scene.guest ? ".onb" : ".main-panel", { timeout: 90000 });
       await page.waitForTimeout(settle);
     },
     HUB: {
@@ -487,14 +504,16 @@ try {
           out,
           file,
           String(FPS),
-          String(even(SIZE.width * SIZE.scale)),
-          String(even(SIZE.height * SIZE.scale)),
+          String(even(CUT.width * SIZE.scale * ZOOM)),
+          String(even(CUT.height * SIZE.scale * ZOOM)),
           String(Math.round((scene.mbit ?? SIZE.mbit) * 1e6))
         ])
       ).trim(),
       `${(statSync(file).size / 1e6).toFixed(1)} MB`
     );
     rmSync(out, { recursive: true, force: true });
+    // the Mac's video writer leaves a half copy of the file beside it
+    for (const f of readdirSync(videos)) if (f.startsWith(`${name}.mp4.sb-`)) rmSync(join(videos, f));
   }
 } catch (e) {
   failed = true;

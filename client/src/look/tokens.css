@@ -69,7 +69,8 @@ html[data-look="recastable"] {
   --rc-rail-off: #a1a1aa;
   --rc-rail-hover: #e4e4e7;
   --rc-rail-icon: #d4d4d8;
-  --rc-rail-w: 72px;
+  --rc-rail-full: 72px; /* the bar at the left, out */
+  --rc-rail-w: 72px; /* where the page begins beside it: 8px while it is tucked in */
   --rc-edge: 8px;
   --rc-frame-r: 20px;
   --rc-panel-w: 352px;
@@ -99,6 +100,32 @@ html[data-look="recastable"] {
   --sky-animate-top: #98a1ff;
   --sky-animate-deep: #4352e3;
   --sky-animate-bright: #a4acff;
+  /* and one each for the pages after them: the theme colours Recastable offers in its Settings, the yellow of its
+     start screen's glow, and its own blue */
+  --sky-orange: #ffa15e;
+  --sky-orange-deep: #a63a0b;
+  --sky-orange-bright: #ffa15e;
+  --sky-purple: #b79dff;
+  --sky-purple-deep: #6d28d9;
+  --sky-purple-bright: #b79dff;
+  --sky-bronze: #e2b77c;
+  --sky-bronze-deep: #74572f;
+  --sky-bronze-bright: #e2b77c;
+  --sky-green: #5ddc8b;
+  --sky-green-deep: #116a33;
+  --sky-green-bright: #5ddc8b;
+  --sky-crimson: #f0517a;
+  --sky-crimson-deep: #b01b43;
+  --sky-crimson-bright: #ff7a9a;
+  --sky-yellow: #ffc95a;
+  --sky-yellow-deep: #8a5a00;
+  --sky-yellow-bright: #ffc95a;
+  --sky-pink: #ff85bd;
+  --sky-pink-deep: #a8154f;
+  --sky-pink-bright: #ff85bd;
+  --sky-blue: #1892fc;
+  --sky-blue-deep: #0060c9;
+  --sky-blue-bright: #47a8fd;
   /* the seven trades: Recastable's theme colours, bright enough to tell apart as small marks on either ground */
   --rc-trade-1: #9b9b9b;
   --rc-trade-2: #f2802f;
@@ -123,8 +150,10 @@ html[data-look="recastable"] {
   --rc-t-palette-out: 250ms;
   --rc-t-drawer-fade: 350ms;
   --rc-t-sky: 380ms;
+  --rc-t-check: 240ms;
   --rc-t-roll: 420ms;
   --rc-t-drawer: 510ms;
+  --rc-t-ring: 760ms;
   --rc-t-recess: 800ms;
   --rc-t-bob: 1700ms;
   --rc-t-twinkle: 2.5s;
@@ -734,6 +763,46 @@ html[data-look="recastable"] [data-sky="animate"] {
   --sky-top: var(--sky-animate-top);
   --sky-word: var(--sky-animate-bright);
 }
+html[data-look="recastable"] [data-sky="orange"] {
+  --sky: var(--sky-orange);
+  --sky-top: color-mix(in srgb, var(--sky-orange) 75%, #fff);
+  --sky-word: var(--sky-orange-bright);
+}
+html[data-look="recastable"] [data-sky="purple"] {
+  --sky: var(--sky-purple);
+  --sky-top: color-mix(in srgb, var(--sky-purple) 75%, #fff);
+  --sky-word: var(--sky-purple-bright);
+}
+html[data-look="recastable"] [data-sky="bronze"] {
+  --sky: var(--sky-bronze);
+  --sky-top: color-mix(in srgb, var(--sky-bronze) 75%, #fff);
+  --sky-word: var(--sky-bronze-bright);
+}
+html[data-look="recastable"] [data-sky="green"] {
+  --sky: var(--sky-green);
+  --sky-top: color-mix(in srgb, var(--sky-green) 75%, #fff);
+  --sky-word: var(--sky-green-bright);
+}
+html[data-look="recastable"] [data-sky="crimson"] {
+  --sky: var(--sky-crimson);
+  --sky-top: color-mix(in srgb, var(--sky-crimson) 75%, #fff);
+  --sky-word: var(--sky-crimson-bright);
+}
+html[data-look="recastable"] [data-sky="yellow"] {
+  --sky: var(--sky-yellow);
+  --sky-top: color-mix(in srgb, var(--sky-yellow) 75%, #fff);
+  --sky-word: var(--sky-yellow-bright);
+}
+html[data-look="recastable"] [data-sky="pink"] {
+  --sky: var(--sky-pink);
+  --sky-top: color-mix(in srgb, var(--sky-pink) 75%, #fff);
+  --sky-word: var(--sky-pink-bright);
+}
+html[data-look="recastable"] [data-sky="blue"] {
+  --sky: var(--sky-blue);
+  --sky-top: color-mix(in srgb, var(--sky-blue) 75%, #fff);
+  --sky-word: var(--sky-blue-bright);
+}
 html[data-look="recastable"][data-rc-mode="light"] [data-sky="auto"] {
   --sky-word: var(--sky-auto-deep);
 }
@@ -745,4 +814,28 @@ html[data-look="recastable"][data-rc-mode="light"] [data-sky="gfx"] {
 }
 html[data-look="recastable"][data-rc-mode="light"] [data-sky="animate"] {
   --sky-word: var(--sky-animate-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="orange"] {
+  --sky-word: var(--sky-orange-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="purple"] {
+  --sky-word: var(--sky-purple-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="bronze"] {
+  --sky-word: var(--sky-bronze-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="green"] {
+  --sky-word: var(--sky-green-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="crimson"] {
+  --sky-word: var(--sky-crimson-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="yellow"] {
+  --sky-word: var(--sky-yellow-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="pink"] {
+  --sky-word: var(--sky-pink-deep);
+}
+html[data-look="recastable"][data-rc-mode="light"] [data-sky="blue"] {
+  --sky-word: var(--sky-blue-deep);
 }
