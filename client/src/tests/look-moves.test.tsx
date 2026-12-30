@@ -271,6 +271,39 @@ describe("the Gantt", () => {
     lay([100, 200], [300, 100]);
   });
 
+  it("opens by date, also where the chart around it is ready only after it, and never twice", async () => {
+    chart.ref.current = null;
+    const Page = () => (
+      <div
+        className="gantt"
+        ref={(el) => {
+          if (el && !el.dataset.laid) {
+            el.dataset.laid = "";
+            box(el, 0, 0, 900, 400);
+            Object.defineProperty(el, "clientWidth", { value: 900 });
+            el.querySelectorAll("[data-feature-id]").forEach((bar, i) => box(bar, [300, 100][i], 40 + i * 40, 100, 20));
+          }
+          chart.ref.current = el;
+        }}
+      >
+        <div className="gantt-feature" data-feature-id="a" />
+        <div className="gantt-feature" data-feature-id="b" />
+        <Chart />
+      </div>
+    );
+    for (const inDevelopment of [false, true]) {
+      moves = [];
+      const { unmount, container } = render(<Page />, { reactStrictMode: inDevelopment });
+      await settled();
+      // the sheet's own opening stays away for good: it would start again whenever a mark on a bar goes
+      expect(container.querySelector<HTMLElement>(".gantt")!.dataset.moves).toBe("");
+      const [a, b] = ["a", "b"].map((id) => of(container.querySelector(`[data-feature-id="${id}"]`)));
+      expect([a, b].map((all) => all.length)).toEqual([1, 1]);
+      expect(Number(a[0].options.delay)).toBeGreaterThan(Number(b[0].options.delay));
+      unmount();
+    }
+  });
+
   it("stretches its bars from the old scale to the new one", async () => {
     const { rerender } = render(<Chart />);
     await settled();
@@ -398,6 +431,14 @@ describe("a save you can see", () => {
     expect(closed).not.toHaveBeenCalled();
     await done;
     expect(closed).toHaveBeenCalled();
+  });
+
+  it("keeps its check in the copy that leaves, and does not draw it a second time", () => {
+    const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../look/parts.css"), "utf8");
+    const at = (selector: string) => sheet.indexOf(`html[data-look="recastable"] ${selector}`);
+    const copy = at('.bf-panel-exit button[data-saving="saved"]::after');
+    expect(sheet.slice(copy).split("}")[0]).toContain("animation: none;");
+    expect(copy).toBeGreaterThan(at('button[data-saving="saved"]::after'));
   });
 
   it("does not hold a panel somebody has closed meanwhile", async () => {

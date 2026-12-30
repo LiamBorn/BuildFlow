@@ -652,6 +652,10 @@ html[data-look="recastable"] .rc-roll [data-old]::before {
     mask: var(--rc-check) center / 100% no-repeat;
     animation: rc-check var(--rc-t-check) var(--rc-out) both;
   }
+  /* the panel leaves as a copy of itself (components/ui/panelExit.tsx), and in there the check has been drawn already */
+  html[data-look="recastable"] .bf-panel-exit button[data-saving="saved"]::after {
+    animation: none;
+  }
 }
 @keyframes rc-ring {
   to {

@@ -70,10 +70,14 @@ class Moves extends Component<Props> {
 
   componentDidMount() {
     this.gone = false;
-    const box = this.props.box.current;
-    if (!box || !moving()) return;
-    box.dataset.moves = ""; // the sheet's own openings and transitions step aside
-    queueMicrotask(() => !this.gone && this.open(box));
+    if (!moving()) return;
+    // the chart stands around this one, so React hands over its element only after this; and in development it mounts everything twice
+    queueMicrotask(() => {
+      const box = this.props.box.current;
+      if (this.gone || !box || "moves" in box.dataset) return;
+      box.dataset.moves = ""; // the sheet's own openings and transitions step aside
+      this.open(box);
+    });
   }
   componentWillUnmount() {
     this.gone = true;
