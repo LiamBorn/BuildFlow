@@ -196,6 +196,47 @@ describe("the new look's frame", () => {
     await waitFor(() => expect(lit()).toBe("Crews"));
   });
 
+  it("turns the list at once with the wheel, and opens only the page it comes to rest on", async () => {
+    const hub = (name: string) => document.querySelector(`.hs-rail-slot[data-hub="${name}"] .hs-rail-btn`)!;
+    fireEvent.click(hub("schedule"));
+    const pill = await screen.findByRole("radiogroup", { name: "Schedule pages" });
+    const lit = () => pill.querySelector('[aria-checked="true"]')?.textContent?.trim();
+    const title = () => document.querySelector(".rc-hero-title")?.textContent ?? "";
+    await waitFor(() => expect(title()).toMatch(/whole plan/i));
+    const seen = new Set<string>();
+    const watch = new MutationObserver(() => seen.add(title()));
+    watch.observe(document.body, { childList: true, subtree: true });
+    const wheel = (deltaY: number, at: number) => {
+      const over = pill.querySelector(".rc-pill-hit")!;
+      const notch = createEvent.wheel(over, { deltaY });
+      Object.defineProperty(notch, "timeStamp", { value: at });
+      fireEvent(over, notch);
+      return lit();
+    };
+    // the name is in the lens straight away, the page isn't open yet
+    expect(wheel(100, 1000)).toBe("Month");
+    expect(wheel(100, 1300)).toBe("Kanban");
+    expect(title()).toMatch(/whole plan/i);
+    await waitFor(() => expect(title()).toMatch(/^Kanban/));
+    expect(
+      [...seen].some((one) => /^Month/.test(one)),
+      "Month was only rolled past"
+    ).toBe(false);
+    expect(lit()).toBe("Kanban");
+
+    // pressed something else before it opened: that page is dropped and the list goes back
+    expect(wheel(100, 5000)).toBe("Gantt");
+    fireEvent.pointerDown(document.querySelector(".content-scroll")!);
+    expect(lit()).toBe("Kanban");
+    // left through the bar at the left
+    expect(wheel(100, 6000)).toBe("Gantt");
+    fireEvent.click(hub("reporting"));
+    await waitFor(() => expect(title()).toMatch(/^Reports/));
+    await new Promise((done) => setTimeout(done, 500));
+    expect(title()).toMatch(/^Reports/);
+    watch.disconnect();
+  });
+
   it("tucks the bar at the left into its edge and pops it back out, with the focus on the arrow that is left", async () => {
     const shell = document.querySelector<HTMLElement>(".app-shell")!;
     const black = document.querySelector(".rc-rail-shape path")!;

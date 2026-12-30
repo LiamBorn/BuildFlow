@@ -73,7 +73,7 @@ const moves = [
     "The black pill turns",
     "spring",
     600,
-    "The ring stands still and the pages roll through it, round and round. Scroll over the pill, click, or use the arrow keys."
+    "The ring stands still and the pages roll through it, round and round. Scroll over the pill, click, or use the arrow keys. Rolling past pages opens only the last one."
   ],
   [
     "Both black bars pop in and out",

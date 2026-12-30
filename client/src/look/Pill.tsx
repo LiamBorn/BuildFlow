@@ -5,8 +5,10 @@
  * names travel through it, and the same three springs. The wheel anywhere over the black turns it one page a notch, round and
  * round, and then waits 250 ms so a flick doesn't skip past; beside the pill the wheel scrolls the page, as always. In a
  * section of two the other page stands both over and under the lens (its second is a drawing only), so it goes round as well.
+ * Recastable only changes a mode with each step; here a step opens a page. So the list turns at once, and the page opens when it
+ * has come to rest: rolling past three pages opens only the last. A click and the arrow keys open theirs straight away.
  */
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { springAt, still } from "./motion";
 import { bump, OPEN_H, OPEN_W, R, seg, SHUT, std, TAB_B, TAB_H, tuckAt, type Spring } from "./tuck";
@@ -25,6 +27,8 @@ export const lensY = (tall: number) => Math.max(UP + 12, Math.min(tall * 0.54, t
 const ABOVE = 22;
 /** The pause after a step of the wheel. */
 const WHEEL_PAUSE_MS = 250;
+/** The wheel's page opens this long after its last step, when the list is within 2 px of its place. */
+const REST_MS = 380;
 const SCROLL: Spring = [0.84, 10.8];
 
 const smooth = (p: number) => p * p * (3 - 2 * p);
@@ -46,8 +50,15 @@ export type PillItem = { id: string; label: string; icon: ReactNode; sky: string
 export type PillState = "open" | "tab" | "none";
 const KEPT = "buildflow.look.pill";
 
-/** Everything that moves is drawn outside React, one frame at a time. */
-function drive(el: HTMLElement, count: number, onState: (state: PillState) => void, onTurn: (index: number) => void) {
+/** Everything that moves is drawn outside React, one frame at a time. `onAim` says which page is in the lens while it is not the
+ * open one yet (null: it is), `onTurn` opens a page. */
+function drive(
+  el: HTMLElement,
+  count: number,
+  onState: (state: PillState) => void,
+  onAim: (index: number | null) => void,
+  onTurn: (index: number) => void
+) {
   const q = <T extends Element>(s: string) => el.querySelector(s) as T;
   const shape = q<SVGPathElement>("path");
   const box = q<HTMLElement>(".rc-pill-box");
@@ -68,6 +79,10 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
   /** Which way the next turn goes (1 down the list, -1 up); 0 is the short way round. */
   let way = 0;
   let turnedAt = -1e9;
+  /** The page that is open, the ones asked for and still on their way, and the wait for the wheel to rest. */
+  let at = 0;
+  let asked: number[] = [];
+  let rest: number | undefined;
   let to = 0;
   let from = [0, 0];
   let since = -1e4;
@@ -192,16 +207,43 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     // the one you point at comes to the lens from where it stands
     b.addEventListener("click", () => turn(Math.sign(away(i)), i % count));
   });
-  /** Turns the list to a page, at once, and opens it; focus inside the pill goes along. */
-  function turn(by: number, index: number) {
-    if (index === now) return;
-    way = by;
-    const inside = el.contains(document.activeElement);
-    aim(index);
-    if (inside) ones[index].focus({ preventScroll: true });
-    kick();
-    onTurn(index);
+  /** Turns the list to a page, at once, and opens it: now, or when the wheel has rested. Focus inside the pill goes along. */
+  function turn(by: number, index: number, wheel = false) {
+    if (index !== now) {
+      way = by;
+      const inside = el.contains(document.activeElement);
+      aim(index);
+      onAim(index);
+      if (inside) ones[index].focus({ preventScroll: true });
+      kick();
+    }
+    window.clearTimeout(rest);
+    rest = undefined;
+    if (wheel) rest = window.setTimeout(openNow, REST_MS);
+    else openNow();
   }
+  const heading = () => asked.at(-1) ?? at;
+  function openNow() {
+    rest = undefined;
+    // rolled all the way round to where it was
+    if (now === heading()) return onAim(asked.length ? now : null);
+    asked.push(now);
+    onTurn(now);
+  }
+  /** Something else was pressed before the wheel's page opened: that page is dropped, and the list goes back. */
+  const drop = (event: Event) => {
+    if (rest === undefined) return;
+    const { metaKey, ctrlKey, key } = event as globalThis.KeyboardEvent;
+    if (/^(Shift|Control|Alt|Meta)$/.test(key ?? "")) return;
+    if (el.contains(event.target as Node) && !(key && (metaKey || ctrlKey))) return;
+    window.clearTimeout(rest);
+    rest = undefined;
+    aim(heading());
+    onAim(asked.length ? now : null);
+    kick();
+  };
+  window.addEventListener("pointerdown", drop, true);
+  window.addEventListener("keydown", drop, true);
   function aim(index: number) {
     goal = goalOf(index);
     now = index;
@@ -215,7 +257,7 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     if (event.timeStamp - turnedAt < WHEEL_PAUSE_MS) return;
     turnedAt = event.timeStamp;
     const by = event.deltaY > 0 ? 1 : -1;
-    turn(by, round(now + by));
+    turn(by, round(now + by), true);
   };
   box.addEventListener("wheel", onWheel, { passive: false });
   const tuck = (want: number) => {
@@ -236,11 +278,22 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     /** which one is in the lens, or null: the pill slides back into the edge */
     show(index: number | null) {
       const want = index === null ? 0 : 1;
-      if (index !== null && index !== now) {
+      const mine = index === null ? -1 : asked.indexOf(index);
+      if (mine < 0) {
+        // left by another way: what the wheel was still waiting to open is dropped
+        window.clearTimeout(rest);
+        rest = undefined;
+      }
+      asked = mine < 0 ? [] : asked.slice(mine + 1);
+      if (index !== null) at = index;
+      // a page asked for earlier doesn't pull the list back from where it has been turned to since
+      const settled = !asked.length && rest === undefined;
+      if (index !== null && index !== now && settled) {
         aim(index);
         // the first time it opens it opens on the right page, rather than turning to it
         if (!to) [pos, vel] = [goal, 0];
       }
+      onAim(settled ? null : now);
       if (want !== to) {
         // hidden or shown on another section's pill in the meantime
         if (want) hidden = was = kept();
@@ -260,6 +313,9 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     },
     stop() {
       if (frame !== null) cancelAnimationFrame(frame);
+      window.clearTimeout(rest);
+      window.removeEventListener("pointerdown", drop, true);
+      window.removeEventListener("keydown", drop, true);
       box.removeEventListener("wheel", onWheel);
     }
   };
@@ -288,15 +344,18 @@ export function Pill({
     pick.current = (i) => onPick(items[i].id);
   });
   useEffect(() => {
-    const run = drive(ref.current!, items.length, onState, (i) => pick.current(i));
+    const run = drive(ref.current!, items.length, onState, setAimed, (i) => pick.current(i));
     engine.current = run;
     return () => run.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one engine for the pill's life
   }, []);
   const index = current === null ? -1 : items.findIndex((item) => item.id === current);
+  // what is in the lens: the open page, or the one the list has turned to and that opens in a moment
+  const [aimed, setAimed] = useState<number | null>(null);
+  const lit = aimed ?? index;
   // the page in the lens gives the pill its colour, and it keeps it while it slides away
   const sky = useRef(items[0].sky);
-  if (index >= 0) sky.current = items[index].sky;
+  if (lit >= 0) sky.current = items[lit].sky;
   useEffect(() => engine.current?.show(index < 0 ? null : index), [index]);
   useEffect(() => {
     const place = () => engine.current?.place(edge);
@@ -333,14 +392,7 @@ export function Pill({
         <div className="rc-pill-content">
           <span className="rc-pill-lens" aria-hidden="true" />
           {items.map((item, i) => (
-            <button
-              key={item.id}
-              type="button"
-              className="rc-pill-one"
-              role="radio"
-              aria-checked={i === index}
-              tabIndex={i === index ? 0 : -1}
-            >
+            <button key={item.id} type="button" className="rc-pill-one" role="radio" aria-checked={i === lit} tabIndex={i === lit ? 0 : -1}>
               {face(item)}
             </button>
           ))}

@@ -140,7 +140,7 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | Stars | 18, each 1.7 to 3.2 s, endless | every sky |
 | The picture arrives | from 35% and 60 px lower, 420 ms `(.22,1,.36,1)` | every page |
 | The picture floats | 6 px up and down, 1700 ms each way, endless | every page |
-| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger. The ring stands still and the pages roll through it, round and round: a wheel notch over the pill is one page, then 250 ms rest. With two pages the other one stands above and below | Schedule, Operations, Field |
+| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger. The ring stands still and the pages roll through it, round and round: a wheel notch over the pill is one page, then 250 ms rest. The list turns at once; the page opens when the wheel has rested 380 ms, so rolling past three opens only the last. A click and the arrow keys open it straight away. With two pages the other one stands above and below | Schedule, Operations, Field |
 | Both black bars pop in and out | the same springs, opening .7/16 and .46/9.6. In: the names fade in 120 ms, the height draws in to 64 px in 260, then the width to 30 px, done after 320. A small tab stays, level on both sides, with a dot in the page's color. Out: the width springs first, then the height, a little too far and back. The page glides along to its new middle. The left bar also pops out once when the program opens | rail, wide sidebar, pill |
 | Rail picture | 108% under the mouse 120 ms, 94% pressed 160 ms, the light behind it 200 ms | rail |
 | Highlight in a list | slides to the open one, 150 ms, move | Settings |
@@ -301,7 +301,8 @@ Checked on 30 December 2026, after the sections' openings and the two black bars
 | Client tests, new look | 1,197 of 1,203 pass, 6 skipped (they describe only the look before), none fail |
 | Client tests, the look before (`VITE_LOOK=off`) | 1,202 of 1,203 pass. One, about the order of Home's panels on a phone, failed once on the busy Mac and passes alone and with its file |
 | The look before, 12 pages | The same words and parts as before the left bar was changed |
-| The wheel over the black pill | One page a notch, both ways, round and round, in sections of four and of two; the ring stays put; the page behind doesn't scroll |
+| The wheel over the black pill, real wheel events, finished build | One page a notch, both ways, round and round, in all three sections. The ring stays put. The list is never more than 1.3 px off Recastable's spring, 95% there in 350 ms (Recastable 340). Longest gap between two pictures while it turns: 18 to 21 ms, once 42; the Gantt's own opening afterwards has one of 180 |
+| Round the wheel | A flick of 70 events passes one page every 250 ms and opens only the last. Right beside the pill the Kanban and the Projects table scroll as always. Leaving through the left bar or ⌘K drops the page that was still waiting |
 | The two bars popping in and out | By mouse, by keyboard and pressed again half way; the focus goes to the arrow that is left; with less motion at once. Home, Projects and Gantt: it starts within 0.1 s and runs at 60 pictures a second with one slower one |
 | The left bar tucked in, 13 pages at 768, 1024, 1280 and 1440 px | Its tab covers no word and no button, nothing scrolls sideways |
 
@@ -313,6 +314,7 @@ Checked on 30 December 2026, after the sections' openings and the two black bars
 - The font picked in Preferences is lost after a reload.
 - Buttons that do nothing today: "Statement of compliance" and "Generate WH-347" in TimeCard, the buttons on the plan cards in Billing, and most switches in Settings save but change nothing.
 - A Kanban drop crashed once (section 7).
+- The old style files hold 255 rules that start with `body:has(…)`. Each time anything is added to the page the browser checks them all: 20 ms on DelayIQs, 1 ms without them (8 ms in the look before). It is why DelayIQs takes 0.6 s the first time it opens. They go in step 12, or get a class instead.
 - On a developer's copy only: reloading while on Projects can keep the loading picture up, because two overlapping requests for the data cancel each other and it asks again without end. Also with the look before; not on the finished build.
 - Two client tests already failed before this work, at `1c42623`: `client-desk-skin`, "gives the right panels a dark mode", and `motion-language`, "lets the wheel out of every in-page region" (it points at the front page's own menu).
 - One server test has 24 December 2026 written into it and fails since that day: `permissions`, "moves a phase's finish in the workspace that asked". `desktop-inbox-live` failed once and passed the second time.
