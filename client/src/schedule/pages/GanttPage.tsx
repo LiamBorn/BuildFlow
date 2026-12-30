@@ -45,6 +45,7 @@ import { daysBetween } from "../rebook";
 import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../page";
 import { callOffSentence, callOffTag, jobCallOffs } from "../callOffs";
 import { narrowViewport, useNarrowViewport } from "../hooks";
+import { BoardHead, todayStamp } from "../../look/Board";
 import { lookOn } from "../../look/switch";
 import { GanttMoves, type Wave } from "../../look/gantt";
 import { linkedMove, REBOOK_LIMIT, withLinked, type Linked } from "../ripple";
@@ -533,6 +534,16 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       </button>
     </div>
   );
+  const statusKey = legend.length > 0 && (
+    <div className="gantt-legend" aria-label="Status legend">
+      {legend.map((status) => (
+        <span key={status}>
+          <i style={{ background: STATUS_PALETTE[status].color }} aria-hidden="true" />
+          {status}
+        </span>
+      ))}
+    </div>
+  );
   const exportMenu = (buttonClassName: string) => (
     <ScheduleExportMenu
       scope={{
@@ -562,14 +573,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
         name: "Gantt Chart",
         rest: `${visibleJobs.length} ${visibleJobs.length === 1 ? "job" : "jobs"} on one calendar`,
         chips: [{ id: "today", label: "Today", icon: <Crosshair size={16} />, title: "Scroll to today", onClick: goToday }],
-        actions: exportMenu("rc-chip is-bare"),
-        controls: (
-          <div className="schedule-control-row">
-            {rangeStrip}
-            {cpmSummary}
-            {zoomGroup}
-          </div>
-        )
+        controls: cpmSummary && <div className="schedule-control-row">{cpmSummary}</div>
       }}
       releaseTag={releaseTag}
       onOpenSchedule={onOpenSchedule}
@@ -589,15 +593,17 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       }
       boardLabel="Job timeline"
     >
-      {legend.length > 0 && (
-        <div className="gantt-legend" aria-label="Status legend">
-          {legend.map((status) => (
-            <span key={status}>
-              <i style={{ background: STATUS_PALETTE[status].color }} aria-hidden="true" />
-              {status}
-            </span>
-          ))}
-        </div>
+      {lookOn() ? (
+        <BoardHead
+          stamp={todayStamp()}
+          title={range === "week" ? weekRange : `${RANGES.find((option) => option.id === range)?.label ?? ""} view`}
+          range={`${visibleJobs.length} ${visibleJobs.length === 1 ? "job" : "jobs"} · ${groups.length} ${groups.length === 1 ? "project" : "projects"}`}
+        >
+          {rangeStrip}
+          {zoomGroup}
+        </BoardHead>
+      ) : (
+        statusKey
       )}
       {hiddenRows > 0 && (
         <p className="gantt-status gantt-cap-note" role="status">
@@ -747,6 +753,12 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
         follows it. Arrows are dependencies — red on the critical path; a faint striped bar behind a job is its baseline. Flags mark each
         project's target completion and the workspace's holidays.
       </p>{" "}
+      {lookOn() && (
+        <footer className="schedule-board-footer">
+          {statusKey}
+          {exportMenu("export-button")}
+        </footer>
+      )}
     </SchedulePageFrame>
   );
 }

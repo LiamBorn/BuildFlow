@@ -1,6 +1,6 @@
 # BuildFlow in Recastable's look: the plan
 
-28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built and switched on** (steps 1 to 11 of section 5) on this branch, after your yes on 29 December 2026. On 30 December every section got an opening like Home's (section 11). Left: step 12, clearing out the old style files.
+28 December 2026. Branch `claude/recastable-redesign-fca6ef`, cut from `claude/remove-ai-fix-clipped-text-247c17` at `1c42623`. **It is built and switched on** (steps 1 to 11 of section 5) on this branch, after your yes on 29 December 2026. On 30 December every section got an opening like Home's (section 11), and every page but Home took on Month's design (section 12). Left: step 12, clearing out the old style files.
 
 **With the videos, as a private page:** https://claude.ai/artifact/HZv5uP9DthJfLnAnVuxR4N
 
@@ -323,6 +323,8 @@ Checked on 30 December 2026, after the sections' openings and the two black bars
 
 Asked for on 29 December 2026: "Also redesign the other categories to match the same design as the 'Home'". Built on 30 December, and in the user's copy since that evening.
 
+**Changed by section 12:** the skies in this table are no longer used; every page but Home has Month's blue. The pictures, bars and chips are as below, with the filters now in the big bar too.
+
 | Page | Sky | Picture | The big bar | The blue chip | The other chips |
 |---|---|---|---|---|---|
 | Schedule | pink | blueprint | the filters | New Activity | Month, Gantt Chart, Kanban (keys 1 to 3), Export |
@@ -348,3 +350,29 @@ Asked for on 29 December 2026: "Also redesign the other categories to match the 
 - The second half of a title says something about the page: "Projects, 2 active", "Inventory, 3 need attention".
 
 **How it is made.** `client/src/look/sections.tsx` says which sky and picture a page has, and which pages a pill turns between. `tuck.ts` holds how a black bar pops in and out, once, for `Pill.tsx` and `Rail.tsx`. `Hero.tsx` holds one opening; Home and the sections both use it. The styles are in `openings.css`, the pictures in `client/public/look/`. With `?look=off` nothing changes.
+
+## 12. Every page but Home matches Month
+
+Asked for on 30 December 2026: look at how Month is designed and give all other categories and pages the same colors, layout, style and way of working. "Do everything except the 'Home' page."
+
+| Part of Month | On every other page |
+|---|---|
+| The blue sky | The same sky, title color and blue circles in the black pill. Each page keeps its own picture |
+| Filters in the big bar | Projects, Crews, Inventory, Field Updates and DelayIQs: search and filters in one bar. The ones in use are lit, and one button clears them |
+| Four gray tiles with a round mark | The figures on top of every page |
+| The gray card with the date stamp, the title and what it shows | Every list, board and chart. The stamp says the date, or what the list holds and how many: "Projects 7" |
+| Prev, the month, Next | Prev, the page, Next. The order of a list is a button beside it |
+| White day tiles | Rows of a list, cards, days, charts and figures are white tiles on the gray card |
+| Press a day anywhere | Press a row anywhere: it opens what its name opens. A tick, a link or selected text does not |
+| The colors explained under the card, Export at the right | The same foot under every list and board |
+
+**Chosen without asking**
+
+- Where a list was too wide for tiles, two facts share a column, one above the other: target and forecast, type and contract. On Projects the place and the address stand under the name. No fact is gone.
+- Bookmarks says "Starred" and "All pages" on two cards of the same kind.
+- The Gantt, the Kanban and wide lists still scroll inside their own card on a small screen.
+- Settings stays a window, and the panels at the right stay as they were.
+
+**How it is made.** `client/src/look/Board.tsx` holds the pieces (head, stamp, steps, foot), `client/src/look/board.css` the styles; `App.tsx`, `InventoryPage.tsx`, `KanbanPage.tsx` and `GanttPage.tsx` use them only in the new look. Tests: `client/src/tests/look-board.test.tsx`.
+
+**Checked on the finished build:** every page in Light and in Dark (of TimeCard's eight sections only one in Dark), and in Light at 1470, 1280, 820 and 390 px: no page scrolls sideways and no words are cut. Home is the same as before, pixel for pixel, in Light and Dark. With `?look=off` all 13 pages look the same as before. Filters, clearing, ticking, pressing a row, and the Gantt's four scales were used by hand on the finished build. **Not checked:** Safari, Firefox, a real phone, a screen reader.

@@ -22,6 +22,7 @@ import { ScheduleExportMenu } from "../ExportMenu";
 import type { ScheduleTarget } from "../links";
 import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../page";
 import { finished, landed } from "../../look/landing";
+import { BoardHead, todayStamp } from "../../look/Board";
 import { lookOn } from "../../look/switch";
 
 export type KanbanPageProps = {
@@ -183,6 +184,13 @@ export function KanbanPage({ data: liveData, reload, onOpenSchedule, onOpenPage,
       boardLabel="Jobs by status"
       drag={{ accessibility, onDragEnd, onDragOver, onDragCancel: clearHover }}
     >
+      {lookOn() && (
+        <BoardHead
+          stamp={todayStamp()}
+          title="Jobs by status"
+          range={`${plural(jobs.length, "job")} · ${plural(new Set(jobs.map((job) => job.projectId)).size, "project")}`}
+        />
+      )}
       {/* the card under the hand (parts/carry.tsx) */}
       <ScheduleCarryLayer />
       <ScheduleKanbanView

@@ -59,6 +59,7 @@ html[data-look="recastable"] {
   --rc-orange-bg: #3a2210;
   --rc-orange-solid: #e0661c;
   --rc-inner: #262626; /* a card on a card */
+  --rc-inner-rgb: 38, 38, 38;
   --rc-wash: rgb(255 255 255 / 0.1);
   --rc-wash-soft: rgb(255 255 255 / 0.06);
   --rc-pop: 0 16px 48px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
@@ -212,6 +213,7 @@ html[data-look="recastable"][data-rc-mode="light"] {
   --rc-orange-bg: #ffe8d6;
   --rc-orange-solid: #c2410c;
   --rc-inner: #ffffff;
+  --rc-inner-rgb: 255, 255, 255;
   --rc-wash: rgb(0 0 0 / 0.06);
   --rc-wash-soft: rgb(0 0 0 / 0.04);
   --rc-pop: 0 12px 36px rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.08);

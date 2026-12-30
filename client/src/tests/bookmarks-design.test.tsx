@@ -95,14 +95,15 @@ describe("the Bookmarks page's categories (the Dashboard's design)", () => {
 
     // the banner is the first card's head, and what the card holds stands under it (section 90h)
     const first = document.querySelector(".bookmarks-page .hs-index-main > .hs-index-card") as HTMLElement;
-    expect([...first.children].map((child) => child.className)).toEqual(["hs-index-head", "bm-empty"]);
-    const head = first.querySelector(".hs-index-head") as HTMLElement;
+    const headed = lookOn() ? "rc-bar" : "hs-index-head";
+    expect([...first.children].map((child) => child.className)).toEqual([headed, "bm-empty"]);
+    const head = first.querySelector(`.${headed}`) as HTMLElement;
     // in the new look the page's name opens the page, and the card is headed by what it holds
     if (lookOn()) {
       expect(document.querySelector(".bookmarks-page .rc-hero h1")).toHaveAccessibleName("Bookmarks");
       expect(within(head).getByRole("heading", { level: 2 })).toHaveTextContent("Starred");
     } else expect(within(head).getByRole("heading", { level: 1 })).toHaveTextContent("Bookmarks");
-    expect(head.querySelector(".bm-count")).toHaveTextContent("0 pages starred");
+    expect(head.querySelector("p")).toHaveTextContent("0 pages starred");
   });
 
   it("gives the saved Schedule views the Schedule's hub", () => {

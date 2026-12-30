@@ -211,7 +211,8 @@ describe("a list somebody adds to or deletes from", () => {
     moves = [];
     rerender(<List shown={["Ash", "Cedar", "Birch"]} all={["Ash", "Birch", "Cedar"]} />);
     const cell = row("Cedar").cells[0];
-    expect(of(cell)[0].frames.at(-1)).toEqual({ backgroundColor: "transparent" });
+    // the glow goes out into whatever colour the tile has
+    expect(of(cell)[0].frames.at(-1)).toEqual({});
     expect(of(cell.firstElementChild)[0].frames[0]).toEqual({ opacity: 0, transform: "translateY(-10px)" });
     expect(of(row("Ash").cells[0])).toHaveLength(0);
   });

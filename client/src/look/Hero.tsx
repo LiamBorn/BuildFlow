@@ -268,8 +268,16 @@ export function LookOpening({
   tag?: ReactNode;
   top?: ReactNode;
   sub: ReactNode;
-  /** Typing in the bar searches the page; `to` is where its results stand. */
-  search?: { label: string; value: string; onChange: (value: string) => void; to: string };
+  /** Typing in the bar searches the page; `to` is where its results stand. The page's filters stand beside it, as Month's do;
+   * `clear` lets go of them all, and is there while one is set. */
+  search?: {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    to: string;
+    filters?: ReactNode;
+    clear?: () => void;
+  };
   /** What stands in the bar's place when the page is filtered some other way. */
   bar?: ReactNode;
   /** What you mostly come here to do; left out for somebody who may not. */
@@ -327,7 +335,7 @@ export function LookOpening({
       bar={
         search ? (
           <form
-            className="rc-hero-bar"
+            className={`rc-hero-bar${search.filters ? " has-filters" : ""}`}
             data-rise=""
             role="search"
             onSubmit={(event) => {
@@ -348,6 +356,12 @@ export function LookOpening({
             {search.value && (
               <button type="button" className="rc-hero-clear" aria-label="Clear the search" onClick={() => search.onChange("")}>
                 <X size={18} />
+              </button>
+            )}
+            {search.filters}
+            {search.clear && (
+              <button type="button" className="rc-hero-unset" onClick={search.clear}>
+                Clear filters
               </button>
             )}
             <button type="submit" className="rc-hero-go" aria-label="Show the results" title="Show the results">

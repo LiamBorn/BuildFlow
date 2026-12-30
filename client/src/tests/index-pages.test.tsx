@@ -31,7 +31,7 @@ async function findIndexHead(title: string) {
   const heading = await screen.findByRole("heading", { level: 1, name: new RegExp(`^${title}`) });
   return heading.closest(".hs-index-head") as HTMLElement;
 }
-/** Where a page's search and saved views stand: over the table in its card, or in the new look's opening (look/Hero.tsx). */
+/** Where a page's search, filters and saved views stand: over the table in its card, or in the new look's opening (look/Hero.tsx). */
 const findIndexTools = (title: string) => (lookOn() ? findIndexHead(title) : findIndexCard(title));
 
 describe("BuildFlow index pages", () => {
@@ -75,10 +75,16 @@ describe("BuildFlow index pages", () => {
     expect(within(card).getByRole("button", { name: "Edit Riverside Office Building" })).toBeInTheDocument();
 
     // quick filters
-    fireEvent.change(within(card).getByLabelText("Filter projects by schedule health"), { target: { value: "At Risk" } });
+    fireEvent.change(within(await findIndexTools("Projects")).getByLabelText("Filter projects by schedule health"), {
+      target: { value: "At Risk" }
+    });
     expect(within(card).getByText("No projects found")).toBeInTheDocument();
-    fireEvent.change(within(card).getByLabelText("Filter projects by schedule health"), { target: { value: "all" } });
-    fireEvent.change(within(card).getByLabelText("Filter projects by manager"), { target: { value: "u-matt" } });
+    fireEvent.change(within(await findIndexTools("Projects")).getByLabelText("Filter projects by schedule health"), {
+      target: { value: "all" }
+    });
+    fireEvent.change(within(await findIndexTools("Projects")).getByLabelText("Filter projects by manager"), {
+      target: { value: "u-matt" }
+    });
     expect(within(card).getByRole("button", { name: "Edit Riverside Office Building" })).toBeInTheDocument();
   });
 
@@ -153,7 +159,7 @@ describe("BuildFlow index pages", () => {
     expect(within(row).getByText("Not Started")).toBeInTheDocument();
     expect(within(row).getByText("0%")).toBeInTheDocument();
     expect(within(table).getByRole("button", { name: "Edit Riverside Office Building" })).toBeInTheDocument();
-    expect(within(card).getByText(/^2 projects/)).toBeInTheDocument();
+    expect(within(card).getByText(lookOn() ? "1–2 of 2" : /^2 projects/)).toBeInTheDocument();
   });
 
   // replaces "updates a project and reloads bootstrap data"
@@ -401,7 +407,9 @@ describe("BuildFlow index pages", () => {
     expect(within(card).getAllByRole("button", { name: "Edit Concrete Pump #2" }).length).toBeGreaterThan(0);
     expect(within(card).queryByRole("button", { name: "Edit Ready Mix Concrete" })).toBeNull();
     fireEvent.change(within(await findIndexTools("Inventory")).getByLabelText("Search inventory"), { target: { value: "" } });
-    fireEvent.change(within(card).getByLabelText("Filter inventory by status"), { target: { value: "Ready" } });
+    fireEvent.change(within(await findIndexTools("Inventory")).getByLabelText("Filter inventory by status"), {
+      target: { value: "Ready" }
+    });
     expect(within(card).queryByRole("button", { name: "Edit Concrete Pump #2" })).toBeNull();
     expect(within(card).getAllByRole("button", { name: "Edit Ready Mix Concrete" }).length).toBeGreaterThan(0);
   });
@@ -577,7 +585,9 @@ describe("BuildFlow index pages", () => {
     fireEvent.change(within(await findIndexTools("Field Updates")).getByLabelText("Search field updates"), {
       target: { value: "framing" }
     });
-    fireEvent.change(within(card).getByLabelText("Filter field updates by reporter"), { target: { value: "u-carlos" } });
+    fireEvent.change(within(await findIndexTools("Field Updates")).getByLabelText("Filter field updates by reporter"), {
+      target: { value: "u-carlos" }
+    });
     expect(within(card).getByRole("button", { name: "Edit field update from Carlos Ramirez" })).toBeInTheDocument();
 
     // the inline composer is still on the page

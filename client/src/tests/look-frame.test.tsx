@@ -101,8 +101,7 @@ describe("the new look's frame", () => {
       const scroll = document.querySelector<HTMLElement>(".content-scroll")!;
       const words = page === "Dashboard" ? /Good\s*(morning|afternoon|evening)/ : page === "Schedule" ? /The whole plan/ : new RegExp(page);
       await waitFor(() => expect(scroll.querySelector("h1")?.textContent, page).toMatch(words), { timeout: 8000 });
-      // Bookmarks has always headed its second list, "All pages", the same way
-      expect(scroll.querySelectorAll("h1"), page).toHaveLength(page === "Bookmarks" ? 2 : 1);
+      expect(scroll.querySelectorAll("h1"), page).toHaveLength(1);
       const first = scroll.querySelector(figures);
       if (page !== "Bookmarks") expect(first, page).not.toBeNull();
       if (first) expect(scroll.querySelector("h1")!.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING, page).toBeTruthy();
@@ -123,7 +122,7 @@ describe("the new look's frame", () => {
     expect(ids.filter((id) => !found.includes(id))).toEqual([]);
   });
 
-  it("opens every page like Home, from the phone's More sheet: a sky and a picture of its own, the bar, and one blue chip", async () => {
+  it("opens every page like Home, from the phone's More sheet: a sky, a picture of its own, the bar, and one blue chip", async () => {
     // "What's new" opens once for somebody new, a moment after Home, and the frame waits behind it
     const news = () => document.querySelector(".hs-upd-dialog");
     await waitFor(() => expect(news()).not.toBeNull(), { timeout: 4000 });
@@ -155,8 +154,10 @@ describe("the new look's frame", () => {
       expect(hero.querySelectorAll(".rc-chip.is-main"), page).toHaveLength(1);
     }
     expect(new Set(pictures).size).toBe(PAGES.length);
-    // Home and Schedule share Recastable's pink; every other page has its own
-    expect(new Set(skies).size).toBe(PAGES.length - 1);
+    // Home has a sky of its own; every other page stands under Month's
+    const [home, ...others] = skies;
+    expect(new Set(others).size).toBe(1);
+    expect(others).not.toContain(home);
   });
 
   it("turns between the pages of a section with its pill, which says how much each holds", async () => {

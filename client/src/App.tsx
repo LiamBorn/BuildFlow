@@ -292,6 +292,7 @@ import { downloadCsv, toCsv } from "./schedule/export";
 import { lookOn, useLook } from "./look/switch"; // the look the program wears (docs/plans/recastable-look)
 import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
 import { goTo, LookBar, LookHero, LookOpening } from "./look/Hero";
+import { BoardFoot, BoardHead, Dot, Pages, SortedBy, Two, rangeOf, type BoardTone } from "./look/Board";
 import { SECTIONS } from "./look/sections";
 import { Rows } from "./look/lists";
 import { BodyMarks } from "./look/BodyMarks";
@@ -18325,6 +18326,7 @@ function BookmarksPage({
     .map((hub) => ({ hub, pages: hub.pages.filter((hubPage) => hubPage !== "bookmarks") }))
     .filter((group) => group.pages.length > 0);
   const starredGroups = found(grouped);
+  const starredCount = `${total} ${total === 1 ? "page" : "pages"} starred${links.length > 0 ? ` · ${links.length} ${links.length === 1 ? "view" : "views"}` : ""}`;
   const allGroups = found(everyGroup);
 
   return (
@@ -18353,20 +18355,17 @@ function BookmarksPage({
       )}
       <div className="hs-index-main">
         <section className="hs-index-card" aria-labelledby="bookmarks-title">
-          <div className="hs-index-head">
-            {look ? (
-              <h2 className="rc-card-title">Starred</h2>
-            ) : (
+          {look ? (
+            <BoardHead stamp={["Starred", total + links.length]} title="Starred" range={starredCount} />
+          ) : (
+            <div className="hs-index-head">
               <h1 className="hs-index-title" id="bookmarks-title" data-tutorial-id="bookmarks-page-title">
                 <TextReveal text="Bookmarks" nested />
                 <PageReleaseTag page="bookmarks" />
               </h1>
-            )}
-            <p className="bm-count">
-              {total} {total === 1 ? "page" : "pages"} starred
-              {links.length > 0 && ` · ${links.length} ${links.length === 1 ? "view" : "views"}`}
-            </p>
-          </div>
+              <p className="bm-count">{starredCount}</p>
+            </div>
+          )}
 
           {total > 0 ? (
             <div className="bm-groups">
@@ -18411,12 +18410,20 @@ function BookmarksPage({
         </section>
 
         <section className="hs-index-card" aria-labelledby="bookmarks-all-title">
-          <div className="hs-index-head">
-            <h1 className="hs-index-title" id="bookmarks-all-title">
-              <TextReveal text="All pages" nested />
-            </h1>
-            <p className="bm-count">Star a page to pin it to quick access</p>
-          </div>
+          {look ? (
+            <BoardHead
+              stamp={["Pages", everyGroup.reduce((count, group) => count + group.pages.length, 0)]}
+              title={<span id="bookmarks-all-title">All pages</span>}
+              range="Star a page to pin it to quick access"
+            />
+          ) : (
+            <div className="hs-index-head">
+              <h1 className="hs-index-title" id="bookmarks-all-title">
+                <TextReveal text="All pages" nested />
+              </h1>
+              <p className="bm-count">Star a page to pin it to quick access</p>
+            </div>
+          )}
           <div className="bm-groups">
             {allGroups.map(({ hub, pages }) => {
               const HubIcon = hub.icon;
@@ -23632,6 +23639,83 @@ function ProjectsPage({
 
   // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
   const look = lookOn();
+  // in the new look they stand in the big bar, as Month's do
+  const quickFilters = (
+    <>
+      <label className={`hs-qf${statusFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={statusFilter}
+          onChange={(event) => {
+            setStatusFilter(event.target.value);
+            setProjectPage(1);
+          }}
+          aria-label="Filter projects by status"
+        >
+          <option value="all">{look ? "All statuses" : "Status"}</option>
+          {projectStatuses.map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${managerFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={managerFilter}
+          onChange={(event) => {
+            setManagerFilter(event.target.value);
+            setProjectPage(1);
+          }}
+          aria-label="Filter projects by manager"
+        >
+          <option value="all">{look ? "All managers" : "Project manager"}</option>
+          {projectManagers.map((manager) => (
+            <option key={manager.id} value={manager.id}>
+              {manager.name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${healthFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={healthFilter}
+          onChange={(event) => {
+            setHealthFilter(event.target.value);
+            setProjectPage(1);
+          }}
+          aria-label="Filter projects by schedule health"
+        >
+          <option value="all">{look ? "All schedule health" : "Schedule health"}</option>
+          {["On Track", "Monitor", "At Risk", "Complete"].map((health) => (
+            <option key={health} value={health}>
+              {health}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${typeFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={typeFilter}
+          onChange={(event) => {
+            setTypeFilter(event.target.value);
+            setProjectPage(1);
+          }}
+          aria-label="Filter projects by type"
+        >
+          <option value="all">{look ? "All types" : "Type"}</option>
+          {projectTypes.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+    </>
+  );
   return (
     <div className="page-stack projects-page proj-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -23650,6 +23734,11 @@ function ProjectsPage({
           name="Projects"
           rest={`${projectViews.find((view) => view.id === "active")?.count ?? 0} active`}
           id="projects-index-title"
+          top={
+            <>
+              Operations · {totalProjects} {totalProjects === 1 ? "project" : "projects"}
+            </>
+          }
           sub="Every project with its status, schedule health and progress."
           search={{
             label: "Search projects",
@@ -23658,7 +23747,9 @@ function ProjectsPage({
               setProjectSearch(value);
               setProjectPage(1);
             },
-            to: '[aria-labelledby="projects-index-title"]'
+            to: '[aria-labelledby="projects-index-title"]',
+            filters: quickFilters,
+            clear: activeFilterCount > 0 ? clearProjectFilters : undefined
           }}
           main={{ label: "Add project", icon: <Plus size={16} />, onClick: openCreateProject }}
           views={{
@@ -23743,119 +23834,68 @@ function ProjectsPage({
               </div>
             )}
 
-            <div className="hs-toolbar">
-              {!look && (
-                <label className="hs-search">
-                  <Search size={15} />
-                  <input
-                    value={projectSearch}
-                    onChange={(event) => {
-                      setProjectSearch(event.target.value);
-                      setProjectPage(1);
-                    }}
-                    placeholder="Search projects"
-                    aria-label="Search projects"
-                  />
-                </label>
-              )}
-              <button
-                type="button"
-                className={`hs-chip${activeFilterCount ? " active" : ""}`}
-                onClick={clearProjectFilters}
-                title={activeFilterCount ? "Clear filters" : "Use the filters below"}
-              >
-                <SlidersHorizontal />
-                Filter{activeFilterCount ? ` · ${activeFilterCount}` : ""}
-              </button>
-              <button type="button" className={`hs-chip${sortKey !== "status" ? " active" : ""}`} onClick={() => toggleSort("name")}>
-                <ChevronDown style={{ transform: sortKey === "name" && sortDir === "desc" ? "rotate(180deg)" : undefined }} />
-                Sort by {sortKey}
-              </button>
-              <div className="hs-toolbar-right">
-                <span className="hs-cell-muted">
-                  {filteredProjects.length} of {totalProjects}
-                </span>
-              </div>
-            </div>
+            {look ? (
+              <>
+                <p className="rc-how">Click a project to open it, a heading to sort by it, or tick projects to count them.</p>
+                <BoardHead
+                  stamp={["Projects", filteredProjects.length]}
+                  title={projectViews.find((view) => view.id === projectView)?.label}
+                  range={rangeOf({
+                    page: currentPage,
+                    perPage: perPage,
+                    shown: filteredProjects.length,
+                    total: totalProjects,
+                    selected: selectedRows.size
+                  })}
+                >
+                  <SortedBy by={sortKey} down={sortDir === "desc"} onTurn={() => toggleSort(sortKey)} />
+                  <Pages page={currentPage} count={pageCount} onPick={setProjectPage} />
+                </BoardHead>
+              </>
+            ) : (
+              <>
+                <div className="hs-toolbar">
+                  <label className="hs-search">
+                    <Search size={15} />
+                    <input
+                      value={projectSearch}
+                      onChange={(event) => {
+                        setProjectSearch(event.target.value);
+                        setProjectPage(1);
+                      }}
+                      placeholder="Search projects"
+                      aria-label="Search projects"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className={`hs-chip${activeFilterCount ? " active" : ""}`}
+                    onClick={clearProjectFilters}
+                    title={activeFilterCount ? "Clear filters" : "Use the filters below"}
+                  >
+                    <SlidersHorizontal />
+                    Filter{activeFilterCount ? ` · ${activeFilterCount}` : ""}
+                  </button>
+                  <button type="button" className={`hs-chip${sortKey !== "status" ? " active" : ""}`} onClick={() => toggleSort("name")}>
+                    <ChevronDown style={{ transform: sortKey === "name" && sortDir === "desc" ? "rotate(180deg)" : undefined }} />
+                    Sort by {sortKey}
+                  </button>
+                  <div className="hs-toolbar-right">
+                    <span className="hs-cell-muted">
+                      {filteredProjects.length} of {totalProjects}
+                    </span>
+                  </div>
+                </div>
 
-            <div className="hs-quickfilters">
-              <label className={`hs-qf${statusFilter !== "all" ? " is-set" : ""}`}>
-                <select
-                  value={statusFilter}
-                  onChange={(event) => {
-                    setStatusFilter(event.target.value);
-                    setProjectPage(1);
-                  }}
-                  aria-label="Filter projects by status"
-                >
-                  <option value="all">Status</option>
-                  {projectStatuses.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              <label className={`hs-qf${managerFilter !== "all" ? " is-set" : ""}`}>
-                <select
-                  value={managerFilter}
-                  onChange={(event) => {
-                    setManagerFilter(event.target.value);
-                    setProjectPage(1);
-                  }}
-                  aria-label="Filter projects by manager"
-                >
-                  <option value="all">Project manager</option>
-                  {projectManagers.map((manager) => (
-                    <option key={manager.id} value={manager.id}>
-                      {manager.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              <label className={`hs-qf${healthFilter !== "all" ? " is-set" : ""}`}>
-                <select
-                  value={healthFilter}
-                  onChange={(event) => {
-                    setHealthFilter(event.target.value);
-                    setProjectPage(1);
-                  }}
-                  aria-label="Filter projects by schedule health"
-                >
-                  <option value="all">Schedule health</option>
-                  {["On Track", "Monitor", "At Risk", "Complete"].map((health) => (
-                    <option key={health} value={health}>
-                      {health}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              <label className={`hs-qf${typeFilter !== "all" ? " is-set" : ""}`}>
-                <select
-                  value={typeFilter}
-                  onChange={(event) => {
-                    setTypeFilter(event.target.value);
-                    setProjectPage(1);
-                  }}
-                  aria-label="Filter projects by type"
-                >
-                  <option value="all">Type</option>
-                  {projectTypes.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              <button type="button" className="hs-qf-link" onClick={clearProjectFilters}>
-                <SlidersHorizontal />
-                {activeFilterCount ? "Clear filters" : "Advanced filters"}
-              </button>
-            </div>
+                <div className="hs-quickfilters">
+                  {quickFilters}
+                  <button type="button" className="hs-qf-link" onClick={clearProjectFilters}>
+                    <SlidersHorizontal />
+                    {activeFilterCount ? "Clear filters" : "Advanced filters"}
+                  </button>
+                </div>
+              </>
+            )}
 
             {pagedProjects.length > 0 ? (
               <div className="hs-table-wrap">
@@ -23874,13 +23914,13 @@ function ProjectsPage({
                       {sortHeader("status", "Status")}
                       {sortHeader("health", "Schedule health")}
                       {sortHeader("progress", "Progress")}
-                      {sortHeader("target", "Target completion")}
-                      <th>Forecast finish</th>
+                      {sortHeader("target", look ? "Target · forecast" : "Target completion")}
+                      {!look && <th>Forecast finish</th>}
                       {sortHeader("manager", "Project manager")}
-                      {sortHeader("type", "Type")}
-                      <th>Contract</th>
+                      {sortHeader("type", look ? "Type · contract" : "Type")}
+                      {!look && <th>Contract</th>}
                       {sortHeader("value", "Value")}
-                      <th>Location</th>
+                      {!look && <th>Location</th>}
                       <th className="hs-cell-actions" aria-label="Row actions" />
                     </tr>
                   </thead>
@@ -23897,6 +23937,13 @@ function ProjectsPage({
                               ? "blue"
                               : "green";
                       const isChecked = selectedRows.has(project.id);
+                      const finish = forecast ? (
+                        <>
+                          <Sparkles size={12} /> {formatDate(forecast.forecastFinish)}
+                        </>
+                      ) : (
+                        "—"
+                      );
                       return (
                         <tr key={project.id} className={isChecked || project.id === selectedProjectId ? "is-selected" : undefined}>
                           <td className="hs-cell-check">
@@ -23909,12 +23956,16 @@ function ProjectsPage({
                           </td>
                           <td className="hs-cell-name">
                             <div className="hs-row-name">
-                              <span
-                                className="hs-avatar"
-                                style={{ background: projectAvatarThemes[project.image] ?? projectAvatarThemes.default, color: "#fff" }}
-                              >
-                                {projectInitials(project.name)}
-                              </span>
+                              {look ? (
+                                <Dot tone={healthTone} />
+                              ) : (
+                                <span
+                                  className="hs-avatar"
+                                  style={{ background: projectAvatarThemes[project.image] ?? projectAvatarThemes.default, color: "#fff" }}
+                                >
+                                  {projectInitials(project.name)}
+                                </span>
+                              )}
                               <div>
                                 <button
                                   type="button"
@@ -23927,6 +23978,9 @@ function ProjectsPage({
                                 <span className="hs-row-sub" title={project.location}>
                                   <MapPin size={11} /> {project.location}
                                 </span>
+                                {look && project.address && project.address !== project.location && (
+                                  <span className="hs-row-sub">{project.address}</span>
+                                )}
                               </div>
                             </div>
                           </td>
@@ -23953,25 +24007,33 @@ function ProjectsPage({
                               <b>{project.percentComplete}%</b>
                             </div>
                           </td>
-                          <td className="hs-cell-muted">{formatDate(project.targetCompletion)}</td>
-                          <td className="hs-cell-muted">
-                            {forecast ? (
-                              <>
-                                <Sparkles size={12} /> {formatDate(forecast.forecastFinish)}
-                              </>
-                            ) : (
-                              "—"
-                            )}
-                          </td>
+                          {look ? (
+                            <td>
+                              <Two first={formatDate(project.targetCompletion)} second={finish} />
+                            </td>
+                          ) : (
+                            <>
+                              <td className="hs-cell-muted">{formatDate(project.targetCompletion)}</td>
+                              <td className="hs-cell-muted">{finish}</td>
+                            </>
+                          )}
                           <td className="hs-cell-muted">{manager.name}</td>
-                          <td className="hs-cell-muted">{project.type}</td>
-                          <td className="hs-cell-muted">{project.contractType}</td>
+                          {look ? (
+                            <td>
+                              <Two first={project.type} second={project.contractType} />
+                            </td>
+                          ) : (
+                            <>
+                              <td className="hs-cell-muted">{project.type}</td>
+                              <td className="hs-cell-muted">{project.contractType}</td>
+                            </>
+                          )}
                           <td className="hs-cell-num">
                             {project.value != null
                               ? project.value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
                               : "—"}
                           </td>
-                          <td className="hs-cell-muted">{project.address || project.location}</td>
+                          {!look && <td className="hs-cell-muted">{project.address || project.location}</td>}
                           <td className="hs-cell-actions">
                             <button
                               type="button"
@@ -24001,59 +24063,80 @@ function ProjectsPage({
               </div>
             )}
 
-            <div className="hs-index-foot">
-              <span className="hs-count-pill">
-                {filteredProjects.length} {filteredProjects.length === 1 ? "project" : "projects"}
-                {selectedRows.size ? ` · ${selectedRows.size} selected` : ""}
-              </span>
-              <div className="hs-pagination">
-                <button type="button" className="hs-page-btn" disabled={currentPage <= 1} onClick={() => setProjectPage(currentPage - 1)}>
-                  <ChevronLeft size={14} /> Prev
-                </button>
-                {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
-                  <button
-                    key={pageNumber}
-                    type="button"
-                    className={`hs-page-btn${pageNumber === currentPage ? " active" : ""}`}
-                    aria-current={pageNumber === currentPage ? "page" : undefined}
-                    onClick={() => setProjectPage(pageNumber)}
-                  >
-                    {pageNumber}
+            {look ? (
+              <BoardFoot
+                label="Schedule health"
+                legend={[
+                  ["green", "On track"],
+                  ["amber", "Monitor"],
+                  ["red", "At risk"],
+                  ["blue", "Complete"]
+                ]}
+                perPage={{
+                  value: perPage,
+                  label: "Projects per page",
+                  onPick: (size) => {
+                    setPerPage(size);
+                    setProjectPage(1);
+                  }
+                }}
+                onExport={exportProjectsCsv}
+              />
+            ) : (
+              <div className="hs-index-foot">
+                <span className="hs-count-pill">
+                  {filteredProjects.length} {filteredProjects.length === 1 ? "project" : "projects"}
+                  {selectedRows.size ? ` · ${selectedRows.size} selected` : ""}
+                </span>
+                <div className="hs-pagination">
+                  <button type="button" className="hs-page-btn" disabled={currentPage <= 1} onClick={() => setProjectPage(currentPage - 1)}>
+                    <ChevronLeft size={14} /> Prev
                   </button>
-                ))}
-                <button
-                  type="button"
-                  className="hs-page-btn"
-                  disabled={currentPage >= pageCount}
-                  onClick={() => setProjectPage(currentPage + 1)}
-                >
-                  Next <ChevronRight size={14} />
-                </button>
-                <label className="hs-qf hs-perpage">
-                  <select
-                    value={perPage}
-                    onChange={(event) => {
-                      setPerPage(Number(event.target.value));
-                      setProjectPage(1);
-                    }}
-                    aria-label="Projects per page"
+                  {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+                    <button
+                      key={pageNumber}
+                      type="button"
+                      className={`hs-page-btn${pageNumber === currentPage ? " active" : ""}`}
+                      aria-current={pageNumber === currentPage ? "page" : undefined}
+                      onClick={() => setProjectPage(pageNumber)}
+                    >
+                      {pageNumber}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="hs-page-btn"
+                    disabled={currentPage >= pageCount}
+                    onClick={() => setProjectPage(currentPage + 1)}
                   >
-                    {[10, 25, 50].map((size) => (
-                      <option key={size} value={size}>
-                        {size} per page
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown />
-                </label>
+                    Next <ChevronRight size={14} />
+                  </button>
+                  <label className="hs-qf hs-perpage">
+                    <select
+                      value={perPage}
+                      onChange={(event) => {
+                        setPerPage(Number(event.target.value));
+                        setProjectPage(1);
+                      }}
+                      aria-label="Projects per page"
+                    >
+                      {[10, 25, 50].map((size) => (
+                        <option key={size} value={size}>
+                          {size} per page
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown />
+                  </label>
+                </div>
+                <div className="hs-foot-right">
+                  <button type="button" className="hs-btn" onClick={exportProjectsCsv}>
+                    <Download size={15} />
+                    Export
+                  </button>
+                </div>
               </div>
-              <div className="hs-foot-right">
-                <button type="button" className="hs-btn" onClick={exportProjectsCsv}>
-                  <Download size={15} />
-                  Export
-                </button>
-              </div>
-            </div>
+            )}
           </section>
         </div>
 
@@ -24521,6 +24604,45 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
 
   // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
   const look = lookOn();
+  // in the new look they stand in the big bar, as Month's do
+  const quickFilters = (
+    <>
+      <label className={`hs-qf${crewStatusFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={crewStatusFilter}
+          onChange={(event) => {
+            setCrewStatusFilter(event.target.value);
+            setCrewPage(1);
+          }}
+          aria-label="Filter crews by status"
+        >
+          <option value="all">{look ? "All statuses" : "Status"}</option>
+          <option value="Available">Available</option>
+          <option value="Scheduled">On Job</option>
+          <option value="Overbooked">Overbooked</option>
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${crewSpecialtyFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={crewSpecialtyFilter}
+          onChange={(event) => {
+            setCrewSpecialtyFilter(event.target.value);
+            setCrewPage(1);
+          }}
+          aria-label="Filter crews by specialty"
+        >
+          <option value="all">{look ? "All specialties" : "Specialty"}</option>
+          {crewSpecialties.map((specialty) => (
+            <option key={specialty} value={specialty}>
+              {specialty}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+    </>
+  );
   return (
     <div className="page-stack crews-page crew-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -24540,6 +24662,11 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
           rest={`${data.crews.filter((crew) => crew.status === "Available").length} available now`}
           id="crews-index-title"
           tutorialId="crews-page-title"
+          top={
+            <>
+              Operations · {data.crews.length} {data.crews.length === 1 ? "crew" : "crews"}
+            </>
+          }
           sub="Who is free, who is on a job, and how full each crew is."
           search={{
             label: "Search crews",
@@ -24548,7 +24675,9 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
               setCrewSearch(value);
               setCrewPage(1);
             },
-            to: '[aria-labelledby="crews-index-title"]'
+            to: '[aria-labelledby="crews-index-title"]',
+            filters: quickFilters,
+            clear: crewActiveFilters > 0 ? clearCrewFilters : undefined
           }}
           main={{ label: "Add Crew", icon: <Plus size={16} />, onClick: openAddCrew, tutorialId: "crew-add-button" }}
           views={{
@@ -24587,6 +24716,11 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
             <span className="hs-kpi-value">
               <AnimatedFigure text={data.crews.length} />
             </span>
+            {look && (
+              <span className="hs-kpi-note">
+                {crewSpecialties.length} {crewSpecialties.length === 1 ? "specialty" : "specialties"}
+              </span>
+            )}
           </div>
         </div>
         <div className="hs-kpi">
@@ -24598,6 +24732,7 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
             <span className="hs-kpi-value">
               <AnimatedFigure text={data.crews.filter((crew) => crew.status === "Available").length} />
             </span>
+            {look && <span className="hs-kpi-note">of {data.crews.length} crews</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -24609,6 +24744,7 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
             <span className="hs-kpi-value">
               <AnimatedFigure text={data.crews.reduce((total, crew) => total + crew.size, 0)} />
             </span>
+            {look && <span className="hs-kpi-note">across {data.crews.length} crews</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -24620,6 +24756,7 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
             <span className="hs-kpi-value">
               <AnimatedFigure text={`${averageUtilization}%`} />
             </span>
+            {look && <span className="hs-kpi-note">{data.crews.filter((crew) => crew.utilization >= 85).length} at 85% or more</span>}
           </div>
         </div>
       </div>
@@ -24651,85 +24788,74 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
             </div>
           )}
 
-          <div className="hs-toolbar">
-            {!look && (
-              <label className="hs-search">
-                <Search size={15} />
-                <input
-                  aria-label="Search crews"
-                  placeholder="Search crews"
-                  value={crewSearch}
-                  onChange={(event) => {
-                    setCrewSearch(event.target.value);
-                    setCrewPage(1);
-                  }}
-                />
-              </label>
-            )}
-            <button
-              type="button"
-              className={`hs-chip${crewActiveFilters ? " active" : ""}`}
-              onClick={clearCrewFilters}
-              title={crewActiveFilters ? "Clear filters" : "Use the filters below"}
-            >
-              <SlidersHorizontal />
-              Filter{crewActiveFilters ? ` · ${crewActiveFilters}` : ""}
-            </button>
-            <button
-              type="button"
-              className={`hs-chip${crewSortKey !== "name" ? " active" : ""}`}
-              onClick={() => toggleCrewSort("utilization")}
-            >
-              <ChevronDown style={{ transform: crewSortKey === "utilization" && crewSortDir === "desc" ? "rotate(180deg)" : undefined }} />
-              Sort by {crewSortKey}
-            </button>
-            <div className="hs-toolbar-right">
-              <span className="hs-cell-muted">
-                {filteredCrewCards.length} of {data.crews.length}
-              </span>
-            </div>
-          </div>
+          {look ? (
+            <>
+              <p className="rc-how">Click a crew to open it, a heading to sort by it, or tick crews to count them.</p>
+              <BoardHead
+                stamp={["Crews", filteredCrewCards.length]}
+                title={crewViews.find((view) => view.id === crewView)?.label}
+                range={rangeOf({
+                  page: crewCurrentPage,
+                  perPage: crewPerPage,
+                  shown: filteredCrewCards.length,
+                  total: data.crews.length,
+                  selected: crewSelected.size
+                })}
+              >
+                <SortedBy by={crewSortKey} down={crewSortDir === "desc"} onTurn={() => toggleCrewSort(crewSortKey)} />
+                <Pages page={crewCurrentPage} count={crewPageCount} onPick={setCrewPage} />
+              </BoardHead>
+            </>
+          ) : (
+            <>
+              <div className="hs-toolbar">
+                <label className="hs-search">
+                  <Search size={15} />
+                  <input
+                    aria-label="Search crews"
+                    placeholder="Search crews"
+                    value={crewSearch}
+                    onChange={(event) => {
+                      setCrewSearch(event.target.value);
+                      setCrewPage(1);
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={`hs-chip${crewActiveFilters ? " active" : ""}`}
+                  onClick={clearCrewFilters}
+                  title={crewActiveFilters ? "Clear filters" : "Use the filters below"}
+                >
+                  <SlidersHorizontal />
+                  Filter{crewActiveFilters ? ` · ${crewActiveFilters}` : ""}
+                </button>
+                <button
+                  type="button"
+                  className={`hs-chip${crewSortKey !== "name" ? " active" : ""}`}
+                  onClick={() => toggleCrewSort("utilization")}
+                >
+                  <ChevronDown
+                    style={{ transform: crewSortKey === "utilization" && crewSortDir === "desc" ? "rotate(180deg)" : undefined }}
+                  />
+                  Sort by {crewSortKey}
+                </button>
+                <div className="hs-toolbar-right">
+                  <span className="hs-cell-muted">
+                    {filteredCrewCards.length} of {data.crews.length}
+                  </span>
+                </div>
+              </div>
 
-          <div className="hs-quickfilters">
-            <label className={`hs-qf${crewStatusFilter !== "all" ? " is-set" : ""}`}>
-              <select
-                value={crewStatusFilter}
-                onChange={(event) => {
-                  setCrewStatusFilter(event.target.value);
-                  setCrewPage(1);
-                }}
-                aria-label="Filter crews by status"
-              >
-                <option value="all">Status</option>
-                <option value="Available">Available</option>
-                <option value="Scheduled">On Job</option>
-                <option value="Overbooked">Overbooked</option>
-              </select>
-              <ChevronDown />
-            </label>
-            <label className={`hs-qf${crewSpecialtyFilter !== "all" ? " is-set" : ""}`}>
-              <select
-                value={crewSpecialtyFilter}
-                onChange={(event) => {
-                  setCrewSpecialtyFilter(event.target.value);
-                  setCrewPage(1);
-                }}
-                aria-label="Filter crews by specialty"
-              >
-                <option value="all">Specialty</option>
-                {crewSpecialties.map((specialty) => (
-                  <option key={specialty} value={specialty}>
-                    {specialty}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <button type="button" className="hs-qf-link" onClick={clearCrewFilters}>
-              <SlidersHorizontal />
-              {crewActiveFilters ? "Clear filters" : "Advanced filters"}
-            </button>
-          </div>
+              <div className="hs-quickfilters">
+                {quickFilters}
+                <button type="button" className="hs-qf-link" onClick={clearCrewFilters}>
+                  <SlidersHorizontal />
+                  {crewActiveFilters ? "Clear filters" : "Advanced filters"}
+                </button>
+              </div>
+            </>
+          )}
 
           {pagedCrewCards.length > 0 ? (
             <div className="hs-table-wrap">
@@ -24748,8 +24874,8 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
                     {crewSortHeader("status", "Status")}
                     {crewSortHeader("utilization", "Utilization")}
                     {crewSortHeader("foreman", "Crew lead")}
-                    {crewSortHeader("size", "Crew size")}
-                    <th>Capacity</th>
+                    {crewSortHeader("size", look ? "Size · capacity" : "Crew size")}
+                    {!look && <th>Capacity</th>}
                     <th>Equipment</th>
                     <th>Current job</th>
                     <th>Labor mix</th>
@@ -24774,9 +24900,13 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
                         </td>
                         <td className="hs-cell-name">
                           <div className="hs-row-name">
-                            <span className="hs-avatar">
-                              <Users size={15} />
-                            </span>
+                            {look ? (
+                              <Dot tone={CREW_TONE[crew.status] ?? "blue"} />
+                            ) : (
+                              <span className="hs-avatar">
+                                <Users size={15} />
+                              </span>
+                            )}
                             <div>
                               <button type="button" className="hs-link" aria-label={`Edit ${crew.name}`} onClick={() => openEditCrew(crew)}>
                                 {crew.name}
@@ -24797,8 +24927,16 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
                           </div>
                         </td>
                         <td className="hs-cell-muted">{crew.lead}</td>
-                        <td className="hs-cell-num">{crew.size} workers</td>
-                        <td className="hs-cell-num">{crew.capacity}</td>
+                        {look ? (
+                          <td>
+                            <Two first={`${crew.size} workers`} second={`${crew.capacity} capacity`} />
+                          </td>
+                        ) : (
+                          <>
+                            <td className="hs-cell-num">{crew.size} workers</td>
+                            <td className="hs-cell-num">{crew.capacity}</td>
+                          </>
+                        )}
                         <td className="hs-cell-muted">{equipment}</td>
                         <td className="hs-cell-muted">{job?.name ?? "Unassigned"}</td>
                         <td className="hs-cell-muted">{crewMixSummary(crew)}</td>
@@ -24831,67 +24969,84 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
             </div>
           )}
 
-          <div className="hs-index-foot">
-            <span className="hs-count-pill">
-              {filteredCrewCards.length} {filteredCrewCards.length === 1 ? "crew" : "crews"}
-              {crewSelected.size ? ` · ${crewSelected.size} selected` : ""}
-            </span>
-            <div className="hs-pagination">
-              <button
-                type="button"
-                className="hs-page-btn"
-                disabled={crewCurrentPage <= 1}
-                onClick={() => setCrewPage(crewCurrentPage - 1)}
-              >
-                <ChevronLeft size={14} /> Prev
-              </button>
-              {Array.from({ length: crewPageCount }, (_, index) => index + 1).map((pageNumber) => (
+          {look ? (
+            <BoardFoot
+              label="Crew statuses"
+              legend={CREW_KEY}
+              perPage={{
+                value: crewPerPage,
+                label: "Crews per page",
+                onPick: (size) => {
+                  setCrewPerPage(size);
+                  setCrewPage(1);
+                }
+              }}
+              onExport={exportCrewsCsv}
+            />
+          ) : (
+            <div className="hs-index-foot">
+              <span className="hs-count-pill">
+                {filteredCrewCards.length} {filteredCrewCards.length === 1 ? "crew" : "crews"}
+                {crewSelected.size ? ` · ${crewSelected.size} selected` : ""}
+              </span>
+              <div className="hs-pagination">
                 <button
-                  key={pageNumber}
                   type="button"
-                  className={`hs-page-btn${pageNumber === crewCurrentPage ? " active" : ""}`}
-                  aria-current={pageNumber === crewCurrentPage ? "page" : undefined}
-                  onClick={() => setCrewPage(pageNumber)}
+                  className="hs-page-btn"
+                  disabled={crewCurrentPage <= 1}
+                  onClick={() => setCrewPage(crewCurrentPage - 1)}
                 >
-                  {pageNumber}
+                  <ChevronLeft size={14} /> Prev
                 </button>
-              ))}
-              <button
-                type="button"
-                className="hs-page-btn"
-                disabled={crewCurrentPage >= crewPageCount}
-                onClick={() => setCrewPage(crewCurrentPage + 1)}
-              >
-                Next <ChevronRight size={14} />
-              </button>
-              <label className="hs-qf hs-perpage">
-                <select
-                  value={crewPerPage}
-                  onChange={(event) => {
-                    setCrewPerPage(Number(event.target.value));
-                    setCrewPage(1);
-                  }}
-                  aria-label="Crews per page"
+                {Array.from({ length: crewPageCount }, (_, index) => index + 1).map((pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    className={`hs-page-btn${pageNumber === crewCurrentPage ? " active" : ""}`}
+                    aria-current={pageNumber === crewCurrentPage ? "page" : undefined}
+                    onClick={() => setCrewPage(pageNumber)}
+                  >
+                    {pageNumber}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="hs-page-btn"
+                  disabled={crewCurrentPage >= crewPageCount}
+                  onClick={() => setCrewPage(crewCurrentPage + 1)}
                 >
-                  {[10, 25, 50].map((size) => (
-                    <option key={size} value={size}>
-                      {size} per page
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
+                  Next <ChevronRight size={14} />
+                </button>
+                <label className="hs-qf hs-perpage">
+                  <select
+                    value={crewPerPage}
+                    onChange={(event) => {
+                      setCrewPerPage(Number(event.target.value));
+                      setCrewPage(1);
+                    }}
+                    aria-label="Crews per page"
+                  >
+                    {[10, 25, 50].map((size) => (
+                      <option key={size} value={size}>
+                        {size} per page
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown />
+                </label>
+              </div>
+              <div className="hs-foot-right">
+                <button type="button" className="hs-btn" onClick={exportCrewsCsv}>
+                  <Download size={15} /> Export
+                </button>
+              </div>
             </div>
-            <div className="hs-foot-right">
-              <button type="button" className="hs-btn" onClick={exportCrewsCsv}>
-                <Download size={15} /> Export
-              </button>
-            </div>
-          </div>
+          )}
         </section>
       </div>
 
-      <CrewStatusLegend />
+      {/* in the new look the colours are explained in the card's own foot, as on Month */}
+      {!look && <CrewStatusLegend />}
 
       {/* Portalled to <body>: .crew-rx sets `isolation: isolate`, which would trap
           the backdrop's z-index inside the page and let the topbar paint over it. */}
@@ -25097,6 +25252,16 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
     </div>
   );
 }
+
+/** The same five in the new look's foot, and the dot before each crew's name in the colour it has there. */
+const CREW_KEY: ReadonlyArray<readonly [BoardTone, string]> = [
+  ["green", "Available"],
+  ["blue", "On Job"],
+  ["red", "Overbooked"],
+  ["amber", "In Progress"],
+  ["gray", "Unavailable"]
+];
+const CREW_TONE: Record<string, BoardTone> = { Available: "green", Scheduled: "blue", Overbooked: "red" };
 
 function CrewStatusLegend() {
   return (
@@ -25609,6 +25774,64 @@ function FieldUpdatesPage({
 
   // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
   const look = lookOn();
+  // in the new look they stand in the big bar, as Month's do
+  const quickFilters = (
+    <>
+      <label className={`hs-qf${fieldProjectFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={fieldProjectFilter}
+          onChange={(event) => {
+            setFieldProjectFilter(event.target.value);
+            setFieldPage(1);
+          }}
+          aria-label="Filter field updates by project"
+        >
+          <option value="all">{look ? "All projects" : "Project"}</option>
+          {data.projects.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${fieldStatusFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={fieldStatusFilter}
+          onChange={(event) => {
+            setFieldStatusFilter(event.target.value);
+            setFieldPage(1);
+          }}
+          aria-label="Filter field updates by status"
+        >
+          <option value="all">{look ? "All statuses" : "Status"}</option>
+          <option value="On Site">On Site</option>
+          <option value="Ready to Start">Ready to Start</option>
+          <option value="DelayIQed">DelayIQed</option>
+          <option value="Complete">Complete</option>
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${fieldReporterFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={fieldReporterFilter}
+          onChange={(event) => {
+            setFieldReporterFilter(event.target.value);
+            setFieldPage(1);
+          }}
+          aria-label="Filter field updates by reporter"
+        >
+          <option value="all">{look ? "Everyone" : "Reported by"}</option>
+          {fieldReporters.map((user) => (
+            <option key={user.id} value={user.id}>
+              {user.name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+    </>
+  );
   return (
     <div className="page-stack field-updates-page field-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -25628,6 +25851,11 @@ function FieldUpdatesPage({
           rest={`${onSiteUpdates} on site`}
           id="field-index-title"
           tutorialId="field-page-title"
+          top={
+            <>
+              Field · {data.fieldUpdates.length} {data.fieldUpdates.length === 1 ? "update" : "updates"}
+            </>
+          }
           sub="What the crews report from site: status, progress and photos."
           search={{
             label: "Search field updates",
@@ -25636,7 +25864,9 @@ function FieldUpdatesPage({
               setFieldSearch(value);
               setFieldPage(1);
             },
-            to: '[aria-labelledby="field-index-title"]'
+            to: '[aria-labelledby="field-index-title"]',
+            filters: quickFilters,
+            clear: fieldActiveFilters > 0 ? clearFieldFilters : undefined
           }}
           main={{ label: "Add Field Update", icon: <Plus size={16} />, title: "Add Field Update", onClick: jumpToFieldUpdateForm }}
           views={{
@@ -25675,6 +25905,11 @@ function FieldUpdatesPage({
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(data.fieldUpdates.length)} />
             </span>
+            {look && (
+              <span className="hs-kpi-note">
+                from {fieldReporters.length} {fieldReporters.length === 1 ? "person" : "people"}
+              </span>
+            )}
           </div>
         </div>
         <div className="hs-kpi">
@@ -25686,6 +25921,7 @@ function FieldUpdatesPage({
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(onSiteUpdates)} />
             </span>
+            {look && <span className="hs-kpi-note">of {data.fieldUpdates.length} updates</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -25697,6 +25933,7 @@ function FieldUpdatesPage({
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(delayIQedUpdates)} />
             </span>
+            {look && <span className="hs-kpi-note">of {data.fieldUpdates.length} updates</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -25708,6 +25945,9 @@ function FieldUpdatesPage({
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(updatesWithPhotos)} />
             </span>
+            {look && (
+              <span className="hs-kpi-note">{data.fieldUpdates.reduce((sum, update) => sum + update.photos.length, 0)} photos in all</span>
+            )}
           </div>
         </div>
       </div>
@@ -25739,104 +25979,72 @@ function FieldUpdatesPage({
             </div>
           )}
 
-          <div className="hs-toolbar">
-            {!look && (
-              <label className="hs-search">
-                <Search size={15} />
-                <input
-                  aria-label="Search field updates"
-                  placeholder="Search field updates"
-                  value={fieldSearch}
-                  onChange={(event) => {
-                    setFieldSearch(event.target.value);
-                    setFieldPage(1);
-                  }}
-                />
-              </label>
-            )}
-            <button
-              type="button"
-              className={`hs-chip${fieldActiveFilters ? " active" : ""}`}
-              onClick={clearFieldFilters}
-              title={fieldActiveFilters ? "Clear filters" : "Use the filters below"}
-            >
-              <SlidersHorizontal />
-              Filter{fieldActiveFilters ? ` · ${fieldActiveFilters}` : ""}
-            </button>
-            <button
-              type="button"
-              className={`hs-chip${fieldSortKey !== "posted" ? " active" : ""}`}
-              onClick={() => toggleFieldSort("posted")}
-            >
-              <ChevronDown style={{ transform: fieldSortKey === "posted" && fieldSortDir === "desc" ? "rotate(180deg)" : undefined }} />
-              Sort by {fieldSortKey}
-            </button>
-            <div className="hs-toolbar-right">
-              <span className="hs-cell-muted">
-                {filteredUpdates.length} of {data.fieldUpdates.length}
-              </span>
-            </div>
-          </div>
+          {look ? (
+            <>
+              <p className="rc-how">Click a report to correct it, a heading to sort by it, or tick reports to count them.</p>
+              <BoardHead
+                stamp={["Updates", filteredUpdates.length]}
+                title={fieldViews.find((view) => view.id === fieldView)?.label}
+                range={rangeOf({
+                  page: fieldCurrentPage,
+                  perPage: fieldPerPage,
+                  shown: filteredUpdates.length,
+                  total: data.fieldUpdates.length,
+                  selected: fieldSelected.size
+                })}
+              >
+                <SortedBy by={fieldSortKey} down={fieldSortDir === "desc"} onTurn={() => toggleFieldSort(fieldSortKey)} />
+                <Pages page={fieldCurrentPage} count={fieldPageCount} onPick={setFieldPage} />
+              </BoardHead>
+            </>
+          ) : (
+            <>
+              <div className="hs-toolbar">
+                <label className="hs-search">
+                  <Search size={15} />
+                  <input
+                    aria-label="Search field updates"
+                    placeholder="Search field updates"
+                    value={fieldSearch}
+                    onChange={(event) => {
+                      setFieldSearch(event.target.value);
+                      setFieldPage(1);
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={`hs-chip${fieldActiveFilters ? " active" : ""}`}
+                  onClick={clearFieldFilters}
+                  title={fieldActiveFilters ? "Clear filters" : "Use the filters below"}
+                >
+                  <SlidersHorizontal />
+                  Filter{fieldActiveFilters ? ` · ${fieldActiveFilters}` : ""}
+                </button>
+                <button
+                  type="button"
+                  className={`hs-chip${fieldSortKey !== "posted" ? " active" : ""}`}
+                  onClick={() => toggleFieldSort("posted")}
+                >
+                  <ChevronDown style={{ transform: fieldSortKey === "posted" && fieldSortDir === "desc" ? "rotate(180deg)" : undefined }} />
+                  Sort by {fieldSortKey}
+                </button>
+                <div className="hs-toolbar-right">
+                  <span className="hs-cell-muted">
+                    {filteredUpdates.length} of {data.fieldUpdates.length}
+                  </span>
+                </div>
+              </div>
 
-          <div className="hs-quickfilters">
-            <label className={`hs-qf${fieldProjectFilter !== "all" ? " is-set" : ""}`}>
-              <select
-                value={fieldProjectFilter}
-                onChange={(event) => {
-                  setFieldProjectFilter(event.target.value);
-                  setFieldPage(1);
-                }}
-                aria-label="Filter field updates by project"
-              >
-                <option value="all">Project</option>
-                {data.projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <label className={`hs-qf${fieldStatusFilter !== "all" ? " is-set" : ""}`}>
-              <select
-                value={fieldStatusFilter}
-                onChange={(event) => {
-                  setFieldStatusFilter(event.target.value);
-                  setFieldPage(1);
-                }}
-                aria-label="Filter field updates by status"
-              >
-                <option value="all">Status</option>
-                <option value="On Site">On Site</option>
-                <option value="Ready to Start">Ready to Start</option>
-                <option value="DelayIQed">DelayIQed</option>
-                <option value="Complete">Complete</option>
-              </select>
-              <ChevronDown />
-            </label>
-            <label className={`hs-qf${fieldReporterFilter !== "all" ? " is-set" : ""}`}>
-              <select
-                value={fieldReporterFilter}
-                onChange={(event) => {
-                  setFieldReporterFilter(event.target.value);
-                  setFieldPage(1);
-                }}
-                aria-label="Filter field updates by reporter"
-              >
-                <option value="all">Reported by</option>
-                {fieldReporters.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <button type="button" className="hs-qf-link" onClick={clearFieldFilters}>
-              <SlidersHorizontal />
-              {fieldActiveFilters ? "Clear filters" : "Advanced filters"}
-            </button>
-          </div>
+              <div className="hs-quickfilters">
+                {quickFilters}
+                <button type="button" className="hs-qf-link" onClick={clearFieldFilters}>
+                  <SlidersHorizontal />
+                  {fieldActiveFilters ? "Clear filters" : "Advanced filters"}
+                </button>
+              </div>
+            </>
+          )}
 
           {pagedUpdates.length > 0 ? (
             <div className="hs-table-wrap">
@@ -25855,8 +26063,8 @@ function FieldUpdatesPage({
                     <th>Update</th>
                     {fieldSortHeader("status", "Status")}
                     {fieldSortHeader("progress", "Progress")}
-                    {fieldSortHeader("project", "Project")}
-                    <th>Job</th>
+                    {fieldSortHeader("project", look ? "Project · job" : "Project")}
+                    {!look && <th>Job</th>}
                     <th>Photos</th>
                     {fieldSortHeader("posted", "Posted")}
                     <th className="hs-cell-actions" aria-label="Row actions" />
@@ -25892,7 +26100,11 @@ function FieldUpdatesPage({
                         </td>
                         <td className="hs-cell-name">
                           <div className="hs-row-name">
-                            <span className={`hs-avatar tone-${updateTone}`}>{reporterInitials(user.name)}</span>
+                            {look ? (
+                              <Dot tone={updateTone} />
+                            ) : (
+                              <span className={`hs-avatar tone-${updateTone}`}>{reporterInitials(user.name)}</span>
+                            )}
                             <div>
                               <button
                                 type="button"
@@ -25918,8 +26130,16 @@ function FieldUpdatesPage({
                             <b>{progress}%</b>
                           </div>
                         </td>
-                        <td className="hs-cell-muted">{project?.name ?? "Unassigned"}</td>
-                        <td className="hs-cell-muted">{job?.name ?? "No job linked"}</td>
+                        {look ? (
+                          <td>
+                            <Two first={project?.name ?? "Unassigned"} second={job?.name ?? "No job linked"} />
+                          </td>
+                        ) : (
+                          <>
+                            <td className="hs-cell-muted">{project?.name ?? "Unassigned"}</td>
+                            <td className="hs-cell-muted">{job?.name ?? "No job linked"}</td>
+                          </>
+                        )}
                         <td className="hs-cell-muted">
                           {photoCount > 0 && (
                             <span className="hs-thumbs" aria-hidden="true">
@@ -25960,63 +26180,84 @@ function FieldUpdatesPage({
             </div>
           )}
 
-          <div className="hs-index-foot">
-            <span className="hs-count-pill">
-              {filteredUpdates.length} {filteredUpdates.length === 1 ? "update" : "updates"}
-              {fieldSelected.size ? ` · ${fieldSelected.size} selected` : ""}
-            </span>
-            <div className="hs-pagination">
-              <button
-                type="button"
-                className="hs-page-btn"
-                disabled={fieldCurrentPage <= 1}
-                onClick={() => setFieldPage(fieldCurrentPage - 1)}
-              >
-                <ChevronLeft size={14} /> Prev
-              </button>
-              {Array.from({ length: fieldPageCount }, (_, index) => index + 1).map((pageNumber) => (
+          {look ? (
+            <BoardFoot
+              label="Update statuses"
+              legend={[
+                ["blue", "On site"],
+                ["amber", "Ready to start"],
+                ["red", "DelayIQed"],
+                ["green", "Complete"]
+              ]}
+              perPage={{
+                value: fieldPerPage,
+                label: "Field updates per page",
+                onPick: (size) => {
+                  setFieldPerPage(size);
+                  setFieldPage(1);
+                }
+              }}
+              onExport={exportFieldUpdatesCsv}
+            />
+          ) : (
+            <div className="hs-index-foot">
+              <span className="hs-count-pill">
+                {filteredUpdates.length} {filteredUpdates.length === 1 ? "update" : "updates"}
+                {fieldSelected.size ? ` · ${fieldSelected.size} selected` : ""}
+              </span>
+              <div className="hs-pagination">
                 <button
-                  key={pageNumber}
                   type="button"
-                  className={`hs-page-btn${pageNumber === fieldCurrentPage ? " active" : ""}`}
-                  aria-current={pageNumber === fieldCurrentPage ? "page" : undefined}
-                  onClick={() => setFieldPage(pageNumber)}
+                  className="hs-page-btn"
+                  disabled={fieldCurrentPage <= 1}
+                  onClick={() => setFieldPage(fieldCurrentPage - 1)}
                 >
-                  {pageNumber}
+                  <ChevronLeft size={14} /> Prev
                 </button>
-              ))}
-              <button
-                type="button"
-                className="hs-page-btn"
-                disabled={fieldCurrentPage >= fieldPageCount}
-                onClick={() => setFieldPage(fieldCurrentPage + 1)}
-              >
-                Next <ChevronRight size={14} />
-              </button>
-              <label className="hs-qf hs-perpage">
-                <select
-                  value={fieldPerPage}
-                  onChange={(event) => {
-                    setFieldPerPage(Number(event.target.value));
-                    setFieldPage(1);
-                  }}
-                  aria-label="Field updates per page"
+                {Array.from({ length: fieldPageCount }, (_, index) => index + 1).map((pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    className={`hs-page-btn${pageNumber === fieldCurrentPage ? " active" : ""}`}
+                    aria-current={pageNumber === fieldCurrentPage ? "page" : undefined}
+                    onClick={() => setFieldPage(pageNumber)}
+                  >
+                    {pageNumber}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="hs-page-btn"
+                  disabled={fieldCurrentPage >= fieldPageCount}
+                  onClick={() => setFieldPage(fieldCurrentPage + 1)}
                 >
-                  {[10, 25, 50].map((size) => (
-                    <option key={size} value={size}>
-                      {size} per page
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
+                  Next <ChevronRight size={14} />
+                </button>
+                <label className="hs-qf hs-perpage">
+                  <select
+                    value={fieldPerPage}
+                    onChange={(event) => {
+                      setFieldPerPage(Number(event.target.value));
+                      setFieldPage(1);
+                    }}
+                    aria-label="Field updates per page"
+                  >
+                    {[10, 25, 50].map((size) => (
+                      <option key={size} value={size}>
+                        {size} per page
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown />
+                </label>
+              </div>
+              <div className="hs-foot-right">
+                <button type="button" className="hs-btn" onClick={exportFieldUpdatesCsv}>
+                  <Download size={15} /> Export
+                </button>
+              </div>
             </div>
-            <div className="hs-foot-right">
-              <button type="button" className="hs-btn" onClick={exportFieldUpdatesCsv}>
-                <Download size={15} /> Export
-              </button>
-            </div>
-          </div>
+          )}
         </section>
       </div>
 
@@ -26572,6 +26813,63 @@ function DelayIQsPage({
 
   // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
   const look = lookOn();
+  // in the new look they stand in the big bar, as Month's do
+  const quickFilters = (
+    <>
+      <label className={`hs-qf${delayProjectFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={delayProjectFilter}
+          onChange={(event) => {
+            setDelayProjectFilter(event.target.value);
+            setDelayPage(1);
+          }}
+          aria-label="Filter delayIQs by project"
+        >
+          <option value="all">{look ? "All projects" : "Project"}</option>
+          {data.projects.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${delaySeverityFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={delaySeverityFilter}
+          onChange={(event) => {
+            setDelaySeverityFilter(event.target.value);
+            setDelayPage(1);
+          }}
+          aria-label="Filter delayIQs by severity"
+        >
+          <option value="all">{look ? "Any severity" : "Severity"}</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${delayCategoryFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={delayCategoryFilter}
+          onChange={(event) => {
+            setDelayCategoryFilter(event.target.value);
+            setDelayPage(1);
+          }}
+          aria-label="Filter delayIQs by category"
+        >
+          <option value="all">{look ? "All categories" : "Category"}</option>
+          {delayCategories.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+    </>
+  );
   return (
     <div className="page-stack delayIQ-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -26591,6 +26889,7 @@ function DelayIQsPage({
           rest={`${openDelayIQs} open`}
           id="delayiqs-index-title"
           tutorialId="delayIQs-page-title"
+          top={<>Field · {data.delayIQs.length} delayIQs</>}
           sub="What is holding work up, and the days it costs."
           search={{
             label: "Search delayIQs",
@@ -26599,7 +26898,9 @@ function DelayIQsPage({
               setDelaySearch(value);
               setDelayPage(1);
             },
-            to: '[aria-labelledby="delayiqs-index-title"]'
+            to: '[aria-labelledby="delayiqs-index-title"]',
+            filters: quickFilters,
+            clear: delayActiveFilters > 0 ? clearDelayFilters : undefined
           }}
           main={canCreate ? { label: "Log DelayIQ", icon: <Plus size={16} />, onClick: focusDelayIQForm } : undefined}
           views={{
@@ -26640,6 +26941,7 @@ function DelayIQsPage({
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(data.delayIQs.length)} />
             </span>
+            {look && <span className="hs-kpi-note">on {new Set(data.delayIQs.map((delayIQ) => delayIQ.projectId)).size} projects</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -26651,6 +26953,7 @@ function DelayIQsPage({
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(openDelayIQs)} />
             </span>
+            {look && <span className="hs-kpi-note">of {data.delayIQs.length} delayIQs</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -26662,6 +26965,7 @@ function DelayIQsPage({
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(highSeverityDelayIQs)} />
             </span>
+            {look && <span className="hs-kpi-note">of {data.delayIQs.length} delayIQs</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -26673,6 +26977,7 @@ function DelayIQsPage({
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(totalImpactDays)} />
             </span>
+            {look && <span className="hs-kpi-note">over {data.delayIQs.length} delayIQs</span>}
           </div>
         </div>
       </div>
@@ -26705,103 +27010,74 @@ function DelayIQsPage({
               </div>
             )}
 
-            <div className="hs-toolbar">
-              {!look && (
-                <label className="hs-search">
-                  <Search size={15} />
-                  <input
-                    aria-label="Search delayIQs"
-                    placeholder="Search delayIQs"
-                    value={delaySearch}
-                    onChange={(event) => {
-                      setDelaySearch(event.target.value);
-                      setDelayPage(1);
-                    }}
-                  />
-                </label>
-              )}
-              <button
-                type="button"
-                className={`hs-chip${delayActiveFilters ? " active" : ""}`}
-                onClick={clearDelayFilters}
-                title={delayActiveFilters ? "Clear filters" : "Use the filters below"}
-              >
-                <SlidersHorizontal />
-                Filter{delayActiveFilters ? ` · ${delayActiveFilters}` : ""}
-              </button>
-              <button
-                type="button"
-                className={`hs-chip${delaySortKey !== "reported" ? " active" : ""}`}
-                onClick={() => toggleDelaySort("impact")}
-              >
-                <ChevronDown style={{ transform: delaySortKey === "impact" && delaySortDir === "desc" ? "rotate(180deg)" : undefined }} />
-                Sort by {delaySortKey}
-              </button>
-              <div className="hs-toolbar-right">
-                <span className="hs-cell-muted">
-                  {filteredDelayIQs.length} of {data.delayIQs.length}
-                </span>
-              </div>
-            </div>
+            {look ? (
+              <>
+                <p className="rc-how">Click a heading to sort by it, or tick delayIQs to count them. New ones are logged below the list.</p>
+                <BoardHead
+                  stamp={["DelayIQs", filteredDelayIQs.length]}
+                  title={delayViews.find((view) => view.id === delayView)?.label}
+                  range={rangeOf({
+                    page: delayCurrentPage,
+                    perPage: delayPerPage,
+                    shown: filteredDelayIQs.length,
+                    total: data.delayIQs.length,
+                    selected: delaySelected.size
+                  })}
+                >
+                  <SortedBy by={delaySortKey} down={delaySortDir === "desc"} onTurn={() => toggleDelaySort(delaySortKey)} />
+                  <Pages page={delayCurrentPage} count={delayPageCount} onPick={setDelayPage} />
+                </BoardHead>
+              </>
+            ) : (
+              <>
+                <div className="hs-toolbar">
+                  <label className="hs-search">
+                    <Search size={15} />
+                    <input
+                      aria-label="Search delayIQs"
+                      placeholder="Search delayIQs"
+                      value={delaySearch}
+                      onChange={(event) => {
+                        setDelaySearch(event.target.value);
+                        setDelayPage(1);
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className={`hs-chip${delayActiveFilters ? " active" : ""}`}
+                    onClick={clearDelayFilters}
+                    title={delayActiveFilters ? "Clear filters" : "Use the filters below"}
+                  >
+                    <SlidersHorizontal />
+                    Filter{delayActiveFilters ? ` · ${delayActiveFilters}` : ""}
+                  </button>
+                  <button
+                    type="button"
+                    className={`hs-chip${delaySortKey !== "reported" ? " active" : ""}`}
+                    onClick={() => toggleDelaySort("impact")}
+                  >
+                    <ChevronDown
+                      style={{ transform: delaySortKey === "impact" && delaySortDir === "desc" ? "rotate(180deg)" : undefined }}
+                    />
+                    Sort by {delaySortKey}
+                  </button>
+                  <div className="hs-toolbar-right">
+                    <span className="hs-cell-muted">
+                      {filteredDelayIQs.length} of {data.delayIQs.length}
+                    </span>
+                  </div>
+                </div>
 
-            <div className="hs-quickfilters">
-              <label className={`hs-qf${delayProjectFilter !== "all" ? " is-set" : ""}`}>
-                <select
-                  value={delayProjectFilter}
-                  onChange={(event) => {
-                    setDelayProjectFilter(event.target.value);
-                    setDelayPage(1);
-                  }}
-                  aria-label="Filter delayIQs by project"
-                >
-                  <option value="all">Project</option>
-                  {data.projects.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              <label className={`hs-qf${delaySeverityFilter !== "all" ? " is-set" : ""}`}>
-                <select
-                  value={delaySeverityFilter}
-                  onChange={(event) => {
-                    setDelaySeverityFilter(event.target.value);
-                    setDelayPage(1);
-                  }}
-                  aria-label="Filter delayIQs by severity"
-                >
-                  <option value="all">Severity</option>
-                  <option value="High">High</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Low">Low</option>
-                </select>
-                <ChevronDown />
-              </label>
-              <label className={`hs-qf${delayCategoryFilter !== "all" ? " is-set" : ""}`}>
-                <select
-                  value={delayCategoryFilter}
-                  onChange={(event) => {
-                    setDelayCategoryFilter(event.target.value);
-                    setDelayPage(1);
-                  }}
-                  aria-label="Filter delayIQs by category"
-                >
-                  <option value="all">Category</option>
-                  {delayCategories.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              <button type="button" className="hs-qf-link" onClick={clearDelayFilters}>
-                <SlidersHorizontal />
-                {delayActiveFilters ? "Clear filters" : "Advanced filters"}
-              </button>
-            </div>
+                <div className="hs-quickfilters">
+                  {quickFilters}
+                  <button type="button" className="hs-qf-link" onClick={clearDelayFilters}>
+                    <SlidersHorizontal />
+                    {delayActiveFilters ? "Clear filters" : "Advanced filters"}
+                  </button>
+                </div>
+              </>
+            )}
 
             {pagedDelayIQs.length > 0 ? (
               <div className="hs-table-wrap">
@@ -26842,9 +27118,13 @@ function DelayIQsPage({
                           </td>
                           <td className="hs-cell-name">
                             <div className="hs-row-name">
-                              <span className={`hs-avatar tone-${severityTone}`}>
-                                <AlertTriangle size={15} />
-                              </span>
+                              {look ? (
+                                <Dot tone={severityTone} />
+                              ) : (
+                                <span className={`hs-avatar tone-${severityTone}`}>
+                                  <AlertTriangle size={15} />
+                                </span>
+                              )}
                               <div>
                                 <span className="hs-name">{delayIQ.title}</span>
                                 <span className="hs-row-sub" title={delayIQ.description}>
@@ -26881,63 +27161,83 @@ function DelayIQsPage({
               </div>
             )}
 
-            <div className="hs-index-foot">
-              <span className="hs-count-pill">
-                {filteredDelayIQs.length} {filteredDelayIQs.length === 1 ? "delayIQ" : "delayIQs"}
-                {delaySelected.size ? ` · ${delaySelected.size} selected` : ""}
-              </span>
-              <div className="hs-pagination">
-                <button
-                  type="button"
-                  className="hs-page-btn"
-                  disabled={delayCurrentPage <= 1}
-                  onClick={() => setDelayPage(delayCurrentPage - 1)}
-                >
-                  <ChevronLeft size={14} /> Prev
-                </button>
-                {Array.from({ length: delayPageCount }, (_, index) => index + 1).map((pageNumber) => (
+            {look ? (
+              <BoardFoot
+                label="Severity"
+                legend={[
+                  ["red", "High"],
+                  ["amber", "Medium"],
+                  ["green", "Low"]
+                ]}
+                perPage={{
+                  value: delayPerPage,
+                  label: "DelayIQs per page",
+                  onPick: (size) => {
+                    setDelayPerPage(size);
+                    setDelayPage(1);
+                  }
+                }}
+                onExport={exportDelayIQsCsv}
+              />
+            ) : (
+              <div className="hs-index-foot">
+                <span className="hs-count-pill">
+                  {filteredDelayIQs.length} {filteredDelayIQs.length === 1 ? "delayIQ" : "delayIQs"}
+                  {delaySelected.size ? ` · ${delaySelected.size} selected` : ""}
+                </span>
+                <div className="hs-pagination">
                   <button
-                    key={pageNumber}
                     type="button"
-                    className={`hs-page-btn${pageNumber === delayCurrentPage ? " active" : ""}`}
-                    aria-current={pageNumber === delayCurrentPage ? "page" : undefined}
-                    onClick={() => setDelayPage(pageNumber)}
+                    className="hs-page-btn"
+                    disabled={delayCurrentPage <= 1}
+                    onClick={() => setDelayPage(delayCurrentPage - 1)}
                   >
-                    {pageNumber}
+                    <ChevronLeft size={14} /> Prev
                   </button>
-                ))}
-                <button
-                  type="button"
-                  className="hs-page-btn"
-                  disabled={delayCurrentPage >= delayPageCount}
-                  onClick={() => setDelayPage(delayCurrentPage + 1)}
-                >
-                  Next <ChevronRight size={14} />
-                </button>
-                <label className="hs-qf hs-perpage">
-                  <select
-                    value={delayPerPage}
-                    onChange={(event) => {
-                      setDelayPerPage(Number(event.target.value));
-                      setDelayPage(1);
-                    }}
-                    aria-label="DelayIQs per page"
+                  {Array.from({ length: delayPageCount }, (_, index) => index + 1).map((pageNumber) => (
+                    <button
+                      key={pageNumber}
+                      type="button"
+                      className={`hs-page-btn${pageNumber === delayCurrentPage ? " active" : ""}`}
+                      aria-current={pageNumber === delayCurrentPage ? "page" : undefined}
+                      onClick={() => setDelayPage(pageNumber)}
+                    >
+                      {pageNumber}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="hs-page-btn"
+                    disabled={delayCurrentPage >= delayPageCount}
+                    onClick={() => setDelayPage(delayCurrentPage + 1)}
                   >
-                    {[10, 25, 50].map((size) => (
-                      <option key={size} value={size}>
-                        {size} per page
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown />
-                </label>
+                    Next <ChevronRight size={14} />
+                  </button>
+                  <label className="hs-qf hs-perpage">
+                    <select
+                      value={delayPerPage}
+                      onChange={(event) => {
+                        setDelayPerPage(Number(event.target.value));
+                        setDelayPage(1);
+                      }}
+                      aria-label="DelayIQs per page"
+                    >
+                      {[10, 25, 50].map((size) => (
+                        <option key={size} value={size}>
+                          {size} per page
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown />
+                  </label>
+                </div>
+                <div className="hs-foot-right">
+                  <button type="button" className="hs-btn" onClick={exportDelayIQsCsv}>
+                    <Download size={15} /> Export
+                  </button>
+                </div>
               </div>
-              <div className="hs-foot-right">
-                <button type="button" className="hs-btn" onClick={exportDelayIQsCsv}>
-                  <Download size={15} /> Export
-                </button>
-              </div>
-            </div>
+            )}
           </section>
         </div>
 
@@ -26999,9 +27299,11 @@ function DelayIQsPage({
           </Panel>
           <Panel title="Impact ForecastIQ">
             {data.delayIQs.length > 0 ? (
-              <Suspense fallback={<div style={{ height: 220 }} aria-hidden="true" />}>
-                <ImpactBarChart data={data.delayIQs.map((delayIQ) => ({ name: delayIQ.title, days: delayIQ.impactDays }))} />
-              </Suspense>
+              <div className={look ? "rc-chart" : undefined}>
+                <Suspense fallback={<div style={{ height: 220 }} aria-hidden="true" />}>
+                  <ImpactBarChart data={data.delayIQs.map((delayIQ) => ({ name: delayIQ.title, days: delayIQ.impactDays }))} />
+                </Suspense>
+              </div>
             ) : (
               <InlineEmptyState icon={LineChart} title="No delayIQ forecastIQ yet" detail="ForecastIQ starts once delayIQs are logged." />
             )}
@@ -27009,6 +27311,24 @@ function DelayIQsPage({
         </aside>
       </div>
     </div>
+  );
+}
+
+/** The marks on the six figures in the new look, in the order the page works them out. */
+const REPORT_MARKS: ReadonlyArray<readonly [typeof CalendarDays, BoardTone]> = [
+  [CheckCircle2, "green"],
+  [CalendarDays, "amber"],
+  [HardHat, "blue"],
+  [Truck, "violet"],
+  [Clock, "blue"],
+  [TrendingUp, "violet"]
+];
+function ReportMark({ at }: { at: number }) {
+  const [Icon, tone] = REPORT_MARKS[at % REPORT_MARKS.length];
+  return (
+    <span className={`hs-kpi-ico tone-${tone}`} aria-hidden="true">
+      <Icon />
+    </span>
   );
 }
 
@@ -27152,6 +27472,7 @@ function ReportsPage({ data }: { data: BootstrapPayload }) {
           name="Reports"
           rest={`the ${PERIOD_LABEL[reportPeriod].toLowerCase()}`}
           tutorialId="reports-page-title"
+          top={<>Reporting · {PERIOD_LABEL[reportPeriod]}</>}
           sub="Production analytics, utilization, and backlog ForecastIQ."
           bar={
             <LookBar icon={<CalendarDays size={20} aria-hidden="true" />} to=".reports-chart-grid" go="Show the charts">
@@ -27187,8 +27508,9 @@ function ReportsPage({ data }: { data: BootstrapPayload }) {
       <ScheduleStatusBand compact projects={data.projects} />
 
       <section className="reports-kpi-grid" aria-label="Report summary">
-        {reportMetrics.map((metric) => (
+        {reportMetrics.map((metric, at) => (
           <article className="reports-kpi-card" key={metric.label}>
+            {look && <ReportMark at={at} />}
             <span>{metric.label}</span>
             <strong>
               <AnimatedFigure text={String(metric.value)} />

@@ -264,15 +264,6 @@ html[data-look="recastable"] .rc-how {
   font: 400 13px/18px var(--rc-font);
   color: var(--rc-muted);
 }
-/* on the chart it shares a row with the legend while the two fit */
-html[data-look="recastable"] .gantt-chart .rc-how {
-  float: right;
-  margin: 14px 16px 0 0;
-  font-size: 12px;
-}
-html[data-look="recastable"] .gantt-chart .gantt-legend {
-  gap: 4px;
-}
 html[data-look="recastable"] .schedule-page .schedule-control-row {
   margin: 0;
   align-items: center;
@@ -319,22 +310,6 @@ html[data-look="recastable"] .tc-bar-days button:hover:not(:disabled) {
 html[data-look="recastable"] .tc-bar-days button[aria-pressed="true"] {
   background: var(--rc-select);
   color: var(--rc-select-ink);
-}
-html[data-look="recastable"] .bookmarks-page .hs-index-card {
-  padding: 20px;
-}
-html[data-look="recastable"] .bookmarks-page .hs-index-card > .hs-index-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-/* Bookmarks: the first card's name, now that the page's own stands in the opening */
-html[data-look="recastable"] .bookmarks-page .rc-card-title {
-  margin: 0;
-  font: 600 18px/24px var(--rc-font);
-  color: var(--rc-ink);
 }
 html[data-look="recastable"] .bm-none {
   margin: 0;

@@ -291,12 +291,7 @@ html[data-look="recastable"] .rc-slid {
   display: contents;
   pointer-events: none;
 }
-/* Kanban: lanes on the page, cards on the lanes */
-html[data-look="recastable"] .kanban-page .schedule-board {
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
+/* Kanban: lanes on the card, jobs on the lanes */
 html[data-look="recastable"] .sched-kan-lane {
   border: 0;
   border-radius: 16px;
@@ -562,7 +557,7 @@ html[data-look="recastable"] .gantt-page .gantt-week {
     padding-right: 28px;
   }
 }
-/* the board's foot is a card of its own: colour key at the left, Export at the right */
+/* the board's foot: colour key at the left, Export at the right */
 html[data-look="recastable"] .schedule-board .schedule-board-footer {
   margin-top: 12px;
   padding: 12px 16px;
@@ -651,15 +646,6 @@ html[data-look="recastable"] :is(.hs-empty, .bm-empty, .gantt-empty, .schedule-e
 }
 html[data-look="recastable"] :is(.hs-empty, .bm-empty, .schedule-empty-state) span {
   max-width: 420px;
-}
-
-/* ---- Bookmarks: "All pages" is the title of a card, not of the page ---- */
-html[data-look="recastable"] .bookmarks-page .bm-groups {
-  margin-top: 16px;
-}
-html[data-look="recastable"] #bookmarks-all-title {
-  font: 600 18px/24px var(--rc-font);
-  letter-spacing: 0;
 }
 
 /* the grid that shows while a panel is carried: a shade off the page, in either mode */

@@ -1,7 +1,8 @@
 /**
  * The rows of a list in the new look (docs/plans/animations/PLAN.md, 7 and 10 to 14): sorted or filtered, they glide to their new
  * place; a new one drops in and glows once, a deleted one slides out; their progress bars fill up to their number when you get to
- * see them; a pressed name flies into the panel it opens; one gray glides along behind the row under the mouse.
+ * see them; a pressed name flies into the panel it opens; one gray glides along over the row under the mouse;
+ * a press anywhere on a row opens it.
  * In the look before it is a plain <tbody>.
  */
 import {
@@ -16,6 +17,7 @@ import {
   type RefObject
 } from "react";
 import { EASE, play } from "./motion";
+import { lookOn } from "./switch";
 import { MS, countUp, moving, spot, spring, useGlider } from "./moves";
 
 // React keeps a row's element as long as the row is the same one, so the element itself says who it is
@@ -41,6 +43,7 @@ export function Rows({ fills, flies, all, ...props }: Props) {
   useLayoutEffect(() => (fills && body.current && moving() ? fillBars(body.current) : undefined), [fills]);
   useEffect(() => (flies && body.current ? flyNames(body.current) : undefined), [flies]);
   useEffect(() => (body.current && moving() ? followMouse(body.current) : undefined), []);
+  useEffect(() => (body.current && lookOn() ? openWhole(body.current) : undefined), []);
   return (
     <>
       <tbody ref={body} {...props} />
@@ -130,7 +133,7 @@ const GLOW = 1700;
 function dropIn(row: HTMLTableRowElement) {
   const glow = "color-mix(in srgb, var(--rc-accent) 26%, transparent)";
   for (const cell of row.cells) {
-    play(cell, [{ backgroundColor: glow }, { backgroundColor: glow, offset: 0.3 }, { backgroundColor: "transparent" }], {
+    play(cell, [{ backgroundColor: glow }, { backgroundColor: glow, offset: 0.3 }, {}], {
       duration: GLOW,
       delay: MS.rows / 2,
       easing: EASE.move,
@@ -146,7 +149,18 @@ function dropIn(row: HTMLTableRowElement) {
   }
 }
 
-/** One gray for the whole list, behind the row the mouse is on. A finger has none. */
+/** A row is one tile, as a day of Month's is: pressing it anywhere does what pressing its name does. */
+function openWhole(list: HTMLElement) {
+  const press = (event: MouseEvent) => {
+    const on = event.target instanceof Element ? event.target : null;
+    if (!on || on.closest("a, button, input, select, textarea, label") || window.getSelection()?.toString()) return;
+    on.closest("tr")?.querySelector<HTMLElement>(".hs-link")?.click();
+  };
+  list.addEventListener("click", press);
+  return () => list.removeEventListener("click", press);
+}
+
+/** One gray for the whole list, over the row the mouse is on. A finger has none. */
 function followMouse(list: HTMLElement) {
   const into = list.closest("table")?.parentElement;
   if (!into) return undefined;
