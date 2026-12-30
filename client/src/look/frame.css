@@ -188,6 +188,9 @@ html[data-look="recastable"] .app-shell[data-rc-rail="out"] {
 html[data-look="recastable"] .app-shell[data-rc-rail] .content-scroll {
   overflow-x: hidden;
 }
+html[data-look="recastable"] .app-shell[data-rc-rail] :is(.bfm-page, .rc-sky > *, .rc-top-row) {
+  will-change: translate;
+}
 html[data-look="recastable"] .app-shell[data-rc-rail="out"] .content-scroll {
   padding-left: calc(var(--rc-rail-full) - 8px);
 }

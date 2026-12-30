@@ -75,6 +75,12 @@ const moves = [
     600,
     "The ring stands still and the pages roll through it, round and round. Scroll over the pill, click, or use the arrow keys."
   ],
+  [
+    "Both black bars pop in and out",
+    "spring",
+    600,
+    "The small arrow tucks a bar into its edge and leaves a tab. The tab springs it back out, a little too far and back."
+  ],
   ["Highlight in a list", "150", 150, "Slides to the open one. Settings."],
   ["Drawer opens", "800", 800, "The page steps back on Recastable's own curve and shows Bookmarks behind it."],
   ["Drawer closes", "510", 510, "The page comes back."],

@@ -46,6 +46,7 @@ function drive(shell: HTMLElement, path: SVGPathElement) {
   let held = false;
   let was = 0;
   let since = -1e9;
+  let fresh = false;
   let frame: number | null = null;
   let full = 72;
   let words = 0;
@@ -100,9 +101,10 @@ function drive(shell: HTMLElement, path: SVGPathElement) {
     const y1 = middle + height / 2;
     shape(B, y0, y1);
     for (const el of bar()) {
-      if (!el.matches(".reports-account-menu"))
-        el.style.clipPath = `inset(${Math.max(0, y0)}px ${gap - B}px ${Math.max(0, tall - y1)}px 0)`;
-      el.style.opacity = String(k.shown);
+      // your picture stands at the foot of the bar: it shows once the black is under it
+      const foot = el.matches(".reports-account-menu");
+      if (!foot) el.style.clipPath = `inset(${Math.max(0, y0)}px ${gap - B}px ${Math.max(0, tall - y1)}px 0)`;
+      el.style.opacity = String(foot ? Math.min(k.shown, seg(y1, tall, tall + OVER / 2)) : k.shown);
     }
     if (!hidden && k.shown === 1) seen();
     if (!opening)
@@ -112,10 +114,17 @@ function drive(shell: HTMLElement, path: SVGPathElement) {
         el.style.translate = `${by * left}px`;
       }
     else for (const [el, by] of riders(0, gap)) el.style.translate = `${by}px`;
-    frame = requestAnimationFrame(draw);
+    frame = requestAnimationFrame(tick);
+  }
+  /** The page lays itself out anew in the first picture, which takes a moment on a full page: the movement starts after it. */
+  function tick() {
+    if (fresh) since = performance.now();
+    fresh = false;
+    draw();
   }
   return {
-    go(want: boolean) {
+    /** `before` is where the words stood when the arrow was pressed; without it (⌘\) the page is laid out once more to find out. */
+    go(want: boolean, before: number | null) {
       if (want === hidden) return;
       const first = hidden === null;
       // turned round half way, it goes on from where it stands
@@ -128,15 +137,15 @@ function drive(shell: HTMLElement, path: SVGPathElement) {
       reach(false);
       if (still() || (first && want) || window.matchMedia("(max-width: 767px)").matches) return rest();
       full = parseFloat(getComputedStyle(shell).getPropertyValue("--rc-rail-full")) || full;
-      words = 0;
-      if (!first) {
+      if (!first && before === null) {
         shell.classList.toggle("sidebar-collapsed", !want);
-        words = wordsAt();
+        before = wordsAt();
         shell.classList.toggle("sidebar-collapsed", want);
       }
       shell.dataset.rcRail = want ? "in" : "out";
-      if (!first) words -= wordsAt();
+      words = before === null ? 0 : before - wordsAt();
       since = performance.now();
+      fresh = true;
       draw();
     },
     /** the window changed its size */
@@ -153,10 +162,10 @@ export function RailTuck({ hidden }: { hidden: boolean }) {
   const ref = useRef<SVGSVGElement>(null);
   const engine = useRef<ReturnType<typeof drive> | null>(null);
   // the arrow you pressed goes away with the bar, or the tab with its return: the focus goes to the other one
-  const pressed = useRef(false);
+  const pressed = useRef<number | null>(null);
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
-      pressed.current = event.target instanceof Element && event.target.closest(`${SHOW}, ${HIDE}`) !== null;
+      pressed.current = event.target instanceof Element && event.target.closest(`${SHOW}, ${HIDE}`) ? wordsAt() : null;
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -172,9 +181,9 @@ export function RailTuck({ hidden }: { hidden: boolean }) {
     };
   }, []);
   useLayoutEffect(() => {
-    engine.current?.go(hidden);
-    if (!pressed.current) return;
-    pressed.current = false;
+    engine.current?.go(hidden, pressed.current);
+    if (pressed.current === null) return;
+    pressed.current = null;
     // with less motion the arrow is still on its way to being visible for a frame or two, and takes no focus until it is
     const hand = (tries: number) => {
       document.querySelector<HTMLElement>(hidden ? SHOW : HIDE)?.focus({ preventScroll: true });

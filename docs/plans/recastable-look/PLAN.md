@@ -141,6 +141,7 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | The picture arrives | from 35% and 60 px lower, 420 ms `(.22,1,.36,1)` | every page |
 | The picture floats | 6 px up and down, 1700 ms each way, endless | every page |
 | Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger. The ring stands still and the pages roll through it, round and round: a wheel notch over the pill is one page, then 250 ms rest. With two pages the other one stands above and below | Schedule, Operations, Field |
+| Both black bars pop in and out | the same springs, opening .7/16 and .46/9.6. In: the names fade in 120 ms, the height draws in to 64 px in 260, then the width to 30 px, done after 320. A small tab stays, level on both sides, with a dot in the page's color. Out: the width springs first, then the height, a little too far and back. The page glides along to its new middle. The left bar also pops out once when the program opens | rail, wide sidebar, pill |
 | Rail picture | 108% under the mouse 120 ms, 94% pressed 160 ms, the light behind it 200 ms | rail |
 | Highlight in a list | slides to the open one, 150 ms, move | Settings |
 | Drawer | page steps back in 800 ms on Recastable's own spring curve, back in 510 ms `(.17,.84,.44,1)`; 16 px gap, 40% shade; the list comes from 80 px left in 940 ms | Bookmarks |
@@ -293,6 +294,17 @@ Checked on 29 December 2026 on the finished build, in Chrome on this Mac, with t
 
 The 2 failing tests are the same in both looks, and failed before this work (below). The server was not changed.
 
+Checked on 30 December 2026, after the sections' openings and the two black bars:
+
+| What | Result |
+|---|---|
+| Client tests, new look | 1,197 of 1,203 pass, 6 skipped (they describe only the look before), none fail |
+| Client tests, the look before (`VITE_LOOK=off`) | 1,202 of 1,203 pass. One, about the order of Home's panels on a phone, failed once on the busy Mac and passes alone and with its file |
+| The look before, 12 pages | The same words and parts as before the left bar was changed |
+| The wheel over the black pill | One page a notch, both ways, round and round, in sections of four and of two; the ring stays put; the page behind doesn't scroll |
+| The two bars popping in and out | By mouse, by keyboard and pressed again half way; the focus goes to the arrow that is left; with less motion at once. Home, Projects and Gantt: it starts within 0.1 s and runs at 60 pictures a second with one slower one |
+| The left bar tucked in, 13 pages at 768, 1024, 1280 and 1440 px | Its tab covers no word and no button, nothing scrolls sideways |
+
 **Not checked:** Safari and Firefox, a real phone or tablet (only their sizes in Chrome), and a screen reader.
 
 **Seen on the way, not part of this** (none of it is changed):
@@ -301,6 +313,7 @@ The 2 failing tests are the same in both looks, and failed before this work (bel
 - The font picked in Preferences is lost after a reload.
 - Buttons that do nothing today: "Statement of compliance" and "Generate WH-347" in TimeCard, the buttons on the plan cards in Billing, and most switches in Settings save but change nothing.
 - A Kanban drop crashed once (section 7).
+- On a developer's copy only: reloading while on Projects can keep the loading picture up, because two overlapping requests for the data cancel each other and it asks again without end. Also with the look before; not on the finished build.
 - Two client tests already failed before this work, at `1c42623`: `client-desk-skin`, "gives the right panels a dark mode", and `motion-language`, "lets the wheel out of every in-page region" (it points at the front page's own menu).
 - One server test has 24 December 2026 written into it and fails since that day: `permissions`, "moves a phase's finish in the workspace that asked". `desktop-inbox-live` failed once and passed the second time.
 
@@ -327,8 +340,9 @@ Asked for on 29 December 2026: "Also redesign the other categories to match the 
 **Chosen without asking**
 
 - The list down the side is gone; it was the biggest difference from Home. The black pill turns between Projects and Crews, and between Field Updates and DelayIQs, with their counts. The menus of the black rail show the same counts, and on a phone the row of names at the top. Every page is one or two clicks away.
+- The bar at the left has the pill's own small arrow under the logo, always there, where it used to show only under the mouse. Tucked in, it leaves the same tab as the pill. The choice is kept on the device, as before. `⌘\` still does it for the wide sidebar.
 - Search and Settings stay windows.
 - The opening is shorter than Home's (picture 218 × 168), so the figures show at 1440 × 900 without scrolling.
 - The second half of a title says something about the page: "Projects, 2 active", "Inventory, 3 need attention".
 
-**How it is made.** `client/src/look/sections.tsx` says which sky and picture a page has, and which pages a pill turns between. `Hero.tsx` holds one opening; Home and the sections both use it. The styles are in `openings.css`, the pictures in `client/public/look/`. With `?look=off` nothing changes.
+**How it is made.** `client/src/look/sections.tsx` says which sky and picture a page has, and which pages a pill turns between. `tuck.ts` holds how a black bar pops in and out, once, for `Pill.tsx` and `Rail.tsx`. `Hero.tsx` holds one opening; Home and the sections both use it. The styles are in `openings.css`, the pictures in `client/public/look/`. With `?look=off` nothing changes.

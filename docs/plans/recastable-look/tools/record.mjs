@@ -339,6 +339,14 @@ try {
       }
       if (after) await kit.go(after);
     },
+    /** Turns the mouse wheel over something, one notch after the other. */
+    async wheel(target, notches, { by = 100, gap = 1000 } = {}) {
+      await kit.mouse(target);
+      for (let i = 0; i < notches; i++) {
+        await page.mouse.wheel(0, by);
+        await kit.go(gap);
+      }
+    },
     /** Presses, carries it somewhere, and lets go. */
     async drag(from, to, { ms = 1100, after = 600 } = {}) {
       const a = await kit.at(from),

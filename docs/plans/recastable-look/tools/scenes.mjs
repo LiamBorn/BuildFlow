@@ -1,6 +1,7 @@
 // What happens in each video. Everything on screen is the demo workspace's made-up data.
 const AT = "2026-12-28T09:12:00"; // the videos all happen on one morning
 const pill = (k, name) => k.page.locator(".rc-pill button", { hasText: new RegExp("^" + name) }).first();
+const lens = { x: 1398, y: 486 }; // where the pill's ring stands in a 1440 x 900 window
 const rail = (label) => `.hs-rail-btn[aria-label="${label}"]`;
 /** Gets a page ready before the video starts. */
 const ready = async (k, page, settle = 900) => {
@@ -322,9 +323,7 @@ export const scenes = {
     async play(k) {
       await ready(k, "dashboard", 1500);
       await k.page_("schedule", 1000);
-      await k.tap(pill(k, "Month"), { after: 1100 });
-      await k.tap(pill(k, "Kanban"), { after: 1100 });
-      await k.tap(pill(k, "Gantt"), { after: 1200 });
+      await k.wheel(lens, 3, { gap: 1300 });
       await k.page_("projects", 700);
       await k.tap(".rc-hero-field input", { after: 150 });
       await k.type(".rc-hero-field input", "medical", 55);
@@ -332,13 +331,29 @@ export const scenes = {
       await k.tap(".rc-hero-clear", { after: 500 });
       await k.tap(pill(k, "Crews"), { after: 700 });
       await k.tap(k.page.locator(".rc-chip", { hasText: "On job" }), { after: 900 });
-      await k.page_("inventory", 1000);
+      await k.page_("inventory", 800);
+      await k.tap('[aria-label="Hide the sidebar"]', { after: 1000 });
+      await k.tap('[aria-label="Show the sidebar"]', { after: 1300 });
       await k.page_("field", 1000);
-      await k.tap(pill(k, "DelayIQs"), { after: 1100 });
+      await k.wheel(lens, 1, { gap: 1300 });
       await k.page_("reports", 700);
       await k.tap(k.page.locator(".rc-chip", { hasText: "Crew Efficiency" }), { after: 1500 });
       await k.page_("timecard", 1100);
       await k.page_("bookmarks", 1200);
+    }
+  },
+
+  // The two black bars: the wheel over the right one, and both of them popping in and out.
+  bars: {
+    at: AT,
+    async play(k) {
+      await ready(k, "schedule", 1500);
+      await k.wheel(lens, 4, { gap: 1100 });
+      await k.wheel(lens, 1, { by: -100, gap: 1000 });
+      await k.tap('[aria-label="Hide the Schedule pages"]', { after: 900 });
+      await k.tap('[aria-label="Hide the sidebar"]', { after: 1200 });
+      await k.tap('[aria-label="Show the sidebar"]', { after: 1400 });
+      await k.tap('[aria-label="Show the Schedule pages"]', { after: 1500 });
     }
   }
 };
