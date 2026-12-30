@@ -343,17 +343,31 @@ export const scenes = {
     }
   },
 
-  // The two black bars: the wheel over the right one, and both of them popping in and out.
+  // The mouse wheel over the black pill: two pages, then four; at the end three notches in one go, which opens only the last page.
+  wheel: {
+    at: AT,
+    async play(k) {
+      await ready(k, "projects", 1500);
+      await k.wheel(lens, 2, { gap: 1050 });
+      await k.wheel(lens, 1, { by: -100, gap: 1000 });
+      await k.page_("schedule", 500);
+      await k.wheel(lens, 2, { gap: 1050 });
+      await k.wheel(lens, 3, { gap: 280 });
+      await k.go(1300);
+    }
+  },
+
+  // Both black bars tuck into their edges and spring back out.
   bars: {
     at: AT,
     async play(k) {
-      await ready(k, "schedule", 1500);
-      await k.wheel(lens, 4, { gap: 1100 });
-      await k.wheel(lens, 1, { by: -100, gap: 1000 });
-      await k.tap('[aria-label="Hide the Schedule pages"]', { after: 900 });
-      await k.tap('[aria-label="Hide the sidebar"]', { after: 1200 });
-      await k.tap('[aria-label="Show the sidebar"]', { after: 1400 });
-      await k.tap('[aria-label="Show the Schedule pages"]', { after: 1500 });
+      await ready(k, "crews", 1500);
+      await k.tap('[aria-label="Hide the sidebar"]', { after: 900 });
+      await k.tap('[aria-label="Show the sidebar"]', { after: 1300 });
+      await k.tap('[aria-label="Hide the Operations pages"]', { after: 700 });
+      await k.tap('[aria-label="Hide the sidebar"]', { after: 1000 });
+      await k.tap('[aria-label="Show the sidebar"]', { after: 1100 });
+      await k.tap('[aria-label="Show the Operations pages"]', { after: 1500 });
     }
   }
 };
