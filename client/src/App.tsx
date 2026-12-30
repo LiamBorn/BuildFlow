@@ -294,6 +294,7 @@ import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./lo
 import { goTo, LookBar, LookHero, LookOpening } from "./look/Hero";
 import { SECTIONS } from "./look/sections";
 import { Rows } from "./look/lists";
+import { BodyMarks } from "./look/BodyMarks";
 import { useFilled } from "./look/charts";
 import { saving, showSaved } from "./look/save";
 
@@ -3359,6 +3360,7 @@ function App() {
 
   return (
     <div className={`${shellClassName} hs-shell`} {...preferenceAttributes(appPreferences.preferences)}>
+      <BodyMarks preferences={appPreferences.preferences} />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={paletteCommands()} />
       {/* every <select> in the program opens this list instead of the system panel (skin §53) */}
       <SelectMenuLayer />

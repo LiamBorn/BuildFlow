@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { floorText, wrapSheet } from "../../look-layers";
+import { floorText, readBody, wrapSheet } from "../../look-layers";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sheets = readdirSync(SRC, { recursive: true }).filter((rel) => rel.endsWith(".css"));
@@ -40,6 +40,19 @@ describe("the layers the program is built with", () => {
         const size = /(?<![\d.\w-])((?:\d|1[01])(?:\.\d+)?)px/.exec(decl.value.split("/")[0])?.[1];
         if (size && Number(size) > 0 && !decl.value.includes("--rc-least")) left.push(`${rel}: ${decl.value}`);
       });
+    expect(left).toEqual([]);
+  });
+
+  it("reaches the dialogs through the body's own marks, so no change sends the browser through every element", () => {
+    expect(
+      readBody('body:has(.app-shell.hs-shell.bf-shell) .pdx, body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) .bfsel {}')
+    ).toBe('body:is(.shell-on.shell-on.shell-on) .pdx, body:is(.shell-on.shell-on.shell-on[data-on-mode="dark"]) .bfsel {}');
+    const set = '[data-bf-mode="light"]:is([data-bf-colors="default"], :not([data-bf-colors]))';
+    expect(readBody(`body:has(.app-shell.hs-shell.bf-shell${set}) .pdx {}`)).toBe(
+      `body:is(.shell-on.shell-on.shell-on${set.replaceAll("data-bf-", "data-on-")}) .pdx {}`
+    );
+    for (const same of ["body:has(.pdx-dialog) .a {}", ".app-shell.hs-shell.bf-shell:has(.b) {}"]) expect(readBody(same)).toBe(same);
+    const left = sheets.filter((name) => /body:has\(\s*\.app-shell/.test(readBody(read(name))));
     expect(left).toEqual([]);
   });
 
