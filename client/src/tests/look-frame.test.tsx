@@ -1,7 +1,10 @@
 /**
- * The frame of the new look, with the switch on: every page is reachable from the rail, the list down the side and the phone's
- * More sheet; the drawer, More and Settings take the keyboard and give it back; the pill turns with the arrow keys.
+ * The frame of the new look, with the switch on: every page opens the way Home does and is reachable from the rail, its section's
+ * pill and the phone's More sheet; the drawer, More and Settings take the keyboard and give it back; the pill turns with the arrow keys.
  */
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { enterDashboard, installAppHarness, state } from "../test/appHarness";
@@ -10,6 +13,7 @@ import { bootstrapFixture } from "../test/fixture";
 vi.hoisted(() => window.localStorage.setItem("buildflow.look", "recastable"));
 import App from "../App";
 
+const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "../../public");
 const PAGES = [
   "Dashboard",
   "Bookmarks",
@@ -119,12 +123,52 @@ describe("the new look's frame", () => {
     expect(ids.filter((id) => !found.includes(id))).toEqual([]);
   });
 
-  it("puts the list down the side of the list pages, with the page you are on lit", async () => {
+  it("opens every page like Home, from the phone's More sheet: a sky and a picture of its own, the bar, and one blue chip", async () => {
+    // "What's new" opens once for somebody new, a moment after Home, and the frame waits behind it
+    const news = () => document.querySelector(".hs-upd-dialog");
+    await waitFor(() => expect(news()).not.toBeNull(), { timeout: 4000 });
+    await waitFor(() => {
+      if (news()) fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(news()).toBeNull();
+    });
+    const skies: string[] = [];
+    const pictures: string[] = [];
+    for (const page of PAGES) {
+      fireEvent.click(moreTab());
+      fireEvent.click(
+        [...document.querySelectorAll<HTMLElement>(".rc-more-row")].find((row) => row.querySelector("span")?.textContent === page)!
+      );
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "More" })).toBeNull());
+      const scroll = document.querySelector<HTMLElement>(".content-scroll")!;
+      const words = page === "Dashboard" ? /Good/ : page === "Schedule" ? /The whole plan/ : new RegExp(`^${page}`);
+      await waitFor(() => expect(scroll.querySelector(".rc-hero h1"), page).toHaveAccessibleName(expect.stringMatching(words)), {
+        timeout: 8000
+      });
+      const hero = scroll.querySelector<HTMLElement>(".rc-hero")!;
+      const sky = document.querySelector<HTMLElement>(".rc-sky")!;
+      expect(sky.dataset.sky, `${page}: the title wears its sky's colour`).toBe(hero.dataset.sky);
+      const art = sky.querySelector("img")!.getAttribute("src")!;
+      expect(existsSync(join(PUBLIC, art)), `${page}: ${art}`).toBe(true);
+      skies.push(sky.dataset.sky!);
+      pictures.push(art);
+      expect(hero.querySelectorAll(".rc-hero-bar, .rc-hero-filters"), page).toHaveLength(1);
+      expect(hero.querySelectorAll(".rc-chip.is-main"), page).toHaveLength(1);
+    }
+    expect(new Set(pictures).size).toBe(PAGES.length);
+    // Home and Schedule share Recastable's pink; every other page has its own
+    expect(new Set(skies).size).toBe(PAGES.length - 1);
+  });
+
+  it("turns between the pages of a section with its pill, which says how much each holds", async () => {
     fireEvent.click(screen.getByRole("button", { name: /^Operations/ }));
-    const side = await screen.findByRole("complementary", { name: "Pages" });
-    for (const page of ["Projects", "Crews", "Inventory", "Field Updates", "DelayIQs", "Reports", "TimeCard"])
-      expect(within(side).getByRole("button", { name: new RegExp(`^${page}`) })).toBeInTheDocument();
-    expect(within(side).getByRole("button", { name: /^Projects/ })).toHaveAttribute("aria-current", "page");
+    const pill = await screen.findByRole("radiogroup", { name: "Operations pages" });
+    const lit = () => pill.querySelector('[aria-checked="true"]');
+    await waitFor(() => expect(lit()?.textContent).toBe(`Projects ${bootstrapFixture.projects.length}`));
+    fireEvent.keyDown(lit()!, { key: "ArrowDown" });
+    await waitFor(() => expect(lit()?.textContent).toBe(`Crews ${bootstrapFixture.crews.length}`));
+    expect(await screen.findByRole("heading", { level: 1, name: "Crews" })).toBeInTheDocument();
+    // only the open section's pill is on the page
+    expect(screen.getAllByRole("radiogroup", { name: / pages$/ }).filter((one) => !one.inert)).toEqual([pill]);
   });
 
   it("opens the bookmarks drawer with the focus inside, and Escape puts it back", async () => {
@@ -167,7 +211,7 @@ describe("the new look's frame", () => {
       window.location.hash = "#schedule";
     });
     const pill = document.querySelector<HTMLElement>(".rc-pill")!;
-    const lit = () => pill.querySelector('[aria-checked="true"]')?.textContent;
+    const lit = () => pill.querySelector('[aria-checked="true"]')?.textContent?.trim();
     await waitFor(() => expect(lit()).toBe("Schedule"));
     fireEvent.keyDown(pill.querySelector('[aria-checked="true"]')!, { key: "ArrowDown" });
     await waitFor(() => expect(lit()).toBe("Month"));

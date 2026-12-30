@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" fill="none">
+  <!-- A two-way radio, drawn for BuildFlow in the hard hat's style (hat.svg) -->
+  <defs><radialGradient id="g" cx="0.34" cy="0.2" r="0.95"><stop offset="0.0" stop-color="#fff1b8"/><stop offset="0.33" stop-color="#ffd45c"/><stop offset="0.67" stop-color="#f8b02c"/><stop offset="1.0" stop-color="#d97f0c"/></radialGradient><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0.0" stop-color="#6b7280"/><stop offset="0.33" stop-color="#3b424d"/><stop offset="0.67" stop-color="#232831"/><stop offset="1.0" stop-color="#12151b"/></linearGradient><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#e2ffe9"/><stop offset="0.5" stop-color="#8fe6a8"/><stop offset="1.0" stop-color="#46b56b"/></linearGradient><radialGradient id="r" cx="0.4" cy="0.3" r="0.7"><stop offset="0.0" stop-color="#ffb7a3"/><stop offset="0.33" stop-color="#ff6b4a"/><stop offset="0.67" stop-color="#e23f2b"/><stop offset="1.0" stop-color="#a3200f"/></radialGradient><filter id="s" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <g transform="translate(18 24) scale(.86) rotate(9 130 104)">
+    <g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M66 46C58 36 58 22 66 12"/><path d="M50 56C36 40 36 18 50 2" opacity=".55"/></g>
+    <rect x="84" y="-6" width="16" height="70" rx="8" fill="url(#d)"/><rect x="138" y="34" width="24" height="24" rx="6" fill="url(#d)"/>
+    <rect x="74" y="52" width="112" height="146" rx="24" fill="#0c0e12"/><rect x="74" y="46" width="112" height="146" rx="24" fill="url(#d)"/><rect x="84" y="54" width="92" height="130" rx="18" fill="#8f5405"/><rect x="84" y="52" width="92" height="129" rx="18" fill="url(#g)"/>
+    <rect x="97" y="64" width="66" height="38" rx="9" fill="#232831"/><rect x="101" y="68" width="58" height="30" rx="6" fill="url(#n)"/><path d="M108 88V84M115 88V80M122 88V76" stroke="#0f5a2c" stroke-width="4" stroke-linecap="round"/><path d="M134 79H151M134 87H145" stroke="#0f5a2c" stroke-width="3.500" stroke-linecap="round"/>
+    <circle cx="104" cy="113" r="5" fill="url(#r)"/><circle cx="120" cy="113" r="5" fill="#fff3c4"/><circle cx="136" cy="113" r="5" fill="#fff3c4"/>
+    <path d="M108 126H152M108 136H152M108 146H152M108 156H152" stroke="#7a4300" stroke-width="5" stroke-linecap="round"/>
+    <path d="M74 90H68A4 4 0 0 0 64 94V122A4 4 0 0 0 68 126H74Z" fill="#e2502f"/>
+    <ellipse cx="97" cy="66" rx="6" ry="14" transform="rotate(20 97 66)" fill="#fff" opacity="0.55" filter="url(#s)"/>
+  </g>
+</svg>

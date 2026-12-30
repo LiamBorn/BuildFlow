@@ -483,7 +483,7 @@ Like in Recastable: Cards. **Goes to:** Four cards under the title.
 
 ### Filters (all four pages; landing panel "Filters")
 
-Like in Recastable: Drop-downs as round gray fields. **Goes to:** Under the title.
+Like in Recastable: Drop-downs as round gray fields. **Goes to:** The big box, on all four pages.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
@@ -500,7 +500,7 @@ Like in Recastable: Drop-downs as round gray fields. **Goes to:** Under the titl
 
 ### Saved views bar (all four pages; landing panel "Saved views")
 
-Like in Recastable: Chips. **Goes to:** Under the filters.
+Like in Recastable: Chips. **Goes to:** One quiet line under the chips, on all four pages.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
@@ -963,7 +963,7 @@ Like in Recastable: Right-hand panel. **Goes to:** Panel at the right, 352 px.
 
 ### Shared index-page anatomy (Projects, Crews, Field Updates, DelayIQs, Inventory)
 
-Like in Recastable: Library page with the list down the side. **Goes to:** Same page, with the 240 px side list from 1180 px on.
+Like in Recastable: its start screen, then a Library page. **Goes to:** Same page, opened like Home: sky, picture, title, the search as the big box, the views as chips. The pill and the rail's menus take you to the other pages, with their counts.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
@@ -971,7 +971,7 @@ Like in Recastable: Library page with the list down the side. **Goes to:** Same 
 | Description line | (none) | Same place in this part |
 | Background decor | (none) | **Goes.** Recastable’s list pages are plain |
 | Entrance motion | (none) | Same place in this part |
-| Title chevron button | aria "Show all projects", tooltip "All projects" | Beside the title, a small round button |
+| Title chevron button | aria "Show all projects", tooltip "All projects" | The first chip, "All …" |
 | Filter chip | "Filter" / "Filter · {n}"; tooltip "Clear filters" / "Use the filters below" | Same place in this part |
 | Sort chip | "Sort by {key}" | Same place in this part |
 | "Advanced filters" link | "Advanced filters" / "Clear filters" | Same place in this part |
@@ -989,19 +989,19 @@ Like in Recastable: Library page. **Goes to:** Projects: title, buttons, five ca
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
-| Title | "Projects" | Same place in this part |
-| Header button: import | "Import schedule" | Same place in this part |
-| Header button: add | "Add project" | Same place in this part |
+| Title | "Projects" | Over the page, on its sky |
+| Header button: import | "Import schedule" | A chip |
+| Header button: add | "Add project" | The blue chip |
 | KPI Active Projects | "Active Projects" "+2 vs last month" | Same place in this part |
 | KPI On Track | "On Track" "+3 vs last month" | Same place in this part |
 | KPI At Risk | "At Risk" "-1 vs last month" | Same place in this part |
 | KPI Avg Completion | "Avg Completion" "+6% vs last month" | Same place in this part |
 | KPI Completed | "Completed" "+2 this quarter" | Same place in this part |
-| Saved view tab all | "All projects" | Same place in this part |
-| Saved view tab active | "Active" | Same place in this part |
-| Saved view tab at-risk | "At risk" | Same place in this part |
-| Saved view tab completed | "Completed" | Same place in this part |
-| Search | "Search projects" | Same place in this part |
+| Saved view tab all | "All projects" | A chip under the big box, with its number in front |
+| Saved view tab active | "Active" | A chip under the big box, with its number in front |
+| Saved view tab at-risk | "At risk" | A chip under the big box, with its number in front |
+| Saved view tab completed | "Completed" | A chip under the big box, with its number in front |
+| Search | "Search projects" | The page's big box, with an X to clear it |
 | Filter: status | "Status" | Same place in this part |
 | Filter: manager | "Project manager" | Same place in this part |
 | Filter: health | "Schedule health" | Same place in this part |
@@ -1121,14 +1121,14 @@ Like in Recastable: Library page. **Goes to:** Crews.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
-| Title | "Crews" | Same place in this part |
-| Header button | "Add Crew" | Same place in this part |
+| Title | "Crews" | Over the page, on its sky |
+| Header button | "Add Crew" | The blue chip |
 | KPI total | "Total Crews" | Same place in this part |
 | KPI available | "Available Now" | Same place in this part |
 | KPI workers | "Total Workers" | Same place in this part |
 | KPI utilization | "Avg Utilization" | Same place in this part |
-| View tabs | "All crews" "Available" "On job" "Overbooked" | Same place in this part |
-| Search | "Search crews" | Same place in this part |
+| View tabs | "All crews" "Available" "On job" "Overbooked" | A chip under the big box, with its number in front |
+| Search | "Search crews" | The page's big box, with an X to clear it |
 | Filter: status | "Status" | Same place in this part |
 | Filter: specialty | "Specialty" | Same place in this part |
 | Sort chip | "Sort by {name/status/utilization/size/foreman}" | Same place in this part |
@@ -1179,15 +1179,15 @@ Like in Recastable: Library page. **Goes to:** Inventory. Its form is a panel at
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
-| Title | "Inventory" | Same place in this part |
+| Title | "Inventory" | Over the page, on its sky |
 | Title chevron | "Show all items" / "All items" | Same place in this part |
-| Header button | "Add item" | Same place in this part |
+| Header button | "Add item" | The blue chip |
 | KPI equipment | "Equipment" | Same place in this part |
 | KPI materials | "Materials" | Same place in this part |
 | KPI ready | "Ready to Use" | Same place in this part |
 | KPI attention | "Needs Attention" | Same place in this part |
-| View tabs | "All items" "Equipment" "Materials" "Needs attention" | Same place in this part |
-| Search | "Search inventory" | Same place in this part |
+| View tabs | "All items" "Equipment" "Materials" "Needs attention" | A chip under the big box, with its number in front |
+| Search | "Search inventory" | The page's big box, with an X to clear it |
 | Filter: status | "Status" | Same place in this part |
 | Filter: project | "Project" "Unassigned" | Same place in this part |
 | Sort | "Sort by {name/kind/status/project}" | Same place in this part |
@@ -1215,14 +1215,14 @@ Like in Recastable: Library page. **Goes to:** Field Updates.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
-| Title | "Field Updates" | Same place in this part |
-| Header button | "Add Field Update" | Same place in this part |
+| Title | "Field Updates" | Over the page, on its sky |
+| Header button | "Add Field Update" | The blue chip |
 | KPI total | "Total Updates" | Same place in this part |
 | KPI on site | "On Site" | Same place in this part |
 | KPI delayed | "DelayIQed" | Same place in this part |
 | KPI photos | "With Photos" | Same place in this part |
-| View tabs | "All updates" "On site" "Ready to start" "DelayIQed" "Complete" | Same place in this part |
-| Search | "Search field updates" | Same place in this part |
+| View tabs | "All updates" "On site" "Ready to start" "DelayIQed" "Complete" | A chip under the big box, with its number in front |
+| Search | "Search field updates" | The page's big box, with an X to clear it |
 | Filters | "Project" "Status" "Reported by" | Same place in this part |
 | Sort | "Sort by {posted/status/progress/project/reporter}" | Same place in this part |
 | Col Reported by | "Reported by" | Same place in this part |
@@ -1277,14 +1277,14 @@ Like in Recastable: Library page. **Goes to:** DelayIQs.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
-| Title | "DelayIQs" | Same place in this part |
-| Header button | "Log DelayIQ" | Same place in this part |
+| Title | "DelayIQs" | Over the page, on its sky |
+| Header button | "Log DelayIQ" | The blue chip |
 | KPI total | "Total DelayIQs" | Same place in this part |
 | KPI open | "Open" | Same place in this part |
 | KPI high | "High Impact" | Same place in this part |
 | KPI days | "Days Lost" | Same place in this part |
-| View tabs | "All delayIQs" "Open" "Monitoring" "Resolved" | Same place in this part |
-| Search | "Search delayIQs" | Same place in this part |
+| View tabs | "All delayIQs" "Open" "Monitoring" "Resolved" | A chip under the big box, with its number in front |
+| Search | "Search delayIQs" | The page's big box, with an X to clear it |
 | Filters | "Project" "Severity" "Category" | Same place in this part |
 | Sort | "Sort by {reported/impact/severity/title/status}" | Same place in this part |
 | Col DelayIQ | "DelayIQ" | Same place in this part |
@@ -1326,9 +1326,9 @@ Like in Recastable: Library page. **Goes to:** Reports.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
-| Title + subtitle | "Reports" "Production analytics, utilization, and backlog ForecastIQ." | Same place in this part |
-| Period select | "Last 6 Months" "Last Quarter" "Year to Date"; aria "Report period" | Same place in this part |
-| Export | "Export" | Same place in this part |
+| Title + subtitle | "Reports" "Production analytics, utilization, and backlog ForecastIQ." | Over the page, on its sky |
+| Period select | "Last 6 Months" "Last Quarter" "Year to Date"; aria "Report period" | In the big box |
+| Export | "Export" | The blue chip |
 | Status strip (loaded) | "ahead of plan" "behind plan" "vs last week" "Complete" "Behind" "Forecast finish" | Same place in this part |
 | Status strip loading/empty | "Checking where the plan stands…" "No dated projects yet — the status band fills in as work is planned." | Same place in this part |
 | Status strip failed | "Schedule status couldn't load." "Retry" | Same place in this part |
@@ -1364,12 +1364,12 @@ Like in Recastable: Library page. **Goes to:** TimeCard.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
-| Hero | "Time Cards · {week}" "TimeCard" "Member" (tooltip "Members put in their own time here") "Put in the hours you worked: the day, when you clocked in and when you … | Title and words stay, the picture beside them goes (pick 6) |
-| Controls | "Export" | Same place in this part |
+| Hero | "Time Cards · {week}" "TimeCard" "Member" (tooltip "Members put in their own time here") "Put in the hours you worked: the day, when you clocked in and when you … | Over the page, on its sky; "Time Cards · {week}" at the top left |
+| Controls | "Export" | A chip |
 | Note | "Your time. What you put in is saved to this workspace the moment you submit it, and your Owner or Admin approves it from their TimeCard. Worked the day in two … | Same place in this part |
 | KPIs | "Hours this week" "{n} regular" "Today" "in {t} · out {t}" "Nothing put in yet today" "Days worked" "this week, of {n} working days" "Overtime this week" "past {n} … | Same place in this part |
 | Section card | "{n} entries this week" / "{n} entries in all" | Same place in this part |
-| Tabs | "Put in time" "History" | Same place in this part |
+| Tabs | "Put in time" "History" | Chips under the big box, with their numbers; the arrow keys still turn them |
 | Loading/error | "Loading your time…" "Your time could not be loaded: {err}" "Try again" | Same place in this part |
 | This week strip | "This week" "Pick a day to put time in for it · {week}" "+ Put in time" | Same place in this part |
 | Form head | "Put in your time" "The day, and when you clocked in and out" | Same place in this part |
@@ -1390,15 +1390,15 @@ Like in Recastable: Library page. **Goes to:** TimeCard.
 
 | What | Words on screen today | Where it goes |
 |---|---|---|
-| Hero | "TimeCard" "Admin"/"Owner" (tooltip "Owners and Admins see everybody's time here") "Preview" (tooltip "Every figure in this section is a built-in sample week") … | Title and words stay, the picture beside them goes (pick 6) |
-| Week stepper | aria "Previous week" "Next week", "This week" | Same place in this part |
-| Export | "Export" | Same place in this part |
+| Hero | "TimeCard" "Admin"/"Owner" (tooltip "Owners and Admins see everybody's time here") "Preview" (tooltip "Every figure in this section is a built-in sample week") … | Over the page, on its sky; "Time Cards · {week}" at the top left |
+| Week stepper | aria "Previous week" "Next week", "This week" | In the big box |
+| Export | "Export" | The blue chip |
 | Live note | "Your team's time. What your Members put in on their own TimeCard, as they submitted it — none of it is sample. The other sections, from Time Entry to Compliance, … | Same place in this part |
 | Preview warning | "Preview. Every hour, cost and approval in this section comes from a built-in sample week — not from this workspace, so nothing here reflects your crews…" | Same place in this part |
 | Team KPIs | "Hours put in" "People with time in" "Overtime" "Timecards approved"; "loading…" "could not be loaded" "no Members here yet" "nothing to approve yet" "every … | Same place in this part |
 | Sample KPIs | "Hours logged this week" "Burdened labor cost" "Overtime pending approval" "Timecards awaiting approval" "{p}% of weekly budgeted hours used" | Same place in this part |
 | Section card | "Loading…" "Not loaded" "{n} entries · {h}" etc. | Same place in this part |
-| Tabs | "Team's time" "Time Entry" "Labor Cost" "Crew & Assignment" "Approvals" "Integrations" "Reporting" "Compliance" | Same place in this part |
+| Tabs | "Team's time" "Time Entry" "Labor Cost" "Crew & Assignment" "Approvals" "Integrations" "Reporting" "Compliance" | Chips under the big box, with their numbers; the arrow keys still turn them |
 | Week grid panel | "The week, person by person" "Hours each person put in, day by day, and their timecard to approve · {week}" | Same place in this part |
 | Grid cells | "Person" "Week" "Timecard" "Everyone" "+{n} OT" "—" "A former teammate" "Not on the roster" | Same place in this part |
 | Approve | "Approve" "Approving…" "{n} new since approval" | Same place in this part |
@@ -1541,7 +1541,7 @@ Like in Recastable: Round buttons over the page, black rail. **Goes to:** No bar
 | What | Words on screen today | Where it goes |
 |---|---|---|
 | Brand | "BuildFlow" | Top of the black rail |
-| Search box | "Search BuildFlow", "⌘K" | Magnifier in the rail, big box on Home, box over the side list |
+| Search box | "Search BuildFlow", "⌘K" | Magnifier in the rail, big box on Home |
 | Upgrade button | "Upgrade" | Pill, top right; its menu under it |
 | Upgrade: current plan | "Your plan"; "{price} per user / month · {n} seats · Trial ended / Trial ends {date}" | Pill, top right; its menu under it |
 | Upgrade: rows | "Better plans", "{name}", "Recommended", "{detail}", "/user/mo" | Pill, top right; its menu under it |

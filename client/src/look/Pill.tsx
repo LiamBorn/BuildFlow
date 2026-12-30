@@ -1,8 +1,10 @@
 /**
- * The black pill that grows out of the page's right edge and turns between the Schedule pages: Schedule, Month, Kanban, Gantt.
+ * The black pill that grows out of the page's right edge and turns between a section's pages: Schedule, Month, Kanban, Gantt;
+ * Projects and Crews; Field Updates and DelayIQs.
  * Recastable's SkillPill, drawn the same way: one path joined to the frame by inside curves, a lens that stays put while the
  * names travel through it, and the same three springs. One thing differs on purpose: the wheel does not turn it, because a
- * flick over a board must scroll the board.
+ * flick over a board must scroll the board. A section of two has nothing to turn round to, so there the names stand still and
+ * the lens springs from one to the other.
  */
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -17,7 +19,6 @@ const R = 20;
 const HIDE_ROW = 20;
 const UP = PITCH + DISC / 2 + 34 + HIDE_ROW;
 const DOWN = PITCH + DISC / 2 + 60;
-const FULL = UP + DOWN;
 const SHUT = 30;
 const ABOVE = 22;
 const TAB_B = 30;
@@ -63,7 +64,7 @@ function spring(x: number, v: number, goal: number, [damping, omega]: Spring, dt
   return [x, v];
 }
 
-export type PillItem = { id: string; label: string; icon: ReactNode; sky: string };
+export type PillItem = { id: string; label: string; icon: ReactNode; sky: string; count?: number };
 export type PillState = "open" | "tab" | "none";
 const KEPT = "buildflow.look.pill";
 
@@ -79,6 +80,11 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
   const buttons = [...el.querySelectorAll<HTMLElement>(".rc-pill-one")];
   const discs = buttons.map((b) => b.children[0] as HTMLElement);
   const names = buttons.map((b) => b.children[1] as HTMLElement);
+  const wheel = count > 2;
+  // how far the pill reaches over and under its middle
+  const up = wheel ? UP : UP - PITCH / 2;
+  const down = wheel ? DOWN : DOWN - PITCH / 2;
+  const full = up + down;
   let frame: number | null = null;
   let last = 0;
   let hovered: number | null = null;
@@ -90,15 +96,18 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
   let since = -1e4;
   let [y, yVel, open, wide] = [0, 0, 0, 0];
   let started = false;
-  let hidden = 0;
-  try {
-    hidden = window.localStorage.getItem(KEPT) === "hidden" ? 1 : 0;
-  } catch {
-    /* shown */
-  }
+  const kept = () => {
+    try {
+      return window.localStorage.getItem(KEPT) === "hidden" ? 1 : 0;
+    } catch {
+      return 0;
+    }
+  };
+  let hidden = kept();
   let was = hidden;
   let tuckedAt = -1e9;
   const goalOf = (i: number) => {
+    if (!wheel) return i;
     let d = (((i - goal) % count) + count) % count;
     if (d > count / 2) d -= count;
     return goal + d;
@@ -137,7 +146,7 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
       if (Math.abs(pos - goal) < 0.0005 && Math.abs(vel) < 0.005) [pos, vel] = [goal, 0];
       else moving = true;
     }
-    const want = Math.max(UP + 12, Math.min(wantY, window.innerHeight - DOWN - 12));
+    const want = Math.max(up + 12, Math.min(wantY, window.innerHeight - down - 12));
     if (quiet || !started || Math.abs(want - y) > 600) [y, yVel] = [want, 0];
     else {
       [y, yVel] = spring(y, yVel, want, [1, 14], dt);
@@ -161,9 +170,9 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     const tk = tuckNow(time);
     if (tk.moving) moving = true;
     const B = (BULGE + (TAB_B - BULGE) * tk.w) * Math.max(0, wide);
-    const out = SHUT + (FULL - SHUT) * Math.max(0, open);
+    const out = SHUT + (full - SHUT) * Math.max(0, open);
     const tall = out + (TAB_H - out) * tk.h;
-    const middle = (y + (DOWN - UP) / 2) * (1 - tk.h) + y * tk.h;
+    const middle = (y + (down - up) / 2) * (1 - tk.h) + y * tk.h;
     const y0 = middle - tall / 2;
     const y1 = middle + tall / 2;
     shape.setAttribute("d", bump(edge, B, y0, y1));
@@ -175,21 +184,22 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
     box.style.visibility = gone && !to ? "hidden" : "visible";
     const px = edge - BULGE / 2;
     const live = to === 1 && !hidden;
-    lens.style.transform = `translate(${px - LENS / 2}px, ${y - LENS / 2}px)`;
+    const eye = wheel ? y : y + (pos - (count - 1) / 2) * PITCH;
+    lens.style.transform = `translate(${px - LENS / 2}px, ${eye - LENS / 2}px)`;
     content.style.opacity = String(tk.shown);
-    hide.style.transform = `translate(${px - 12}px, ${y - UP + HIDE_ROW - 12}px)`;
+    hide.style.transform = `translate(${px - 12}px, ${y - up + HIDE_ROW - 12}px)`;
     hide.style.pointerEvents = live && tk.shown > 0.5 ? "auto" : "none";
     tab.style.transform = `translate(${edge - TAB_B}px, ${y - TAB_H / 2}px)`;
     tab.style.opacity = String(tk.tab);
     tab.style.pointerEvents = to === 1 && hidden ? "auto" : "none";
     buttons.forEach((b, i) => {
-      const d = ((((i - pos + count / 2) % count) + count) % count) - count / 2;
+      const d = wheel ? ((((i - pos + count / 2) % count) + count) % count) - count / 2 : i - pos;
       const far = Math.abs(d);
       const near = Math.max(0, 1 - far);
       const s = 1 + (MID - 1) * near;
       const alpha = 1 - smooth(seg(far, 1, 1.5));
       const over = hovered === i ? Math.min(1, far) : 0;
-      b.style.transform = `translate(${px - BULGE / 2}px, ${y + d * PITCH - ABOVE}px)`;
+      b.style.transform = `translate(${px - BULGE / 2}px, ${eye + d * PITCH - ABOVE}px)`;
       b.style.pointerEvents = alpha > 0.5 && live ? "auto" : "none";
       discs[i].style.transform = `scale(${s / MID})`;
       discs[i].style.opacity = String(alpha);
@@ -241,6 +251,8 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
         now = index;
       }
       if (want !== to) {
+        // hidden or shown on another section's pill in the meantime
+        if (want) hidden = was = kept();
         from = [open, wide];
         to = want;
         since = performance.now();
@@ -261,12 +273,15 @@ function drive(el: HTMLElement, count: number, onState: (state: PillState) => vo
 }
 
 export function Pill({
+  name,
   items,
   current,
   onPick,
   edge,
   onState
 }: {
+  /** The section it belongs to: "Schedule". */
+  name: string;
   items: PillItem[];
   current: string | null;
   onPick: (id: string) => void;
@@ -282,6 +297,9 @@ export function Pill({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one engine for the pill's life
   }, []);
   const index = current === null ? -1 : items.findIndex((item) => item.id === current);
+  // the page in the lens gives the pill its colour, and it keeps it while it slides away
+  const sky = useRef(items[0].sky);
+  if (index >= 0) sky.current = items[index].sky;
   useEffect(() => engine.current?.show(index < 0 ? null : index), [index]);
   useEffect(() => {
     const place = () => engine.current?.place(edge, window.innerHeight * 0.54);
@@ -300,7 +318,7 @@ export function Pill({
     onPick(items[next].id);
   };
   return (
-    <div className="rc-pill" ref={ref} role="radiogroup" aria-label="Schedule pages" onKeyDown={turn}>
+    <div className="rc-pill" ref={ref} data-sky={sky.current} role="radiogroup" aria-label={`${name} pages`} onKeyDown={turn}>
       <svg className="rc-pill-shape" aria-hidden="true">
         <path d="" />
       </svg>
@@ -320,14 +338,16 @@ export function Pill({
               <span className="rc-pill-disc" data-sky={item.sky}>
                 {item.icon}
               </span>
-              <span className="rc-pill-name">{item.label}</span>
+              <span className="rc-pill-name">
+                {item.label} {item.count !== undefined && <span className="rc-pill-count">{item.count}</span>}
+              </span>
             </button>
           ))}
-          <button type="button" className="rc-pill-hide" aria-label="Hide the Schedule pages">
+          <button type="button" className="rc-pill-hide" aria-label={`Hide the ${name} pages`}>
             <ChevronRight size={16} />
           </button>
         </div>
-        <button type="button" className="rc-pill-tab" aria-label="Show the Schedule pages">
+        <button type="button" className="rc-pill-tab" aria-label={`Show the ${name} pages`}>
           <ChevronLeft size={16} />
           <span className="rc-pill-dot" />
         </button>

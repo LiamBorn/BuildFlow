@@ -437,6 +437,93 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     setZoom(next);
   };
 
+  // the chart's own controls: one row under the title, or the new look's opening and the row over the chart
+  const goToday = () => setScrollRequest({ date: startOfDay(new Date()), nonce: Date.now() });
+  const cpmSummary = cpm ? <ScheduleCpmSummary cpm={cpm} busy={busy} onSetBaseline={() => void saveBaseline()} /> : undefined;
+  const rangeStrip = (
+    <div className="filter-strip gantt-range">
+      <div className="gantt-seg" role="group" aria-label="Timeline range">
+        {RANGES.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            className={range === option.id ? "active" : undefined}
+            aria-pressed={range === option.id}
+            onClick={() => setRange(option.id)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {range === "week" && (
+        <div
+          className="week-stepper gantt-week"
+          aria-label={`Selected week ${formatDate(weekStart, "MMM d")} – ${formatDate(addDays(weekStart, 6), "MMM d, yyyy")}`}
+        >
+          <button className="hs-btn hs-btn-icon" type="button" aria-label="Previous week" onClick={() => stepWeek(-7)}>
+            <ChevronDown className="previous-week" size={16} />
+          </button>
+          <strong>
+            {formatDate(weekStart, "MMM d")} – {formatDate(addDays(weekStart, 6), "MMM d, yyyy")}
+          </strong>
+          <button className="hs-btn hs-btn-icon" type="button" aria-label="Next week" onClick={() => stepWeek(7)}>
+            <ChevronDown className="next-week" size={16} />
+          </button>
+          <button
+            className="hs-btn"
+            type="button"
+            onClick={() => setWeekStart(mondayOf(new Date()))}
+            hidden={isThisWeek}
+            title="Back to the current week"
+          >
+            This week
+          </button>
+        </div>
+      )}
+    </div>
+  );
+  const zoomGroup = (
+    <div className="gantt-zoom" role="group" aria-label="Zoom">
+      <button
+        className="hs-btn hs-btn-icon"
+        type="button"
+        aria-label="Zoom out"
+        disabled={range === "week" || zoom <= ZOOM_STEPS[0]}
+        onClick={() => zoomBy(-1)}
+      >
+        <Minus size={15} />
+      </button>
+      <span className="gantt-zoom-value" aria-live="polite">
+        {zoom}%
+      </span>
+      <button
+        className="hs-btn hs-btn-icon"
+        type="button"
+        aria-label="Zoom in"
+        disabled={range === "week" || zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
+        onClick={() => zoomBy(1)}
+      >
+        <Plus size={15} />
+      </button>
+    </div>
+  );
+  const exportMenu = (buttonClassName: string) => (
+    <ScheduleExportMenu
+      scope={{
+        jobs: visibleJobs,
+        assignments: data.assignments,
+        crews: data.crews,
+        projects: data.projects,
+        includeUnbooked: true
+      }}
+      weekDays={weekIso}
+      sheetTitle="Crew week sheets"
+      filename="buildflow-gantt"
+      buttonClassName={buttonClassName}
+      onNotice={say}
+    />
+  );
+
   return (
     <SchedulePageFrame
       page={page}
@@ -445,97 +532,31 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       title="Gantt Chart"
       titleTutorialId="gantt-page-title"
       sub="Every job as a bar on one calendar, grouped by project. Drag a bar to move it, drag an edge to change its dates, or open one for its status and notes."
+      opening={{
+        name: "Gantt Chart",
+        rest: `${visibleJobs.length} ${visibleJobs.length === 1 ? "job" : "jobs"} on one calendar`,
+        chips: [{ id: "today", label: "Today", icon: <Crosshair size={16} />, title: "Scroll to today", onClick: goToday }],
+        actions: exportMenu("rc-chip is-bare"),
+        controls: (
+          <div className="schedule-control-row">
+            {rangeStrip}
+            {cpmSummary}
+            {zoomGroup}
+          </div>
+        )
+      }}
       releaseTag={releaseTag}
       onOpenSchedule={onOpenSchedule}
-      band={cpm ? <ScheduleCpmSummary cpm={cpm} busy={busy} onSetBaseline={() => void saveBaseline()} /> : undefined}
+      band={cpmSummary}
       controls={
         <>
-          <div className="filter-strip gantt-range">
-            <div className="gantt-seg" role="group" aria-label="Timeline range">
-              {RANGES.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={range === option.id ? "active" : undefined}
-                  aria-pressed={range === option.id}
-                  onClick={() => setRange(option.id)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            {range === "week" && (
-              <div
-                className="week-stepper gantt-week"
-                aria-label={`Selected week ${formatDate(weekStart, "MMM d")} – ${formatDate(addDays(weekStart, 6), "MMM d, yyyy")}`}
-              >
-                <button className="hs-btn hs-btn-icon" type="button" aria-label="Previous week" onClick={() => stepWeek(-7)}>
-                  <ChevronDown className="previous-week" size={16} />
-                </button>
-                <strong>
-                  {formatDate(weekStart, "MMM d")} – {formatDate(addDays(weekStart, 6), "MMM d, yyyy")}
-                </strong>
-                <button className="hs-btn hs-btn-icon" type="button" aria-label="Next week" onClick={() => stepWeek(7)}>
-                  <ChevronDown className="next-week" size={16} />
-                </button>
-                <button
-                  className="hs-btn"
-                  type="button"
-                  onClick={() => setWeekStart(mondayOf(new Date()))}
-                  hidden={isThisWeek}
-                  title="Back to the current week"
-                >
-                  This week
-                </button>
-              </div>
-            )}
-          </div>
+          {rangeStrip}
           <div className="filter-strip gantt-actions">
-            <div className="gantt-zoom" role="group" aria-label="Zoom">
-              <button
-                className="hs-btn hs-btn-icon"
-                type="button"
-                aria-label="Zoom out"
-                disabled={range === "week" || zoom <= ZOOM_STEPS[0]}
-                onClick={() => zoomBy(-1)}
-              >
-                <Minus size={15} />
-              </button>
-              <span className="gantt-zoom-value" aria-live="polite">
-                {zoom}%
-              </span>
-              <button
-                className="hs-btn hs-btn-icon"
-                type="button"
-                aria-label="Zoom in"
-                disabled={range === "week" || zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
-                onClick={() => zoomBy(1)}
-              >
-                <Plus size={15} />
-              </button>
-            </div>
-            <button
-              className="hs-btn"
-              type="button"
-              onClick={() => setScrollRequest({ date: startOfDay(new Date()), nonce: Date.now() })}
-              title="Scroll to today"
-            >
+            {zoomGroup}
+            <button className="hs-btn" type="button" onClick={goToday} title="Scroll to today">
               <Crosshair size={15} /> Today
             </button>
-            <ScheduleExportMenu
-              scope={{
-                jobs: visibleJobs,
-                assignments: data.assignments,
-                crews: data.crews,
-                projects: data.projects,
-                includeUnbooked: true
-              }}
-              weekDays={weekIso}
-              sheetTitle="Crew week sheets"
-              filename="buildflow-gantt"
-              buttonClassName="hs-btn"
-              onNotice={say}
-            />
+            {exportMenu("hs-btn")}
             <BackToScheduleButton onOpenSchedule={onOpenSchedule} />
           </div>
         </>

@@ -291,7 +291,7 @@ import { REPORT_CSV_COLUMNS, reportCsvRows, reportFilename } from "./reports/exp
 import { downloadCsv, toCsv } from "./schedule/export";
 import { lookOn, useLook } from "./look/switch"; // the look the program wears (docs/plans/recastable-look)
 import { LookFrame, LookInside, LookSky, LookWindow, type LookProps } from "./look/Shell";
-import { LookHero } from "./look/Hero";
+import { goTo, LookBar, LookHero, LookOpening } from "./look/Hero";
 
 /*
  * Time cards load when someone opens them, not when the landing page does.
@@ -3442,6 +3442,7 @@ function App() {
               onToggleBookmark={toggleBookmark}
               scheduleViews={<SavedViewsFlyout data={data} onOpenPage={openAppPage} />}
               onSearch={look ? () => setPaletteOpen(true) : undefined}
+              counts={lookProps?.counts}
             />
           ))}
         <main className={shown.page === "settings" ? "main-panel settings-main-panel" : "main-panel"}>
@@ -18298,15 +18299,59 @@ function BookmarksPage({
     );
   };
 
+  // the new look opens the page like Home: its bar finds a page by name and its chips pick a category
+  const look = lookOn();
+  const [find, setFind] = useState("");
+  const [hubId, setHubId] = useState<string>("all");
+  const found = <T extends { hub: (typeof navHubs)[number]; pages: Page[] }>(groups: T[]) =>
+    groups
+      .filter(({ hub }) => hubId === "all" || hub.id === hubId)
+      .map((group) => ({
+        ...group,
+        pages: group.pages.filter((target) => navItemByPage[target]?.label.toLowerCase().includes(find.trim().toLowerCase()))
+      }))
+      .filter((group) => group.pages.length > 0);
+  const everyGroup = navHubs
+    .map((hub) => ({ hub, pages: hub.pages.filter((hubPage) => hubPage !== "bookmarks") }))
+    .filter((group) => group.pages.length > 0);
+  const starredGroups = found(grouped);
+  const allGroups = found(everyGroup);
+
   return (
     <div className="page-stack bookmarks-page hs-index">
+      {look && (
+        <LookOpening
+          page="bookmarks"
+          name="Bookmarks"
+          rest={`${total} ${total === 1 ? "page" : "pages"} starred`}
+          id="bookmarks-title"
+          tutorialId="bookmarks-page-title"
+          tag={<PageReleaseTag page="bookmarks" />}
+          sub="The pages and schedule views you starred, one click away."
+          search={{ label: "Find a page", value: find, onChange: setFind, to: ".bookmarks-page .hs-index-card" }}
+          main={{ label: "Star a page", icon: <Star size={16} />, onClick: () => goTo('[aria-labelledby="bookmarks-all-title"]') }}
+          views={{
+            label: "Page categories",
+            list: [
+              { id: "all", label: "All pages", count: everyGroup.reduce((count, group) => count + group.pages.length, 0) },
+              ...everyGroup.map(({ hub, pages }) => ({ id: hub.id, label: hub.label, count: pages.length }))
+            ],
+            current: hubId,
+            onPick: setHubId
+          }}
+        />
+      )}
       <div className="hs-index-main">
         <section className="hs-index-card" aria-labelledby="bookmarks-title">
           <div className="hs-index-head">
-            <h1 className="hs-index-title" id="bookmarks-title" data-tutorial-id="bookmarks-page-title">
-              <TextReveal text="Bookmarks" nested />
-              <PageReleaseTag page="bookmarks" />
-            </h1>
+            {look ? (
+              <h2 className="rc-card-title">Starred</h2>
+            ) : (
+              <h1 className="hs-index-title" id="bookmarks-title" data-tutorial-id="bookmarks-page-title">
+                <TextReveal text="Bookmarks" nested />
+                <PageReleaseTag page="bookmarks" />
+              </h1>
+            )}
             <p className="bm-count">
               {total} {total === 1 ? "page" : "pages"} starred
               {links.length > 0 && ` · ${links.length} ${links.length === 1 ? "view" : "views"}`}
@@ -18315,7 +18360,7 @@ function BookmarksPage({
 
           {total > 0 ? (
             <div className="bm-groups">
-              {grouped.map(({ hub, pages }) => {
+              {starredGroups.map(({ hub, pages }) => {
                 const HubIcon = hub.icon;
                 return (
                   <section className="bm-group" data-hub={hub.id} key={hub.id}>
@@ -18327,6 +18372,7 @@ function BookmarksPage({
                   </section>
                 );
               })}
+              {starredGroups.length === 0 && <p className="bm-none">None of your starred pages match.</p>}
             </div>
           ) : links.length > 0 ? null : (
             <div className="bm-empty">
@@ -18362,10 +18408,8 @@ function BookmarksPage({
             <p className="bm-count">Star a page to pin it to quick access</p>
           </div>
           <div className="bm-groups">
-            {navHubs.map((hub) => {
+            {allGroups.map(({ hub, pages }) => {
               const HubIcon = hub.icon;
-              const pages = hub.pages.filter((hubPage) => hubPage !== "bookmarks");
-              if (pages.length === 0) return null;
               return (
                 <section className="bm-group" data-hub={hub.id} key={hub.id}>
                   <h2>
@@ -18376,6 +18420,7 @@ function BookmarksPage({
                 </section>
               );
             })}
+            {allGroups.length === 0 && <p className="bm-none">No page has that name.</p>}
           </div>
         </section>
       </div>
@@ -18395,7 +18440,8 @@ function Sidebar({
   bookmarks,
   onToggleBookmark,
   scheduleViews,
-  onSearch
+  onSearch,
+  counts
 }: {
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -18413,6 +18459,8 @@ function Sidebar({
   scheduleViews?: ReactNode;
   /** The new look only: its rail has the logo at the head and Search among the hubs. */
   onSearch?: () => void;
+  /** The new look: how many each page holds, beside its name. */
+  counts?: Partial<Record<Page, number>>;
 }) {
   const highlightedPages = new Set(selectedProductIds.flatMap(programPages));
   // The add-on a page belongs to when that add-on isn't in the workspace yet.
@@ -18568,6 +18616,7 @@ function Sidebar({
                   >
                     <ItemIcon size={16} />
                     <span className="hs-flyout-label">{item.label}</span>
+                    {counts?.[hubPage] !== undefined && <span className="rc-count">{counts[hubPage]}</span>}
                     {releaseTag && <span className={`hs-flyout-tag ${releaseTag.toLowerCase()}`}>{releaseTag}</span>}
                     {/* HubSpot-style: an up-arrow marks a program that takes an add-on to unlock */}
                     {lockedAddOn && <CircleArrowUp size={16} className="hs-flyout-upgrade" aria-hidden="true" />}
@@ -23544,6 +23593,8 @@ function ProjectsPage({
     </th>
   );
 
+  // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
+  const look = lookOn();
   return (
     <div className="page-stack projects-page proj-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -23556,24 +23607,54 @@ function ProjectsPage({
           compact KPI strip, then a white index card with saved-view tabs, a Search /
           Filter / Sort toolbar, quick-filter dropdowns, a checkbox table (every former
           card field is a column) and a pagination / count / Export footer. */}
-      <div className="hs-index-head">
-        <h1 className="hs-index-title" id="projects-index-title">
-          <TextReveal text="Projects" nested />
-          <button type="button" aria-label="Show all projects" title="All projects" onClick={() => setProjectView("all")}>
-            <ChevronDown size={16} />
-          </button>
-        </h1>
-        <div className="hs-index-actions">
-          <button className="hs-btn" type="button" onClick={() => setScheduleImportOpen(true)}>
-            <FileUp size={16} />
-            Import schedule
-          </button>
-          <button className="hs-btn hs-btn-primary" type="button" onClick={openCreateProject}>
-            <Plus size={16} />
-            Add project
-          </button>
+      {look ? (
+        <LookOpening
+          page="projects"
+          name="Projects"
+          rest={`${projectViews.find((view) => view.id === "active")?.count ?? 0} active`}
+          id="projects-index-title"
+          sub="Every project with its status, schedule health and progress."
+          search={{
+            label: "Search projects",
+            value: projectSearch,
+            onChange: (value) => {
+              setProjectSearch(value);
+              setProjectPage(1);
+            },
+            to: '[aria-labelledby="projects-index-title"]'
+          }}
+          main={{ label: "Add project", icon: <Plus size={16} />, onClick: openCreateProject }}
+          views={{
+            label: "Project views",
+            list: projectViews,
+            current: projectView,
+            onPick: (id) => {
+              setProjectView(id as typeof projectView);
+              setProjectPage(1);
+            }
+          }}
+          chips={[{ id: "import", label: "Import schedule", icon: <FileUp size={16} />, onClick: () => setScheduleImportOpen(true) }]}
+        />
+      ) : (
+        <div className="hs-index-head">
+          <h1 className="hs-index-title" id="projects-index-title">
+            <TextReveal text="Projects" nested />
+            <button type="button" aria-label="Show all projects" title="All projects" onClick={() => setProjectView("all")}>
+              <ChevronDown size={16} />
+            </button>
+          </h1>
+          <div className="hs-index-actions">
+            <button className="hs-btn" type="button" onClick={() => setScheduleImportOpen(true)}>
+              <FileUp size={16} />
+              Import schedule
+            </button>
+            <button className="hs-btn hs-btn-primary" type="button" onClick={openCreateProject}>
+              <Plus size={16} />
+              Add project
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="hs-kpis">
         {projStats.map((stat) => {
@@ -23600,42 +23681,46 @@ function ProjectsPage({
       <div className="hs-index-grid">
         <div className="hs-index-main">
           <section className="hs-index-card" aria-labelledby="projects-index-title">
-            <div className="hs-views" role="tablist" aria-label="Project views">
-              {projectViews.map((view) => {
-                const ViewIcon = view.icon;
-                return (
-                  <button
-                    key={view.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={projectView === view.id}
-                    className={`hs-view${projectView === view.id ? " active" : ""}`}
-                    onClick={() => {
-                      setProjectView(view.id);
-                      setProjectPage(1);
-                    }}
-                  >
-                    <ViewIcon />
-                    {view.label}
-                    <span className="hs-view-count">{view.count}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {!look && (
+              <div className="hs-views" role="tablist" aria-label="Project views">
+                {projectViews.map((view) => {
+                  const ViewIcon = view.icon;
+                  return (
+                    <button
+                      key={view.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={projectView === view.id}
+                      className={`hs-view${projectView === view.id ? " active" : ""}`}
+                      onClick={() => {
+                        setProjectView(view.id);
+                        setProjectPage(1);
+                      }}
+                    >
+                      <ViewIcon />
+                      {view.label}
+                      <span className="hs-view-count">{view.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="hs-toolbar">
-              <label className="hs-search">
-                <Search size={15} />
-                <input
-                  value={projectSearch}
-                  onChange={(event) => {
-                    setProjectSearch(event.target.value);
-                    setProjectPage(1);
-                  }}
-                  placeholder="Search projects"
-                  aria-label="Search projects"
-                />
-              </label>
+              {!look && (
+                <label className="hs-search">
+                  <Search size={15} />
+                  <input
+                    value={projectSearch}
+                    onChange={(event) => {
+                      setProjectSearch(event.target.value);
+                      setProjectPage(1);
+                    }}
+                    placeholder="Search projects"
+                    aria-label="Search projects"
+                  />
+                </label>
+              )}
               <button
                 type="button"
                 className={`hs-chip${activeFilterCount ? " active" : ""}`}
@@ -24396,6 +24481,8 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
     URL.revokeObjectURL(url);
   };
 
+  // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
+  const look = lookOn();
   return (
     <div className="page-stack crews-page crew-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -24408,19 +24495,49 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
       {/* HubSpot-style index page: the title ⌄ + Add as the page's banner (skin §91), a
           compact KPI strip, then a white index card with saved-view tabs, Search / Filter /
           Sort, quick filters, a checkbox table carrying every former card field, and a footer. */}
-      <div className="hs-index-head">
-        <h1 className="hs-index-title" id="crews-index-title" data-tutorial-id="crews-page-title">
-          <TextReveal text="Crews" nested />
-          <button type="button" aria-label="Show all crews" title="All crews" onClick={() => setCrewView("all")}>
-            <ChevronDown size={16} />
-          </button>
-        </h1>
-        <div className="hs-index-actions">
-          <button className="hs-btn hs-btn-primary" type="button" data-tutorial-id="crew-add-button" onClick={openAddCrew}>
-            <Plus size={16} /> Add Crew
-          </button>
+      {look ? (
+        <LookOpening
+          page="crews"
+          name="Crews"
+          rest={`${data.crews.filter((crew) => crew.status === "Available").length} available now`}
+          id="crews-index-title"
+          tutorialId="crews-page-title"
+          sub="Who is free, who is on a job, and how full each crew is."
+          search={{
+            label: "Search crews",
+            value: crewSearch,
+            onChange: (value) => {
+              setCrewSearch(value);
+              setCrewPage(1);
+            },
+            to: '[aria-labelledby="crews-index-title"]'
+          }}
+          main={{ label: "Add Crew", icon: <Plus size={16} />, onClick: openAddCrew, tutorialId: "crew-add-button" }}
+          views={{
+            label: "Crew views",
+            list: crewViews,
+            current: crewView,
+            onPick: (id) => {
+              setCrewView(id as typeof crewView);
+              setCrewPage(1);
+            }
+          }}
+        />
+      ) : (
+        <div className="hs-index-head">
+          <h1 className="hs-index-title" id="crews-index-title" data-tutorial-id="crews-page-title">
+            <TextReveal text="Crews" nested />
+            <button type="button" aria-label="Show all crews" title="All crews" onClick={() => setCrewView("all")}>
+              <ChevronDown size={16} />
+            </button>
+          </h1>
+          <div className="hs-index-actions">
+            <button className="hs-btn hs-btn-primary" type="button" data-tutorial-id="crew-add-button" onClick={openAddCrew}>
+              <Plus size={16} /> Add Crew
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="hs-kpis">
         <div className="hs-kpi">
@@ -24471,42 +24588,46 @@ function CrewsPage({ data, reload }: { data: BootstrapPayload; reload: () => Pro
 
       <div className="hs-index-main">
         <section className="hs-index-card" aria-labelledby="crews-index-title">
-          <div className="hs-views" role="tablist" aria-label="Crew views">
-            {crewViews.map((view) => {
-              const ViewIcon = view.icon;
-              return (
-                <button
-                  key={view.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={crewView === view.id}
-                  className={`hs-view${crewView === view.id ? " active" : ""}`}
-                  onClick={() => {
-                    setCrewView(view.id);
-                    setCrewPage(1);
-                  }}
-                >
-                  <ViewIcon />
-                  {view.label}
-                  <span className="hs-view-count">{view.count}</span>
-                </button>
-              );
-            })}
-          </div>
+          {!look && (
+            <div className="hs-views" role="tablist" aria-label="Crew views">
+              {crewViews.map((view) => {
+                const ViewIcon = view.icon;
+                return (
+                  <button
+                    key={view.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={crewView === view.id}
+                    className={`hs-view${crewView === view.id ? " active" : ""}`}
+                    onClick={() => {
+                      setCrewView(view.id);
+                      setCrewPage(1);
+                    }}
+                  >
+                    <ViewIcon />
+                    {view.label}
+                    <span className="hs-view-count">{view.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="hs-toolbar">
-            <label className="hs-search">
-              <Search size={15} />
-              <input
-                aria-label="Search crews"
-                placeholder="Search crews"
-                value={crewSearch}
-                onChange={(event) => {
-                  setCrewSearch(event.target.value);
-                  setCrewPage(1);
-                }}
-              />
-            </label>
+            {!look && (
+              <label className="hs-search">
+                <Search size={15} />
+                <input
+                  aria-label="Search crews"
+                  placeholder="Search crews"
+                  value={crewSearch}
+                  onChange={(event) => {
+                    setCrewSearch(event.target.value);
+                    setCrewPage(1);
+                  }}
+                />
+              </label>
+            )}
             <button
               type="button"
               className={`hs-chip${crewActiveFilters ? " active" : ""}`}
@@ -25446,6 +25567,8 @@ function FieldUpdatesPage({
     URL.revokeObjectURL(url);
   };
 
+  // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
+  const look = lookOn();
   return (
     <div className="page-stack field-updates-page field-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -25458,19 +25581,49 @@ function FieldUpdatesPage({
           compact KPI strip, then a white index card with saved-view tabs, Search / Filter /
           Sort, quick filters, a checkbox table carrying every former card field, and a
           footer. The composer below it (and the variance loop it drives) is unchanged. */}
-      <div className="hs-index-head">
-        <h1 className="hs-index-title" id="field-index-title" data-tutorial-id="field-page-title">
-          <TextReveal text="Field Updates" nested />
-          <button type="button" aria-label="Show all field updates" title="All updates" onClick={() => setFieldView("all")}>
-            <ChevronDown size={16} />
-          </button>
-        </h1>
-        <div className="hs-index-actions">
-          <button className="hs-btn hs-btn-primary" type="button" title="Add Field Update" onClick={jumpToFieldUpdateForm}>
-            <Plus size={16} /> Add Field Update
-          </button>
+      {look ? (
+        <LookOpening
+          page="field"
+          name="Field Updates"
+          rest={`${onSiteUpdates} on site`}
+          id="field-index-title"
+          tutorialId="field-page-title"
+          sub="What the crews report from site: status, progress and photos."
+          search={{
+            label: "Search field updates",
+            value: fieldSearch,
+            onChange: (value) => {
+              setFieldSearch(value);
+              setFieldPage(1);
+            },
+            to: '[aria-labelledby="field-index-title"]'
+          }}
+          main={{ label: "Add Field Update", icon: <Plus size={16} />, title: "Add Field Update", onClick: jumpToFieldUpdateForm }}
+          views={{
+            label: "Field update views",
+            list: fieldViews,
+            current: fieldView,
+            onPick: (id) => {
+              setFieldView(id as typeof fieldView);
+              setFieldPage(1);
+            }
+          }}
+        />
+      ) : (
+        <div className="hs-index-head">
+          <h1 className="hs-index-title" id="field-index-title" data-tutorial-id="field-page-title">
+            <TextReveal text="Field Updates" nested />
+            <button type="button" aria-label="Show all field updates" title="All updates" onClick={() => setFieldView("all")}>
+              <ChevronDown size={16} />
+            </button>
+          </h1>
+          <div className="hs-index-actions">
+            <button className="hs-btn hs-btn-primary" type="button" title="Add Field Update" onClick={jumpToFieldUpdateForm}>
+              <Plus size={16} /> Add Field Update
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="hs-kpis">
         <div className="hs-kpi">
@@ -25521,42 +25674,46 @@ function FieldUpdatesPage({
 
       <div className="hs-index-main">
         <section className="hs-index-card" aria-labelledby="field-index-title">
-          <div className="hs-views" role="tablist" aria-label="Field update views">
-            {fieldViews.map((view) => {
-              const ViewIcon = view.icon;
-              return (
-                <button
-                  key={view.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={fieldView === view.id}
-                  className={`hs-view${fieldView === view.id ? " active" : ""}`}
-                  onClick={() => {
-                    setFieldView(view.id);
-                    setFieldPage(1);
-                  }}
-                >
-                  <ViewIcon />
-                  {view.label}
-                  <span className="hs-view-count">{view.count}</span>
-                </button>
-              );
-            })}
-          </div>
+          {!look && (
+            <div className="hs-views" role="tablist" aria-label="Field update views">
+              {fieldViews.map((view) => {
+                const ViewIcon = view.icon;
+                return (
+                  <button
+                    key={view.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={fieldView === view.id}
+                    className={`hs-view${fieldView === view.id ? " active" : ""}`}
+                    onClick={() => {
+                      setFieldView(view.id);
+                      setFieldPage(1);
+                    }}
+                  >
+                    <ViewIcon />
+                    {view.label}
+                    <span className="hs-view-count">{view.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="hs-toolbar">
-            <label className="hs-search">
-              <Search size={15} />
-              <input
-                aria-label="Search field updates"
-                placeholder="Search field updates"
-                value={fieldSearch}
-                onChange={(event) => {
-                  setFieldSearch(event.target.value);
-                  setFieldPage(1);
-                }}
-              />
-            </label>
+            {!look && (
+              <label className="hs-search">
+                <Search size={15} />
+                <input
+                  aria-label="Search field updates"
+                  placeholder="Search field updates"
+                  value={fieldSearch}
+                  onChange={(event) => {
+                    setFieldSearch(event.target.value);
+                    setFieldPage(1);
+                  }}
+                />
+              </label>
+            )}
             <button
               type="button"
               className={`hs-chip${fieldActiveFilters ? " active" : ""}`}
@@ -26367,6 +26524,8 @@ function DelayIQsPage({
     URL.revokeObjectURL(url);
   };
 
+  // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
+  const look = lookOn();
   return (
     <div className="page-stack delayIQ-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -26379,21 +26538,51 @@ function DelayIQsPage({
           §91), a compact KPI strip, then a white index card (the delayIQ log as a checkbox
           table with views / filters / paging) beside a rail carrying the early-warning card,
           the log form, the categories and the impact forecast — every panel the page had before. */}
-      <div className="hs-index-head">
-        <h1 className="hs-index-title" id="delayiqs-index-title" data-tutorial-id="delayIQs-page-title">
-          <TextReveal text="DelayIQs" nested />
-          <button type="button" aria-label="Show all delayIQs" title="All delayIQs" onClick={() => setDelayView("all")}>
-            <ChevronDown size={16} />
-          </button>
-        </h1>
-        {canCreate && (
-          <div className="hs-index-actions">
-            <button className="hs-btn hs-btn-primary" type="button" onClick={focusDelayIQForm}>
-              <Plus size={16} /> Log DelayIQ
+      {look ? (
+        <LookOpening
+          page="delayIQs"
+          name="DelayIQs"
+          rest={`${openDelayIQs} open`}
+          id="delayiqs-index-title"
+          tutorialId="delayIQs-page-title"
+          sub="What is holding work up, and the days it costs."
+          search={{
+            label: "Search delayIQs",
+            value: delaySearch,
+            onChange: (value) => {
+              setDelaySearch(value);
+              setDelayPage(1);
+            },
+            to: '[aria-labelledby="delayiqs-index-title"]'
+          }}
+          main={canCreate ? { label: "Log DelayIQ", icon: <Plus size={16} />, onClick: focusDelayIQForm } : undefined}
+          views={{
+            label: "DelayIQ views",
+            list: delayViews,
+            current: delayView,
+            onPick: (id) => {
+              setDelayView(id as typeof delayView);
+              setDelayPage(1);
+            }
+          }}
+        />
+      ) : (
+        <div className="hs-index-head">
+          <h1 className="hs-index-title" id="delayiqs-index-title" data-tutorial-id="delayIQs-page-title">
+            <TextReveal text="DelayIQs" nested />
+            <button type="button" aria-label="Show all delayIQs" title="All delayIQs" onClick={() => setDelayView("all")}>
+              <ChevronDown size={16} />
             </button>
-          </div>
-        )}
-      </div>
+          </h1>
+          {canCreate && (
+            <div className="hs-index-actions">
+              <button className="hs-btn hs-btn-primary" type="button" onClick={focusDelayIQForm}>
+                <Plus size={16} /> Log DelayIQ
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="hs-kpis">
         <div className="hs-kpi">
@@ -26445,42 +26634,46 @@ function DelayIQsPage({
       <div className="hs-index-grid">
         <div className="hs-index-main">
           <section className="hs-index-card" aria-labelledby="delayiqs-index-title">
-            <div className="hs-views" role="tablist" aria-label="DelayIQ views">
-              {delayViews.map((view) => {
-                const ViewIcon = view.icon;
-                return (
-                  <button
-                    key={view.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={delayView === view.id}
-                    className={`hs-view${delayView === view.id ? " active" : ""}`}
-                    onClick={() => {
-                      setDelayView(view.id);
-                      setDelayPage(1);
-                    }}
-                  >
-                    <ViewIcon />
-                    {view.label}
-                    <span className="hs-view-count">{view.count}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {!look && (
+              <div className="hs-views" role="tablist" aria-label="DelayIQ views">
+                {delayViews.map((view) => {
+                  const ViewIcon = view.icon;
+                  return (
+                    <button
+                      key={view.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={delayView === view.id}
+                      className={`hs-view${delayView === view.id ? " active" : ""}`}
+                      onClick={() => {
+                        setDelayView(view.id);
+                        setDelayPage(1);
+                      }}
+                    >
+                      <ViewIcon />
+                      {view.label}
+                      <span className="hs-view-count">{view.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="hs-toolbar">
-              <label className="hs-search">
-                <Search size={15} />
-                <input
-                  aria-label="Search delayIQs"
-                  placeholder="Search delayIQs"
-                  value={delaySearch}
-                  onChange={(event) => {
-                    setDelaySearch(event.target.value);
-                    setDelayPage(1);
-                  }}
-                />
-              </label>
+              {!look && (
+                <label className="hs-search">
+                  <Search size={15} />
+                  <input
+                    aria-label="Search delayIQs"
+                    placeholder="Search delayIQs"
+                    value={delaySearch}
+                    onChange={(event) => {
+                      setDelaySearch(event.target.value);
+                      setDelayPage(1);
+                    }}
+                  />
+                </label>
+              )}
               <button
                 type="button"
                 className={`hs-chip${delayActiveFilters ? " active" : ""}`}
@@ -26884,43 +27077,64 @@ function ReportsPage({ data }: { data: BootstrapPayload }) {
   const [reportPeriod, setReportPeriod] = useState<ReportPeriod>("last-6-months");
   const reportSeries = useMemo(() => buildReportSeries(data, dashboardToday, reportPeriod), [data, reportPeriod]);
 
+  const look = lookOn();
+  const periodPicker = (
+    <select value={reportPeriod} onChange={(event) => setReportPeriod(event.target.value as ReportPeriod)} aria-label="Report period">
+      {(Object.keys(PERIOD_LABEL) as ReportPeriod[]).map((id) => (
+        <option key={id} value={id}>
+          {PERIOD_LABEL[id]}
+        </option>
+      ))}
+    </select>
+  );
+  const exportReport = () =>
+    downloadCsv(
+      reportFilename(dashboardToday, reportPeriod),
+      toCsv(
+        reportCsvRows({ metrics: reportMetrics, series: reportSeries, period: reportPeriod, today: dashboardToday }),
+        REPORT_CSV_COLUMNS
+      )
+    );
+
   return (
     <div className="page-stack reports-page">
-      <PageTitle
-        title="Reports"
-        subtitle="Production analytics, utilization, and backlog ForecastIQ."
-        tutorialId="reports-page-title"
-        actions={
-          <div className="reports-actions">
-            <select
-              value={reportPeriod}
-              onChange={(event) => setReportPeriod(event.target.value as ReportPeriod)}
-              aria-label="Report period"
-            >
-              {(Object.keys(PERIOD_LABEL) as ReportPeriod[]).map((id) => (
-                <option key={id} value={id}>
-                  {PERIOD_LABEL[id]}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() =>
-                downloadCsv(
-                  reportFilename(dashboardToday, reportPeriod),
-                  toCsv(
-                    reportCsvRows({ metrics: reportMetrics, series: reportSeries, period: reportPeriod, today: dashboardToday }),
-                    REPORT_CSV_COLUMNS
-                  )
-                )
-              }
-            >
-              <Download size={18} />
-              Export
-            </button>
-          </div>
-        }
-      />
+      {look ? (
+        <LookOpening
+          page="reports"
+          name="Reports"
+          rest={`the ${PERIOD_LABEL[reportPeriod].toLowerCase()}`}
+          tutorialId="reports-page-title"
+          sub="Production analytics, utilization, and backlog ForecastIQ."
+          bar={
+            <LookBar icon={<CalendarDays size={20} aria-hidden="true" />} to=".reports-chart-grid" go="Show the charts">
+              {periodPicker}
+            </LookBar>
+          }
+          main={{ label: "Export", icon: <Download size={16} />, onClick: exportReport }}
+          chips={["Planned vs Actual Hours", "Backlog ForecastIQ", "Crew Efficiency"].map((label, i) => ({
+            id: label,
+            label,
+            n: i + 1,
+            title: `Go to ${label}`,
+            onClick: () => goTo([".reports-chart-grid > :first-child", ".reports-chart-grid > :last-child", ".reports-efficiency-card"][i])
+          }))}
+        />
+      ) : (
+        <PageTitle
+          title="Reports"
+          subtitle="Production analytics, utilization, and backlog ForecastIQ."
+          tutorialId="reports-page-title"
+          actions={
+            <div className="reports-actions">
+              {periodPicker}
+              <button type="button" onClick={exportReport}>
+                <Download size={18} />
+                Export
+              </button>
+            </div>
+          }
+        />
+      )}
 
       <ScheduleStatusBand compact projects={data.projects} />
 

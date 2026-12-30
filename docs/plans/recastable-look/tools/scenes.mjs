@@ -1,6 +1,5 @@
 // What happens in each video. Everything on screen is the demo workspace's made-up data.
 const AT = "2026-12-28T09:12:00"; // the videos all happen on one morning
-const side = (k, name) => k.page.locator(".rc-side button", { hasText: new RegExp("^" + name) }).first();
 const pill = (k, name) => k.page.locator(".rc-pill button", { hasText: new RegExp("^" + name) }).first();
 const rail = (label) => `.hs-rail-btn[aria-label="${label}"]`;
 /** Gets a page ready before the video starts. */
@@ -94,7 +93,7 @@ export const scenes = {
       await k.page_("month", 900);
       await k.tap(pill(k, "Kanban"), { after: 1000 });
       await k.page_("projects", 900);
-      await k.tap(side(k, "Inventory"), { after: 900 });
+      await k.tap(pill(k, "Inventory"), { after: 900 });
       await k.page_("reports", 1400);
     }
   },
@@ -160,12 +159,12 @@ export const scenes = {
     at: AT,
     async play(k) {
       await ready(k, "projects", 1200);
-      await k.tap(k.page.locator(".hs-view", { hasText: "At risk" }), { after: 900 });
-      await k.tap(k.page.locator(".hs-view", { hasText: "All projects" }), { after: 700 });
-      await k.tap(side(k, "Crews"), { after: 1100 });
+      await k.tap(k.page.locator(".rc-chip", { hasText: "At risk" }), { after: 900 });
+      await k.tap(k.page.locator(".rc-chip", { hasText: "All projects" }), { after: 700 });
+      await k.tap(pill(k, "Crews"), { after: 1100 });
       await k.tap(k.page.locator(".hs-table .hs-link").first(), { after: 1300 });
       await k.key("Escape", 600);
-      await k.tap(side(k, "Inventory"), { after: 1100 });
+      await k.tap(pill(k, "Inventory"), { after: 1100 });
       await k.scroll(420, 1000);
       await k.go(700);
     }
@@ -181,7 +180,7 @@ export const scenes = {
       await k.scroll(-360, 700);
       await k.tap(k.page.getByRole("button", { name: "Add Field Update" }).first(), { after: 1400 });
       await k.key("Escape", 700);
-      await k.tap(side(k, "DelayIQs"), { after: 1200 });
+      await k.tap(pill(k, "DelayIQs"), { after: 1200 });
       await k.tap(k.page.getByRole("button", { name: "Log DelayIQ" }).first(), { after: 1400 });
       await k.key("Escape", 700);
       await k.scroll(360, 900);
@@ -199,12 +198,12 @@ export const scenes = {
       await k.freeze();
       k.roll();
       await k.go(300);
-      await k.tap(side(k, "Reports"), { after: 1600 });
+      await k.tap(pill(k, "Reports"), { after: 1600 });
       await k.scroll(560, 1200);
       await k.go(700);
       await k.scroll(620, 1200);
       await k.go(700);
-      await k.tap(side(k, "TimeCard"), { after: 1600 });
+      await k.tap(pill(k, "TimeCard"), { after: 1600 });
       await k.scroll(560, 1200);
       await k.go(900);
     }
@@ -332,6 +331,31 @@ export const scenes = {
       await k.tap(pill(k, "Gantt"), { after: 1200 });
       await k.page_("projects", 1100);
       await k.page_("reports", 1200);
+    }
+  },
+  // 15. Every section one after the other, each with its own sky and picture: through the rail, and with the pill inside a section.
+  sections: {
+    at: AT,
+    async play(k) {
+      await ready(k, "dashboard", 1500);
+      await k.page_("schedule", 1000);
+      await k.tap(pill(k, "Month"), { after: 1100 });
+      await k.tap(pill(k, "Kanban"), { after: 1100 });
+      await k.tap(pill(k, "Gantt"), { after: 1200 });
+      await k.page_("projects", 700);
+      await k.tap(".rc-hero-field input", { after: 150 });
+      await k.type(".rc-hero-field input", "medical", 55);
+      await k.go(700);
+      await k.tap(".rc-hero-clear", { after: 500 });
+      await k.tap(pill(k, "Crews"), { after: 700 });
+      await k.tap(k.page.locator(".rc-chip", { hasText: "On job" }), { after: 900 });
+      await k.page_("inventory", 1000);
+      await k.page_("field", 1000);
+      await k.tap(pill(k, "DelayIQs"), { after: 1100 });
+      await k.page_("reports", 700);
+      await k.tap(k.page.locator(".rc-chip", { hasText: "Crew Efficiency" }), { after: 1500 });
+      await k.page_("timecard", 1100);
+      await k.page_("bookmarks", 1200);
     }
   }
 };

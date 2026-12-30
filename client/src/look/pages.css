@@ -65,10 +65,10 @@ html[data-look="recastable"] .rc-hero-word > span {
   display: block;
 }
 html[data-look="recastable"] .rc-hero-word.is-sky {
-  color: var(--sky-auto-bright);
+  color: var(--sky-word);
 }
 html[data-look="recastable"][data-rc-mode="light"] .rc-hero-word.is-sky {
-  color: color-mix(in srgb, var(--sky-auto-deep) 82%, #000);
+  color: color-mix(in srgb, var(--sky-word) 82%, #000);
 }
 html[data-look="recastable"] .rc-hero-sub {
   margin: 6px 0 20px;
@@ -240,31 +240,6 @@ html[data-look="recastable"]
   border-color: var(--rc-line);
 }
 
-/* ---- Schedule, Month, Kanban, Gantt: the title stands on the sky ---- */
-html[data-look="recastable"] .schedule-page .dx-title em {
-  font-style: normal;
-  color: var(--sky-word-now);
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-html[data-look="recastable"] .schedule-page {
-  --sky-word-now: var(--sky-auto-bright);
-}
-html[data-look="recastable"][data-rc-mode="light"] .schedule-page {
-  --sky-word-now: var(--sky-auto-deep);
-}
-html[data-look="recastable"] .schedule-page :is(.dx-eyebrow, .dx-sub) {
-  color: var(--rc-ink);
-}
-html[data-look="recastable"] .schedule-title-row {
-  display: block;
-}
-html[data-look="recastable"] .schedule-title-row .dx-title {
-  margin: 2px 0 4px;
-}
-html[data-look="recastable"] .schedule-title-row .dx-sub {
-  max-width: 620px;
-}
 html[data-look="recastable"] .sched-board-host {
   margin: 0;
   padding: 0;
@@ -279,22 +254,6 @@ html[data-look="recastable"] .sched-board-host {
 }
 html[data-look="recastable"] .sched-board-host > .dx-inner {
   max-width: none;
-}
-html[data-look="recastable"] .sched-board-topline {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-html[data-look="recastable"] .sched-board-topline > .schedule-title-row {
-  order: -1;
-  flex: 1;
-  min-width: 0;
-}
-html[data-look="recastable"] .sched-board-topline > :not(.schedule-title-row) {
-  position: static;
-  margin: 0;
-  flex: none;
 }
 /* Month: white squares on the card, no lines */
 html[data-look="recastable"] .sched-cal-cell {
@@ -353,17 +312,6 @@ html[data-look="recastable"] :is(.sched-kan-card, .sched-act, .dash-block):is(.i
 }
 
 /* ---- the lists ---- */
-html[data-look="recastable"] .hs-index-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-}
-html[data-look="recastable"] .hs-index-actions {
-  margin: 0;
-  position: static;
-}
 html[data-look="recastable"] .hs-view .hs-view-count {
   min-width: 20px;
   padding: 0 6px;
@@ -388,17 +336,6 @@ html[data-look="recastable"] :is(.hs-count-pill, .crew-legend, .crews-legend) {
 html[data-look="recastable"] .hs-panel :is(.cc-alert, .hs-panel-row, .proj-mile) {
   border: 0;
   background: none;
-}
-
-/* ---- Bookmarks: the title on the page, the pages in cards ---- */
-html[data-look="recastable"] .bookmarks-page .hs-index-card:first-of-type {
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
-html[data-look="recastable"] .bookmarks-page h2.hs-index-title {
-  font: 600 18px/24px var(--rc-font);
-  letter-spacing: 0;
 }
 
 /* arranging a board: the hint on one quiet card */
@@ -455,34 +392,6 @@ html[data-look="recastable"] .hs-row-sub {
   }
 }
 
-/* the Schedule's head: its words on the left, the board's controls on the right of the same row */
-html[data-look="recastable"] .sched-rx .sched-board-topline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 16px;
-}
-html[data-look="recastable"] .sched-rx .sched-board-topline > .schedule-title-row {
-  grid-area: 1 / 1;
-  width: auto;
-  max-width: none;
-  margin: 0;
-  justify-self: start;
-}
-html[data-look="recastable"] .sched-rx .sched-board-topline > .hs-home-topline-actions {
-  grid-area: 1 / 2;
-  margin: 0;
-  width: auto;
-}
-@media (max-width: 767px) {
-  html[data-look="recastable"] .sched-rx .sched-board-topline {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  html[data-look="recastable"] .sched-rx .sched-board-topline > .hs-home-topline-actions {
-    grid-area: 2 / 1;
-    justify-self: start;
-  }
-}
 @media (max-width: 767px) {
   html[data-look="recastable"] .rc-hero .bfws {
     width: auto;

@@ -18,6 +18,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 import postcss, { type ChildNode, type Declaration, type Rule } from "postcss";
 import App from "../App";
+import { lookOn } from "../look/switch";
 import { ScheduleLinkTiles } from "../schedule/LinkBookmarkViews";
 import { enterDashboard, installAppHarness } from "../test/appHarness";
 
@@ -96,7 +97,11 @@ describe("the Bookmarks page's categories (the Dashboard's design)", () => {
     const first = document.querySelector(".bookmarks-page .hs-index-main > .hs-index-card") as HTMLElement;
     expect([...first.children].map((child) => child.className)).toEqual(["hs-index-head", "bm-empty"]);
     const head = first.querySelector(".hs-index-head") as HTMLElement;
-    expect(within(head).getByRole("heading", { level: 1 })).toHaveTextContent("Bookmarks");
+    // in the new look the page's name opens the page, and the card is headed by what it holds
+    if (lookOn()) {
+      expect(document.querySelector(".bookmarks-page .rc-hero h1")).toHaveAccessibleName("Bookmarks");
+      expect(within(head).getByRole("heading", { level: 2 })).toHaveTextContent("Starred");
+    } else expect(within(head).getByRole("heading", { level: 1 })).toHaveTextContent("Bookmarks");
     expect(head.querySelector(".bm-count")).toHaveTextContent("0 pages starred");
   });
 

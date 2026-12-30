@@ -155,6 +155,7 @@ export function KanbanPage({ data: liveData, reload, onOpenSchedule, onOpenPage,
       title="Kanban"
       titleTutorialId="kanban-page-title"
       sub="Every job by status. Drag a card into another lane to move it along, or between two cards to place it there; open one for the details."
+      opening={{ name: "Kanban", rest: `${plural(jobs.length, "job")} by status` }}
       releaseTag={releaseTag}
       onOpenSchedule={onOpenSchedule}
       controls={

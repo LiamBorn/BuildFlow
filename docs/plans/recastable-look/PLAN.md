@@ -42,8 +42,8 @@ The short version. The full list has 1,231 lines, one per item, with the words o
 | Labeled sidebar | (Recastable has none) | Stays as a choice in Settings: the same black, wider, with names and groups |
 | Dashboard banner | The start screen: a sky, a creature, a greeting, the prompt box | A pink sky with a yellow hard hat, "Good morning, Matt", a big search box, and numbered chips for the first four Quick Actions |
 | Dashboard panels (all 13) | Cards | The same board under the sky. Move, resize, Customize, + and Reset layout stay |
-| Schedule, Month, Kanban, Gantt | The four skills in the black pill | A black pill in the right edge switches between the four. Each has its own sky: pink, blue, orange, indigo |
-| Projects, Crews, Inventory, Field Updates, DelayIQs, Reports, TimeCard | Library pages with a list down the side | A list down the left side with all seven and their counts. The pages keep their cards, tabs, filters and tables |
+| Schedule, Month, Kanban, Gantt | The four skills in the black pill | A black pill in the right edge switches between the four. Each opens like Home, with its own sky and picture: a pink blueprint, a blue calendar, amber cards, an indigo tape measure |
+| Projects, Crews, Inventory, Field Updates, DelayIQs, Reports, TimeCard | Library pages with a list down the side | Each opens like Home: its own sky and picture, the page's search as the big box, its views as the numbered chips. The pill turns between Projects and Crews and between Field Updates and DelayIQs. No list down the side. The pages keep their cards, filters and tables |
 | Search and ⌘K | The search window over a blurred page | The same window, from the rail, from the big box on Home and with ⌘K |
 | Bookmarks menu | The drawer behind the page | The page steps back and the list lies behind it |
 | Notifications, a job, New job, Add a section | The panel on the right | A panel at the right, 352 px. The page makes room, so you still see the board |
@@ -91,7 +91,7 @@ Every number is Recastable's own, from `web/app/globals.css`, `web/lib/theme-col
 | Link | `#47a8fd` | `#0060c9` | |
 | Picked row | `#16324f` | `#dbe9fb` | |
 
-Skies: `#ff6f97` pink (Home, Schedule), `#63bffe` blue (Month), `#ffbc62` orange (Kanban), `#7b86ff` indigo (Gantt). They are the skies of Recastable's four skills.
+Skies: `#ff6f97` pink (Home, Schedule), `#63bffe` blue (Month), `#ffbc62` amber (Kanban), `#7b86ff` indigo (Gantt). They are the skies of Recastable's four skills. The other pages take the theme colors Recastable offers in its Settings: `#ffa15e` orange (Projects), `#b79dff` purple (Crews), `#e2b77c` bronze (Inventory), `#5ddc8b` green (Field Updates), `#f0517a` crimson (DelayIQs), `#ffc95a` yellow (Reports), `#ff85bd` magenta (TimeCard), `#1892fc` deep blue (Bookmarks).
 
 ### Colors that mean something
 
@@ -118,12 +118,13 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | Titles | page 34/40 bold; card 18/24; Settings 20/28 |
 | Corners | page 20, cards 16, Settings and sheets 24, menus 16, buttons fully round |
 | Buttons | 32, 36 or 44 high; at the top 36, on the phone 40 |
-| Rail | 72 wide; list down the side 240; panel at the right 352; forms 440 |
+| Rail | 72 wide; panel at the right 352; forms 440 |
 | Settings window | 960 × 680 (pick 2) |
 | Search window | 560 wide, corners 20 |
 | Bottom tabs | 52 high |
 | Switch | 40 × 24 |
-| Steps | list down the side from 1180 px; panel beside the page from 1280 px, below that on top of it; phone below 768 px |
+| How a page opens | picture 218 × 168 (Home 260 × 200), title 34/40, box 56 high and 680 wide (the Schedule pages' filters 900), chips 38. The figures start at 460 to 480 px |
+| Steps | panel beside the page from 1280 px, below that on top of it; phone below 768 px |
 
 ## 4. Every movement
 
@@ -132,16 +133,16 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 | Movement | Numbers | Where in BuildFlow |
 |---|---|---|
 | Page change | old out 120, new in 120 ms, no sliding | every section |
-| Greeting | each word up from under an edge, 105%, 380 ms, 35 ms apart | Home, title of Schedule |
-| Chips | 8 px up, 240 ms, 45 ms apart, after 260 ms | Home |
+| Titles | each word up from under an edge, 105%, 380 ms, 35 ms apart | every page |
+| Chips | 8 px up, 240 ms, 45 ms apart, after 260 ms | every page |
 | Cards | rise 8 px, 180 ms, 40 ms apart, the first eight | every page |
-| Sky | colors blend 380 ms, sine | between Schedule, Month, Kanban, Gantt |
+| Sky | colors blend 380 ms, sine | from page to page |
 | Stars | 18, each 1.7 to 3.2 s, endless | every sky |
-| The hard hat arrives | from 35% and 60 px lower, 420 ms `(.22,1,.36,1)` | Home |
-| The hard hat floats | 6 px up and down, 1700 ms each way, endless | Home |
-| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger | the four Schedule pages |
+| The picture arrives | from 35% and 60 px lower, 420 ms `(.22,1,.36,1)` | every page |
+| The picture floats | 6 px up and down, 1700 ms each way, endless | every page |
+| Black pill | springs: turning .84/10.8, opening .7/16 and .46/9.6. The picked one 20% bigger. With two pages the names stand still and the ring springs between them | Schedule, Operations, Field |
 | Rail picture | 108% under the mouse 120 ms, 94% pressed 160 ms, the light behind it 200 ms | rail |
-| Highlight in a list | slides to the open one, 150 ms, move | list down the side, Settings |
+| Highlight in a list | slides to the open one, 150 ms, move | Settings |
 | Drawer | page steps back in 800 ms on Recastable's own spring curve, back in 510 ms `(.17,.84,.44,1)`; 16 px gap, 40% shade; the list comes from 80 px left in 940 ms | Bookmarks |
 | Panel at the right | 24 px and a fade, in 180, out 120 ms | notifications, jobs, forms |
 | Search window | in 130 after 50 ms, from 98%; out 250 ms; the page blurs by 12 px | search, ⌘K |
@@ -173,7 +174,7 @@ Trades (my proposal, all from Recastable's theme colors): Concrete gray `#9b9b9b
 
 ## 5. How it gets built
 
-**Done: steps 1 to 11.** Left: 12 (clear out).
+**Done: steps 1 to 11, and every section opened like Home (asked for on 29 December).** Left: 12 (clear out).
 
 The model already holds most of it: `client/src/look/` (about 6,300 lines) and small hooks in five files. Building means making it the real look, not a coat on top. **No new packages.** Inter comes from Google Fonts, like today.
 
@@ -184,7 +185,7 @@ After every step the program works, all tests run, and you get pictures.
 | 1. Take in the other chat's work | Its later fixes (`cf5df81`, `36879f7`, `2df7ecf`, `75435ca`: sign-up, owner's pages, front page). **I ask you before I merge.** They touch the same `App.tsx`; a dry run on 29 December found no clash | all tests, every section by eye |
 | 2. Switch into the program | The small part that puts today's styles under the new ones moves from my launcher into `vite.config.ts`. The switch stays off | today's look pixel for pixel the same |
 | 3. Colors, type, parts | tokens, buttons, fields, chips, tables, menus, tips | contrast of every pair, Dark and Light, all color sets |
-| 4. Frame | rail, both sidebars, round buttons, side list, pill, skies, page change, rolling numbers | six window sizes, keyboard, less motion |
+| 4. Frame | rail, both sidebars, round buttons, pill, skies, page change, rolling numbers | six window sizes, keyboard, less motion |
 | 5. Home and Bookmarks | sky, greeting, search, all 13 panels, drawer | every line of the full list, drag, resize, reset |
 | 6. Schedule, Month, Kanban, Gantt | with the panels for jobs | dragging, linking, exporting, printing, undo |
 | 7. Lists, Field, Reports, TimeCard | with the forms, Owner's and Member's TimeCard | every table, filter and form |
@@ -209,7 +210,7 @@ Steps 5 to 9 can come in any order. If you want to use it early, the switch can 
 | `css-integrity` | Stays and also reads the new sheets: every name exists, every animation exists |
 | `dark-mode-gaps` | Stays; its four checks point at the new Dark |
 
-New tests, all written: `look-switch` (on for everyone; off changes nothing), `look-frame` (every section is reachable from the rail, from the side list and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
+New tests, all written: `look-switch` (on for everyone; off changes nothing), `look-frame` (every page opens like Home with a sky and a picture of its own; every page is reachable from the rail, its section's pill and on the phone, with its title above its figures), `look-home`, `look-settings` (no setting is missing from the window), `look-design` (contrast in both modes and all four color sets, trades, focus, one list of colors, one list of timings, less motion stops everything).
 
 The whole suite runs in both looks: `npx vitest run` for the new one and `VITE_LOOK=off npx vitest run` for the one before. Six tests describe only today's layout and are skipped with the look on; their new versions are in `look-home` and `look-frame`.
 

@@ -109,7 +109,7 @@ describe("who sees which TimeCard", () => {
     expect(screen.getByText("Member")).toBeInTheDocument();
     expect(screen.getByLabelText("Your time this week")).toBeInTheDocument();
     const views = within(screen.getByRole("tablist", { name: "Your TimeCard" })).getAllByRole("tab");
-    expect(views.map((view) => view.textContent?.replace(/\d+$/, ""))).toEqual(["Put in time", "History"]);
+    expect(views.map((view) => view.textContent?.replace(/\s*\d*$/, ""))).toEqual(["Put in time", "History"]);
     // nothing of the Owner's page: no costs, no approvals, no sample week
     expect(screen.queryByLabelText("TimeCard summary")).toBeNull();
     expect(screen.queryByText(/built-in sample week/)).toBeNull();

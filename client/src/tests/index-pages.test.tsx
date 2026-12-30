@@ -6,6 +6,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { lookOn } from "../look/switch";
 import { bootstrapFixture } from "../test/fixture";
 import { enterDashboard, installAppHarness, openAppPage, respondToBuildflowApi, state } from "../test/appHarness";
 
@@ -30,6 +31,8 @@ async function findIndexHead(title: string) {
   const heading = await screen.findByRole("heading", { level: 1, name: new RegExp(`^${title}`) });
   return heading.closest(".hs-index-head") as HTMLElement;
 }
+/** Where a page's search and saved views stand: over the table in its card, or in the new look's opening (look/Hero.tsx). */
+const findIndexTools = (title: string) => (lookOn() ? findIndexHead(title) : findIndexCard(title));
 
 describe("BuildFlow index pages", () => {
   installAppHarness();
@@ -46,7 +49,7 @@ describe("BuildFlow index pages", () => {
     expect(screen.getByText("Active Projects")).toBeInTheDocument();
     expect(within(await findIndexHead("Projects")).getByRole("button", { name: "Add project" })).toBeEnabled();
 
-    const views = within(card).getByRole("tablist", { name: "Project views" });
+    const views = within(await findIndexTools("Projects")).getByRole("tablist", { name: "Project views" });
     expect(within(views).getByRole("tab", { name: /^All projects/ })).toHaveAttribute("aria-selected", "true");
     expect(within(views).getByRole("tab", { name: /^Active/ })).toBeInTheDocument();
     expect(within(views).getByRole("tab", { name: /^At risk/ })).toBeInTheDocument();
@@ -60,9 +63,9 @@ describe("BuildFlow index pages", () => {
     expect(within(row).getByRole("checkbox", { name: "Select Riverside Office Building" })).not.toBeChecked();
 
     // search narrows the table and the empty state distinguishes "nothing matches" from "nothing yet"
-    fireEvent.change(within(card).getByLabelText("Search projects"), { target: { value: "forklift" } });
+    fireEvent.change(within(await findIndexTools("Projects")).getByLabelText("Search projects"), { target: { value: "forklift" } });
     expect(within(card).getByText("No projects found")).toBeInTheDocument();
-    fireEvent.change(within(card).getByLabelText("Search projects"), { target: { value: "riverside" } });
+    fireEvent.change(within(await findIndexTools("Projects")).getByLabelText("Search projects"), { target: { value: "riverside" } });
     expect(within(card).getByRole("button", { name: "Edit Riverside Office Building" })).toBeInTheDocument();
 
     // saved views: the fixture project is In Progress + On Track, so it is Active but not At risk
@@ -292,7 +295,7 @@ describe("BuildFlow index pages", () => {
     await openAppPage("Crews");
 
     const card = await findIndexCard("Crews");
-    expect(within(card).getByRole("tablist", { name: "Crew views" })).toBeInTheDocument();
+    expect(within(await findIndexTools("Crews")).getByRole("tablist", { name: "Crew views" })).toBeInTheDocument();
     const row = within(card).getByRole("button", { name: "Edit Concrete Crew 1" }).closest("tr") as HTMLElement;
     expect(within(row).getByText("Mike Johnson")).toBeInTheDocument();
     expect(within(row).getByText("8 workers")).toBeInTheDocument();
@@ -373,7 +376,7 @@ describe("BuildFlow index pages", () => {
       expect(screen.getByText(label, { selector: ".hs-kpi-label" })).toBeInTheDocument();
     }
     expect(within(await findIndexHead("Inventory")).getByRole("button", { name: "Add item" })).toBeEnabled();
-    const views = within(card).getByRole("tablist", { name: "Inventory views" });
+    const views = within(await findIndexTools("Inventory")).getByRole("tablist", { name: "Inventory views" });
     expect(within(views).getByRole("tab", { name: /^All items/ })).toHaveAttribute("aria-selected", "true");
 
     // one row per record, each with its kind, its status and where it is
@@ -394,10 +397,10 @@ describe("BuildFlow index pages", () => {
     expect(within(card).getByText("Nothing matches that search")).toBeInTheDocument();
     fireEvent.click(within(views).getByRole("tab", { name: /^All items/ }));
 
-    fireEvent.change(within(card).getByLabelText("Search inventory"), { target: { value: "pump" } });
+    fireEvent.change(within(await findIndexTools("Inventory")).getByLabelText("Search inventory"), { target: { value: "pump" } });
     expect(within(card).getAllByRole("button", { name: "Edit Concrete Pump #2" }).length).toBeGreaterThan(0);
     expect(within(card).queryByRole("button", { name: "Edit Ready Mix Concrete" })).toBeNull();
-    fireEvent.change(within(card).getByLabelText("Search inventory"), { target: { value: "" } });
+    fireEvent.change(within(await findIndexTools("Inventory")).getByLabelText("Search inventory"), { target: { value: "" } });
     fireEvent.change(within(card).getByLabelText("Filter inventory by status"), { target: { value: "Ready" } });
     expect(within(card).queryByRole("button", { name: "Edit Concrete Pump #2" })).toBeNull();
     expect(within(card).getAllByRole("button", { name: "Edit Ready Mix Concrete" }).length).toBeGreaterThan(0);
@@ -495,7 +498,7 @@ describe("BuildFlow index pages", () => {
     const row = (await within(card).findAllByRole("button", { name: "Edit Ready Mix Concrete" }))[0].closest("tr") as HTMLElement;
     expect(await within(row).findByText("Missing")).toBeInTheDocument();
     // and it is now something that needs attention
-    fireEvent.click(within(card).getByRole("tab", { name: /^Needs attention/ }));
+    fireEvent.click(within(await findIndexTools("Inventory")).getByRole("tab", { name: /^Needs attention/ }));
     expect(within(card).getAllByRole("button", { name: "Edit Ready Mix Concrete" }).length).toBeGreaterThan(0);
   });
 
@@ -551,7 +554,7 @@ describe("BuildFlow index pages", () => {
 
     const card = await findIndexCard("Field Updates");
     expect(within(await findIndexHead("Field Updates")).getByRole("button", { name: "Add Field Update" })).toBeEnabled();
-    const views = within(card).getByRole("tablist", { name: "Field update views" });
+    const views = within(await findIndexTools("Field Updates")).getByRole("tablist", { name: "Field update views" });
     expect(within(views).getByRole("tab", { name: /^All updates/ })).toHaveAttribute("aria-selected", "true");
 
     const table = within(card).getByRole("table");
@@ -567,9 +570,13 @@ describe("BuildFlow index pages", () => {
     fireEvent.click(within(views).getByRole("tab", { name: /^On site/ }));
     expect(within(card).getByRole("button", { name: "Edit field update from Carlos Ramirez" })).toBeInTheDocument();
 
-    fireEvent.change(within(card).getByLabelText("Search field updates"), { target: { value: "plumbing" } });
+    fireEvent.change(within(await findIndexTools("Field Updates")).getByLabelText("Search field updates"), {
+      target: { value: "plumbing" }
+    });
     expect(within(card).queryByRole("button", { name: "Edit field update from Carlos Ramirez" })).not.toBeInTheDocument();
-    fireEvent.change(within(card).getByLabelText("Search field updates"), { target: { value: "framing" } });
+    fireEvent.change(within(await findIndexTools("Field Updates")).getByLabelText("Search field updates"), {
+      target: { value: "framing" }
+    });
     fireEvent.change(within(card).getByLabelText("Filter field updates by reporter"), { target: { value: "u-carlos" } });
     expect(within(card).getByRole("button", { name: "Edit field update from Carlos Ramirez" })).toBeInTheDocument();
 

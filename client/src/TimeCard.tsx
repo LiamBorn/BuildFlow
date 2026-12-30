@@ -11,6 +11,8 @@ import {
   type RefObject
 } from "react";
 import { AnimatedFigure } from "./components/ui/animated-figure";
+import { LookBar, LookOpening } from "./look/Hero";
+import { lookOn } from "./look/switch";
 import { TextReveal } from "./motion";
 import { useHudMotion } from "./useHudMotion";
 import {
@@ -575,6 +577,44 @@ function TeamTimeCard({ data, week: askedWeek }: { data: BootstrapPayload; week?
   const loaded = team.entries !== null;
   const waiting = team.problem ? "could not be loaded" : "loading…";
 
+  const look = lookOn();
+  // Whose view this is while the figures are real, as a Member's page says "Member"; a preview's warning while they are the
+  // sample week.
+  const whose = live ? (
+    <span className="tc-title-tag is-neutral" title="Owners and Admins see everybody's time here">
+      {data.activeUser?.permission === "admin" ? "Admin" : "Owner"}
+    </span>
+  ) : (
+    <span className="tc-title-tag" title="Every figure in this section is a built-in sample week">
+      Preview
+    </span>
+  );
+  // The Month page's stepper, a week at a time. There is no week after this one: nobody can have put time in for it.
+  const weekSteps = live && (
+    <div className="tc-weeknav" role="group" aria-label="Week">
+      <button
+        type="button"
+        className="tc-weeknav-step"
+        aria-label="Previous week"
+        onClick={() => setTeamMonday((monday) => shiftDay(monday, -7))}
+      >
+        <ChevronLeft size={16} aria-hidden="true" />
+      </button>
+      <button type="button" className="tc-weeknav-today" onClick={() => setTeamMonday(thisMonday)} disabled={onThisWeek}>
+        This week
+      </button>
+      <button
+        type="button"
+        className="tc-weeknav-step"
+        aria-label="Next week"
+        onClick={() => setTeamMonday((monday) => shiftDay(monday, 7))}
+        disabled={teamMonday >= thisMonday}
+      >
+        <ChevronRight size={16} aria-hidden="true" />
+      </button>
+    </div>
+  );
+
   return (
     <div className="page-stack tc-page tc-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -585,70 +625,70 @@ function TeamTimeCard({ data, week: askedWeek }: { data: BootstrapPayload; week?
       <div className="dx-cursor" aria-hidden="true" />
 
       {/* The Month page's head: the crumb chip, the title writing itself in, one line of what it is. */}
-      <header className="tc-hero" data-tutorial-id="timecard-page-title">
-        <span className="tc-eyebrow">
-          <span className="tc-dot" aria-hidden="true" />
-          Time Cards · {week}
-        </span>
-        <div className="tc-title-row">
-          <h1 className="tc-title">
-            <TextReveal text="TimeCard" />
-          </h1>
-          {/* Whose view this is while the figures are real, as a Member's page says "Member"; a
-              preview's warning while they are the sample week. */}
-          {live ? (
-            <span className="tc-title-tag is-neutral" title="Owners and Admins see everybody's time here">
-              {data.activeUser?.permission === "admin" ? "Admin" : "Owner"}
+      {look ? (
+        <LookOpening
+          page="timecard"
+          name="TimeCard"
+          rest={!live ? "the sample week" : loaded ? `${hoursText(rosterHours.total)} put in` : week}
+          tutorialId="timecard-page-title"
+          top={`Time Cards · ${week}`}
+          tag={whose}
+          sub="Daily labor hours, cost, approvals, and certified-payroll compliance."
+          bar={
+            <LookBar icon={<CalendarClock size={20} aria-hidden="true" />} to=".tc-board" go="Show the section">
+              <span className="tc-bar-week" aria-live="polite">
+                {week}
+              </span>
+              {weekSteps}
+            </LookBar>
+          }
+          main={{
+            label: "Export",
+            icon: <Download size={16} />,
+            onClick: live ? exportTeam : exportWeek,
+            disabled: live && !team.entries?.length
+          }}
+          views={{
+            label: "TimeCard sections",
+            list: TABS.map((item) => ({ id: item.id, label: item.label, count: counts[item.id] })),
+            current: tab,
+            onPick: (id) => choose(id as TabId),
+            tabs: { id: (view) => `tc-tab-${view}`, controls: "tc-section", onKeyDown: onTabKey }
+          }}
+        />
+      ) : (
+        <>
+          <header className="tc-hero" data-tutorial-id="timecard-page-title">
+            <span className="tc-eyebrow">
+              <span className="tc-dot" aria-hidden="true" />
+              Time Cards · {week}
             </span>
-          ) : (
-            <span className="tc-title-tag" title="Every figure in this section is a built-in sample week">
-              Preview
+            <div className="tc-title-row">
+              <h1 className="tc-title">
+                <TextReveal text="TimeCard" />
+              </h1>
+              {whose}
+            </div>
+            <p className="tc-sub">Daily labor hours, cost, approvals, and certified-payroll compliance · {week}</p>
+          </header>
+          <div className="tc-controls">
+            <span className="tc-week-chip" aria-live="polite">
+              <CalendarClock size={16} aria-hidden="true" />
+              {week}
             </span>
-          )}
-        </div>
-        <p className="tc-sub">Daily labor hours, cost, approvals, and certified-payroll compliance · {week}</p>
-      </header>
-      <div className="tc-controls">
-        <span className="tc-week-chip" aria-live="polite">
-          <CalendarClock size={16} aria-hidden="true" />
-          {week}
-        </span>
-        {/* The Month page's stepper, a week at a time. There is no week after this one: nobody can
-            have put time in for it. */}
-        {live && (
-          <div className="tc-weeknav" role="group" aria-label="Week">
+            {weekSteps}
             <button
               type="button"
-              className="tc-weeknav-step"
-              aria-label="Previous week"
-              onClick={() => setTeamMonday((monday) => shiftDay(monday, -7))}
+              className="hs-btn tc-export"
+              onClick={live ? exportTeam : exportWeek}
+              disabled={live && !team.entries?.length}
             >
-              <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="tc-weeknav-today" onClick={() => setTeamMonday(thisMonday)} disabled={onThisWeek}>
-              This week
-            </button>
-            <button
-              type="button"
-              className="tc-weeknav-step"
-              aria-label="Next week"
-              onClick={() => setTeamMonday((monday) => shiftDay(monday, 7))}
-              disabled={teamMonday >= thisMonday}
-            >
-              <ChevronRight size={16} aria-hidden="true" />
+              <Download size={15} aria-hidden="true" />
+              Export
             </button>
           </div>
-        )}
-        <button
-          type="button"
-          className="hs-btn tc-export"
-          onClick={live ? exportTeam : exportWeek}
-          disabled={live && !team.entries?.length}
-        >
-          <Download size={15} aria-hidden="true" />
-          Export
-        </button>
-      </div>
+        </>
+      )}
 
       {/*
         Said once, at the top, before any of the numbers — and said of the section that is open.
@@ -771,34 +811,36 @@ function TeamTimeCard({ data, week: askedWeek }: { data: BootstrapPayload; week?
             </div>
             <span className="hs-count-pill tc-board-meta">{meta[tab]}</span>
           </div>
-          <div className="hs-views tc-views" role="tablist" aria-label="TimeCard sections">
-            {TABS.map((item) => {
-              const Icon = item.icon;
-              const selected = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  id={`tc-tab-${item.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  aria-controls="tc-section"
-                  tabIndex={selected ? 0 : -1}
-                  className={`hs-view${selected ? " active" : ""}`}
-                  onClick={(event) => {
-                    choose(item.id);
-                    // a section half past the track's edge comes fully into view when it is chosen
-                    event.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-                  }}
-                  onKeyDown={onTabKey}
-                >
-                  <Icon aria-hidden="true" />
-                  {item.label}
-                  {counts[item.id] !== undefined && <span className="hs-view-count">{counts[item.id]}</span>}
-                </button>
-              );
-            })}
-          </div>
+          {!look && (
+            <div className="hs-views tc-views" role="tablist" aria-label="TimeCard sections">
+              {TABS.map((item) => {
+                const Icon = item.icon;
+                const selected = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    id={`tc-tab-${item.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-controls="tc-section"
+                    tabIndex={selected ? 0 : -1}
+                    className={`hs-view${selected ? " active" : ""}`}
+                    onClick={(event) => {
+                      choose(item.id);
+                      // a section half past the track's edge comes fully into view when it is chosen
+                      event.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+                    }}
+                    onKeyDown={onTabKey}
+                  >
+                    <Icon aria-hidden="true" />
+                    {item.label}
+                    {counts[item.id] !== undefined && <span className="hs-view-count">{counts[item.id]}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
       </div>
 
@@ -1630,6 +1672,18 @@ function MyTimeCard({ data }: { data: BootstrapPayload }) {
     <p className="tc-empty">Loading your time…</p>
   ) : null;
 
+  const look = lookOn();
+  const member = (
+    <span className="tc-title-tag is-neutral" title="Members put in their own time here">
+      Member
+    </span>
+  );
+  /** From the opening: the form for that day, whichever tab is open. */
+  const putIn = (iso: string) => {
+    choose("log");
+    window.setTimeout(() => pickDay(iso));
+  };
+
   return (
     <div className="page-stack tc-page tc-rx hs-index is-mine" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -1639,31 +1693,80 @@ function MyTimeCard({ data }: { data: BootstrapPayload }) {
       </div>
       <div className="dx-cursor" aria-hidden="true" />
 
-      <header className="tc-hero" data-tutorial-id="timecard-page-title">
-        <span className="tc-eyebrow">
-          <span className="tc-dot" aria-hidden="true" />
-          Time Cards · {weekLabel}
-        </span>
-        <div className="tc-title-row">
-          <h1 className="tc-title">
-            <TextReveal text="TimeCard" />
-          </h1>
-          <span className="tc-title-tag is-neutral" title="Members put in their own time here">
-            Member
-          </span>
-        </div>
-        <p className="tc-sub">Put in the hours you worked: the day, when you clocked in and when you clocked out · {weekLabel}</p>
-      </header>
-      <div className="tc-controls">
-        <span className="tc-week-chip">
-          <CalendarClock size={16} aria-hidden="true" />
-          {weekLabel}
-        </span>
-        <button type="button" className="hs-btn tc-export" onClick={exportMine} disabled={!mine.length}>
-          <Download size={15} aria-hidden="true" />
-          Export
-        </button>
-      </div>
+      {look ? (
+        <LookOpening
+          page="timecard"
+          name="TimeCard"
+          rest={loading ? weekLabel : `${hoursText(weekTotals.total)} this week`}
+          tutorialId="timecard-page-title"
+          top={`Time Cards · ${weekLabel}`}
+          tag={member}
+          sub="Put in the hours you worked: the day, when you clocked in and when you clocked out."
+          bar={
+            <LookBar icon={<CalendarClock size={20} aria-hidden="true" />} to=".tc-board" go={`Show ${active.label}`}>
+              <span className="tc-bar-week">{weekLabel}</span>
+              <span className="tc-bar-days" role="group" aria-label="Days of this week">
+                {week.map((day) => (
+                  <button
+                    key={day.date}
+                    type="button"
+                    aria-pressed={day.date === date}
+                    aria-label={`Put in time for ${dayLabel(day.date)}`}
+                    disabled={day.date > today}
+                    onClick={() => putIn(day.date)}
+                  >
+                    {day.day.charAt(0)}
+                  </button>
+                ))}
+              </span>
+            </LookBar>
+          }
+          main={{ label: "Put in today", icon: <Plus size={16} />, onClick: () => putIn(today) }}
+          views={{
+            label: "Your TimeCard",
+            list: MY_TABS.map((item) => ({
+              id: item.id,
+              label: item.label,
+              count: entries === null ? undefined : item.id === "log" ? thisWeek.length : mine.length
+            })),
+            current: tab,
+            onPick: (id) => choose(id as MyTab),
+            tabs: { id: (view) => `tc-tab-${view}`, controls: "tc-section", onKeyDown: onTabKey }
+          }}
+          actions={
+            <button type="button" className="rc-chip is-bare" onClick={exportMine} disabled={!mine.length}>
+              <Download size={16} aria-hidden="true" />
+              Export
+            </button>
+          }
+        />
+      ) : (
+        <>
+          <header className="tc-hero" data-tutorial-id="timecard-page-title">
+            <span className="tc-eyebrow">
+              <span className="tc-dot" aria-hidden="true" />
+              Time Cards · {weekLabel}
+            </span>
+            <div className="tc-title-row">
+              <h1 className="tc-title">
+                <TextReveal text="TimeCard" />
+              </h1>
+              {member}
+            </div>
+            <p className="tc-sub">Put in the hours you worked: the day, when you clocked in and when you clocked out · {weekLabel}</p>
+          </header>
+          <div className="tc-controls">
+            <span className="tc-week-chip">
+              <CalendarClock size={16} aria-hidden="true" />
+              {weekLabel}
+            </span>
+            <button type="button" className="hs-btn tc-export" onClick={exportMine} disabled={!mine.length}>
+              <Download size={15} aria-hidden="true" />
+              Export
+            </button>
+          </div>
+        </>
+      )}
 
       <p className="tc-preview is-mine" role="note">
         <span className="tc-preview-ico" aria-hidden="true">
@@ -1716,31 +1819,33 @@ function MyTimeCard({ data }: { data: BootstrapPayload }) {
               {tab === "log" ? `${entryCount(thisWeek.length)} this week` : `${entryCount(mine.length)} in all`}
             </span>
           </div>
-          <div className="hs-views tc-views" role="tablist" aria-label="Your TimeCard">
-            {MY_TABS.map((item) => {
-              const Icon = item.icon;
-              const selected = tab === item.id;
-              const count = item.id === "log" ? thisWeek.length : mine.length;
-              return (
-                <button
-                  key={item.id}
-                  id={`tc-tab-${item.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  aria-controls="tc-section"
-                  tabIndex={selected ? 0 : -1}
-                  className={`hs-view${selected ? " active" : ""}`}
-                  onClick={() => choose(item.id)}
-                  onKeyDown={onTabKey}
-                >
-                  <Icon aria-hidden="true" />
-                  {item.label}
-                  {entries !== null && <span className="hs-view-count">{count}</span>}
-                </button>
-              );
-            })}
-          </div>
+          {!look && (
+            <div className="hs-views tc-views" role="tablist" aria-label="Your TimeCard">
+              {MY_TABS.map((item) => {
+                const Icon = item.icon;
+                const selected = tab === item.id;
+                const count = item.id === "log" ? thisWeek.length : mine.length;
+                return (
+                  <button
+                    key={item.id}
+                    id={`tc-tab-${item.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-controls="tc-section"
+                    tabIndex={selected ? 0 : -1}
+                    className={`hs-view${selected ? " active" : ""}`}
+                    onClick={() => choose(item.id)}
+                    onKeyDown={onTabKey}
+                  >
+                    <Icon aria-hidden="true" />
+                    {item.label}
+                    {entries !== null && <span className="hs-view-count">{count}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
       </div>
 
