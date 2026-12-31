@@ -3603,7 +3603,8 @@ function WxMagnetic({
   onClick,
   ariaLabel,
   strength = 0.34,
-  disabled = false
+  disabled = false,
+  submit = false
 }: {
   children: ReactNode;
   className?: string;
@@ -3611,6 +3612,8 @@ function WxMagnetic({
   ariaLabel?: string;
   strength?: number;
   disabled?: boolean;
+  /** Sends the form it stands in, so the Enter key does too. */
+  submit?: boolean;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   const handleMove = (event: MouseEvent<HTMLButtonElement>) => {
@@ -3627,7 +3630,7 @@ function WxMagnetic({
   return (
     <button
       ref={ref}
-      type="button"
+      type={submit ? "submit" : "button"}
       className={className}
       onClick={onClick}
       onMouseMove={handleMove}
@@ -6786,7 +6789,6 @@ function WelcomeWaitlistPage({ onBack }: { onBack: () => void }) {
 
 function WelcomeContactSalesPage({ onBack, onOpenDemo }: { onBack: () => void; onOpenDemo: () => void }) {
   const rootRef = useRef<HTMLElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -6942,7 +6944,7 @@ function WelcomeContactSalesPage({ onBack, onOpenDemo }: { onBack: () => void; o
               ) : (
                 <>
                   <h2 className="csx-form-title">Write to us</h2>
-                  <form ref={formRef} className="csx-form" onSubmit={handleSubmit}>
+                  <form className="csx-form" onSubmit={handleSubmit}>
                     <label className="csx-field">
                       <span>Full name</span>
                       <input
@@ -7013,12 +7015,7 @@ function WelcomeContactSalesPage({ onBack, onOpenDemo }: { onBack: () => void; o
                         {error}
                       </p>
                     )}
-                    <WxMagnetic
-                      className="wx-btn wx-btn-ink csx-submit"
-                      onClick={() => formRef.current?.requestSubmit()}
-                      ariaLabel="Send the message"
-                      disabled={submitting}
-                    >
+                    <WxMagnetic className="wx-btn wx-btn-ink csx-submit" submit ariaLabel="Send the message" disabled={submitting}>
                       {submitting ? (
                         "Sending…"
                       ) : (

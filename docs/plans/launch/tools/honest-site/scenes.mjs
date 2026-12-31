@@ -1,5 +1,7 @@
 // The three films of the front page (client/public/landing). Each is as long and as large as the one it took the place of.
 //   SCENES=$PWD/docs/plans/launch/tools/honest-site/scenes.mjs node docs/plans/recastable-look/tools/record.mjs hero-demo
+// record.mjs takes 60 pictures a second and writes the file with $WORK/mp4. Put film30.swift there first, or small letters blur:
+//   swiftc -O docs/plans/launch/tools/honest-site/film30.swift -o $WORK/mp4
 // record.mjs says what else it needs. Everything on screen is the demo workspace's made-up data; nothing is written to it.
 // The first picture of each film goes to POSTERS (a folder), as a JPEG.
 import { writeFile } from "node:fs/promises";
@@ -80,7 +82,7 @@ export const scenes = {
   "hero-demo": {
     ...HERO,
     at: AT,
-    mbit: Number(process.env.MBIT ?? 0.58),
+    mbit: Number(process.env.MBIT ?? 0.62),
     async play(k) {
       const end = await start(k, "hero-demo", "dashboard", { ...HERO, frames: 1586 });
       await k.go(1100);
@@ -108,7 +110,7 @@ export const scenes = {
   "platform-plan": {
     ...PLAN,
     at: AT,
-    mbit: Number(process.env.MBIT ?? 0.21),
+    mbit: Number(process.env.MBIT ?? 0.204),
     async play(k) {
       const end = await start(k, "platform-plan", "month", {
         ...PLAN,
@@ -127,7 +129,7 @@ export const scenes = {
   "platform-warn": {
     ...WARN,
     at: AT,
-    mbit: Number(process.env.MBIT ?? 0.48),
+    mbit: Number(process.env.MBIT ?? 0.465),
     async play(k) {
       const end = await start(k, "platform-warn", "dashboard", {
         ...WARN,
