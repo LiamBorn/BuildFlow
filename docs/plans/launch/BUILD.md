@@ -1,6 +1,6 @@
 # Building the launch plan: rules for every chat
 
-On 2026-12-31 the user looked at the plan and said: "Look through the plan that you just created 'Launch Plan' and then open up multiple worktrees and build it within the program. Make sure to look at all the steps and open chats/worktrees to build it." This file is what all of those chats share. The plan itself is `PLAN.md` beside this file; the clips of each feature were drawn by `tools/mock.mjs` and `tools/scenes.mjs`, so those two files show how the user has seen it and said yes to it. `BRIEFS.md` has what each piece needs to know and where two of them meet.
+On 2026-12-31 the user looked at the plan and said: "Look through the plan that you just created 'Launch Plan' and then open up multiple worktrees and build it within the program. Make sure to look at all the steps and open chats/worktrees to build it." This file is what all of those chats share. The plan itself is `PLAN.md` beside this file; the clips of each feature were drawn by `tools/mock.mjs` and `tools/scenes.mjs`, so those two files show how the user has seen it and said yes to it. `BRIEFS.md` has what each piece needs to know and where two of them meet; `chats/<chat>.md` is a chat's full task.
 
 ## The pieces
 
@@ -20,7 +20,7 @@ On 2026-12-31 the user looked at the plan and said: "Look through the plan that 
 | after launch | daily-log | Feature 9 | 5231 | 4351 |
 | after launch | files | Feature 10 | 5232 | 4352 |
 
-A round starts when the one before it is put together. Only the chat that wrote this file puts branches together. Round 0 is done (`41b3f72`). The app makes no new worktree with less than 5.4 GB free on the disk, and says nothing when it refuses: look whether the worktree is there after starting a chat.
+A round starts when the one before it is put together. Only the chat that wrote this file puts branches together. Round 0 is done (`41b3f72`). The app makes no new worktree with less than 5.4 GB free on the disk, and says nothing when it refuses: look whether the worktree is there after starting a chat. A chat started from a card gets a worktree cut from an older branch, so its first step is `git merge --ff-only claude/recastable-redesign-fca6ef`.
 
 ## Picks (the ones with a star in the plan)
 

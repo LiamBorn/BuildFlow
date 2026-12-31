@@ -1,0 +1,22 @@
+# Launch 3: change history and undo
+
+BuildFlow is a scheduling program for contractors (npm monorepo: `client` React 19 + Vite, `server` Express 5 + SQLite through sql.js with one file per workspace plus a main file with the logins, `shared`). It hasn't launched. The user looked at a launch plan (`docs/plans/launch/PLAN.md`, in your worktree) and asked for all of it to be built, in several chats, each in its own worktree. `docs/plans/launch/BUILD.md` holds the rules every chat follows, the ports and what "done" means; `docs/plans/launch/BRIEFS.md` says what was found out about each piece and where two pieces meet. You are the chat called `history`. At the same time `honest-site` (public pages), `plans` (free days, limits, paying) and `sign-in` (second step, devices) are being built, and six more pieces follow in later rounds that add routes and tables of their own; the one that started you puts the branches together.
+
+Two facts that shape the design: every save writes the whole database file again, so a history that grows without a limit makes every click slower; and other chats add new ways to change things while you work, so a history that depends on a list of routes will miss some. The user decides by looking and reads plain, short language. The Mac has about 20 GB of free disk but only 8 GB of memory, shared by several chats: keep to the rules about that in BUILD.md.
+
+## The task
+
+Build the history of changes in BuildFlow: who changed what and when, with the value before and after, and Undo where it is safe. This is feature 6 of `docs/plans/launch/PLAN.md`. First check with `git rev-parse --show-toplevel` that you are in a worktree of your own under `.claude/worktrees/`; if you are in the main folder, stop and say so, and change nothing. Then read `docs/plans/launch/BUILD.md` (rules, ports, where new things go, when it is done), the parts `history` and `sign-in` of `docs/plans/launch/BRIEFS.md`, and feature 6 in `PLAN.md`; the clip the user saw is drawn in `tools/mock.mjs` and `tools/scenes.mjs` there.
+
+Where it is: `server/src/database.ts` (the store, how it saves, migrations), `server/src/features/` (your tables by name and your routes), `server/src/permissions.ts` (`ROUTE_POLICY`, who may see which project), `server/src/app.ts` (how a request finds its workspace and who is asking), and in the page the project's details and `client/src/settings/panes.tsx`.
+
+What to do:
+1. Catch every change to the things a person works with (projects, bookings, crews, materials, dates, time cards, people and their rights, workspace settings), also changes made by routes that don't exist yet. Weigh writing it down at the database itself (triggers) against doing it in the store's functions, pick one, and say why in your note. Write a test that fails when somebody adds a table nobody decided about.
+2. Each line says who, what and when in words a contractor uses ("moved Mainline milling from Tue, Jan 5 to Thu, Jan 7"), never a column name or an id. The server's own changes are named as that; filling a workspace with sample data is one line.
+3. Never write a password, a code, a key, a link that opens something, or a picture into it. Write the test for that.
+4. Keep it small: short values, a limit, old lines falling off. Measure how much a save slows down with a full history and put the number in your note.
+5. Undo by the same functions and the same rights as the change itself, only where nothing newer would be lost; otherwise the page says why it can't. An undo is a line of its own.
+6. Where it shows: on the project (everybody who may see that project), and a settings page `history` called "History" under Admin with the whole list, search and a filter by person, for the Owner and Admins. The server decides what somebody may see, not only the page.
+7. One function that others can call for things that aren't a row in a table (a sign-in, a sent text). `sign-in` reports its events through one function of its own; they are joined when both are put together, so say in your note how.
+
+Done when: BUILD.md's "Done means" list is met; changes of every kind were made by hand in your private copy as Owner and as Member and all of them show up right; and `docs/plans/launch/notes/history.md` says what was built, what you chose, what isn't caught or can't be undone, and what isn't checked. Commit on your own branch only and give the commit in your last message.
