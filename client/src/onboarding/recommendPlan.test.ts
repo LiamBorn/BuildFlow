@@ -1,7 +1,7 @@
 /**
  * The plan rule (onboarding step 5, 2026-09-22): two bands in, one plan out, and a reason
- * that names the answer it came from. The boundaries here are the product's own — Free's
- * five seats, Business's several-projects pitch, Enterprise's custom seat count.
+ * that names the answer it came from. The boundaries here are the product's own: Free's
+ * five people, TimeCard in Business, Enterprise's agreed price.
  */
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SEATS, FREE_PLAN_SEATS, recommendPlan, REVENUE_OPTIONS, TEAM_OPTIONS } from "./recommendPlan";
@@ -16,23 +16,36 @@ describe("recommendPlan", () => {
     expect(recommendPlan("private", "solo").plan).toBe("free");
   });
 
+  it("never sends five or fewer people to a paid plan for what they bill", () => {
+    for (const { id } of REVENUE_OPTIONS) {
+      expect(recommendPlan(id, "solo").plan).toBe("free");
+      expect(recommendPlan(id, "2-5").plan).toBe("free");
+    }
+  });
+
+  it("gives no reason the program doesn't keep", () => {
+    for (const revenue of [null, ...REVENUE_OPTIONS.map((o) => o.id)])
+      for (const team of [null, ...TEAM_OPTIONS.map((o) => o.id)])
+        expect(recommendPlan(revenue, team).reason).not.toMatch(/dispatch|route|readiness|security review|onboarding|cap |most crews/i);
+  });
+
   it("moves a crew past Free's seat cap onto Pro, and says that is why", () => {
     const six = recommendPlan("under25k", "6-15");
     expect(six.plan).toBe("pro");
-    expect(six.reason).toContain(`Free's ${FREE_PLAN_SEATS} seats`);
+    expect(six.reason).toContain(`Free's ${FREE_PLAN_SEATS} people`);
     expect(recommendPlan("starting", "16-50").plan).toBe("pro");
-    // or revenue alone, past what a capped schedule holds
-    expect(recommendPlan("25k-100k", "solo").plan).toBe("pro");
+    // or revenue alone: probably more than five people
+    expect(recommendPlan("25k-100k", null).plan).toBe("pro");
     expect(recommendPlan("100k-500k", null).plan).toBe("pro");
   });
 
-  it("puts a multi-project business on Business", () => {
-    expect(recommendPlan("500k-2m", "2-5").plan).toBe("business");
+  it("puts a business with many people's hours on Business", () => {
+    expect(recommendPlan("500k-2m", null).plan).toBe("business");
     expect(recommendPlan("under25k", "51-200").plan).toBe("business");
   });
 
   it("sends a custom-sized operation to Enterprise", () => {
-    expect(recommendPlan("2m+", "solo").plan).toBe("enterprise");
+    expect(recommendPlan("2m+", null).plan).toBe("enterprise");
     expect(recommendPlan("starting", "200+").plan).toBe("enterprise");
   });
 
@@ -40,7 +53,7 @@ describe("recommendPlan", () => {
     // the step was skipped, or revenue was declined and the team size skipped
     expect(recommendPlan(null, null).plan).toBe("pro");
     expect(recommendPlan("private", null).plan).toBe("pro");
-    expect(recommendPlan(null, null).reason).toMatch(/Most crews start on Pro/);
+    expect(recommendPlan(null, null).reason).toMatch(/no limit on people/);
   });
 
   it("turns the team band into the seat count the plan is priced on", () => {

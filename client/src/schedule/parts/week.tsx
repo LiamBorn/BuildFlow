@@ -12,6 +12,8 @@ import type { FormEvent } from "react";
 import { formatScheduleDate } from "../week";
 import { scheduleStatusFilterOptions } from "./shared";
 import { PRIORITIES, PRIORITY_LABEL } from "../statusPalette";
+import { saving } from "../../look/save";
+import { wrong } from "../../look/wrong";
 
 export function ScheduleJobPickerDialog({
   crew,
@@ -132,11 +134,16 @@ export function ScheduleJobPickerDialog({
             <h3>Custom job</h3>
             <label className="form-field">
               <span>Job Name</span>
-              <input value={jobName} onChange={(event) => setJobName(event.target.value)} placeholder="Job name" />
+              <input
+                value={jobName}
+                onChange={(event) => setJobName(event.target.value)}
+                {...wrong(Boolean(formError) && !jobName.trim())}
+                placeholder="Job name"
+              />
             </label>
             <label className="form-field">
               <span>Project</span>
-              <select value={projectId} onChange={(event) => setProjectId(event.target.value)}>
+              <select value={projectId} onChange={(event) => setProjectId(event.target.value)} {...wrong(Boolean(formError) && !projectId)}>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -156,11 +163,21 @@ export function ScheduleJobPickerDialog({
             </label>
             <label className="form-field">
               <span>Phase</span>
-              <input value={phase} onChange={(event) => setPhase(event.target.value)} placeholder="Phase or scope" />
+              <input
+                value={phase}
+                onChange={(event) => setPhase(event.target.value)}
+                {...wrong(Boolean(formError) && !phase.trim())}
+                placeholder="Phase or scope"
+              />
             </label>
             <label className="form-field">
               <span>Location</span>
-              <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Location" />
+              <input
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
+                {...wrong(Boolean(formError) && !location.trim())}
+                placeholder="Location"
+              />
             </label>
             <div className="form-grid-two">
               <label className="form-field">
@@ -185,11 +202,21 @@ export function ScheduleJobPickerDialog({
             <div className="form-grid-two">
               <label className="form-field">
                 <span>Labor</span>
-                <input type="number" min="1" value={requiredLabor} onChange={(event) => setRequiredLabor(event.target.value)} />
+                <input
+                  type="number"
+                  min="1"
+                  value={requiredLabor}
+                  onChange={(event) => setRequiredLabor(event.target.value)}
+                  {...wrong(Boolean(formError) && !(Number(requiredLabor) > 0))}
+                />
               </label>
               <label className="form-field">
                 <span>Equipment</span>
-                <input value={requiredEquipment} onChange={(event) => setRequiredEquipment(event.target.value)} />
+                <input
+                  value={requiredEquipment}
+                  onChange={(event) => setRequiredEquipment(event.target.value)}
+                  {...wrong(Boolean(formError) && !requiredEquipment.trim())}
+                />
               </label>
             </div>
             <div className="form-grid-two">
@@ -237,7 +264,7 @@ export function ScheduleJobPickerDialog({
               <button type="button" className="outline-button" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="primary-button" data-tutorial-id="schedule-job-submit" disabled={busy}>
+              <button type="submit" className="primary-button" data-tutorial-id="schedule-job-submit" disabled={busy} {...saving(busy)}>
                 {busy ? "Scheduling..." : "Create & Schedule Job"}
               </button>
             </div>

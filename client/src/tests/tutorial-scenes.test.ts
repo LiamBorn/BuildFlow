@@ -12,12 +12,12 @@ import type { OnboardingProductId } from "@buildflow/shared";
 import { buildTutorialSteps } from "../App";
 import { TUTORIAL_SCENES, sceneForStep } from "../TutorialStage";
 
-/** Every step the tutorial can build: the core (Equipment's lesson included since 2026-09-23), the Schedule tour and both add-ons. */
+/** Every step the tutorial can build: the core (Equipment's lesson included since 2026-09-23), the Schedule tour and the add-on. */
 const everyStep = () =>
   buildTutorialSteps({
     selectedBusinessType: "Asphalt",
     selectedPlanId: "business",
-    selectedProductIds: ["schedule-ai", "time-cards"] as OnboardingProductId[]
+    selectedProductIds: ["time-cards"] as OnboardingProductId[]
   });
 
 describe("the tutorial's demonstrations", () => {
@@ -50,8 +50,11 @@ describe("the tutorial's demonstrations", () => {
 
   it("uses all nine shapes, so none is dead weight", () => {
     // (the map shape left with the Map & Field Ops lesson, and the board shape with the Week board, on 2026-09-22; docs/backlog.md)
+    // eight of them by name; the ninth, the list, is what a step about days, a list or alerts falls back to
     const used = new Set(Object.values(TUTORIAL_SCENES).map((entry) => entry.shape));
+    used.add(sceneForStep({ title: "x", body: "y", targetId: "schedule-alerts" }).shape);
     expect(used.size).toBe(9);
+    expect(used).toContain("list");
   });
 
   /** And a step with no named scene still gets a sensible one from what it declares. */

@@ -11,14 +11,6 @@
 .welcome-rx .itx-page .cpx-inner-narrow {
   margin-bottom: clamp(26px, 3.5vw, 42px);
 }
-.welcome-rx .itx-page .itx-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 22px 0 0;
-  font-size: 14.5px;
-  color: var(--cpx-mut);
-}
 
 /* The four featured connectors. */
 .welcome-rx .itx-page .itx-grid {
@@ -130,65 +122,6 @@
 }
 .welcome-rx .itx-page .itx-learn:hover {
   text-decoration: underline;
-}
-
-/* The directory. */
-.welcome-rx .itx-page .itx-cat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: clamp(16px, 2vw, 24px);
-  align-items: start;
-}
-.welcome-rx .itx-page .itx-cat {
-  padding: 26px 28px 28px;
-  border-radius: 22px;
-  border: 1px solid var(--cpx-line-soft);
-  background: var(--cpx-card);
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.7s var(--cpx-ease),
-    transform 0.7s var(--cpx-ease);
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-.welcome-rx .itx-page .itx-cat.in {
-  opacity: 1;
-  transform: none;
-}
-.welcome-rx .itx-page .itx-cat-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.welcome-rx .itx-page .itx-cat-ic {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: var(--cpx-blue-tint);
-  color: var(--cpx-blue);
-}
-.welcome-rx .itx-page .itx-cat h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--cpx-ink);
-}
-.welcome-rx .itx-page .itx-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.welcome-rx .itx-page .itx-pill {
-  padding: 6px 13px;
-  border-radius: 999px;
-  border: 1px solid var(--cpx-line-soft);
-  font-size: 13.5px;
-  color: var(--cpx-mut);
 }
 
 /* Connected in three steps, on the bloom field. */

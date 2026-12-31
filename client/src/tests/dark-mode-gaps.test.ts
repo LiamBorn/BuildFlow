@@ -94,39 +94,6 @@ describe("dark mode's missing pieces", () => {
     expect(declsIn("schedule.css", ".sim-drop svg").color).toBe("var(--bf-accent)");
   });
 
-  /* THE BODY-PORTAL PANELS stayed light in dark mode: BuildFlow AI (reported 2026-09-17 with two
-     screenshots) and, asked for straight after, the Contacts/Companies/Deal record panel. Two
-     things had to be true of each and neither was: a portal cannot see
-     `.bf-shell[data-bf-mode="dark"]`, where the dark palette is declared — and the skin's whole
-     treatment of both (104 rules and 17 more for the proposal card; 125 and 21 for the record) was
-     fenced to `:not([data-bf-mode="dark"])`, so dark mode fell through to hs-breeze.css's and
-     hs-contacts.css's own light literals. */
-  it("paints the panels that live on the body from the mode they are in", () => {
-    const skin = read("app-shell-client-desk.css");
-    const FENCE = 'body:has(.app-shell.hs-shell.bf-shell:not([data-bf-mode="dark"]):not([data-bf-theme="dark"]))';
-    /* A rule that only READS tokens may not be fenced to one mode. What is left fenced is the two
-       blocks that exist to DECLARE a light palette — one per portal. */
-    const fenced = skin
-      .split("\n")
-      .filter((line) => line.includes(FENCE) && /\.bf-breeze|\.bfai-|\.hs-record/.test(line))
-      .map((line) => line.trim())
-      .sort();
-    // (the Sales record panel's `.hs-record-layer` was the other one until 2026-09-22; docs/backlog.md)
-    expect(fenced).toEqual([`${FENCE} .bf-breeze {`]);
-    for (const portal of [".bf-breeze"]) {
-      // the dark palette each portal could not inherit is declared for it, by mode and by system
-      for (const mode of ["dark", "system"]) {
-        expect(skin, `${portal} @ ${mode}`).toContain(`body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="${mode}"]) ${portal}`);
-      }
-      const dark = declsIn("app-shell-client-desk.css", `body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) ${portal}`);
-      // the same values app-shell-daylight.css section 29b decides dark mode with
-      expect(dark["--bf-surface"], portal).toBe("#1b1b19");
-      expect(dark["--bf-ink"], portal).toBe("#f4f3f0");
-      expect(dark["--bf-line-solid"], portal).toBe("#33332f");
-      expect(dark["color-scheme"], portal).toBe("dark");
-    }
-  });
-
   /* THE ADD-ON DESCRIPTION IN THE NAV FLYOUT (2026-09-21). Asked for as "make description show
      darkmode & lightmode"; the same family as the cases above, arrived at a different way. The
      bubble was an INK PILL, which app-shell-daylight.css makes it on purpose — and `--bf-ink` is

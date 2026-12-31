@@ -4,7 +4,7 @@
  * each active filter that clears it. It reads and writes the shared schedule
  * context, so a filter set on one page is the same filter on the next.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { ScheduleBadge, ScheduleSelect } from "./parts/shared";
 import { CLEAR_SCHEDULE_FILTERS, resolveScheduleFilters, scheduleFilterChips, scheduleRegions, type ScheduleFilterData } from "./filters";
@@ -20,7 +20,8 @@ export function ScheduleFilters({
   context,
   onChange,
   statuses = true,
-  note
+  note,
+  end
 }: {
   data: ScheduleFilterData;
   context: ScheduleContext;
@@ -29,6 +30,8 @@ export function ScheduleFilters({
   statuses?: boolean;
   /** A line under the filters, for a page that applies them differently. */
   note?: string;
+  /** What closes the row: the new look's round button (look/Hero.tsx). */
+  end?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const filters = resolveScheduleFilters(context, data);
@@ -107,6 +110,7 @@ export function ScheduleFilters({
             Clear filters
           </button>
         )}
+        {end}
       </div>
       {statuses && open && (
         <section className="schedule-filter-panel" id="schedule-status-filters" aria-label="Job statuses">

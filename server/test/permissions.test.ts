@@ -833,7 +833,7 @@ describe("the routes the permissions were waiting for", () => {
     expect({ status: self.status, code: self.body.code }).toEqual({ status: 409, code: "self_remove" });
   });
 
-  it("transfers ownership, demotes the outgoing Owner, and says billing did not follow", async () => {
+  it("transfers ownership, demotes the outgoing Owner, and takes billing along", async () => {
     const { owner, join } = await workspace();
     const admin = await join("admin");
     const roster = await owner.get("/api/team").expect(200);
@@ -845,9 +845,8 @@ describe("the routes the permissions were waiting for", () => {
     const done = await owner.post("/api/org/transfer").send({ accountId: adminRow.accountId }).expect(200);
     expect(done.body.owner).toMatchObject({ id: adminRow.accountId, role: "owner" });
     expect(done.body.former.role).toBe("admin");
-    // Stated in the response rather than left to be discovered: the Stripe subscription is matched
-    // by email and has no workspace column, so it does not move with ownership.
-    expect(done.body.billingFollowsOwner).toBe(false);
+    // A plan belongs to the workspace, not to an email, so it stays when the Owner changes (plan-payments.test.ts buys one and hands it over).
+    expect(done.body.billingFollowsOwner).toBe(true);
 
     /* The new levels are real on the very next request, because a session re-reads its account
        every time rather than caching what it was issued with. So the Owner-only routes swap sides
@@ -1014,8 +1013,8 @@ describe("a gated route reaches the caller's own workspace, not the shared store
    * `store` (app.ts) is a Proxy that resolves to `orgStoreALS.getStore() ?? mainStore`, and
    * the ALS is only bound for paths under OPS_PREFIXES. `/api/phases` was not one of them,
    * so PATCH /api/phases/:id read the SHARED main store and could not find a phase that
-   * lives in the caller's own file. The same hole had already been found and fixed for
-   * /api/ai, and the comment in that list describes it exactly.
+   * lives in the caller's own file. The same hole had already been found and fixed once,
+   * and the comment in that list describes it exactly.
    *
    * The 404 is the kinder half. Seeded phase ids are deterministic per TRADE PROFILE rather
    * than per workspace (`phase-<trade>-<n>-<name>` in businessProfiles.ts), so where an id
@@ -1027,16 +1026,20 @@ describe("a gated route reaches the caller's own workspace, not the shared store
     const phases = boot.body.phases as Array<{ id: string; endDate: string; startDate: string }>;
     const phase = phases.find((one) => one.endDate);
     expect(phase, "a seeded workspace has phases to drag").toBeTruthy();
+    /* Two weeks after the phase's own finish, never a date written in: the seed moves with the
+       calendar, so a fixed day (it was 24 December 2026) ends up before the phase has started, and
+       the server is right to refuse that. */
+    const finish = new Date(Date.parse(`${phase!.endDate}T12:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
 
     const moved = await owner
       .patch(`/api/phases/${encodeURIComponent(phase!.id)}`)
-      .send({ endDate: "2026-12-24" })
+      .send({ endDate: finish })
       .expect(200);
-    expect(moved.body).toMatchObject({ id: phase!.id, endDate: "2026-12-24" });
+    expect(moved.body).toMatchObject({ id: phase!.id, endDate: finish });
 
     // and it landed in the caller's own workspace, not somewhere else
     const again = await owner.get("/api/bootstrap").expect(200);
-    expect(again.body.phases.find((one: { id: string }) => one.id === phase!.id).endDate).toBe("2026-12-24");
+    expect(again.body.phases.find((one: { id: string }) => one.id === phase!.id).endDate).toBe(finish);
   });
 
   it("binds the tenant store for every route that reads or writes one", () => {

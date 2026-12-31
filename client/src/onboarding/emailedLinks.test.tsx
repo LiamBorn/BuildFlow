@@ -39,7 +39,9 @@ afterEach(() => {
 
 describe("choosing a new password from the emailed link", () => {
   it("is on the family's page, over the Dashboard it signs into", () => {
-    const { container } = render(<ResetPasswordPage onBack={vi.fn()} onReset={vi.fn(async () => undefined)} />);
+    const { container } = render(
+      <ResetPasswordPage onBack={vi.fn()} onReset={vi.fn(async () => undefined)} onSecondStep={vi.fn(async () => undefined)} />
+    );
     expect(screen.getByRole("heading", { name: "Choose a new password." })).toBeInTheDocument();
     expect(container.querySelector(".onb-solo")).not.toBeNull();
     expect(container.querySelector(".onb-shot.is-on")?.getAttribute("src")).toBe("/onboarding/dashboard.jpg");
@@ -49,7 +51,7 @@ describe("choosing a new password from the emailed link", () => {
 
   it("refuses a weak password itself, and shows how strong the one typed is", () => {
     const onReset = vi.fn(async () => undefined);
-    const { container } = render(<ResetPasswordPage onBack={vi.fn()} onReset={onReset} />);
+    const { container } = render(<ResetPasswordPage onBack={vi.fn()} onReset={onReset} onSecondStep={vi.fn(async () => undefined)} />);
     // the meter is only drawn once there is something to measure
     expect(container.querySelector(".onb-strength")).toBeNull();
     fireEvent.change(screen.getByLabelText("New password"), { target: { value: "short" } });
@@ -69,7 +71,7 @@ describe("choosing a new password from the emailed link", () => {
         })
       )
       .mockResolvedValueOnce(undefined);
-    render(<ResetPasswordPage onBack={vi.fn()} onReset={onReset} />);
+    render(<ResetPasswordPage onBack={vi.fn()} onReset={onReset} onSecondStep={vi.fn(async () => undefined)} />);
 
     fireEvent.change(screen.getByLabelText("New password"), { target: { value: "Reyes-Paving-2026" } });
     fireEvent.click(screen.getByRole("button", { name: "Save password and sign in" }));
@@ -87,7 +89,7 @@ describe("choosing a new password from the emailed link", () => {
   it("says so plainly when the link arrived without its token", () => {
     linkWith("#reset-password");
     const onBack = vi.fn();
-    render(<ResetPasswordPage onBack={onBack} onReset={vi.fn(async () => undefined)} />);
+    render(<ResetPasswordPage onBack={onBack} onReset={vi.fn(async () => undefined)} onSecondStep={vi.fn(async () => undefined)} />);
     expect(screen.getByRole("heading", { name: "That link is incomplete." })).toBeInTheDocument();
     expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Request a new link" }));

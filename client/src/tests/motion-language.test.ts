@@ -184,7 +184,19 @@ describe("app-shell-daylight.css keeps the redesign's motion contract", () => {
        a modal must not move, and nothing is ever scrolled THROUGH a dialog to reach the page. */
     /* `.schedule-job-picker-content` joined on 2026-09-18, when the add-job form became a right
        panel on a backdrop that closes it (skin section 69) — the same case as the dialog bodies. */
-    const OVERLAYS = [".bfsel-menu", ".bfsp-grid", ".gantt-drawer-body", ".pdx-form", ".pdx-body", ".schedule-job-picker-content"];
+    /* The front page's menu joined with the rebuilt page (2026-09-28): `.drawer .sheet .panel` drops
+       over the page with a curtain behind it that closes it, and on a phone it is a modal
+       (landing/drawerNav.ts sets `aria-modal` and locks the page). Closed, the panel is
+       `visibility: hidden; pointer-events: none`, so a wheel over the page never meets it. */
+    const OVERLAYS = [
+      ".bfsel-menu",
+      ".bfsp-grid",
+      ".gantt-drawer-body",
+      ".pdx-form",
+      ".pdx-body",
+      ".schedule-job-picker-content",
+      "[data-drawer-nav] .drawer .sheet .panel"
+    ];
     const trapping: string[] = [];
     for (const sheet of loadOrder) {
       parse(sheet).walkDecls((decl: Declaration) => {
@@ -500,15 +512,6 @@ describe("the reduced-motion branches the suite cannot execute", () => {
     // query and stayed at opacity 0 for the life of the page on ten roots
     expect(hook).toContain("MutationObserver");
     expect(hook).toMatch(/mutations\.observe\(root,\s*\{\s*childList:\s*true,\s*subtree:\s*true\s*\}\)/);
-  });
-
-  it("stops the one infinite animation that no stylesheet can reach", () => {
-    // BUG 7: TextShimmer puts its animation shorthand in the INLINE style object, so no
-    // @media rule can override it without !important. It is live on the assistant's
-    // generating line, so the guard has to be in JavaScript.
-    const shimmer = read("components/ui/text-shimmer.tsx");
-    expect(shimmer).toContain("prefers-reduced-motion");
-    expect(shimmer).toMatch(/reduceMotion\s*\?/);
   });
 
   it("leaves recharts' own reduced-motion gate in place", () => {

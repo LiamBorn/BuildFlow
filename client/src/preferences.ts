@@ -190,7 +190,14 @@ export function parsePreferences(raw: unknown): AppPreferences {
     )
       ? input.colors
       : DEFAULT_PREFERENCES.colors,
-    font: "inter",
+    // every font the picker offers is read back too: this said "inter" whatever was saved, left from
+    // when Fonts was a disabled control, so a chosen font was gone after a reload (until 2026-12-29)
+    font: isOneOf(
+      input.font,
+      FONT_OPTIONS.map((font) => font.id)
+    )
+      ? input.font
+      : DEFAULT_PREFERENCES.font,
     mode: isOneOf(input.mode, ["light", "dark", "system"] as const) ? input.mode : DEFAULT_PREFERENCES.mode,
     layout: isOneOf(input.layout, ["centered", "full"] as const) ? input.layout : DEFAULT_PREFERENCES.layout,
     // a copy saved as Inset or Floating (both taken out 2026-09-27) reads as the plain rail

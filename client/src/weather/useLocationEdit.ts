@@ -9,7 +9,8 @@
  * next. `onSaved` re-reads the forecast (and the page's data), which is what carries it to them.
  */
 import { useState } from "react";
-import { clearWeatherLocation, setWeatherLocation } from "../api";
+import { ApiError, clearWeatherLocation, setWeatherLocation } from "../api";
+import { showSaved } from "../look/save";
 
 export function useLocationEdit(
   projectId: string,
@@ -21,18 +22,23 @@ export function useLocationEdit(
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<"" | "save" | "reset">("");
   const [error, setError] = useState("");
+  /** The server looked for what was typed and found nothing: then the box is wrong, and not the line. */
+  const [notFound, setNotFound] = useState(false);
   const canSave = query.trim().length >= 2 && !busy;
 
   async function run(kind: "save" | "reset", work: () => Promise<unknown>, failed: string) {
     setBusy(kind);
     setError("");
+    setNotFound(false);
     try {
       await work();
       await onSaved();
+      await showSaved();
       setBusy("");
       onDone();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : failed);
+      setNotFound(kind === "save" && failure instanceof ApiError && failure.status < 500);
       setBusy("");
     }
   }
@@ -42,6 +48,7 @@ export function useLocationEdit(
     setQuery,
     busy,
     error,
+    notFound,
     canSave,
     /** Look the place up and keep it for WeatherIQ. The server says when nothing matches. */
     save: () =>

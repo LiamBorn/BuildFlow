@@ -4,9 +4,8 @@
  * The Top Drawer Navigation (a frosted drawer of categories; a Menu list on phones), hero, logo
  * row, the Platform section (every feature, after Attio's), four feature sections whose "Features"
  * rows open a details sheet, the
- * changelog (the Updates page's newest entries), two quote cards, the closing call to action and
- * the footer. Every picture and video is a blank white placeholder until LANDING_MEDIA in
- * ./content.ts names a file for its slot.
+ * changelog (the Updates page's newest entries), the closing call to action and the footer. A slot
+ * LANDING_MEDIA in ./content.ts names no file for draws a blank white picture.
  *
  * Styles: landing.css, scoped to `.lp`, and drawer-nav.css for the navigation.
  */
@@ -33,7 +32,6 @@ import { navigation04 } from "./drawerNav";
 import {
   COMPANIES_LABEL,
   CTA,
-  CUSTOMERS,
   DRAWER_CATEGORIES,
   FEATURE_SECTIONS,
   FOOTER_COLUMNS,
@@ -43,12 +41,11 @@ import {
   LEGAL_LINKS,
   LOGO_CAPTION,
   PLATFORM,
-  QUOTES,
-  DOWNLOAD,
   type LandingFeature,
   type LandingSection,
   type PlatformCategory
 } from "./content";
+import { MAIN_CTA } from "./cta";
 
 /** One entry of the Updates page, as the changelog shows it. */
 export type LandingUpdate = {
@@ -166,7 +163,19 @@ function Media({ slot, className = "", label = "", eager = false }: { slot: stri
   const classes = `lp-media ${className}`.trim();
   if (!src) return <div className={`${classes} is-blank`} data-slot={slot} aria-hidden="true" />;
   if (isVideoFile(src)) {
-    return <video className={classes} data-slot={slot} src={src} autoPlay muted loop playsInline aria-label={label || undefined} aria-hidden={label ? undefined : true} />;
+    return (
+      <video
+        className={classes}
+        data-slot={slot}
+        src={src}
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-label={label || undefined}
+        aria-hidden={label ? undefined : true}
+      />
+    );
   }
   return <img className={classes} data-slot={slot} src={src} alt={label} loading={eager ? undefined : "lazy"} decoding="async" />;
 }
@@ -224,7 +233,17 @@ function useScreenPlayback(videoRef: RefObject<HTMLVideoElement | null>, playRat
 }
 
 /** The pause / play button over a looping video. */
-function PlaybackToggle({ className, label, wanted, onToggle }: { className: string; label: string; wanted: boolean; onToggle: () => void }) {
+function PlaybackToggle({
+  className,
+  label,
+  wanted,
+  onToggle
+}: {
+  className: string;
+  label: string;
+  wanted: boolean;
+  onToggle: () => void;
+}) {
   return (
     <button type="button" className={className} aria-label={label} aria-pressed={!wanted} onClick={onToggle}>
       {wanted ? <Pause aria-hidden="true" size={12} strokeWidth={2} /> : <Play aria-hidden="true" size={12} strokeWidth={2} />}
@@ -235,8 +254,7 @@ function PlaybackToggle({ className, label, wanted, onToggle }: { className: str
 /** How much of the hero video must be on screen before it starts: where its fade-in has finished. */
 const HERO_PLAY_RATIO = 0.45;
 
-const HERO_LABEL =
-  "A walk through BuildFlow: the Dashboard, a job dragged from Ready to In Progress on the Kanban, and BuildFlow AI answering which materials still need chasing";
+const HERO_LABEL = "A walk through BuildFlow: the Dashboard, a job dragged from Ready to In Progress on the Kanban, and the Gantt chart";
 
 /**
  * The hero's video of someone using BuildFlow (LANDING_MEDIA.hero). It plays muted and on a loop,
@@ -271,7 +289,11 @@ function HeroShot() {
 }
 
 /** A feature's slot name: `feature-` and its name in lowercase words joined by dashes. */
-const featureSlot = (feature: LandingFeature) => `feature-${feature.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`;
+const featureSlot = (feature: LandingFeature) =>
+  `feature-${feature.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")}`;
 
 // ---------------------------------------------------------------------------------------------
 // Header: the Top Drawer Navigation (2026-09-27)
@@ -296,7 +318,7 @@ const DrawerNav = memo(function DrawerNav({ logo, onLogin, onNavigate }: Pick<La
   const rootRef = useRef<HTMLElement>(null);
   useEffect(() => (rootRef.current ? navigation04(rootRef.current) : undefined), []);
 
-  const phoneRows = DRAWER_CATEGORIES.length + 2; // the categories, then Download and Log in
+  const phoneRows = DRAWER_CATEGORIES.length + 2; // the categories, then the main button and Log in
   return (
     <nav data-drawer-nav="" data-theme="light" aria-label="Main navigation" ref={rootRef}>
       <div className="bar">
@@ -333,11 +355,18 @@ const DrawerNav = memo(function DrawerNav({ logo, onLogin, onNavigate }: Pick<La
             <button type="button" className="lp-drawer-login" onClick={onLogin} aria-label="Login from welcome navigation">
               Log in
             </button>
-            <PageLink className="contact" hash={DOWNLOAD.hash} onNavigate={onNavigate}>
-              {DOWNLOAD.label}
+            <PageLink className="contact" hash={MAIN_CTA.hash} onNavigate={onNavigate}>
+              {MAIN_CTA.label}
             </PageLink>
           </div>
-          <button className="toggle" type="button" data-toggle="" aria-label="Open menu" aria-expanded="false" aria-controls="navigation-drawer">
+          <button
+            className="toggle"
+            type="button"
+            data-toggle=""
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="navigation-drawer"
+          >
             <span className="toggle-label">Menu</span>
             <span className="toggle-icon" aria-hidden="true">
               <span />
@@ -370,8 +399,8 @@ const DrawerNav = memo(function DrawerNav({ logo, onLogin, onNavigate }: Pick<La
                   </li>
                 ))}
                 <li style={stagger(phoneRows - 2, 1)}>
-                  <PageLink hash={DOWNLOAD.hash} onNavigate={onNavigate}>
-                    {DOWNLOAD.label}
+                  <PageLink hash={MAIN_CTA.hash} onNavigate={onNavigate}>
+                    {MAIN_CTA.label}
                   </PageLink>
                 </li>
                 <li style={stagger(phoneRows - 1, 0)}>
@@ -614,7 +643,11 @@ function Platform() {
             <nav className="lp-plat-nav" aria-label="Platform categories">
               <div className="lp-plat-nav-inner">
                 {marker ? (
-                  <span className="lp-plat-marker" aria-hidden="true" style={{ "--lp-mark-y": `${marker.top}px`, "--lp-mark-h": `${marker.height}px` } as CSSProperties} />
+                  <span
+                    className="lp-plat-marker"
+                    aria-hidden="true"
+                    style={{ "--lp-mark-y": `${marker.top}px`, "--lp-mark-h": `${marker.height}px` } as CSSProperties}
+                  />
                 ) : null}
                 <ol className="lp-plat-nav-list" ref={listRef}>
                   {categories.map((category) => (
@@ -673,37 +706,37 @@ function Platform() {
   );
 }
 
-/** A section's picture, composed of white placeholders the way the reference composes its own. */
+/** A section's pictures of the program, composed the way the reference composes its own. */
 function SectionVisual({ section }: { section: LandingSection }) {
   const s = section.id;
   switch (section.visual) {
     case "board":
       return (
         <div className="lp-visual lp-visual-board">
-          <Media slot={`${s}-board`} className="lp-frame lp-frame-main" />
-          <Media slot={`${s}-thread`} className="lp-frame lp-frame-float" />
+          <Media slot={`${s}-list`} className="lp-frame lp-frame-main" />
+          <Media slot={`${s}-detail`} className="lp-frame lp-frame-float" />
         </div>
       );
     case "timeline":
       return (
         <div className="lp-visual lp-visual-timeline">
-          <Media slot="field-timeline" className="lp-frame lp-frame-main" />
-          <Media slot="field-chart" className="lp-frame lp-frame-float" />
+          <Media slot={`${s}-list`} className="lp-frame lp-frame-main" />
+          <Media slot={`${s}-detail`} className="lp-frame lp-frame-float" />
         </div>
       );
-    case "agents":
+    case "cards":
       return (
-        <div className="lp-visual lp-visual-agents">
+        <div className="lp-visual lp-visual-cards">
           {[1, 2, 3, 4].map((n) => (
-            <Media key={n} slot={`ai-${n}`} className="lp-frame lp-frame-card" />
+            <Media key={n} slot={`${s}-${n}`} className="lp-frame lp-frame-card" />
           ))}
         </div>
       );
     case "review":
       return (
         <div className="lp-visual lp-visual-review">
-          <Media slot="reports-list" className="lp-frame lp-frame-main" />
-          <Media slot="reports-detail" className="lp-frame lp-frame-float" />
+          <Media slot={`${s}-list`} className="lp-frame lp-frame-main" />
+          <Media slot={`${s}-detail`} className="lp-frame lp-frame-float" />
         </div>
       );
   }
@@ -730,7 +763,12 @@ function FeatureSection({
           </h2>
           <div className="lp-feature-copy">
             <p className="lp-feature-desc">{section.description}</p>
-            <PageLink className="lp-more" hash={section.link.hash} onNavigate={onNavigate} aria-label={`${section.link.label}: ${section.title.join(" ")}`}>
+            <PageLink
+              className="lp-more"
+              hash={section.link.hash}
+              onNavigate={onNavigate}
+              aria-label={`${section.link.label}: ${section.title.join(" ")}`}
+            >
               {section.link.label} <Arrow />
             </PageLink>
           </div>
@@ -816,40 +854,6 @@ function Changelog({ updates, onOpenUpdate }: { updates: LandingUpdate[]; onOpen
         >
           View all <Arrow />
         </a>
-      </div>
-    </section>
-  );
-}
-
-function Quotes({ onNavigate }: { onNavigate: (hash: string) => void }) {
-  return (
-    <section className="lp-quotes" aria-label="Customers">
-      <div className="lp-bleed">
-        <div className="lp-quote-row">
-          {QUOTES.map((q, index) => (
-            <figure className={`lp-quote lp-quote-${q.tone}`} key={index}>
-              <blockquote className="lp-quote-text">
-                <p>“{q.quote}”</p>
-              </blockquote>
-              <figcaption className="lp-quote-by">
-                <Media slot={q.slot} className="lp-quote-logo" />
-                <span className="lp-quote-rule" aria-hidden="true" />
-                <span className="lp-quote-who">
-                  <span className="lp-quote-name">{q.name}</span>
-                  <span className="lp-quote-role">{q.role}</span>
-                </span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-      <div className="lp-container">
-        <div className="lp-customers">
-          <p>{CUSTOMERS.text}</p>
-          <PageLink className="lp-more" hash={CUSTOMERS.link.hash} onNavigate={onNavigate}>
-            {CUSTOMERS.link.label} <Arrow />
-          </PageLink>
-        </div>
       </div>
     </section>
   );
@@ -954,14 +958,7 @@ function FeatureSheet({
   return createPortal(
     <div className="lp-portal lp-sheet-layer" data-state={closing ? "closing" : "open"}>
       <div className="lp-sheet-backdrop" onClick={onClose} aria-hidden="true" />
-      <div
-        className="lp-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        ref={panelRef}
-        onKeyDown={trapFocus}
-      >
+      <div className="lp-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panelRef} onKeyDown={trapFocus}>
         <div className="lp-sheet-top">
           <span className="lp-caption">Feature</span>
           <button type="button" className="lp-sheet-close" ref={closeRef} onClick={onClose} aria-label="Close">
@@ -988,12 +985,7 @@ function FeatureSheet({
               </div>
             ))}
           </dl>
-          <PageLink
-            className="lp-more lp-sheet-more"
-            hash={feature.link.hash}
-            onNavigate={onNavigate}
-            onFollow={onClose}
-          >
+          <PageLink className="lp-more lp-sheet-more" hash={feature.link.hash} onNavigate={onNavigate} onFollow={onClose}>
             Learn more about {feature.link.label} <Arrow />
           </PageLink>
         </div>
@@ -1055,7 +1047,6 @@ export default function LandingPage({ logo, onLogin, onNavigate, updates, onOpen
           <FeatureSection key={section.id} section={section} onNavigate={onNavigate} onOpenFeature={openFeature} />
         ))}
         <Changelog updates={updates} onOpenUpdate={onOpenUpdate} />
-        <Quotes onNavigate={onNavigate} />
         <ClosingCta onNavigate={onNavigate} />
       </main>
       <Footer logo={logo} onNavigate={onNavigate} />

@@ -1,0 +1,756 @@
+/* ============================================================================
+   THE NEW LOOK: the parts every page is made of. Buttons, chips, fields, cards, badges, tables, the switch between views,
+   menus. Sizes off Recastable's components/ui: 36 px round buttons, 32 px chips, 16 px cards with no border, 24 px badges.
+   ========================================================================== */
+
+/* ---- buttons: fully round ---- */
+html[data-look="recastable"]
+  :is(
+    .hs-btn,
+    .primary-button,
+    .secondary-button,
+    .outline-button,
+    .ghost-button,
+    .sched-new-activity,
+    .dash-reset,
+    .hs-home-customize,
+    .hs-home-add,
+    .hs-home-empty-btn,
+    .settings-action-button,
+    .cc-btn,
+    .gantt-frame-btn,
+    .bm-btn,
+    .cc-quick-btn,
+    .tc-btn,
+    .rc-btn
+  ) {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  background: var(--rc-field);
+  color: var(--rc-ink);
+  font: 600 14px/20px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transform: none;
+  filter: none;
+  transition:
+    background-color var(--rc-t-tint),
+    opacity var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
+}
+html[data-look="recastable"]
+  :is(
+    .hs-btn,
+    .primary-button,
+    .secondary-button,
+    .outline-button,
+    .ghost-button,
+    .sched-new-activity,
+    .dash-reset,
+    .hs-home-customize,
+    .hs-home-add,
+    .hs-home-empty-btn,
+    .settings-action-button,
+    .cc-btn,
+    .cc-quick-btn,
+    .tc-btn
+  )::before,
+html[data-look="recastable"] :is(.hs-btn, .primary-button, .sched-new-activity)::after {
+  content: none;
+}
+html[data-look="recastable"]
+  :is(
+    .hs-btn,
+    .secondary-button,
+    .outline-button,
+    .ghost-button,
+    .dash-reset,
+    .hs-home-customize,
+    .hs-home-add,
+    .hs-home-empty-btn,
+    .settings-action-button,
+    .cc-btn,
+    .cc-quick-btn,
+    .tc-btn
+  ):hover:not(:disabled) {
+  background: var(--rc-field-hover);
+  color: var(--rc-ink);
+  transform: none;
+  box-shadow: none;
+}
+html[data-look="recastable"] :is(.hs-btn-primary, .primary-button, .sched-new-activity, .hs-btn.hs-btn-primary) {
+  background: var(--rc-accent);
+  color: #fff;
+}
+html[data-look="recastable"] :is(.hs-btn-primary, .primary-button, .sched-new-activity, .hs-btn.hs-btn-primary):hover:not(:disabled) {
+  background: var(--rc-accent-hover);
+  color: #fff;
+  transform: none;
+  box-shadow: none;
+}
+html[data-look="recastable"]
+  :is(
+    .hs-btn,
+    .primary-button,
+    .secondary-button,
+    .outline-button,
+    .ghost-button,
+    .sched-new-activity,
+    .dash-reset,
+    .hs-home-customize,
+    .hs-home-add,
+    .hs-home-empty-btn,
+    .settings-action-button,
+    .cc-btn,
+    .cc-quick-btn,
+    .tc-btn
+  ):active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--rc-t-tint), var(--rc-t-tint), var(--rc-t-press);
+}
+html[data-look="recastable"]
+  :is(.hs-btn, .primary-button, .secondary-button, .outline-button, .sched-new-activity, .hs-home-customize, .settings-action-button)
+  svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: inherit;
+}
+html[data-look="recastable"] :is(button, select, input):disabled {
+  opacity: 0.5;
+}
+html[data-look="recastable"] .hs-home-add {
+  width: 36px;
+  padding: 0;
+}
+html[data-look="recastable"] :is(.cc-link, .hs-link, .hs-btn-link) {
+  color: var(--rc-link);
+  font-family: var(--rc-font);
+  font-weight: 600;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] :is(.cc-link, .hs-link, .hs-btn-link):hover {
+  color: var(--rc-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- fields ---- */
+html[data-look="recastable"] :is(.hs-search, .select-box, .bfsel-trigger, .select-shell) {
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rc-field);
+  color: var(--rc-ink);
+  box-shadow: none;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] :is(.hs-search, .select-box, .bfsel-trigger, .select-shell):hover {
+  background: var(--rc-field-hover);
+}
+html[data-look="recastable"]
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select) {
+  font-family: var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] ::placeholder {
+  color: var(--rc-muted);
+  opacity: 1;
+}
+html[data-look="recastable"]
+  :is(.form-stack, .settings-panel, .pdx, .gantt-drawer, .tc-form, .crew-directory-card, .field-entry-card, .hs-record)
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-field);
+  box-shadow: none;
+  font-size: 15px;
+  line-height: 22px;
+}
+html[data-look="recastable"] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus-visible {
+  outline: 2px solid var(--rc-accent-line);
+  outline-offset: 0;
+  box-shadow: none;
+}
+html[data-look="recastable"] :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--rc-accent);
+  background-color: transparent;
+}
+
+/* ---- cards: 16 px corners, no border, no shadow ---- */
+html[data-look="recastable"]
+  :is(
+    .panel,
+    .kpi-card,
+    .hs-kpi,
+    .hs-index-card,
+    .hs-panel,
+    .ss-band,
+    .ss-strip,
+    .dash-block,
+    .crew-directory-card,
+    .reports-kpi-card,
+    .reports-chart-card,
+    .reports-efficiency-card,
+    .tc-panel,
+    .tc-preview,
+    .schedule-board,
+    .diq-panel,
+    .sched-cpm,
+    .cc-panel,
+    .hs-split,
+    .lm-card,
+    .gantt-frame
+  ) {
+  border: 0;
+  border-radius: 16px;
+  background: var(--rc-panel);
+  box-shadow: none;
+  color: var(--rc-ink);
+  transform: none;
+  filter: none;
+  backdrop-filter: none;
+}
+html[data-look="recastable"]
+  :is(
+    .panel,
+    .kpi-card,
+    .hs-kpi,
+    .hs-index-card,
+    .hs-panel,
+    .ss-band,
+    .ss-strip,
+    .dash-block,
+    .crew-directory-card,
+    .reports-kpi-card,
+    .reports-chart-card,
+    .tc-panel,
+    .tc-preview,
+    .schedule-board
+  )::before,
+html[data-look="recastable"]
+  :is(
+    .panel,
+    .kpi-card,
+    .hs-kpi,
+    .hs-index-card,
+    .hs-panel,
+    .ss-band,
+    .ss-strip,
+    .dash-block,
+    .crew-directory-card,
+    .reports-kpi-card,
+    .reports-chart-card,
+    .tc-panel
+  )::after {
+  content: none;
+}
+html[data-look="recastable"] :is(.kpi-card, .hs-kpi, .reports-kpi-card):hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--rc-panel);
+}
+
+/* ---- type ---- */
+html[data-look="recastable"] :is(.page-title h1, .hs-index-title, .dx-title, .tc-hero h1) {
+  margin: 0;
+  font: 700 34px/40px var(--rc-font);
+  letter-spacing: -0.02em;
+  color: var(--rc-ink);
+  text-wrap: balance;
+}
+html[data-look="recastable"] :is(.page-title p, .dx-sub, .tc-hero p, .hs-index-sub, .bm-count) {
+  margin: 0;
+  font: 400 15px/22px var(--rc-font);
+  color: var(--rc-muted);
+  letter-spacing: 0;
+}
+html[data-look="recastable"]
+  :is(
+    .panel h2,
+    .hs-panel h2,
+    .hs-widget-head h2,
+    .cc-panel-head h2,
+    .ss-head h2,
+    .crew-directory-card h2,
+    .reports-chart-card h2,
+    .tc-panel h2,
+    .schedule-board h2
+  ) {
+  font: 600 18px/24px var(--rc-font);
+  letter-spacing: 0;
+  color: var(--rc-ink);
+  text-transform: none;
+}
+html[data-look="recastable"] :is(.dx-eyebrow, .tc-eyebrow, .sx-eyebrow) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: 500 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rc-ink-soft);
+  backdrop-filter: none;
+}
+html[data-look="recastable"] :is(.dx-eyebrow, .tc-eyebrow) :is(.dx-dot, .tc-dot) {
+  display: none;
+}
+
+/* ---- badges: 24 px, 13/18 semibold ---- */
+html[data-look="recastable"] :is(.badge, .hs-badge, .status-pill, .ss-delta, .cc-badge) {
+  min-height: 24px;
+  padding: 3px 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 999px;
+  font: 600 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+/* ---- views and chips ---- */
+html[data-look="recastable"] :is(.hs-views, .gantt-seg, .hs-home-seg) {
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-card);
+  box-shadow: none;
+  gap: 2px;
+  width: fit-content;
+}
+html[data-look="recastable"] :is(.hs-view, .gantt-seg button, .hs-home-seg button) {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-muted);
+  font: 500 14px/20px var(--rc-font);
+  transition: color var(--rc-t-tint);
+}
+html[data-look="recastable"] :is(.hs-view, .gantt-seg button, .hs-home-seg button):hover {
+  color: var(--rc-ink);
+  background: none;
+}
+html[data-look="recastable"]
+  :is(
+    .hs-view.active,
+    .hs-home-seg button.active,
+    .gantt-seg button.active,
+    .gantt-seg button[aria-pressed="true"],
+    .gantt-seg button[aria-selected="true"]
+  ) {
+  color: var(--rc-ink);
+  background: var(--rc-control);
+  box-shadow: none;
+}
+html[data-look="recastable"] :is(.hs-chip, .hs-qf, .tc-quick-chip) {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--rc-line-strong);
+  border-radius: 999px;
+  background: var(--rc-panel);
+  color: var(--rc-ink);
+  box-shadow: none;
+  font: 500 13px/18px var(--rc-font);
+  transition:
+    background-color var(--rc-t-tint),
+    border-color var(--rc-t-tint);
+}
+html[data-look="recastable"] :is(.hs-chip, .hs-qf, .tc-quick-chip):hover {
+  background: var(--rc-panel-hover);
+  transform: none;
+}
+html[data-look="recastable"] :is(.hs-chip, .hs-qf, .tc-quick-chip):is(.active, .is-active, [aria-pressed="true"]) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--rc-accent) 20%, var(--rc-bg));
+  color: var(--rc-ink);
+}
+
+/* ---- tables ---- */
+html[data-look="recastable"] .hs-table-wrap {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-look="recastable"] .hs-table {
+  background: none;
+}
+html[data-look="recastable"] .hs-table thead th {
+  height: 36px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rc-line);
+  color: var(--rc-muted);
+  font: 500 13px/18px var(--rc-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-look="recastable"] .hs-table thead th button {
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+html[data-look="recastable"] .hs-table tbody td {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rc-line);
+  font-size: 14px;
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .hs-table tbody tr {
+  transition: background-color var(--rc-t-tint);
+  background: none;
+}
+/* the rows have come in; from here look/lists.tsx moves them */
+html[data-look="recastable"] .hs-table tbody[data-moved] > tr {
+  animation: none;
+}
+html[data-look="recastable"] .rc-flying {
+  position: fixed;
+  z-index: 400;
+  top: 0;
+  left: 0;
+  transform-origin: 0 50%;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html[data-look="recastable"] .hs-table tbody:not([data-gray]) tr:hover {
+  background: var(--rc-panel-hover);
+}
+/* one gray behind the row under the mouse, and a deleted row's picture on its way out: both from look/lists.tsx */
+html[data-look="recastable"] .hs-table-wrap {
+  position: relative;
+  isolation: isolate;
+}
+html[data-look="recastable"] .rc-row-gray {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  background: var(--rc-panel-hover);
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-look="recastable"] .hs-table.rc-leaving {
+  position: absolute;
+  left: 0;
+  table-layout: fixed;
+  background: var(--rc-panel); /* the row that closes up comes from under it */
+  pointer-events: none;
+}
+html[data-look="recastable"] .hs-table tbody tr:is(.is-selected, .selected, [aria-selected="true"]) {
+  background: var(--rc-select);
+}
+html[data-look="recastable"] .hs-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+html[data-look="recastable"] .hs-page-btn {
+  min-width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rc-ink);
+  box-shadow: none;
+}
+html[data-look="recastable"] .hs-page-btn:is(.active, [aria-current]) {
+  background: var(--rc-control);
+  color: var(--rc-ink);
+}
+
+/* ---- round marks on cards ---- */
+html[data-look="recastable"]
+  :is(.kpi-icon, .hs-kpi-ico, .cc-stat-ico, .cc-alert-ico, .cc-rec-ico, .cc-app-ico, .crew-card-icon, .proj-mile-ico) {
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+/* ---- progress ---- */
+html[data-look="recastable"] :is(.ss-project-track, .progress-track, .cc-bar) {
+  border-radius: 999px;
+  background: var(--rc-control);
+  overflow: hidden;
+}
+
+/* the blue bar against its own track in Dark */
+html[data-look="recastable"][data-rc-mode="dark"] .hs-progress-track.tone-blue > * {
+  background: var(--rc-accent-bright);
+}
+/* a column's sort arrow is a shape you must be able to see */
+html[data-look="recastable"] .hs-table thead th button svg {
+  opacity: 0.85;
+}
+
+/* ---- small things the videos showed ---- */
+/* what the program hides stays hidden, whatever shape its class gives it */
+html[data-look="recastable"] [hidden] {
+  display: none !important;
+}
+/* old pages said "light" for themselves: boxes, bars and pickers follow the chosen mode now */
+html[data-look="recastable"] body * {
+  color-scheme: inherit;
+}
+/* one arrow for every plain drop-down */
+html[data-look="recastable"][data-rc-mode]
+  :is(.form-stack, .settings-panel, .pdx, .gantt-drawer, .tc-form, .crew-directory-card, .field-entry-card, .hs-record, .reports-page)
+  select:not([type="checkbox"], [multiple], [class*="pref"], .pref-menu *) {
+  appearance: none;
+  padding-right: 36px;
+  background-image: var(--rc-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  text-overflow: ellipsis;
+}
+html[data-look="recastable"] {
+  --rc-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b9b9b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html[data-look="recastable"][data-rc-mode="light"] {
+  --rc-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5c64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+/* a field note reads in full, on as many lines as it needs */
+html[data-look="recastable"] .hs-table td.hs-cell-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 10px;
+  padding-right: 12px;
+}
+
+/* ---- rolling numbers (look/Rolling.tsx): Recastable's .rc-roll, value for value ---- */
+/* a page may style any span on its cards (Reports makes them 8 px bars); the digits take nothing but the figure they are */
+html[data-look="recastable"] .rc-roll,
+html[data-look="recastable"] .rc-roll :where(span) {
+  all: unset; /* no stronger than the rules below, or the digits lose their frame and fly out of the card */
+}
+html[data-look="recastable"] .rc-roll {
+  display: inline-block;
+  position: relative;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+html[data-look="recastable"] .rc-roll-col {
+  display: inline-block;
+  position: relative;
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+html[data-look="recastable"] .rc-roll-col > span {
+  display: inline-block;
+}
+html[data-look="recastable"] .rc-roll-col > span + span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+}
+html[data-look="recastable"] .rc-roll-old {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+html[data-look="recastable"] .rc-roll-new {
+  display: inline-block;
+}
+html[data-look="recastable"] .rc-roll [data-old]::before {
+  content: attr(data-old);
+}
+@keyframes rc-roll-down-in {
+  from {
+    transform: translateY(-100%);
+  }
+  45% {
+    filter: blur(0.8px);
+  }
+}
+@keyframes rc-roll-down-out {
+  45% {
+    filter: blur(0.8px);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes rc-roll-up-in {
+  from {
+    transform: translateY(100%);
+  }
+  45% {
+    filter: blur(0.8px);
+  }
+}
+@keyframes rc-roll-up-out {
+  45% {
+    filter: blur(0.8px);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes rc-roll-lift {
+  to {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+@keyframes rc-roll-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look="recastable"] .rc-roll-col[data-dir="down"] > span:first-child {
+    animation: rc-roll-down-in var(--rc-t-roll) var(--rc-out) both;
+  }
+  html[data-look="recastable"] .rc-roll-col[data-dir="down"] > span + span {
+    animation: rc-roll-down-out var(--rc-t-roll) var(--rc-out) both;
+  }
+  html[data-look="recastable"] .rc-roll-col[data-dir="up"] > span:first-child {
+    animation: rc-roll-up-in var(--rc-t-roll) var(--rc-out) both;
+  }
+  html[data-look="recastable"] .rc-roll-col[data-dir="up"] > span + span {
+    animation: rc-roll-up-out var(--rc-t-roll) var(--rc-out) both;
+  }
+  html[data-look="recastable"] .rc-roll-old {
+    animation: rc-roll-lift var(--rc-t-panel) var(--rc-in) both;
+  }
+  html[data-look="recastable"] .rc-roll-new {
+    animation: rc-roll-rise var(--rc-t-sheet) var(--rc-out) both;
+  }
+}
+
+/* ---- a save you can see (save.ts): the button's words make way for a turning ring, and the ring for a check ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look="recastable"] button[data-saving] {
+    --rc-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 12.5 5 5L19.5 7'/%3E%3C/svg%3E");
+    position: relative;
+    -webkit-text-fill-color: transparent;
+    opacity: 1;
+  }
+  html[data-look="recastable"] button[data-saving] > * {
+    opacity: 0;
+  }
+  html[data-look="recastable"] button[data-saving]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    border: 2.5px solid color-mix(in srgb, currentcolor 28%, transparent);
+    border-top-color: currentcolor;
+    border-radius: 50%;
+    background: none;
+    animation: rc-ring var(--rc-t-ring) linear infinite;
+  }
+  html[data-look="recastable"] button[data-saving="saved"]::after {
+    border: 0;
+    border-radius: 0;
+    background: currentcolor;
+    mask: var(--rc-check) center / 100% no-repeat;
+    animation: rc-check var(--rc-t-check) var(--rc-out) both;
+  }
+  /* the panel leaves as a copy of itself (components/ui/panelExit.tsx), and in there the check has been drawn already */
+  html[data-look="recastable"] .bf-panel-exit button[data-saving="saved"]::after {
+    animation: none;
+  }
+}
+@keyframes rc-ring {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes rc-check {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---- nothing under 12 px: the sizes that are a share of the figure beside them (fixed sizes get their floor from look-layers.ts) ---- */
+html[data-look="recastable"] .af-unit {
+  font-size: max(0.5em, 12px);
+}
+html[data-look="recastable"] :is(.reports-kpi-card strong, .reports-efficiency-row em) .af-unit {
+  font-size: max(0.55em, 12px);
+}
+html[data-look="recastable"] .ss-facts dd em {
+  font-size: 12px;
+}
+
+/* ---- small labels are plain words: no capitals, no letters pulled apart ---- */
+html[data-look="recastable"]
+  :is(
+    .bfws-eyebrow,
+    .sched-cpm-stat em,
+    .sched-views-label,
+    .sched-datestamp-month,
+    .sched-cal-dow span,
+    .diq-kicker,
+    .reports-chart-window,
+    .gantt-sidebar-header p,
+    .gantt-content-header-title p,
+    .tc-title-tag,
+    .tc-datestamp-month,
+    .tc-week-crew,
+    .tc-week-total,
+    .tc-week-approval,
+    .bm-group h2,
+    .proj-health-center span,
+    .crew-size-preview span,
+    .hs-upd-eyebrow,
+    .onb-mock-invites-head,
+    .settings-team-kicker,
+    .acct-field label,
+    .sx-plan-feat-head
+  ) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* the days are written MON, TUE in the page itself */
+html[data-look="recastable"] :is(.tc-day-dow, .tc-week-dow) {
+  display: block;
+  text-transform: lowercase;
+  letter-spacing: 0;
+}
+html[data-look="recastable"] :is(.tc-day-dow, .tc-week-dow)::first-letter {
+  text-transform: uppercase;
+}
+
+/* an alert is a row on the panel, not a box with a frame of its own */
+html[data-look="recastable"] .sched-alert2 {
+  border: 0;
+  border-radius: 12px;
+}
+html[data-look="recastable"] .sched-alert2:not(:hover, :focus-visible) {
+  background: none;
+}
+html[data-look="recastable"] .sched-alert2:hover {
+  background: var(--bf-hover);
+}

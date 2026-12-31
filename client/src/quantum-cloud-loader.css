@@ -1,7 +1,7 @@
 /* ============================================================================
    quantum-cloud-loader.css — the 21st.dev "Quantum Cloud Loader", Tailwind
-   utilities ported to plain CSS. Plays in the BuildFlow AI thread while a
-   reply is being generated (components/ui/quantum-cloud-loader.tsx).
+   utilities ported to plain CSS. Plays while a file is read: the schedule
+   import and a field update's photos (components/ui/quantum-cloud-loader.tsx).
 
    Design principles kept from the original:
    - No gradients

@@ -46,9 +46,7 @@ import { DUR, EASE, PILL, ms } from "./tokens";
  * to get between them. That was the wrong conclusion from the right observation:
  * the group is the WHOLE RAIL, not one section, so the pill travels the column
  * and passes behind the headings — which is the thing itself, a selection moving
- * between categories rather than two lamps swapping. Taking the rail also reaches
- * the BuildFlow AI button, which is a category like the others but sits outside
- * the sections, and which no per-section group could ever have included.
+ * between categories rather than two lamps swapping.
  */
 export const PILL_GROUPS = [
   ".hs-home-seg", // Dashboard — Pending Approvals: Open / Resolved
@@ -58,7 +56,6 @@ export const PILL_GROUPS = [
   ".gantt-seg", // Gantt — the timeline range
   ".bfnt-tabs", // the notifications drawer's filters
   ".bfmd-tabs", // the meeting drawer's Details / Participants (meetings/MeetingDrawer.tsx)
-  ".bf-breeze-nav", // BuildFlow AI's own nav
   ".hs-rail-list", // the icon rail: the page you are on (docs/motion-spec.md §5)
   ".settings-rail", // Settings — the category you are reading, across all four sections
   /* Onboarding step 3 — the trade tiles (2026-09-22, "add some sort of clean effect for when a

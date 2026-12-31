@@ -11,7 +11,7 @@
  * Enterprise the first one goes to sales — a custom seat count is not a click.
  */
 import { Check } from "lucide-react";
-import type { PlanId } from "@buildflow/shared";
+import { FREE_DAYS, type PlanId } from "@buildflow/shared";
 import type { Recommendation } from "./recommendPlan";
 
 /** What the card needs of a plan — `productPlans` in App.tsx has these fields and more. */
@@ -91,7 +91,7 @@ export function PlanStep({
           </button>
         </div>
         {(recommended === "pro" || recommended === "business") && (
-          <p className="onb-card-note">Starts a 14-day trial. Billing is set up later, in Settings.</p>
+          <p className="onb-card-note">The first {FREE_DAYS} days are free, with everything open. You set up paying later, in Settings.</p>
         )}
       </section>
       <button type="button" className="onb-link onb-plan-back" onClick={onBack} disabled={busy}>

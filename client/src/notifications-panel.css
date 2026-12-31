@@ -433,8 +433,15 @@
   .bfnt-tabs {
     overflow-x: auto;
   }
+  .bfnt-tab {
+    flex: none;
+  }
   .bfnt-filter {
     flex-wrap: wrap;
+  }
+  /* a row each: beside the switch the box had half the width its prompt needs */
+  .bfnt-search {
+    flex-basis: 100%;
   }
 }
 
@@ -556,8 +563,19 @@
   .bfnt-mac {
     flex-wrap: wrap;
   }
+  /* the words take the first row beside the mark and the close button, so the button wraps */
+  .bfnt-mac-body {
+    flex-basis: calc(100% - 110px);
+  }
   .bfnt-mac-get {
     order: 3;
     margin-left: 48px;
+  }
+}
+
+/* on a tablet and a phone the panel hangs from the top bar (the skin, 92g), not from the bell */
+@media (max-width: 900px) {
+  .app-shell.hs-shell.bf-shell .topbar.hs-topbar .notification-center {
+    position: static;
   }
 }

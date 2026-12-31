@@ -118,25 +118,29 @@ describe("labels and aria attributes point at ids that exist", () => {
 });
 
 describe("every #anchor names a route or something on the page", () => {
-  /** What the router answers, read from App.tsx's table plus its three prefix-matched routes. */
+  /** What the router answers, read from App.tsx's table plus its four prefix-matched routes. */
   const app = files.find((f) => f.path === "App.tsx")!.text;
   const table = app.slice(app.indexOf("const welcomeRoutes: Record<string, WelcomeView> = {"));
   const routes = new Set([
     ...[...table.slice(0, table.indexOf("\n};")).matchAll(/"(#[^"]+)"/g)].map((m) => m[1]),
     "#reset-password",
     "#verify-email",
-    "#accept-invite"
+    "#accept-invite",
+    "#lost-phone"
   ]);
 
   const anchors: { href: string; at: string }[] = [];
   for (const { path, text } of files) {
-    for (const m of text.matchAll(/href="(#[^"]*)"/g)) {
+    // written on a link, or (the public pages, since 2026-12-31) beside its words in a list the page draws
+    const links = path.startsWith("landing/") ? /(?:href=|\b(?:href|hash): )"(#[^"]*)"/g : /href="(#[^"]*)"/g;
+    for (const m of text.matchAll(links)) {
       anchors.push({ href: m[1], at: `${path}:${text.slice(0, m.index).split("\n").length}` });
     }
   }
 
   it("finds anchors to check", () => {
-    expect(anchors.length).toBeGreaterThan(150);
+    // one footer and one menu instead of twelve copies: some 125 links are left of more than 150
+    expect(anchors.length).toBeGreaterThan(100);
     expect(routes.size).toBeGreaterThan(40);
   });
 

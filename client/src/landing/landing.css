@@ -34,8 +34,6 @@
   --lp-accent-ink: #a8480a; /* 5.4:1 on the wash */
   --lp-stage: #f5f6f7;
   --lp-stage-dot: rgba(8, 9, 10, 0.1);
-  --lp-quote-soft: #fde9d9;
-  --lp-quote-soft-end: #fff7f1;
   --lp-invert: #08090a;
   --lp-invert-hover: #26282c;
   --lp-on-invert: #fcfcfd;
@@ -842,9 +840,12 @@ video.lp-media {
   margin-top: 64px;
 }
 
+/* a picture doesn't stretch between two edges as an empty box does, so each one here is given its height; what doesn't fit is
+   cut at the bottom and the right */
 .lp-frame {
   position: absolute;
   border-radius: 12px;
+  object-position: left top;
 }
 
 .lp-frame-float {
@@ -855,58 +856,69 @@ video.lp-media {
   box-shadow: var(--lp-float-shadow);
 }
 
+/* as high as the page's picture, so the job panel beside it hides the page's black bar from top to bottom */
+.lp-visual.lp-visual-board {
+  height: auto;
+  aspect-ratio: 1000 / 537;
+}
+
 .lp-visual-board .lp-frame-main {
   top: 32px;
   right: 0;
-  bottom: 0;
-  left: 18%;
-  width: auto;
+  width: 82%;
+  height: calc(100% - 32px);
 }
 
 .lp-visual-board .lp-frame-float {
   top: 0;
-  bottom: 48px;
   left: 0;
-  width: 28%;
+  width: 30%;
+  height: 100%;
 }
 
 .lp-visual-timeline .lp-frame-main {
   top: 0;
-  bottom: 40px;
   left: 0;
   width: 64%;
+  height: calc(100% - 40px);
 }
 
 .lp-visual-timeline .lp-frame-float {
   top: 56px;
   right: 0;
-  bottom: 0;
   width: 44%;
+  height: calc(100% - 56px);
 }
 
-.lp-visual-agents {
+.lp-visual-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
-.lp-visual-agents .lp-frame {
+.lp-visual.lp-visual-cards {
+  height: auto;
+}
+
+/* a whole phone: its bar at the bottom belongs to the picture */
+.lp-visual-cards .lp-frame {
   position: static;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 780 / 1664;
 }
 
 .lp-visual-review .lp-frame-main {
   top: 40px;
-  bottom: 0;
   left: 0;
   width: 44%;
+  height: calc(100% - 40px);
 }
 
 .lp-visual-review .lp-frame-float {
   top: 0;
   right: 0;
-  bottom: 40px;
   width: 66%;
+  height: calc(100% - 40px);
 }
 
 .lp-feature-foot {
@@ -1049,101 +1061,6 @@ video.lp-media {
 
 .lp-log-all {
   margin-top: 56px;
-}
-
-/* ---- quotes -------------------------------------------------------------------------------- */
-
-.lp-quotes {
-  padding-top: 160px;
-}
-
-.lp-quote-row {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 8px;
-}
-
-.lp-quote {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 48px;
-  min-height: 480px;
-  padding: 24px 32px;
-  border-radius: 8px;
-  color: var(--lp-ink-1);
-}
-
-.lp-quote-soft {
-  background: linear-gradient(180deg, var(--lp-quote-soft) 0%, var(--lp-quote-soft-end) 100%);
-}
-
-.lp-quote-bright {
-  background: var(--lp-accent);
-}
-
-.lp-quote-text p {
-  max-width: 560px;
-  font-size: 32px;
-  line-height: 36px;
-  letter-spacing: -0.022em;
-  text-indent: -0.42em; /* the opening mark hangs, and the lines align on the words */
-}
-
-.lp-quote-by {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.lp-quote-logo {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-}
-
-.lp-quote-logo.is-blank {
-  box-shadow: none;
-}
-
-.lp-quote-rule {
-  width: 1px;
-  height: 32px;
-  background: var(--lp-wash-3);
-}
-
-.lp-quote-who {
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-  line-height: 21px;
-  letter-spacing: -0.013em;
-}
-
-.lp-quote-name {
-  font-weight: var(--lp-medium);
-}
-
-.lp-customers {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-top: 40px;
-}
-
-.lp-customers p {
-  color: var(--lp-ink-3);
-  font-size: 15px;
-  line-height: 24px;
-  letter-spacing: -0.011em;
-}
-
-.lp-customers .lp-more {
-  flex: none;
-  margin-top: 0;
-  font-size: 15px;
 }
 
 /* ---- closing call to action ---------------------------------------------------------------- */
@@ -1566,14 +1483,6 @@ video.lp-media {
     margin-top: 24px;
   }
 
-  .lp-quote-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lp-quote {
-    min-height: 360px;
-  }
-
   .lp-cta {
     padding: 160px 0;
   }
@@ -1735,6 +1644,10 @@ video.lp-media {
     margin-top: 40px;
   }
 
+  .lp-visual.lp-visual-board {
+    aspect-ratio: auto;
+  }
+
   /* one picture each on a phone; the overlapping ones need the width */
   .lp-visual .lp-frame {
     position: static;
@@ -1747,12 +1660,12 @@ video.lp-media {
     display: none;
   }
 
-  .lp-visual-agents {
+  .lp-visual-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
-  .lp-visual-agents .lp-frame {
+  .lp-visual-cards .lp-frame {
     aspect-ratio: 3 / 4;
   }
 
@@ -1772,29 +1685,13 @@ video.lp-media {
     margin-top: 4px;
   }
 
-  .lp-changelog,
-  .lp-quotes {
+  .lp-changelog {
     padding-top: 96px;
   }
 
   .lp-log {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 40px;
-  }
-
-  .lp-quote {
-    min-height: 300px;
-    padding: 24px;
-  }
-
-  .lp-quote-text p {
-    font-size: 24px;
-    line-height: 1.25;
-  }
-
-  .lp-customers {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .lp-cta {

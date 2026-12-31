@@ -36,6 +36,11 @@ import type { BootstrapPayload, Equipment, Material } from "@buildflow/shared";
 import { createEquipment, createMaterial, deleteEquipment, deleteMaterial, updateEquipment, updateMaterial } from "../api";
 import { AnimatedFigure } from "../components/ui/animated-figure";
 import { formatDate } from "../formatDate";
+import { BoardFoot, BoardHead, Dot, Pages, SortedBy, rangeOf } from "../look/Board";
+import { LookOpening } from "../look/Hero";
+import { lookOn } from "../look/switch";
+import { Rows } from "../look/lists";
+import { saving, showSaved } from "../look/save";
 import { TextReveal } from "../motion";
 import { useRecordFocus, type RecordFocusRequest } from "../recordFocus";
 import { useModalDialog } from "../schedule/hooks";
@@ -172,6 +177,50 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
   // a new item starts as the kind the planner is looking at
   const openAdd = () => setEditor({ mode: "add", kind: view === "materials" ? "material" : "equipment" });
 
+  // the new look opens the page the way Home opens: its search is the big bar and its views are the chips (look/Hero.tsx)
+  const look = lookOn();
+  // in the new look they stand in the big bar, as Month's do
+  const quickFilters = (
+    <>
+      <label className={`hs-qf${statusFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={statusFilter}
+          onChange={(event) => {
+            setStatusFilter(event.target.value);
+            setIndexPage(1);
+          }}
+          aria-label="Filter inventory by status"
+        >
+          <option value="all">{look ? "All statuses" : "Status"}</option>
+          {[...EQUIPMENT_STATUSES, ...MATERIAL_STATUSES].map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+      <label className={`hs-qf${projectFilter !== "all" ? " is-set" : ""}`}>
+        <select
+          value={projectFilter}
+          onChange={(event) => {
+            setProjectFilter(event.target.value);
+            setIndexPage(1);
+          }}
+          aria-label="Filter inventory by project"
+        >
+          <option value="all">{look ? "All projects" : "Project"}</option>
+          <option value="">Unassigned</option>
+          {data.projects.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </label>
+    </>
+  );
   return (
     <div className="page-stack inventory-page inv-rx hs-index" ref={rootRef}>
       <div className="dx-bg" aria-hidden="true">
@@ -182,19 +231,60 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
       <div className="dx-cursor" aria-hidden="true" />
 
       {/* the title and its actions open the page, as the Dashboard's banner (skin §91) */}
-      <div className="hs-index-head">
-        <h1 className="hs-index-title" id="inventory-index-title" data-tutorial-id="inventory-page-title">
-          <TextReveal text="Inventory" nested />
-          <button type="button" aria-label="Show all items" title="All items" onClick={() => setView("all")}>
-            <ChevronDown size={16} />
-          </button>
-        </h1>
-        <div className="hs-index-actions">
-          <button className="hs-btn hs-btn-primary" type="button" onClick={openAdd}>
-            <Plus size={16} /> Add item
-          </button>
+      {look ? (
+        <LookOpening
+          page="inventory"
+          name="Inventory"
+          rest={
+            counts.attention > 0
+              ? `${counts.attention} ${counts.attention === 1 ? "needs" : "need"} attention`
+              : `${counts.ready} ready to use`
+          }
+          id="inventory-index-title"
+          tutorialId="inventory-page-title"
+          top={
+            <>
+              Resources · {items.length} {items.length === 1 ? "item" : "items"}
+            </>
+          }
+          sub="Equipment and materials: where they are, and what is ready."
+          search={{
+            label: "Search inventory",
+            value: query,
+            onChange: (value) => {
+              setQuery(value);
+              setIndexPage(1);
+            },
+            to: '[aria-labelledby="inventory-index-title"]',
+            filters: quickFilters,
+            clear: activeFilters > 0 ? clearFilters : undefined
+          }}
+          main={{ label: "Add item", icon: <Plus size={16} />, onClick: openAdd }}
+          views={{
+            label: "Inventory views",
+            list: views.map((option) => ({ ...option, count: viewCount(option.id) })),
+            current: view,
+            onPick: (id) => {
+              setView(id as typeof view);
+              setIndexPage(1);
+            }
+          }}
+        />
+      ) : (
+        <div className="hs-index-head">
+          <h1 className="hs-index-title" id="inventory-index-title" data-tutorial-id="inventory-page-title">
+            <TextReveal text="Inventory" nested />
+            <button type="button" aria-label="Show all items" title="All items" onClick={() => setView("all")}>
+              <ChevronDown size={16} />
+            </button>
+          </h1>
+          <div className="hs-index-actions">
+            <button className="hs-btn hs-btn-primary" type="button" onClick={openAdd}>
+              <Plus size={16} /> Add item
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="hs-kpis">
         <div className="hs-kpi">
@@ -206,6 +296,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(counts.equipment)} />
             </span>
+            {look && <span className="hs-kpi-note">{data.equipment.filter((unit) => unit.status === "In Use").length} in use</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -217,6 +308,9 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(counts.materials)} />
             </span>
+            {look && (
+              <span className="hs-kpi-note">{data.materials.filter((line) => line.status === "Ready").length} on site and ready</span>
+            )}
           </div>
         </div>
         <div className="hs-kpi">
@@ -228,6 +322,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(counts.ready)} />
             </span>
+            {look && <span className="hs-kpi-note">of {items.length} items</span>}
           </div>
         </div>
         <div className="hs-kpi">
@@ -239,113 +334,96 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
             <span className="hs-kpi-value">
               <AnimatedFigure text={String(counts.attention)} />
             </span>
+            {look && <span className="hs-kpi-note">missing, waiting or in repair</span>}
           </div>
         </div>
       </div>
 
       <div className="hs-index-main">
         <section className="hs-index-card" aria-labelledby="inventory-index-title">
-          <div className="hs-views" role="tablist" aria-label="Inventory views">
-            {views.map((option) => {
-              const ViewIcon = option.icon;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === option.id}
-                  className={`hs-view${view === option.id ? " active" : ""}`}
-                  onClick={() => {
-                    setView(option.id);
-                    setIndexPage(1);
-                  }}
-                >
-                  <ViewIcon />
-                  {option.label}
-                  <span className="hs-view-count">{viewCount(option.id)}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="hs-toolbar">
-            <label className="hs-search">
-              <Search size={15} />
-              <input
-                aria-label="Search inventory"
-                placeholder="Search inventory"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setIndexPage(1);
-                }}
-              />
-            </label>
-            <button
-              type="button"
-              className={`hs-chip${activeFilters ? " active" : ""}`}
-              onClick={clearFilters}
-              title={activeFilters ? "Clear filters" : "Use the filters below"}
-            >
-              <SlidersHorizontal />
-              Filter{activeFilters ? ` · ${activeFilters}` : ""}
-            </button>
-            <button type="button" className={`hs-chip${sortKey !== "name" ? " active" : ""}`} onClick={() => toggleSort("status")}>
-              <ChevronDown style={{ transform: sortKey === "status" && sortDir === "desc" ? "rotate(180deg)" : undefined }} />
-              Sort by {sortKey}
-            </button>
-            <div className="hs-toolbar-right">
-              <span className="hs-cell-muted">
-                {shown.length} of {items.length}
-              </span>
+          {!look && (
+            <div className="hs-views" role="tablist" aria-label="Inventory views">
+              {views.map((option) => {
+                const ViewIcon = option.icon;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === option.id}
+                    className={`hs-view${view === option.id ? " active" : ""}`}
+                    onClick={() => {
+                      setView(option.id);
+                      setIndexPage(1);
+                    }}
+                  >
+                    <ViewIcon />
+                    {option.label}
+                    <span className="hs-view-count">{viewCount(option.id)}</span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
+          )}
 
-          <div className="hs-quickfilters">
-            <label className={`hs-qf${statusFilter !== "all" ? " is-set" : ""}`}>
-              <select
-                value={statusFilter}
-                onChange={(event) => {
-                  setStatusFilter(event.target.value);
-                  setIndexPage(1);
-                }}
-                aria-label="Filter inventory by status"
+          {look ? (
+            <>
+              <p className="rc-how">Click an item to open it, a heading to sort by it, or tick items to count them.</p>
+              <BoardHead
+                stamp={["Items", shown.length]}
+                title={views.find((option) => option.id === view)?.label}
+                range={rangeOf({ page: currentPage, perPage: perPage, shown: shown.length, total: items.length, selected: selected.size })}
               >
-                <option value="all">Status</option>
-                {[...EQUIPMENT_STATUSES, ...MATERIAL_STATUSES].map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <label className={`hs-qf${projectFilter !== "all" ? " is-set" : ""}`}>
-              <select
-                value={projectFilter}
-                onChange={(event) => {
-                  setProjectFilter(event.target.value);
-                  setIndexPage(1);
-                }}
-                aria-label="Filter inventory by project"
-              >
-                <option value="all">Project</option>
-                <option value="">Unassigned</option>
-                {data.projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            {activeFilters > 0 && (
-              <button type="button" className="hs-qf-link" onClick={clearFilters}>
-                <SlidersHorizontal />
-                Clear filters
-              </button>
-            )}
-          </div>
+                <SortedBy by={sortKey} down={sortDir === "desc"} onTurn={() => toggleSort(sortKey)} />
+                <Pages page={currentPage} count={pageCount} onPick={setIndexPage} />
+              </BoardHead>
+            </>
+          ) : (
+            <>
+              <div className="hs-toolbar">
+                <label className="hs-search">
+                  <Search size={15} />
+                  <input
+                    aria-label="Search inventory"
+                    placeholder="Search inventory"
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setIndexPage(1);
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={`hs-chip${activeFilters ? " active" : ""}`}
+                  onClick={clearFilters}
+                  title={activeFilters ? "Clear filters" : "Use the filters below"}
+                >
+                  <SlidersHorizontal />
+                  Filter{activeFilters ? ` · ${activeFilters}` : ""}
+                </button>
+                <button type="button" className={`hs-chip${sortKey !== "name" ? " active" : ""}`} onClick={() => toggleSort("status")}>
+                  <ChevronDown style={{ transform: sortKey === "status" && sortDir === "desc" ? "rotate(180deg)" : undefined }} />
+                  Sort by {sortKey}
+                </button>
+                <div className="hs-toolbar-right">
+                  <span className="hs-cell-muted">
+                    {shown.length} of {items.length}
+                  </span>
+                </div>
+              </div>
+
+              <div className="hs-quickfilters">
+                {quickFilters}
+                {activeFilters > 0 && (
+                  <button type="button" className="hs-qf-link" onClick={clearFilters}>
+                    <SlidersHorizontal />
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            </>
+          )}
 
           {paged.length > 0 ? (
             <div className="hs-table-wrap">
@@ -368,7 +446,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
                     <th className="hs-cell-actions two" aria-label="Row actions" />
                   </tr>
                 </thead>
-                <tbody>
+                <Rows flies all={items.map(rowKey)}>
                   {paged.map((item) => {
                     const KindIcon = KIND_ICON[item.kind];
                     const key = rowKey(item);
@@ -380,9 +458,13 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
                         </td>
                         <td className="hs-cell-name">
                           <div className="hs-row-name">
-                            <span className={`hs-avatar tone-${item.tone}`}>
-                              <KindIcon size={15} />
-                            </span>
+                            {look ? (
+                              <Dot tone={item.tone} />
+                            ) : (
+                              <span className={`hs-avatar tone-${item.tone}`}>
+                                <KindIcon size={15} />
+                              </span>
+                            )}
                             <div>
                               <button
                                 type="button"
@@ -427,7 +509,7 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
                       </tr>
                     );
                   })}
-                </tbody>
+                </Rows>
               </table>
             </div>
           ) : (
@@ -442,58 +524,79 @@ export function InventoryPage({ data, reload, focus, quantityHint = "Example: 24
             </div>
           )}
 
-          <div className="hs-index-foot">
-            <span className="hs-count-pill">
-              {shown.length} {shown.length === 1 ? "item" : "items"}
-              {selected.size ? ` · ${selected.size} selected` : ""}
-            </span>
-            <div className="hs-pagination">
-              <button type="button" className="hs-page-btn" disabled={currentPage <= 1} onClick={() => setIndexPage(currentPage - 1)}>
-                <ChevronLeft size={14} /> Prev
-              </button>
-              {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
-                <button
-                  key={pageNumber}
-                  type="button"
-                  className={`hs-page-btn${pageNumber === currentPage ? " active" : ""}`}
-                  aria-current={pageNumber === currentPage ? "page" : undefined}
-                  onClick={() => setIndexPage(pageNumber)}
-                >
-                  {pageNumber}
+          {look ? (
+            <BoardFoot
+              label="Item statuses"
+              legend={[
+                ["green", "Ready to use"],
+                ["blue", "In use or ordered"],
+                ["amber", "Waiting on delivery"],
+                ["red", "Missing or in repair"]
+              ]}
+              perPage={{
+                value: perPage,
+                label: "Items per page",
+                onPick: (size) => {
+                  setPerPage(size);
+                  setIndexPage(1);
+                }
+              }}
+              onExport={exportCsv}
+            />
+          ) : (
+            <div className="hs-index-foot">
+              <span className="hs-count-pill">
+                {shown.length} {shown.length === 1 ? "item" : "items"}
+                {selected.size ? ` · ${selected.size} selected` : ""}
+              </span>
+              <div className="hs-pagination">
+                <button type="button" className="hs-page-btn" disabled={currentPage <= 1} onClick={() => setIndexPage(currentPage - 1)}>
+                  <ChevronLeft size={14} /> Prev
                 </button>
-              ))}
-              <button
-                type="button"
-                className="hs-page-btn"
-                disabled={currentPage >= pageCount}
-                onClick={() => setIndexPage(currentPage + 1)}
-              >
-                Next <ChevronRight size={14} />
-              </button>
-              <label className="hs-qf hs-perpage">
-                <select
-                  value={perPage}
-                  onChange={(event) => {
-                    setPerPage(Number(event.target.value));
-                    setIndexPage(1);
-                  }}
-                  aria-label="Items per page"
+                {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    className={`hs-page-btn${pageNumber === currentPage ? " active" : ""}`}
+                    aria-current={pageNumber === currentPage ? "page" : undefined}
+                    onClick={() => setIndexPage(pageNumber)}
+                  >
+                    {pageNumber}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="hs-page-btn"
+                  disabled={currentPage >= pageCount}
+                  onClick={() => setIndexPage(currentPage + 1)}
                 >
-                  {[10, 25, 50].map((size) => (
-                    <option key={size} value={size}>
-                      {size} per page
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
+                  Next <ChevronRight size={14} />
+                </button>
+                <label className="hs-qf hs-perpage">
+                  <select
+                    value={perPage}
+                    onChange={(event) => {
+                      setPerPage(Number(event.target.value));
+                      setIndexPage(1);
+                    }}
+                    aria-label="Items per page"
+                  >
+                    {[10, 25, 50].map((size) => (
+                      <option key={size} value={size}>
+                        {size} per page
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown />
+                </label>
+              </div>
+              <div className="hs-foot-right">
+                <button type="button" className="hs-btn" onClick={exportCsv}>
+                  <Download size={15} /> Export
+                </button>
+              </div>
             </div>
-            <div className="hs-foot-right">
-              <button type="button" className="hs-btn" onClick={exportCsv}>
-                <Download size={15} /> Export
-              </button>
-            </div>
-          </div>
+          )}
         </section>
       </div>
 
@@ -590,6 +693,7 @@ function InventoryItemDrawer({
         if (editing) await updateMaterial(editing.id, input);
         else await createMaterial(input);
       }
+      await showSaved();
       await onSaved();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The item could not be saved.");
@@ -714,7 +818,7 @@ function InventoryItemDrawer({
             <button className="pdx-cancel" type="button" onClick={onClose}>
               Cancel
             </button>
-            <button className="pdx-save" disabled={!canSubmit || busy} type="submit">
+            <button className="pdx-save" disabled={!canSubmit || busy} type="submit" {...saving(busy)}>
               {saveLabel}
             </button>
           </div>

@@ -8,7 +8,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { DevicesSettingsPanel } from "../DevicesSettingsPanel";
 import { formatDownloadSize, MAC_LATEST_URL, parseMacRelease } from "../MacDownloadPage";
+import type * as Cta from "../landing/cta";
 import { installAppHarness, respondToBuildflowApi } from "../test/appHarness";
+
+/* The Mac app is out of the launch (landing/cta.ts), and its page and code are kept. These tests hold the page for the day it
+   comes back; that nothing leads to it until then is in public-site.test.tsx. */
+vi.mock("../landing/cta", async (original) => ({ ...(await original<typeof Cta>()), MAC_PAGE_SHOWN: true }));
 
 const RELEASE = {
   name: "BuildFlow for Mac",

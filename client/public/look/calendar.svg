@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" fill="none">
+  <!-- A calendar with a day lit, drawn for BuildFlow in the hard hat's style (hat.svg) -->
+  <defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#ffffff"/><stop offset="0.33" stop-color="#fbf8f1"/><stop offset="0.67" stop-color="#ebe4d5"/><stop offset="1.0" stop-color="#cfc4ac"/></linearGradient><radialGradient id="h" cx="0.34" cy="0.2" r="0.95"><stop offset="0.0" stop-color="#ffb7a3"/><stop offset="0.33" stop-color="#ff6b4a"/><stop offset="0.67" stop-color="#e23f2b"/><stop offset="1.0" stop-color="#a3200f"/></radialGradient><radialGradient id="g" cx="0.34" cy="0.2" r="0.95"><stop offset="0.0" stop-color="#fff1b8"/><stop offset="0.33" stop-color="#ffd45c"/><stop offset="0.67" stop-color="#f8b02c"/><stop offset="1.0" stop-color="#d97f0c"/></radialGradient><linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0.0" stop-color="#8a94a1"/><stop offset="0.5" stop-color="#fff"/><stop offset="1.0" stop-color="#8a94a1"/></linearGradient><filter id="s" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <g transform="rotate(-7 130 104)">
+    <rect x="46" y="34" width="168" height="146" rx="22" fill="#a99c80"/>
+    <rect x="46" y="28" width="168" height="144" rx="22" fill="url(#p)"/>
+    <path d="M46 78V50A22 22 0 0 1 68 28H192A22 22 0 0 1 214 50V78Z" fill="url(#h)"/><path d="M46 78H214V83H46Z" fill="#6b1207" opacity=".22"/>
+    <rect x="66" y="90" width="21" height="19" rx="5" fill="#eef2f6"/>
+    <rect x="93" y="90" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="120" y="90" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="147" y="90" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="174" y="90" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="66" y="115" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="93" y="115" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="120" y="115" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="145" y="113" width="25" height="23" rx="7" fill="url(#g)"/><path d="M152 125L156 129L163 120" stroke="#7a4300" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="174" y="115" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="66" y="140" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="93" y="140" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="120" y="140" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="147" y="140" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <rect x="174" y="140" width="21" height="19" rx="5" fill="#dfe6ee"/>
+    <circle cx="88" cy="52" r="8" fill="#7d1509" opacity=".55"/><circle cx="172" cy="52" r="8" fill="#7d1509" opacity=".55"/>
+    <rect x="82" y="14" width="12" height="40" rx="6" fill="url(#t)"/><rect x="166" y="14" width="12" height="40" rx="6" fill="url(#t)"/>
+    <ellipse cx="76" cy="42" rx="16" ry="6" transform="rotate(-10 76 42)" fill="#fff" opacity="0.55" filter="url(#s)"/>
+  </g>
+</svg>

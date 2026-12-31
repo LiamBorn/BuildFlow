@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { initAnalytics } from "./analytics";
+import { startLook } from "./look/switch";
 import "./design-tokens.css"; // the redesign's scale: additive --bf-* tokens, read by everything, overridden by nothing
 import "./styles.css";
 import "./redesign.css";
@@ -10,12 +11,7 @@ import "./welcome-redesign.css";
 import "./landing/landing.css"; // the landing page (linear.app layout, light mode)
 import "./landing/drawer-nav.css"; // its Top Drawer Navigation
 import "./updates-redesign.css";
-import "./reviews-redesign.css";
-import "./help-redesign.css";
 import "./about-redesign.css";
-import "./customers-redesign.css";
-import "./careers-redesign.css";
-import "./apply-redesign.css";
 import "./weather-redesign.css";
 import "./dashboard-redesign.css";
 import "./projects-redesign.css";
@@ -24,7 +20,6 @@ import "./crews-redesign.css";
 import "./inventory-redesign.css";
 import "./field-updates-redesign.css";
 import "./delayIQs-redesign.css";
-import "./assistant-global.css";
 import "./settings-redesign.css";
 import "./field-variance.css";
 import "./topbar-redesign.css";
@@ -33,8 +28,6 @@ import "./crew-scheduling-apple.css";
 import "./product-overview.css";
 import "./plans-overview.css";
 import "./updates-page.css";
-import "./reviews-page.css";
-import "./help-center-page.css";
 import "./integrations-page.css";
 import "./account-redesign.css";
 import "./onboarding/onboarding.css"; // the five-step signup + setup, on the reference recording's design
@@ -43,22 +36,21 @@ import "./contact-sales-redesign.css";
 import "./legal-redesign.css";
 import "./templates-partners-redesign.css";
 import "./integrations-redesign.css";
-import "./map-field-ops-redesign.css";
 import "./field-updates-delayIQs-redesign.css";
 import "./materials-readiness-redesign.css";
 import "./equipment-tracking-redesign.css";
 import "./production-reports-redesign.css";
+import "./landing/public-pages.css"; // the pictures and sections of the pages behind the front page
+import "./landing/help-page.css"; // the help center
 import "./delayiq.css";
-import "./ai-overview-redesign.css";
 import "./waitlist.css"; // waitlist (removable feature — safe to delete this line)
 import "./hs-index.css"; // HubSpot-style index (list/table) pages
 import "./hs-home.css"; // HubSpot "Home" treatment for the Dashboard
 import "./hs-update-modal.css"; // "What's new" product-update modal shown on login
-import "./hs-breeze.css"; // BuildFlow AI panel (HubSpot Breeze-style)
 import "./schedule.css"; // the Schedule category: landing, six views, status band, dialogs, import, the ported Gantt
 import "./schedule-phone.css"; // the Schedule category on phones: scrolling boards, stacked rows, touch
 import "./bookmarks-page.css"; // Bookmarks page (starred pages by category)
-import "./quantum-cloud-loader.css"; // BuildFlow AI "thinking" particles (ported Quantum Cloud Loader)
+import "./quantum-cloud-loader.css"; // the particles a file reads behind (ported Quantum Cloud Loader)
 import "./interactive-hover-links.css"; // landing side-menu section heads (ported 21st.dev interactive hover links)
 import "./command-palette.css"; // the ⌘K palette (components/CommandPalette.tsx)
 import "./app-shell-hubspot.css"; // HubSpot-style app shell (top bar + icon rail + flyouts) — loads last so it wins
@@ -76,10 +68,13 @@ import "./feedback-tab.css"; // the Dashboard's "Give feedback" tab and the part
 import "./section-picker.css"; // the Dashboard's "+": the Add-a-section drawer, on the notifications drawer's chrome
 import "./workspace-switcher.css"; // the Dashboard's workspace switcher: one login, several BuildFlow programs
 import "./schedule-board.css"; // the Schedule page's sections on the Dashboard's panel board — after the panel sheets it leans on
+import "./plans/plans.css"; // plans, the free days and paying, as the look before shows them
 import "./app-shell-client-desk.css"; // the whole product on the Client Desk language: tokens, the frame, the top row, the rail — loads LAST so it wins ties
+import "./look/sheets"; // the look the program wears (docs/plans/recastable-look), over all of the above, which sit in a layer under it
 
 initAnalytics();
 
+startLook();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

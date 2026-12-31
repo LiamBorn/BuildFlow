@@ -26,6 +26,24 @@ import { useReducedMotion } from "./useReducedMotion";
  */
 export const charStep = (text: string) => Math.min(STAGGER.char, CHAR_BUDGET / Math.max(1, text.length - 1));
 
+function Letter({ character }: { character: string }) {
+  return (
+    <motion.span
+      aria-hidden="true"
+      // inline-block so translateY lands; a space cannot be inline-block and
+      // keep its width, so it stays an ordinary character, and one that gives way
+      // at the end of a line instead of indenting the next.
+      style={character === " " ? { display: "inline", whiteSpace: "normal" } : { display: "inline-block", whiteSpace: "pre" }}
+      variants={{
+        hidden: { opacity: 0, y: MOTION.rise / 2, filter: `blur(${MOTION.blurT}px)` },
+        shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: DUR.base, ease: EASE.out } }
+      }}
+    >
+      {character}
+    </motion.span>
+  );
+}
+
 export function TextReveal({
   text,
   delay,
@@ -79,22 +97,21 @@ export function TextReveal({
       initial="hidden"
       animate="shown"
     >
-      {Array.from(text).map((character, index) => (
-        <motion.span
+      {/* A line may break between any two inline-blocks, so letters laid side by side broke inside
+          the word ("Good after / noon"). Each word is held together; the spaces between them are
+          where the title wraps. */}
+      {text.split(/(\s+)/).map((piece, at) =>
+        piece.trim() ? (
           // The string is fixed for the life of one mount, so the index is stable.
-          key={`${character}-${index}`}
-          aria-hidden="true"
-          // inline-block so translateY lands; a space cannot be inline-block and
-          // keep its width, so it stays an ordinary non-breaking character.
-          style={{ display: character === " " ? "inline" : "inline-block", whiteSpace: "pre" }}
-          variants={{
-            hidden: { opacity: 0, y: MOTION.rise / 2, filter: `blur(${MOTION.blurT}px)` },
-            shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: DUR.base, ease: EASE.out } }
-          }}
-        >
-          {character}
-        </motion.span>
-      ))}
+          <span key={at} style={{ display: "inline-block", whiteSpace: "nowrap" }}>
+            {Array.from(piece).map((character, index) => (
+              <Letter key={index} character={character} />
+            ))}
+          </span>
+        ) : (
+          Array.from(piece).map((character, index) => <Letter key={`${at}-${index}`} character={character} />)
+        )
+      )}
     </motion.span>
   );
 }

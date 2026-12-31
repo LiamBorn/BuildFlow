@@ -6,6 +6,13 @@ import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
 import { hashPassword, hashToken, newAuthToken, newDeviceKey, newSessionToken, newId, SESSION_TTL_MS } from "./auth.js";
 import { createBusinessProfile } from "./businessProfiles.js";
 import { isPermissionLevel, type PermissionLevel } from "@buildflow/shared";
+import { HAS_AN_OPEN_KEY, lockCalendarKey, lockKeptCalendarKey, openCalendarKey } from "./calendarKeys.js";
+import { startWatching, stopWatching, watchReplacedRows } from "./features/history/catch.js";
+import { recordHistory } from "./features/history/write.js";
+import { SIGN_IN_ACCOUNT_TABLES } from "./features/sign-in/tables.js";
+import type { DeviceWords } from "./features/sign-in/devices.js";
+import { addFeatureTables, featureTablesMissing } from "./features/tables.js";
+import { keysAreLocked } from "./keyLock.js";
 import { metrics } from "./metrics.js";
 import type {
   CrewClash,
@@ -50,9 +57,6 @@ import { businessTypeOptions, onboardingProductOptions, planOptions, type Onboar
 import { defaultCrewRate, normalizeWorkCalendar, type WorkCalendarSetting } from "@buildflow/shared";
 import { calculateCpm, type CreateJobDependencyInput } from "@buildflow/shared";
 
-/** Days a paid plan runs before checkout has to happen. */
-const TRIAL_DAYS = 14;
-
 type Primitive = string | number | null;
 
 // ── Auth model (see auth.ts + stores.ts) ────────────────────────────────────
@@ -75,7 +79,7 @@ export type Account = {
   providerSubject?: string | null;
 };
 
-export type AuthTokenKind = "verify" | "reset";
+export type AuthTokenKind = "verify" | "reset" | "lost-phone" | "lost-phone-stop";
 
 /** A Mac connected to one login in one workspace (migration 29). `keyHash` never leaves the server. */
 export type DesktopDeviceRow = {
@@ -107,7 +111,7 @@ export type InviteRow = {
   acceptedAt: string | null;
   createdAt: string;
 };
-type AccountRow = Account & { passwordHash: string };
+export type AccountRow = Account & { passwordHash: string };
 export type SessionContext = { account: Account; org: Org };
 /** A membership row joined to its org: the shape workspacesForAccount and workspaceMembership return. */
 const WORKSPACE_MEMBER_SELECT = `SELECT m.accountId, m.orgId, m.role, m.kind, m.createdAt,
@@ -439,7 +443,9 @@ function shiftSeedDate(value: unknown, days: number): unknown {
    migration (ALTER TABLE … ADD COLUMN), NOT in the baseline, so fresh and
    existing databases stay in lockstep. Keep each `up` idempotent (IF NOT EXISTS)
    — a crash mid-run re-applies from the last committed version. Never edit or
-   renumber a shipped migration. */
+   renumber a shipped migration.
+
+   A new feature's tables don't go here but in features/tables.ts, which goes by name. */
 type Migration = { version: number; name: string; up: (db: Database) => void };
 
 const SCHEMA_MIGRATIONS: Migration[] = [
@@ -1315,8 +1321,8 @@ SCHEMA_MIGRATIONS.push({
 export const LATEST_SCHEMA_VERSION = SCHEMA_MIGRATIONS.reduce((max, m) => Math.max(max, m.version), 0);
 
 /**
- * One person's connection to one calendar provider. `refreshToken` is a secret: it never
- * leaves the server, and `calendarConnectionsForAccount` is the only reader.
+ * One person's connection to one calendar provider. `refreshToken` and `accessToken` are secrets:
+ * they never leave the server, and in the table they are locked (calendarKeys.ts). Here they are open.
  */
 export interface CalendarConnectionRow {
   accountId: string;
@@ -1417,6 +1423,8 @@ export class BuildFlowStore {
       store.ensureCrewRoleCounts();
       store.seedDemoAccount();
     }
+    // from here on every change is somebody's: the history of changes (features/history)
+    startWatching(db);
     /**
      * Write only if opening it actually changed something.
      *
@@ -1460,7 +1468,9 @@ export class BuildFlowStore {
 
   private save(options: { quiet?: boolean } = {}) {
     if (this.inTransaction) return;
+    recordHistory(this, this.db);
     const data = Buffer.from(this.db.export());
+    watchReplacedRows(this.db);
     /**
      * Published atomically, because sql.js has no incremental write: every save re-exports
      * and rewrites the WHOLE file, and there are ~80 call sites, so this runs constantly.
@@ -1674,6 +1684,7 @@ export class BuildFlowStore {
     // listed earlier would otherwise bump user_version past the ones after it
     // and silently skip them on fresh databases.
     const ordered = [...SCHEMA_MIGRATIONS].sort((a, b) => a.version - b.version);
+    if (ordered.some((migration) => migration.version > version) || featureTablesMissing(this.db)) stopWatching(this.db);
     for (const migration of ordered) {
       if (migration.version <= version) continue;
       migration.up(this.db);
@@ -1681,6 +1692,11 @@ export class BuildFlowStore {
       version = migration.version;
       applied = true;
       console.log(`🗄️  DB migrate → v${migration.version} (${migration.name}) [${path.basename(this.dataFile)}]`);
+    }
+    // the features' own tables, remembered by name instead of by number: features/tables.ts says why
+    for (const name of addFeatureTables(this.db)) {
+      applied = true;
+      console.log(`🗄️  DB tables → ${name} [${path.basename(this.dataFile)}]`);
     }
     return applied;
   }
@@ -2950,6 +2966,8 @@ export class BuildFlowStore {
   }
 
   createAccount(input: {
+    /** When it had to be known before the login was made (app.ts, newPerson). */
+    id?: string;
     orgId: string;
     email: string;
     password: string;
@@ -2962,7 +2980,7 @@ export class BuildFlowStore {
     emailVerifiedAt?: string;
   }): Account {
     const row: AccountRow = {
-      id: newId("acct"),
+      id: input.id ?? newId("acct"),
       orgId: input.orgId,
       email: input.email.trim().toLowerCase(),
       passwordHash: hashPassword(input.password),
@@ -3034,21 +3052,73 @@ export class BuildFlowStore {
    */
   /* ── calendar connections (control db, per account) ───────────────────── */
 
-  /** Every provider this person has connected. Includes the refresh token, so server-side only. */
+  /**
+   * Every provider this person has connected. Includes the refresh token, so server-side only. A connection whose keys can't be
+   * opened is not one: it is left out here and in calendarConnection, and named by lostCalendarConnections.
+   */
   calendarConnectionsForAccount(accountId: string): CalendarConnectionRow[] {
-    return this.all<CalendarConnectionRow>("SELECT * FROM calendar_connections WHERE accountId = ? ORDER BY provider", [accountId]);
+    return this.keptCalendarConnections(accountId).flatMap(({ opened }) => opened ?? []);
   }
 
   calendarConnection(accountId: string, provider: string): CalendarConnectionRow | undefined {
-    return this.get<CalendarConnectionRow>("SELECT * FROM calendar_connections WHERE accountId = ? AND provider = ?", [
-      accountId,
-      provider
-    ]);
+    return this.calendarConnectionsForAccount(accountId).find((row) => row.provider === provider);
+  }
+
+  /**
+   * The providers whose keys were locked under another BUILDFLOW_SECRET than the one there is now. The rows stay: with the right
+   * secret back they work again, and connecting anew replaces them.
+   */
+  lostCalendarConnections(accountId: string): string[] {
+    return this.keptCalendarConnections(accountId).flatMap(({ provider, opened }) => (opened ? [] : provider));
+  }
+
+  private keptCalendarConnections(accountId: string): Array<{ provider: string; opened: CalendarConnectionRow | null }> {
+    this.lockOpenCalendarKeys();
+    return this.all<CalendarConnectionRow>("SELECT * FROM calendar_connections WHERE accountId = ? ORDER BY provider", [accountId]).map(
+      (row) => {
+        const refreshToken = openCalendarKey(row.refreshToken, accountId);
+        const accessToken = openCalendarKey(row.accessToken, accountId);
+        const opened = refreshToken === null || accessToken === null ? null : { ...row, refreshToken, accessToken };
+        if (!opened && !this.saidCalendarKeysLost) {
+          this.saidCalendarKeysLost = true;
+          console.error("[calendar] a calendar's keys can't be opened: BUILDFLOW_SECRET is not the one they were locked with.");
+        }
+        return { provider: row.provider, opened };
+      }
+    );
+  }
+
+  /** Once is enough: the page asks every time somebody comes back to it, and a Mac every minute. */
+  private saidCalendarKeysLost = false;
+
+  /**
+   * Locks every key that still stands readable: from before there was a lock, or kept while there was no BUILDFLOW_SECRET. Runs
+   * before anything reads or writes the table, and finds nothing after the first time.
+   *
+   * VACUUM is the half that is easy to miss. SQLite leaves what was overwritten standing in the file's free space, so the old key
+   * could still be read there; this writes the file anew without it. It can't run inside a transaction, so there the next call does it.
+   */
+  private lockOpenCalendarKeys() {
+    if (!keysAreLocked() || this.inTransaction) return;
+    const rows = this.all<CalendarConnectionRow>(`SELECT * FROM calendar_connections WHERE ${HAS_AN_OPEN_KEY}`);
+    if (rows.length === 0) return;
+    for (const { accountId, provider, refreshToken, accessToken } of rows) {
+      this.run("UPDATE calendar_connections SET refreshToken = ?, accessToken = ? WHERE accountId = ? AND provider = ?", [
+        lockKeptCalendarKey(refreshToken, accountId),
+        lockKeptCalendarKey(accessToken, accountId),
+        accountId,
+        provider
+      ]);
+    }
+    this.db.exec("VACUUM");
+    // quiet: nothing anybody sees has changed
+    this.save({ quiet: true });
   }
 
   /** Connecting again replaces the row, so a re-consent cannot leave a stale token behind. */
   saveCalendarConnection(row: Omit<CalendarConnectionRow, "connectedAt"> & { connectedAt?: string }): CalendarConnectionRow {
     const connectedAt = row.connectedAt ?? new Date().toISOString();
+    this.lockOpenCalendarKeys();
     this.run(
       `INSERT INTO calendar_connections (accountId, provider, email, refreshToken, accessToken, expiresAt, connectedAt)
        VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -3058,7 +3128,15 @@ export class BuildFlowStore {
          accessToken = excluded.accessToken,
          expiresAt = excluded.expiresAt,
          connectedAt = excluded.connectedAt`,
-      [row.accountId, row.provider, row.email, row.refreshToken, row.accessToken, row.expiresAt, connectedAt]
+      [
+        row.accountId,
+        row.provider,
+        row.email,
+        lockCalendarKey(row.refreshToken, row.accountId),
+        lockCalendarKey(row.accessToken, row.accountId),
+        row.expiresAt,
+        connectedAt
+      ]
     );
     this.save();
     return this.calendarConnection(row.accountId, row.provider)!;
@@ -3066,9 +3144,10 @@ export class BuildFlowStore {
 
   /** After a refresh: the new access token, and the refresh token if the provider rotated it. */
   updateCalendarTokens(accountId: string, provider: string, tokens: { accessToken: string; refreshToken: string; expiresAt: number }) {
+    this.lockOpenCalendarKeys();
     this.run("UPDATE calendar_connections SET accessToken = ?, refreshToken = ?, expiresAt = ? WHERE accountId = ? AND provider = ?", [
-      tokens.accessToken,
-      tokens.refreshToken,
+      lockCalendarKey(tokens.accessToken, accountId),
+      lockCalendarKey(tokens.refreshToken, accountId),
       tokens.expiresAt,
       accountId,
       provider
@@ -3077,6 +3156,7 @@ export class BuildFlowStore {
   }
 
   deleteCalendarConnection(accountId: string, provider: string) {
+    this.lockOpenCalendarKeys();
     this.run("DELETE FROM calendar_connections WHERE accountId = ? AND provider = ?", [accountId, provider]);
     this.save();
   }
@@ -3148,6 +3228,8 @@ export class BuildFlowStore {
     // Macs connected to this workspace, or to a login that is about to go with it (migration 29)
     this.run("DELETE FROM desktop_devices WHERE orgId = ? OR accountId IN (SELECT id FROM accounts WHERE orgId = ?)", [orgId, orgId]);
     this.run("DELETE FROM desktop_connect_codes WHERE orgId = ?", [orgId]);
+    for (const table of SIGN_IN_ACCOUNT_TABLES)
+      this.run(`DELETE FROM ${table} WHERE accountId IN (SELECT id FROM accounts WHERE orgId = ?)`, [orgId]);
     this.run("DELETE FROM accounts WHERE orgId = ?", [orgId]);
     this.run("DELETE FROM orgs WHERE id = ?", [orgId]);
     this.save();
@@ -3182,6 +3264,7 @@ export class BuildFlowStore {
       this.run("DELETE FROM auth_tokens WHERE accountId = ?", [accountId]);
       this.run("DELETE FROM desktop_devices WHERE accountId = ?", [accountId]);
       this.run("DELETE FROM desktop_connect_codes WHERE accountId = ?", [accountId]);
+      for (const table of SIGN_IN_ACCOUNT_TABLES) this.run(`DELETE FROM ${table} WHERE accountId = ?`, [accountId]);
       this.run("DELETE FROM accounts WHERE id = ?", [accountId]);
     });
     return true;
@@ -3435,19 +3518,22 @@ export class BuildFlowStore {
    * New password + every other session signed out (a reset is how you evict whoever had the old one).
    * Every connected Mac is disconnected too: whoever had the old password could have connected one,
    * and a device key outlives the session that approved it, so leaving them would leave that person in.
+   * `keepSession`: the one it was changed in, on the Security page.
    */
-  setAccountPassword(accountId: string, password: string) {
+  setAccountPassword(accountId: string, password: string, keepSession = "") {
     this.run("UPDATE accounts SET passwordHash = ? WHERE id = ?", [hashPassword(password), accountId]);
-    this.run("DELETE FROM sessions WHERE accountId = ?", [accountId]);
+    this.run("DELETE FROM sessions WHERE accountId = ? AND token != ?", [accountId, keepSession]);
     this.run("UPDATE desktop_devices SET revokedAt = ? WHERE accountId = ? AND revokedAt IS NULL", [new Date().toISOString(), accountId]);
     this.save();
   }
 
-  createSession(accountId: string, orgId: string): { token: string; expiresAt: string } {
+  /** `device`: what the browser says it is, for the list of signed-in devices (features/sign-in). */
+  createSession(accountId: string, orgId: string, device?: DeviceWords): { token: string; expiresAt: string } {
     const token = newSessionToken();
     const now = Date.now();
+    const createdAt = new Date(now).toISOString();
     const expiresAt = new Date(now + SESSION_TTL_MS).toISOString();
-    this.insert("sessions", { token, accountId, orgId, createdAt: new Date(now).toISOString(), expiresAt });
+    this.insert("sessions", { token, accountId, orgId, createdAt, expiresAt, deviceId: newId("dev"), lastUsedAt: createdAt, ...device });
     this.save();
     return { token, expiresAt };
   }
@@ -3648,68 +3734,13 @@ export class BuildFlowStore {
     this.save();
   }
 
-  /* ── billing: Stripe subscriptions (written by the webhook handler) ───────── */
-  upsertSubscription(row: {
-    id: string;
-    customerId?: string | null;
-    email?: string | null;
-    planId?: string | null;
-    priceId?: string | null;
-    period?: string | null;
-    status?: string | null;
-    seats?: number | null;
-    currentPeriodEnd?: string | null;
-    raw?: unknown;
-  }): SubscriptionRow {
-    const now = new Date().toISOString();
-    const existing = this.get<SubscriptionRow>("SELECT * FROM subscriptions WHERE id = ?", [row.id]);
-    const merged: SubscriptionRow = {
-      id: row.id,
-      customerId: row.customerId ?? existing?.customerId ?? null,
-      email: row.email ?? existing?.email ?? null,
-      planId: row.planId ?? existing?.planId ?? null,
-      priceId: row.priceId ?? existing?.priceId ?? null,
-      period: row.period ?? existing?.period ?? null,
-      status: row.status ?? existing?.status ?? null,
-      seats: row.seats ?? existing?.seats ?? null,
-      currentPeriodEnd: row.currentPeriodEnd ?? existing?.currentPeriodEnd ?? null,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-      raw: row.raw === undefined ? (existing?.raw ?? null) : JSON.stringify(row.raw)
-    };
-    this.run(
-      `INSERT OR REPLACE INTO subscriptions
-         (id, customerId, email, planId, priceId, period, status, seats, currentPeriodEnd, createdAt, updatedAt, raw)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        merged.id,
-        merged.customerId,
-        merged.email,
-        merged.planId,
-        merged.priceId,
-        merged.period,
-        merged.status,
-        merged.seats,
-        merged.currentPeriodEnd,
-        merged.createdAt,
-        merged.updatedAt,
-        merged.raw
-      ]
-    );
-    this.save();
-    return merged;
-  }
-
+  /* ── billing: what was bought at the payment service (written by features/plans/news.ts) ───────── */
   listSubscriptions(): SubscriptionRow[] {
     return this.all<SubscriptionRow>("SELECT * FROM subscriptions ORDER BY updatedAt DESC");
   }
 
   getSubscriptionByEmail(email: string): SubscriptionRow | undefined {
     return this.get<SubscriptionRow>("SELECT * FROM subscriptions WHERE email = ? ORDER BY updatedAt DESC", [email]);
-  }
-
-  getSubscriptionByCustomer(customerId: string): SubscriptionRow | undefined {
-    return this.get<SubscriptionRow>("SELECT * FROM subscriptions WHERE customerId = ? ORDER BY updatedAt DESC", [customerId]);
   }
 
   /** Org-level key/value settings (trade, onboarding state). */
@@ -3786,7 +3817,6 @@ export class BuildFlowStore {
     selectedPlan: PlanId | null;
     selectedProducts: OnboardingProductId[];
     seats: number | null;
-    trialEndsAt: string | null;
   } {
     const plan = this.workspaceSetting("selectedPlan");
     const productIds = onboardingProductOptions.map((option) => option.id) as string[];
@@ -3801,39 +3831,26 @@ export class BuildFlowStore {
     return {
       selectedPlan: (planOptions as readonly string[]).includes(plan ?? "") ? (plan as PlanId) : null,
       selectedProducts: products,
-      seats: Number.isFinite(seatsRaw) && seatsRaw > 0 ? seatsRaw : null,
-      trialEndsAt: this.workspaceSetting("trialEndsAt")
+      seats: Number.isFinite(seatsRaw) && seatsRaw > 0 ? seatsRaw : null
     };
   }
 
-  /* A workspace created beside the person's first one (POST /api/workspaces) runs on a dated
-     free trial whatever plan it picks at onboarding: `trialEndsAt` is set the moment it is
-     created and `workspaceTrial` marks it, so the Free pick in recordWorkspaceSetup does not
-     erase the clock and billingStatusFor reads it as a trial rather than as "free". */
+  /** A workspace created beside the person's first one (POST /api/workspaces). It has free days and a plan of its own, like any other. */
   isWorkspaceTrial(): boolean {
     return this.workspaceSetting("workspaceTrial") === "1";
   }
 
-  startWorkspaceTrial(days: number) {
+  markExtraWorkspace() {
     this.setWorkspaceSetting("workspaceTrial", "1");
-    this.setWorkspaceSetting("trialEndsAt", new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString());
     this.save();
   }
 
   /**
-   * Record what the owner chose. A paid plan that has not been through
-   * checkout runs as a trial from the moment it is chosen; picking Free again
-   * ends it. Enterprise is priced by sales, so it gets no trial clock.
+   * Record what the owner chose. Choosing a paid plan here is a wish: what a workspace is really on, and when
+   * its free days end, is worked out in features/plans/standing.ts.
    */
   recordWorkspaceSetup(setup: { selectedPlan?: PlanId; selectedProducts?: OnboardingProductId[]; seats?: number }) {
-    if (setup.selectedPlan) {
-      this.setWorkspaceSetting("selectedPlan", setup.selectedPlan);
-      const paid = setup.selectedPlan === "pro" || setup.selectedPlan === "business";
-      if (paid && !this.workspaceSetting("trialEndsAt")) {
-        this.setWorkspaceSetting("trialEndsAt", new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString());
-      }
-      if (!paid && !this.isWorkspaceTrial()) this.run("DELETE FROM workspace_settings WHERE key = 'trialEndsAt'");
-    }
+    if (setup.selectedPlan) this.setWorkspaceSetting("selectedPlan", setup.selectedPlan);
     if (setup.selectedProducts) this.setWorkspaceSetting("selectedProducts", JSON.stringify(setup.selectedProducts));
     if (setup.seats) this.setWorkspaceSetting("seats", String(Math.round(setup.seats)));
     this.save();

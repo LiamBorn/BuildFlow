@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent } from "react";
 import { useModalDialog } from "./hooks";
-import CloudLoader from "../components/ui/quantum-cloud-loader"; // the BuildFlow AI "thinking" particles, reused while a file is read
+import CloudLoader from "../components/ui/quantum-cloud-loader"; // the particles a file reads behind
 import { AlertTriangle, CalendarClock, CheckCircle2, FileUp, TrendingDown, TrendingUp, X } from "lucide-react";
 import {
   commitScheduleImport,

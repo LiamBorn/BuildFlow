@@ -20,13 +20,18 @@
  * a link, so a route of its own would only put an entry in the history for it. It swaps on the
  * same fade the flow's steps use (`usePaneSwap`). The emailed link's own landing page
  * (`#reset-password`) is still the old design; so are `#verify-email` and `#accept-invite`.
+ *
+ * THE SECOND STEP IS A MODE TOO ("code", SecondStep.tsx, 2026-12-31): the server answers the first one with "second_step", or
+ * Google and Microsoft send the browser back here with it.
  */
 import { useEffect, useState, type FormEvent } from "react";
-import { fetchOauthStatus, oauthStartUrl, requestPasswordReset, type OAuthProvider } from "../api";
+import { ApiError, fetchOauthStatus, oauthStartUrl, requestPasswordReset, type OAuthProvider } from "../api";
+import { arrival, forgetArrival } from "./arrival";
 import { AuthShell } from "./AuthShell";
 import { Beats } from "./Beats";
 import { OnboardingPreview } from "./OnboardingPreview";
 import { PasswordField } from "./PasswordField";
+import { SecondStep } from "./SecondStep";
 import { usePaneSwap } from "./usePaneSwap";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -43,26 +48,36 @@ const OAUTH_MESSAGES: Record<string, string> = {
   exchange_failed: "The provider didn't complete sign-in. Please try again or use your email."
 };
 
-type Mode = "login" | "forgot";
+type Mode = "login" | "forgot" | "code";
+const ARRIVAL_MODE = { "second-step": "code", "signed-out": "login", forgot: "forgot" } as const;
 
 export function LoginPage({
   onBack,
   onLoginSubmit,
+  onSecondStep,
   onSwitchToSignup
 }: {
   /** Back to the landing page, from the brand mark. */
   onBack: () => void;
   onLoginSubmit: (input: { email: string; password: string; remember?: boolean }) => Promise<void>;
+  /** The second step is done and the session is there: open the workspace. */
+  onSecondStep: () => Promise<void>;
   onSwitchToSignup: () => void;
 }) {
-  const { current: mode, leaving, go } = usePaneSwap<Mode>("login");
+  const [arrived] = useState(arrival);
+  const { current: mode, leaving, go } = usePaneSwap<Mode>(arrived ? ARRIVAL_MODE[arrived] : "login");
+  useEffect(forgetArrival, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   /* On by default, which is what the 30-day cookie has always done. Unchecking asks the server
      for a browser-session cookie instead, so closing the browser signs this account out — the
      answer for a shared site computer. */
   const [remember, setRemember] = useState(true);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>(
+    arrived === "signed-out"
+      ? { form: "You were signed out: from another device, by a new password, or after a long time. Sign in again." }
+      : {}
+  );
   const [busy, setBusy] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [oauth, setOauth] = useState<Record<OAuthProvider, boolean>>({ google: false, microsoft: false });
@@ -130,6 +145,12 @@ export function LoginPage({
       await onLoginSubmit({ email: mail, password, remember });
       // On success the parent opens the workspace and this unmounts.
     } catch (err) {
+      if (err instanceof ApiError && err.code === "second_step") {
+        setPassword("");
+        setBusy(false);
+        go("code");
+        return;
+      }
       /* A failed sign-in is deliberately NOT pinned to a field: the server does not say which
          half was wrong, and guessing would tell a stranger which addresses have accounts. */
       setErrors({ form: err instanceof Error ? err.message : "Something went wrong. Please try again." });
@@ -173,126 +194,136 @@ export function LoginPage({
         />
       }
     >
-      <form className="onb-form" onSubmit={submit} noValidate>
-        <Beats>
-          <h1 className="onb-h1" id="onb-title">
-            {mode === "forgot" ? "Reset your password." : "Welcome back."}
-          </h1>
-          <p className="onb-sub">
-            {mode === "forgot"
-              ? "Enter the email you signed up with and we'll send a link to choose a new password."
-              : "Sign in to your production workspace."}
-          </p>
-          <div className="onb-field">
-            <label htmlFor="login-email">Email</label>
-            <input
-              id="login-email"
-              className={`onb-input${errors.email ? " is-invalid" : ""}`}
-              type="email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setResetSent(false);
-                clear("email");
-              }}
-              autoComplete="email"
-              placeholder="name@company.com"
-              aria-invalid={errors.email ? true : undefined}
-              autoFocus
-            />
-            {errors.email && (
-              <p className="onb-error" role="alert">
-                {errors.email}
-              </p>
+      {mode === "code" ? (
+        <SecondStep
+          onSignedIn={onSecondStep}
+          onStartAgain={(reason) => {
+            setErrors(reason ? { form: reason } : {});
+            go("login");
+          }}
+        />
+      ) : (
+        <form className="onb-form" onSubmit={submit} noValidate>
+          <Beats>
+            <h1 className="onb-h1" id="onb-title">
+              {mode === "forgot" ? "Reset your password." : "Welcome back."}
+            </h1>
+            <p className="onb-sub">
+              {mode === "forgot"
+                ? "Enter the email you signed up with and we'll send a link to choose a new password."
+                : "Sign in to your production workspace."}
+            </p>
+            <div className="onb-field">
+              <label htmlFor="login-email">Email</label>
+              <input
+                id="login-email"
+                className={`onb-input${errors.email ? " is-invalid" : ""}`}
+                type="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setResetSent(false);
+                  clear("email");
+                }}
+                autoComplete="email"
+                placeholder="name@company.com"
+                aria-invalid={errors.email ? true : undefined}
+                autoFocus
+              />
+              {errors.email && (
+                <p className="onb-error" role="alert">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+            {mode === "login" && (
+              <PasswordField
+                id="login-password"
+                label="Password"
+                value={password}
+                onChange={(value) => {
+                  setPassword(value);
+                  clear("password");
+                }}
+                placeholder="Your password"
+                autoComplete="current-password"
+                error={errors.password}
+                action={
+                  <button
+                    type="button"
+                    className="onb-link onb-link-quiet"
+                    onClick={() => {
+                      setErrors({});
+                      go("forgot");
+                    }}
+                  >
+                    Forgot password?
+                  </button>
+                }
+              />
             )}
-          </div>
-          {mode === "login" && (
-            <PasswordField
-              id="login-password"
-              label="Password"
-              value={password}
-              onChange={(value) => {
-                setPassword(value);
-                clear("password");
-              }}
-              placeholder="Your password"
-              autoComplete="current-password"
-              error={errors.password}
-              action={
-                <button
-                  type="button"
-                  className="onb-link onb-link-quiet"
-                  onClick={() => {
-                    setErrors({});
-                    go("forgot");
-                  }}
-                >
-                  Forgot password?
-                </button>
-              }
-            />
-          )}
-          {mode === "login" && (
-            <label className="onb-check">
-              <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-              <span>Keep me signed in for 30 days</span>
-            </label>
-          )}
-          <div className="onb-form-note">
-            {/* Always the same answer, whether or not that address has an account: a
+            {mode === "login" && (
+              <label className="onb-check">
+                <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+                <span>Keep me signed in for 30 days</span>
+              </label>
+            )}
+            <div className="onb-form-note">
+              {/* Always the same answer, whether or not that address has an account: a
                 different one would tell a stranger who is a customer. */}
-            {mode === "forgot" && resetSent && (
-              <p className="onb-note" role="status">
-                If there&apos;s a BuildFlow account for <b>{email.trim()}</b>, a reset link is on its way. It works for one hour.
-              </p>
-            )}
-            {errors.form && (
-              <p className="onb-error" role="alert">
-                {errors.form}
-              </p>
-            )}
-          </div>
-          <div className="onb-actions">
-            {!(mode === "forgot" && resetSent) && (
-              <button type="submit" className="onb-btn onb-btn-primary" disabled={busy}>
-                {busy ? (mode === "forgot" ? "Sending…" : "Signing in…") : mode === "forgot" ? "Send reset link" : "Sign in"}
-              </button>
-            )}
-            {mode === "login" && anyProvider && (
-              <div className="onb-oauth">
-                <span>or continue with</span>
-                <div>
-                  {oauth.google && (
-                    <button type="button" onClick={() => startWithProvider("google")}>
-                      Google
-                    </button>
-                  )}
-                  {oauth.microsoft && (
-                    <button type="button" onClick={() => startWithProvider("microsoft")}>
-                      Microsoft
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-            {mode === "forgot" ? (
-              <button type="button" className="onb-link" onClick={backToLogin}>
-                Back to sign in
-              </button>
-            ) : (
-              <p className="onb-alt">
-                New to BuildFlow?{" "}
-                <button type="button" className="onb-link" onClick={onSwitchToSignup}>
-                  Create an account
+              {mode === "forgot" && resetSent && (
+                <p className="onb-note" role="status">
+                  If there&apos;s a BuildFlow account for <b>{email.trim()}</b>, a reset link is on its way. It works for one hour.
+                </p>
+              )}
+              {errors.form && (
+                <p className="onb-error" role="alert">
+                  {errors.form}
+                </p>
+              )}
+            </div>
+            <div className="onb-actions">
+              {!(mode === "forgot" && resetSent) && (
+                <button type="submit" className="onb-btn onb-btn-primary" disabled={busy}>
+                  {busy ? (mode === "forgot" ? "Sending…" : "Signing in…") : mode === "forgot" ? "Send reset link" : "Sign in"}
                 </button>
-              </p>
-            )}
-          </div>
-          <p className="onb-legal">
-            By continuing, you agree to the <a href="#terms">Terms &amp; Conditions</a> and <a href="#privacy">Privacy Policy</a>.
-          </p>
-        </Beats>
-      </form>
+              )}
+              {mode === "login" && anyProvider && (
+                <div className="onb-oauth">
+                  <span>or continue with</span>
+                  <div>
+                    {oauth.google && (
+                      <button type="button" onClick={() => startWithProvider("google")}>
+                        Google
+                      </button>
+                    )}
+                    {oauth.microsoft && (
+                      <button type="button" onClick={() => startWithProvider("microsoft")}>
+                        Microsoft
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+              {mode === "forgot" ? (
+                <button type="button" className="onb-link" onClick={backToLogin}>
+                  Back to sign in
+                </button>
+              ) : (
+                <p className="onb-alt">
+                  New to BuildFlow?{" "}
+                  <button type="button" className="onb-link" onClick={onSwitchToSignup}>
+                    Create an account
+                  </button>
+                </p>
+              )}
+            </div>
+            <p className="onb-legal">
+              By continuing, you agree to the <a href="#terms">Terms &amp; Conditions</a> and <a href="#privacy">Privacy Policy</a>.
+            </p>
+          </Beats>
+        </form>
+      )}
     </AuthShell>
   );
 }

@@ -41,9 +41,14 @@ import {
   type Range
 } from "../../components/ui/gantt";
 import type { ScheduleTarget } from "../links";
+import { daysBetween } from "../rebook";
 import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../page";
 import { callOffSentence, callOffTag, jobCallOffs } from "../callOffs";
 import { narrowViewport, useNarrowViewport } from "../hooks";
+import { BoardHead, todayStamp } from "../../look/Board";
+import { lookOn } from "../../look/switch";
+import { GanttMoves, type Wave } from "../../look/gantt";
+import { linkedMove, REBOOK_LIMIT, withLinked, type Linked } from "../ripple";
 
 /** The chart's own ranges plus "week": a fitted seven-day window on the shared schedule week. */
 type PageRange = Range | "week";
@@ -201,6 +206,8 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
   const [zoom, setZoom] = useState<number>(() => readPreference<number>("gantt:zoom", 100));
   // a moved bar shows at once; fresh server data — or a refused save — settles it
   const [overrides, setOverrides] = useState<Record<string, Partial<Job>>>({});
+  // the last move that took linked jobs along: look/gantt.tsx plays them one after the other
+  const [wave, setWave] = useState<Wave | null>(null);
   // everything the four schedule pages share, with the page's own moves on the jobs and the CPM readout built
   const page = useSchedulePage({ data: liveData, reload, onOpenPage, page: "gantt", overrides, cpm: true });
   const {
@@ -213,6 +220,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     weekRange,
     isThisWeek,
     holidays,
+    calendar,
     cpm,
     jobsById,
     projectsById,
@@ -227,7 +235,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     busy,
     saveBaseline
   } = page;
-  // on a phone the rows are tap-sized (46 px rows, 40 px bars) and the sidebar leaves the timeline room (P4.4)
+  // on a phone the rows are tap-sized (50 px rows) and the sidebar leaves the timeline room (P4.4)
   const phone = useNarrowViewport();
   const [scrollRequest, setScrollRequest] = useState<{ date: Date; nonce: number } | undefined>(undefined);
 
@@ -259,7 +267,7 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     });
   }, [liveData.jobs]);
   // the plan with the page's own moves on it, and the part of it the shared filters show
-  const jobs = data.jobs;
+  const { jobs, assignments } = data;
   const visibleJobs = useMemo(() => scope.jobs.filter((job) => job.startDate && job.endDate), [scope.jobs]);
 
   const criticalIds = useMemo(
@@ -392,18 +400,23 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       })),
     [holidays]
   );
+  const flags = useMemo(() => [...markers, ...holidayMarkers], [markers, holidayMarkers]);
   const jobName = (id: string) => jobsById.get(id)?.name ?? id;
   const legend = useMemo(() => STATUSES.filter((status) => visibleJobs.some((job) => job.status === status)), [visibleJobs]);
 
   const patchJob = useCallback(
-    async (job: Job, patch: Partial<Job>, done: string) => {
-      // the bar moves at once; fresh server data — or a refused save — settles it
-      setOverrides((current) => ({ ...current, [job.id]: { ...current[job.id], ...patch } }));
-      const result = await saveJob(job, patch, done);
+    async (job: Job, patch: Partial<Job>, done: string, linked?: Linked | null) => {
+      // the bar moves at once, and the jobs that go along with it; fresh server data — or a refused save — settles them
+      const held: Array<[string, Partial<Job>]> = [
+        [job.id, patch],
+        ...(linked?.jobs ?? []).map(({ job: one, startDate, endDate }): [string, Partial<Job>] => [one.id, { startDate, endDate }])
+      ];
+      setOverrides((current) => ({ ...current, ...Object.fromEntries(held.map(([id, change]) => [id, { ...current[id], ...change }])) }));
+      const result = await saveJob(job, patch, done, linked);
       if (!result.saved)
         setOverrides((current) => {
           const next = { ...current };
-          delete next[job.id];
+          for (const [id] of held) delete next[id];
           return next;
         });
       return result;
@@ -419,9 +432,25 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       const endDate = toIsoDate(addDays(endAt, -1));
       if (job.startDate === startDate && job.endDate === endDate) return;
       const label = `${job.name}: ${formatDate(startAt, "MMM d")} – ${formatDate(addDays(endAt, -1), "MMM d, yyyy")}`;
-      void patchJob(job, { startDate, endDate }, label);
+      // in the new look the jobs waiting for this one go along as far as their links need (../ripple.ts)
+      const linked = lookOn() ? linkedMove(job, { startDate, endDate }, { jobs, dependencies, assignments, calendar }) : null;
+      if (!linked) {
+        void patchJob(job, { startDate, endDate }, label);
+        return;
+      }
+      const many = `${linked.jobs.length} linked ${linked.jobs.length === 1 ? "job" : "jobs"}`;
+      if (withLinked(job, assignments, { startDate, endDate }, linked).moves.length > REBOOK_LIMIT) {
+        void patchJob(job, { startDate, endDate }, `${label} · ${many} not moved: too many for one step`);
+        return;
+      }
+      const was = (one: Job) => ({ id: one.id, startAt: parseIsoDate(one.startDate), endAt: addDays(parseIsoDate(one.endDate), 1) });
+      setWave([
+        { ...was(job), step: 0, days: daysBetween(job.startDate, startDate) || daysBetween(job.endDate, endDate) },
+        ...linked.jobs.map((one) => ({ ...was(one.job), step: one.step, days: one.days }))
+      ]);
+      void patchJob(job, { startDate, endDate }, `${label} · ${many} moved along`, linked);
     },
-    [jobsById, patchJob]
+    [jobsById, patchJob, jobs, dependencies, assignments, calendar]
   );
 
   // "Week": the chart fits exactly the shared schedule week, so the stepper here is the one every schedule page has
@@ -435,6 +464,103 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
     setZoom(next);
   };
 
+  // the chart's own controls: one row under the title, or the new look's opening and the row over the chart
+  const goToday = () => setScrollRequest({ date: startOfDay(new Date()), nonce: Date.now() });
+  const cpmSummary = cpm ? <ScheduleCpmSummary cpm={cpm} busy={busy} onSetBaseline={() => void saveBaseline()} /> : undefined;
+  const rangeStrip = (
+    <div className="filter-strip gantt-range">
+      <div className="gantt-seg" role="group" aria-label="Timeline range">
+        {RANGES.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            className={range === option.id ? "active" : undefined}
+            aria-pressed={range === option.id}
+            onClick={() => setRange(option.id)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {range === "week" && (
+        <div
+          className="week-stepper gantt-week"
+          aria-label={`Selected week ${formatDate(weekStart, "MMM d")} – ${formatDate(addDays(weekStart, 6), "MMM d, yyyy")}`}
+        >
+          <button className="hs-btn hs-btn-icon" type="button" aria-label="Previous week" onClick={() => stepWeek(-7)}>
+            <ChevronDown className="previous-week" size={16} />
+          </button>
+          <strong>
+            {formatDate(weekStart, "MMM d")} – {formatDate(addDays(weekStart, 6), "MMM d, yyyy")}
+          </strong>
+          <button className="hs-btn hs-btn-icon" type="button" aria-label="Next week" onClick={() => stepWeek(7)}>
+            <ChevronDown className="next-week" size={16} />
+          </button>
+          <button
+            className="hs-btn"
+            type="button"
+            onClick={() => setWeekStart(mondayOf(new Date()))}
+            hidden={isThisWeek}
+            title="Back to the current week"
+          >
+            This week
+          </button>
+        </div>
+      )}
+    </div>
+  );
+  const zoomGroup = (
+    <div className="gantt-zoom" role="group" aria-label="Zoom">
+      <button
+        className="hs-btn hs-btn-icon"
+        type="button"
+        aria-label="Zoom out"
+        disabled={range === "week" || zoom <= ZOOM_STEPS[0]}
+        onClick={() => zoomBy(-1)}
+      >
+        <Minus size={15} />
+      </button>
+      <span className="gantt-zoom-value" aria-live="polite">
+        {zoom}%
+      </span>
+      <button
+        className="hs-btn hs-btn-icon"
+        type="button"
+        aria-label="Zoom in"
+        disabled={range === "week" || zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
+        onClick={() => zoomBy(1)}
+      >
+        <Plus size={15} />
+      </button>
+    </div>
+  );
+  const statusKey = legend.length > 0 && (
+    <div className="gantt-legend" aria-label="Status legend">
+      {legend.map((status) => (
+        <span key={status}>
+          <i style={{ background: STATUS_PALETTE[status].color }} aria-hidden="true" />
+          {status}
+        </span>
+      ))}
+    </div>
+  );
+  const exportMenu = (buttonClassName: string) => (
+    <ScheduleExportMenu
+      scope={{
+        jobs: visibleJobs,
+        assignments: data.assignments,
+        crews: data.crews,
+        projects: data.projects,
+        includeUnbooked: true
+      }}
+      weekDays={weekIso}
+      sheetTitle="Crew week sheets"
+      filename="buildflow-gantt"
+      buttonClassName={buttonClassName}
+      onNotice={say}
+    />
+  );
+
   return (
     <SchedulePageFrame
       page={page}
@@ -443,112 +569,41 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
       title="Gantt Chart"
       titleTutorialId="gantt-page-title"
       sub="Every job as a bar on one calendar, grouped by project. Drag a bar to move it, drag an edge to change its dates, or open one for its status and notes."
+      opening={{
+        name: "Gantt Chart",
+        rest: `${visibleJobs.length} ${visibleJobs.length === 1 ? "job" : "jobs"} on one calendar`,
+        chips: [{ id: "today", label: "Today", icon: <Crosshair size={16} />, title: "Scroll to today", onClick: goToday }],
+        controls: cpmSummary && <div className="schedule-control-row">{cpmSummary}</div>
+      }}
       releaseTag={releaseTag}
       onOpenSchedule={onOpenSchedule}
-      band={cpm ? <ScheduleCpmSummary cpm={cpm} busy={busy} onSetBaseline={() => void saveBaseline()} /> : undefined}
+      band={cpmSummary}
       controls={
         <>
-          <div className="filter-strip gantt-range">
-            <div className="gantt-seg" role="group" aria-label="Timeline range">
-              {RANGES.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={range === option.id ? "active" : undefined}
-                  aria-pressed={range === option.id}
-                  onClick={() => setRange(option.id)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            {range === "week" && (
-              <div
-                className="week-stepper gantt-week"
-                aria-label={`Selected week ${formatDate(weekStart, "MMM d")} – ${formatDate(addDays(weekStart, 6), "MMM d, yyyy")}`}
-              >
-                <button className="hs-btn hs-btn-icon" type="button" aria-label="Previous week" onClick={() => stepWeek(-7)}>
-                  <ChevronDown className="previous-week" size={16} />
-                </button>
-                <strong>
-                  {formatDate(weekStart, "MMM d")} – {formatDate(addDays(weekStart, 6), "MMM d, yyyy")}
-                </strong>
-                <button className="hs-btn hs-btn-icon" type="button" aria-label="Next week" onClick={() => stepWeek(7)}>
-                  <ChevronDown className="next-week" size={16} />
-                </button>
-                <button
-                  className="hs-btn"
-                  type="button"
-                  onClick={() => setWeekStart(mondayOf(new Date()))}
-                  hidden={isThisWeek}
-                  title="Back to the current week"
-                >
-                  This week
-                </button>
-              </div>
-            )}
-          </div>
+          {rangeStrip}
           <div className="filter-strip gantt-actions">
-            <div className="gantt-zoom" role="group" aria-label="Zoom">
-              <button
-                className="hs-btn hs-btn-icon"
-                type="button"
-                aria-label="Zoom out"
-                disabled={range === "week" || zoom <= ZOOM_STEPS[0]}
-                onClick={() => zoomBy(-1)}
-              >
-                <Minus size={15} />
-              </button>
-              <span className="gantt-zoom-value" aria-live="polite">
-                {zoom}%
-              </span>
-              <button
-                className="hs-btn hs-btn-icon"
-                type="button"
-                aria-label="Zoom in"
-                disabled={range === "week" || zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
-                onClick={() => zoomBy(1)}
-              >
-                <Plus size={15} />
-              </button>
-            </div>
-            <button
-              className="hs-btn"
-              type="button"
-              onClick={() => setScrollRequest({ date: startOfDay(new Date()), nonce: Date.now() })}
-              title="Scroll to today"
-            >
+            {zoomGroup}
+            <button className="hs-btn" type="button" onClick={goToday} title="Scroll to today">
               <Crosshair size={15} /> Today
             </button>
-            <ScheduleExportMenu
-              scope={{
-                jobs: visibleJobs,
-                assignments: data.assignments,
-                crews: data.crews,
-                projects: data.projects,
-                includeUnbooked: true
-              }}
-              weekDays={weekIso}
-              sheetTitle="Crew week sheets"
-              filename="buildflow-gantt"
-              buttonClassName="hs-btn"
-              onNotice={say}
-            />
+            {exportMenu("hs-btn")}
             <BackToScheduleButton onOpenSchedule={onOpenSchedule} />
           </div>
         </>
       }
       boardLabel="Job timeline"
     >
-      {legend.length > 0 && (
-        <div className="gantt-legend" aria-label="Status legend">
-          {legend.map((status) => (
-            <span key={status}>
-              <i style={{ background: STATUS_PALETTE[status].color }} aria-hidden="true" />
-              {status}
-            </span>
-          ))}
-        </div>
+      {lookOn() ? (
+        <BoardHead
+          stamp={todayStamp()}
+          title={range === "week" ? weekRange : `${RANGES.find((option) => option.id === range)?.label ?? ""} view`}
+          range={`${visibleJobs.length} ${visibleJobs.length === 1 ? "job" : "jobs"} · ${groups.length} ${groups.length === 1 ? "project" : "projects"}`}
+        >
+          {rangeStrip}
+          {zoomGroup}
+        </BoardHead>
+      ) : (
+        statusKey
       )}
       {hiddenRows > 0 && (
         <p className="gantt-status gantt-cap-note" role="status">
@@ -570,18 +625,23 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
             span={span}
             initialDate={initialDate}
             scrollRequest={scrollRequest}
-            sidebarWidth={phone ? 104 : 300}
-            rowHeight={phone ? 46 : 36}
+            sidebarWidth={phone ? 124 : lookOn() ? 356 : 336}
+            rowHeight={phone ? 50 : 36}
+            flags={flags}
             fit={fit}
           >
             {/* The reference's left pane is [name][date range], with the duration carried by
                 the summary rule over each group instead of a column of its own. */}
-            <GanttSidebar title="Jobs" trailing="Dates">
+            <GanttSidebar title="Jobs" trailing={phone ? "" : "Dates"}>
               <WindowedGroups
                 groups={groups}
                 layout={layout}
                 group={(group, children) => (
-                  <GanttSidebarGroup name={group.name} dot={groupColour(group.health)} trailing={String(group.rows.length)}>
+                  <GanttSidebarGroup
+                    name={group.name}
+                    dot={groupColour(group.health)}
+                    trailing={phone ? undefined : String(group.rows.length)}
+                  >
                     {children}
                   </GanttSidebarGroup>
                 )}
@@ -591,11 +651,15 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
                     feature={row.feature}
                     selected={row.job.id === selectedJob?.id}
                     onSelectItem={openJob}
+                    // a phone's pane has room for the name and how long the job takes; the rest is in the job itself
                     meta={
-                      [row.crews, row.critical ? "critical" : row.float != null ? `${row.float}d float` : ""].filter(Boolean).join(" · ") ||
-                      undefined
+                      phone
+                        ? undefined
+                        : [row.crews, row.critical ? "critical" : row.float != null ? `${row.float}d float` : ""]
+                            .filter(Boolean)
+                            .join(" · ") || undefined
                     }
-                    trailing={ganttRange(row.feature.startAt, row.feature.endAt)}
+                    trailing={phone ? undefined : ganttRange(row.feature.startAt, row.feature.endAt)}
                   />
                 )}
               />
@@ -675,14 +739,12 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
                 />
               </GanttFeatureList>
               <GanttDependencyLinks links={chartLinks} rows={linkRows} critical={criticalIds} />
-              {markers.map((marker) => (
-                <GanttMarker key={marker.id} {...marker} />
-              ))}
-              {holidayMarkers.map((marker) => (
-                <GanttMarker key={marker.id} {...marker} />
+              {flags.map((flag) => (
+                <GanttMarker key={flag.id} {...flag} />
               ))}
               <GanttToday />
             </GanttTimeline>
+            {lookOn() && <GanttMoves scale={`${range} ${zoom}`} week={fit ? toIsoDate(fit.start) : null} rows={linkRows} wave={wave} />}
           </GanttProvider>
         )}
       </div>{" "}
@@ -691,6 +753,12 @@ export function GanttPage({ data: liveData, reload, onOpenSchedule, onOpenPage, 
         follows it. Arrows are dependencies — red on the critical path; a faint striped bar behind a job is its baseline. Flags mark each
         project's target completion and the workspace's holidays.
       </p>{" "}
+      {lookOn() && (
+        <footer className="schedule-board-footer">
+          {statusKey}
+          {exportMenu("export-button")}
+        </footer>
+      )}
     </SchedulePageFrame>
   );
 }

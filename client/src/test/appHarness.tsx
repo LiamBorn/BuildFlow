@@ -24,6 +24,7 @@ export const workspacesFixture: WorkspacesPayload = {
       active: true,
       onboardingCompletedAt: "2026-06-01T00:00:00.000Z",
       trialEndsAt: null,
+      locked: false,
       createdAt: "2026-06-01T00:00:00.000Z"
     }
   ],
@@ -124,6 +125,14 @@ export function respondToBuildflowApi(input: RequestInfo | URL) {
 // fixtures are dated in — see the comment there for why it has to happen that early.
 /** Sign in through the real login form. The workspace has users, so this lands
     straight on the dashboard. */
+/** Opens a category's menu in the bar at the left: by pointing at it in today's look, at the name beside it in the new one. */
+export async function openHubMenu(hub: HTMLElement) {
+  fireEvent.mouseEnter(hub.parentElement!);
+  const name = hub.querySelector(".rc-rail-name");
+  if (name) fireEvent.mouseEnter(name);
+  return screen.findByRole("menu", { name: / menu$/ });
+}
+
 export async function enterDashboard() {
   fireEvent.click(await screen.findByRole("button", { name: /^Login from welcome navigation$/ }));
   fireEvent.change(await screen.findByLabelText("Email"), { target: { value: ACCOUNT.email } });
@@ -151,12 +160,12 @@ export const HUB_OF: Record<string, string> = {
   Reports: "Reporting",
   TimeCard: "TimeCard"
 };
-/** Open an app page from the rail: hover its hub (React listens to mouseover, not mouseenter), then pick it from the flyout. */
+/** Open an app page from the rail: open its hub's menu, then pick it there. */
 export async function openAppPage(item: string) {
   const hub = HUB_OF[item];
   if (!hub) throw new Error(`openAppPage: no hub mapped for ${item}`);
   const hubButton = await screen.findByRole("button", { name: new RegExp(`^${hub}( \\(.*\\))?$`) });
-  fireEvent.mouseOver(hubButton);
+  await openHubMenu(hubButton);
   fireEvent.click(await screen.findByRole("menuitem", { name: new RegExp(`^${item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) }));
 }
 
@@ -169,8 +178,8 @@ export async function openSchedule(view?: "Month" | "Gantt" | "Kanban") {
     await screen.findByRole("heading", { name: "The whole plan, at a glance." });
     return;
   }
-  // a view is its own page under the Schedule hub: hover the hub, pick it from the flyout
-  fireEvent.mouseOver(hub);
+  // a view is its own page under the Schedule hub: open the hub's menu, pick it there
+  await openHubMenu(hub);
   fireEvent.click(await screen.findByRole("menuitem", { name: new RegExp(`^${view}`) }));
 }
 

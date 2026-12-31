@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BuildFlow animations</title>
+<meta name="claude:search" content="21 short video clips of the new animations in the BuildFlow scheduling program, all built and filmed in the program itself, without changing its design. Each clip shows one movement on the real screens, with what happened before, how long it takes, and which website on Details inspired it. A person watches the clips at normal or half speed. Also known as: motion plan, micro-interactions.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#181818);--card:light-dark(#f5f5f6,#1e1e1e);--field:light-dark(#ececef,#323232);--line:light-dark(#e4e4e7,#333433);
+--ink:light-dark(#18181b,#f2f2f2);--soft:light-dark(#3f3f46,#d0d0d0);--mute:light-dark(#5c5c64,#a3a3a3);--link:light-dark(#0060c9,#47a8fd);--accent:#0064d2;
+--sky:light-dark(#8d95ff,#34397a);--sky2:light-dark(#d3d6ff,#23264a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+h3{font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+a{color:var(--link)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.lead{color:var(--soft);max-width:64ch}
+h2+.lead{margin-top:8px}
+:is(a,button,video,input):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button{font:inherit;color:inherit}
+video{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:18px;background:#0b0b0c}
+
+.top{background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 46%,var(--bg) 90%)}
+.top .in{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,3.4vw,48px);align-items:center}
+.top .words{display:grid;gap:16px}
+.top .lead{color:var(--ink);font-size:17px}
+.show{display:grid;gap:10px}
+.show p{font-weight:600;min-height:26px}
+.show .clip{box-shadow:0 18px 50px rgb(20 20 60/.22)}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;align-items:center;gap:4px;overflow-x:auto;padding-block:8px;padding-inline:max(4vw,16px,50vw - 634px);scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;color:var(--soft);text-decoration:none;font-size:15px;font-weight:500;gap:5px}
+nav a:hover{background:var(--field)}
+.seg{flex:none;display:inline-flex;padding:3px;border-radius:999px;background:var(--field);margin-inline:auto 8px}
+.seg button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+
+.mvs{list-style:none;display:grid;gap:clamp(36px,4.5vw,60px)}
+.mv{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px clamp(20px,3vw,44px);align-items:center;scroll-margin-top:80px}
+.mv .clip{box-shadow:0 0 0 1px var(--line)}
+.clip{position:relative;border-radius:18px;cursor:pointer}
+.ctl{position:absolute;right:10px;bottom:10px;display:flex;gap:8px;opacity:0;transition:opacity .15s}
+.clip:is(:hover,:focus-within,.off) .ctl{opacity:1}
+.ctl button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgb(20 20 22/.78);color:#fff;cursor:pointer}
+.ctl span{display:grid}.pa,.clip.off .pl{display:grid}.pl,.clip.off .pa{display:none!important}.clip.off .pl{display:grid!important}
+.clip:fullscreen{border-radius:0;display:grid;place-items:center;background:#0b0b0c}.clip:fullscreen video{border-radius:0;width:100vw;height:100vh;object-fit:contain}
+@media(hover:none){.ctl{opacity:1}}
+.tx{display:grid;gap:10px}
+.wh{color:var(--mute);font-size:14px;font-weight:500;margin-top:-6px}
+.tx dl{display:grid;gap:7px;font-size:14px;line-height:1.5;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.tx dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}
+dt{color:var(--mute)}dd{color:var(--soft)}
+.nt{font-size:14px;line-height:1.5;background:var(--card);border-radius:12px;padding:10px 14px;color:var(--soft)}
+.bu{display:flex;align-items:center;gap:8px;min-height:48px;margin-top:4px;color:var(--ink);font-weight:600}.bu svg{color:var(--link)}
+
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;list-style:none}
+.three li{border-top:1px solid var(--line);padding-top:12px;color:var(--soft)}
+.three b{display:block;color:var(--ink);font-weight:600}
+.there{columns:3;column-gap:36px;list-style:none;font-size:15px;color:var(--soft)}
+.there li{break-inside:avoid;padding:8px 0}
+.end{background:var(--card)}
+.small{font-size:14px;color:var(--mute);max-width:74ch}
+@media(max-width:900px){.top .in,.mv{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:repeat(2,minmax(0,1fr))}.there{columns:2}nav .seg{order:-1;margin-inline:4px}}
+@media(max-width:600px){.three{grid-template-columns:minmax(0,1fr)}.there{columns:1}.tx dl div{grid-template-columns:86px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<div class="words"><h1>The new animations in BuildFlow</h1>
+<p class="lead">All 21 are built. The design is exactly as it was; only the way things move is new. Every clip shows the program itself.</p>
+<p class="lead">Number 3 also does something new: move a job on the Gantt, and the jobs that wait for it really get new dates.</p></div>
+<div class="show"><div class="clip"><video id="reel" muted playsinline preload="auto" aria-label="The built animations, one after the other"></video><!--BUTTONS--></div><p id="reel-name" aria-live="off"></p></div>
+</div></header>
+<nav aria-label="Sections"><div class="scroll"><!--NAV--><div class="seg" role="group" aria-label="Speed of the clips"><button type="button" id="speed-1" aria-pressed="true">Normal</button><button type="button" id="speed-half" aria-pressed="false">Half speed</button></div></div></nav>
+<main>
+<!--GROUPS-->
+<section class="band" id="rules"><div class="in"><h2>The same for all of them</h2>
+<ul class="three">
+<li><b>You never wait for it</b>You can keep clicking and typing. Only number 15 takes about 0.3 s longer, so you can see the check.</li>
+<li><b>It never jumps</b>Do something new halfway, and it goes on from there.</li>
+<li><b>Less motion still works</b>If your Mac or phone asks for it, everything goes straight to its place, as now.</li>
+<li><b>Long lists stay fast</b>Only what you see on the screen moves.</li>
+<li><b>Nothing to buy or install</b>What BuildFlow already has can do all of this.</li>
+<li><b>Faster than the examples</b>Websites on Details take 0.5 to 2 s. You work in BuildFlow, so most of these take 0.2 to 0.6 s. Only charts, bars and pictures may take about a second, and you never wait for those.</li>
+</ul></div></section>
+<section class="band" id="there"><div class="in"><div><h2>Already in BuildFlow</h2><p class="lead">So these are not on the list.</p></div><ul class="there"><!--THERE--></ul></div></section>
+<section class="band end" id="checked"><div class="in"><div><h2>How they were checked</h2></div>
+<ul class="three">
+<li><b>They run smoothly</b>I measured it in Chrome on this Mac. With 200 jobs, linked jobs moving along show one short hitch (0.07 seconds) as the plan is saved.</li>
+<li><b>Light, Dark and phone size</b>I looked at all 21 in Light and Dark, and at nine of them at phone size. Safari, Firefox and a real phone are not checked yet.</li>
+<li><b>Everything else still works</b>All tests pass, in the new look and in the one before.</li>
+</ul>
+<p class="small">The clips show the real program with the demo company, in a private copy. Time stands still between the pictures of a clip, so a clip says nothing about speed. From Details I took ideas and times only, no code or pictures.</p>
+</div></section>
+</main>
+<script>
+{
+const list=/*LIST*/;
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let speed=1;
+const clips=[...document.querySelectorAll('.mv video')],reel=$('reel'),stars=list.filter(m=>m.built);
+const setSpeed=v=>{speed=v;for(const c of [...clips,reel])c.playbackRate=v;$('speed-1').setAttribute('aria-pressed',v===1);$('speed-half').setAttribute('aria-pressed',v!==1)};
+$('speed-1').onclick=()=>setSpeed(1);$('speed-half').onclick=()=>setSpeed(.5);
+for(const c of [...clips,reel])c.addEventListener('play',()=>{c.playbackRate=speed});
+for(const box of document.querySelectorAll('.clip')){const v=box.querySelector('video'),pp=box.querySelector('.pp');
+const say=()=>{box.classList.toggle('off',v.paused);pp.setAttribute('aria-label',v.paused?'Play':'Pause')};
+v.addEventListener('play',say);v.addEventListener('pause',say);say();
+box.addEventListener('click',e=>{if(e.target.closest('.fs')){if(document.fullscreenElement)document.exitFullscreen();else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});else v.webkitEnterFullscreen?.();return}
+v.paused?v.play().catch(()=>{}):v.pause()})}
+// a clip runs while you look at it; one you stopped yourself stays stopped until you come back to it
+const sight=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){if(!calm)e.target.play().catch(()=>{})}else e.target.pause()}},{threshold:.6});
+clips.forEach(c=>sight.observe(c));
+let at=0;
+const show=i=>{at=i%stars.length;const m=stars[at];reel.src='videos/'+m.id+'.mp4';reel.poster='posters/'+m.id+'.jpg';$('reel-name').textContent=(list.indexOf(m)+1)+'. '+m.name;reel.playbackRate=speed};
+reel.addEventListener('ended',()=>{show(at+1);reel.play().catch(()=>{})});
+show(0);
+const reelSight=new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!calm)reel.play().catch(()=>{})}else reel.pause()},{threshold:.4});
+reelSight.observe(reel);
+}
+</script>
+</body>
+</html>

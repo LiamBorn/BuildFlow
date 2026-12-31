@@ -116,7 +116,7 @@ describe("BuildFlow API", () => {
     expect(dup.body).toMatchObject({ field: "email", code: "email_taken" });
   });
 
-  it("records the plan, add-ons and seats on the org and runs paid plans as a dated trial", async () => {
+  it("records the plan, add-ons and seats on the org, and ends nothing while payments aren't set up", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "buildflow-setup-"));
     const app = await createApp({ dataFile: path.join(dir, "test.sqlite"), reset: true });
     const agent = request.agent(app);
@@ -125,7 +125,8 @@ describe("BuildFlow API", () => {
       .send({ email: "dana@asphaltco.com", password: "Roller-Tack-2026", name: "Dana Brooks", orgName: "Asphalt Co", acceptTerms: true })
       .expect(201);
 
-    // Paid plan, one add-on, eight seats → all on the org, plus a 14-day trial.
+    // Paid plan, one add-on, eight seats → all on the org. No payment service here, so everything is open and has no end
+    // (the free days themselves are in plan-days.test.ts).
     const setup = await agent
       .post("/api/business-profile")
       .send({ businessType: "Asphalt", selectedPlan: "business", selectedProducts: ["time-cards"], seats: 8 })
@@ -134,22 +135,20 @@ describe("BuildFlow API", () => {
       selectedPlan: "business",
       selectedProducts: ["time-cards"],
       seats: 8,
-      billingStatus: "trial"
+      billingStatus: "free",
+      trialEndsAt: null,
+      standing: { state: "open", locked: false, wish: "business", plan: null }
     });
-    const trialEnd = new Date(setup.body.trialEndsAt).getTime();
-    expect(trialEnd - Date.now()).toBeGreaterThan(13 * 24 * 60 * 60 * 1000);
-    expect(trialEnd - Date.now()).toBeLessThanOrEqual(14 * 24 * 60 * 60 * 1000);
 
     // It comes back on a plain bootstrap (another device would see the same).
     const again = await agent.get("/api/bootstrap").expect(200);
-    expect(again.body).toMatchObject({ selectedPlan: "business", seats: 8, billingStatus: "trial" });
-    expect(again.body.trialEndsAt).toBe(setup.body.trialEndsAt);
+    expect(again.body).toMatchObject({ selectedPlan: "business", seats: 8 });
 
-    // The org record carries the plan label too.
+    // The org record names the plan the workspace is on, not the one it wished for.
     const me = await agent.get("/api/auth/me").expect(200);
-    expect(me.body.org.plan).toBe("Business");
+    expect(me.body.org.plan).toBe("Free");
 
-    // Dropping to Free ends the trial; no add-ons is a valid choice.
+    // Free, and no add-ons, is a valid choice.
     const free = await agent
       .post("/api/business-profile")
       .send({ businessType: "Asphalt", selectedPlan: "free", selectedProducts: [], seats: 3 })
@@ -401,7 +400,9 @@ describe("BuildFlow API", () => {
     const boot = await agent.get("/api/bootstrap").expect(200);
     expect(boot.body.activeUser.name).toBe("Dana B. Brooks");
 
-    const email = await agent.patch("/api/auth/account").send({ email: "dana@asphaltco.net" }).expect(200);
+    // another address asks for the password (features/sign-in/service.ts, emailWasChanged)
+    await agent.patch("/api/auth/account").send({ email: "dana@asphaltco.net" }).expect(400);
+    const email = await agent.patch("/api/auth/account").send({ email: "dana@asphaltco.net", proof: "Roller-Tack-2026" }).expect(200);
     expect(email.body.account.email).toBe("dana@asphaltco.net");
     expect(email.body.account.emailVerifiedAt).toBeNull();
     expect(email.body.verificationSent).toBe(true);
@@ -489,7 +490,7 @@ describe("BuildFlow API", () => {
     expect((await sam.get("/api/bootstrap").expect(200)).body.userSettings).toEqual({});
   });
 
-  it("reports an ended trial and lets the owner drop to Free or head to checkout from Settings", async () => {
+  it("ends nothing without payments, and answers a visit to the payment page in words", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "buildflow-trial-end-"));
     const app = await createApp({ dataFile: path.join(dir, "test.sqlite"), reset: true });
     const agent = request.agent(app);
@@ -501,17 +502,6 @@ describe("BuildFlow API", () => {
       .post("/api/business-profile")
       .send({ businessType: "Asphalt", selectedPlan: "pro", selectedProducts: [], seats: 4 })
       .expect(200);
-    expect((await agent.get("/api/bootstrap").expect(200)).body.billingStatus).toBe("trial");
-
-    // Time passes: the trial clock is a workspace setting, so wind it back.
-    const orgId = (await agent.get("/api/auth/me").expect(200)).body.org.id as string;
-    const manager = app.locals.storeManager as {
-      getOrgStore: (id: string) => Promise<{ setWorkspaceSetting: (k: string, v: string) => void }>;
-    };
-    (await manager.getOrgStore(orgId)).setWorkspaceSetting("trialEndsAt", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
-    const ended = await agent.get("/api/bootstrap").expect(200);
-    expect(ended.body.billingStatus).toBe("trial_expired");
-
     // Settings → "Add a payment method": checkout knows to come back to Settings (Stripe is not configured here, so it says so).
     const checkout = await agent
       .post("/api/billing/checkout")
@@ -525,7 +515,7 @@ describe("BuildFlow API", () => {
     // that one is asserted in permissions.test.ts.
     await request(app).post("/api/billing/checkout").send({ plan: "pro", period: "monthly", returnTo: "settings" }).expect(200);
 
-    // Settings → "Switch to Free": the trial ends with the plan.
+    // Settings → "Choose Free".
     const free = await agent.post("/api/business-profile").send({ businessType: "Asphalt", selectedPlan: "free", seats: 4 }).expect(200);
     expect(free.body).toMatchObject({ selectedPlan: "free", billingStatus: "free", trialEndsAt: null });
   });

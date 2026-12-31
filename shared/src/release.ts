@@ -43,7 +43,12 @@ export const CURRENT_RELEASE: AppRelease = {
 
 /** Negative when `a` is older than `b`, positive when newer, 0 when the same. */
 export const compareVersions = (a: string, b: string): number => {
-  const parts = (value: string) => value.trim().replace(/^v/i, "").split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const parts = (value: string) =>
+    value
+      .trim()
+      .replace(/^v/i, "")
+      .split(".")
+      .map((part) => Number.parseInt(part, 10) || 0);
   const left = parts(a);
   const right = parts(b);
   for (let index = 0; index < Math.max(left.length, right.length); index += 1) {

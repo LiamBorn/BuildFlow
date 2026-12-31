@@ -118,11 +118,10 @@ describe("the travelling pill", () => {
     expect(host.style.getPropertyValue("--bfm-pill-y"), "96 + 4").toBe("100px");
   });
 
-  it("travels Settings' rail between sections, and reaches the button outside them", async () => {
+  it("travels Settings' rail between its sections", async () => {
     // The rail is the group, not a section of it, which is the whole reason it
-    // works: its categories are split across four headed sections and the
-    // BuildFlow AI button sits outside all of them, so any per-section group
-    // could reach neither the other sections nor that button.
+    // works: its categories are split across four headed sections, so a
+    // per-section group could never reach the other sections.
     const rail = document.createElement("aside");
     rail.className = "settings-rail";
     const sections = [0, 1].map((_n) => {
@@ -140,9 +139,8 @@ describe("the travelling pill", () => {
     };
     const preferences = item("Preferences", sections[0]);
     const team = item("Team", sections[1]);
-    const ai = document.createElement("button");
-    ai.className = "settings-ai-button active";
-    rail.append(sections[0], sections[1], ai);
+    preferences.classList.add("active");
+    rail.append(sections[0], sections[1]);
     document.body.append(rail);
 
     // two levels between an item and the rail, with the heading's height inside
@@ -155,18 +153,9 @@ describe("the travelling pill", () => {
     Object.defineProperty(preferences, "offsetTop", { value: 22, configurable: true });
     layOut(team, 0, 180, sections[1]);
     Object.defineProperty(team, "offsetTop", { value: 22, configurable: true });
-    layOut(ai, 0, 180, rail);
-    Object.defineProperty(ai, "offsetTop", { value: 520, configurable: true });
-    Object.defineProperty(ai, "offsetHeight", { value: 40, configurable: true });
 
     render(<SegmentPill />);
-    // it starts on the one category that is NOT inside a section
-    expect(read(rail), "the AI button, measured against the rail").toEqual({ mark: "live", x: "0px", w: "180px", h: "40px" });
-    expect(rail.style.getPropertyValue("--bfm-pill-y")).toBe("520px");
-
-    ai.classList.remove("active");
-    preferences.classList.add("active");
-    await settle();
+    expect(read(rail).mark).toBe("live");
     expect(rail.style.getPropertyValue("--bfm-pill-y"), "120 (section) + 22 (item)").toBe("142px");
     expect(read(rail).h, "and the item's own height, not the section's").toBe("31px");
 

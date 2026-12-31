@@ -25,6 +25,7 @@ const ROOFING = {
   kind: "extra" as const,
   active: false,
   trialEndsAt: "2026-06-21T12:00:00.000Z",
+  locked: false,
   createdAt: "2026-06-16T00:00:00.000Z"
 };
 const withActive = (workspaces: (typeof HOME)[], activeId: string) => ({
@@ -58,7 +59,7 @@ describe("workspaces", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Workspace: Asphalt" }));
     const menu = screen.getByRole("dialog", { name: "Workspaces" });
     expect(within(menu).getByRole("button", { name: /Asphalt/ })).toHaveAttribute("aria-current", "true");
-    expect(within(menu).getByRole("button", { name: /Roofing/ })).toHaveTextContent(/Trial · \d+ days? left/);
+    expect(within(menu).getByRole("button", { name: /Roofing/ })).toHaveTextContent(/\d+ free days? left/);
     // the search box narrows the list
     fireEvent.change(within(menu).getByRole("searchbox", { name: "Search workspaces" }), { target: { value: "roof" } });
     expect(within(menu).queryByRole("button", { name: /Asphalt/ })).not.toBeInTheDocument();

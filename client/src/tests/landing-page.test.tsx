@@ -18,7 +18,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { businessTypeOptions, tradeProfiles } from "@buildflow/shared";
 import LandingPage, { type LandingPageProps, type LandingUpdate } from "../landing/LandingPage";
-import { CTA, CUSTOMERS, DRAWER_CATEGORIES, FEATURE_SECTIONS, FOOTER_COLUMNS, HERO, LANDING_MEDIA, LEGAL_LINKS, DOWNLOAD, PLATFORM } from "../landing/content";
+import { CTA, DRAWER_CATEGORIES, FEATURE_SECTIONS, FOOTER_COLUMNS, HERO, LANDING_MEDIA, LEGAL_LINKS, PLATFORM } from "../landing/content";
+import { ACCOUNT_CALENDARS_ON, MAIN_CTA } from "../landing/cta";
 
 const UPDATES: LandingUpdate[] = [
   { anchor: "update-2026-09-08", title: "Month and Kanban", summary: "Each view on its own page.", dateTime: "2026-09-08" },
@@ -118,10 +119,8 @@ describe("every link on the landing page goes somewhere", () => {
 
   const links = [
     ...DRAWER_CATEGORIES.flatMap((category) => category.columns.flatMap((column) => column.links)),
-    DOWNLOAD,
     HERO.news,
     ...FEATURE_SECTIONS.flatMap((section) => [section.link, ...section.features.map((feature) => feature.link)]),
-    CUSTOMERS.link,
     CTA.primary,
     CTA.secondary,
     ...FOOTER_COLUMNS.flatMap((column) => column.links),
@@ -130,7 +129,7 @@ describe("every link on the landing page goes somewhere", () => {
 
   it("reads the route table and the page's links", () => {
     expect(routes.size).toBeGreaterThan(40);
-    expect(links.length).toBeGreaterThan(60);
+    expect(links.length).toBeGreaterThan(50);
   });
 
   it("names a route in App.tsx's welcomeRoutes with every hash in its content", () => {
@@ -140,7 +139,7 @@ describe("every link on the landing page goes somewhere", () => {
   it("renders no #anchor that goes nowhere", () => {
     mount();
     const hrefs = Array.from(document.querySelectorAll("a[href^='#']"), (a) => a.getAttribute("href")!);
-    expect(hrefs.length).toBeGreaterThan(50);
+    expect(hrefs.length).toBeGreaterThan(40);
     // #lp-main is the skip link's target, on the page itself
     expect(hrefs.filter((href) => !routes.has(href) && href !== "#lp-main")).toEqual([]);
   });
@@ -192,24 +191,31 @@ describe("pictures", () => {
     expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("draws a blank white placeholder for every slot no file is named for yet", () => {
+  it("has a real picture in every place: nothing is left blank", () => {
     mount();
-    const slots = Array.from(document.querySelectorAll("[data-slot]")).filter((el) => !LANDING_MEDIA[el.getAttribute("data-slot")!]);
-    expect(slots.length).toBeGreaterThan(8);
-    for (const slot of slots) {
-      expect(slot.tagName, slot.getAttribute("data-slot")!).toBe("DIV");
-      expect(slot).toHaveClass("lp-media", "is-blank");
-      expect(slot).toHaveAttribute("aria-hidden", "true");
+    const slots = Array.from(document.querySelectorAll("[data-slot]"));
+    expect(slots.length).toBeGreaterThan(20);
+    expect(slots.filter((slot) => slot.classList.contains("is-blank")).map((slot) => slot.getAttribute("data-slot"))).toEqual([]);
+    // and in every details sheet, which is drawn only once it is opened
+    const sheets = FEATURE_SECTIONS.flatMap((section) => section.features.map((feature) => feature.name));
+    for (const name of sheets) {
+      fireEvent.click(screen.getByRole("button", { name }));
+      const picture = screen.getByRole("dialog", { name }).querySelector("[data-slot]")!;
+      expect(picture, `${name}'s sheet`).not.toHaveClass("is-blank");
+      fireEvent.keyDown(window, { key: "Escape" });
     }
   });
 
-  it("shows the file once its slot names one, as a video for .mp4 and .webm", () => {
+  it("shows the file its slot names, as a video for .mp4 and .webm, and a blank picture without one", () => {
     LANDING_MEDIA.hero = "/landing/hero.png";
-    LANDING_MEDIA["scheduling-board"] = "/landing/reel.mp4";
+    LANDING_MEDIA["scheduling-list"] = "/landing/reel.mp4";
+    delete LANDING_MEDIA["scheduling-detail"];
     mount();
     expect(document.querySelector('[data-slot="hero"]')?.tagName).toBe("IMG");
-    expect(document.querySelector('[data-slot="scheduling-board"]')?.tagName).toBe("VIDEO");
-    expect(document.querySelector('[data-slot="scheduling-thread"]')).toHaveClass("is-blank");
+    expect(document.querySelector('[data-slot="scheduling-list"]')?.tagName).toBe("VIDEO");
+    const blank = document.querySelector('[data-slot="scheduling-detail"]')!;
+    expect(blank).toHaveClass("lp-media", "is-blank");
+    expect(blank).toHaveAttribute("aria-hidden", "true");
   });
 
   it("names only files that are there", () => {
@@ -226,10 +232,18 @@ describe("the platform section", () => {
   it("shows every category and every feature: a clip of each category in use, a picture of each feature's screen", () => {
     mount();
     const categories = PLATFORM.categories;
-    expect(categories).toHaveLength(6);
-    expect(within(list()).getAllByRole("button").map((button) => button.textContent)).toEqual(categories.map((category) => category.nav));
+    expect(categories).toHaveLength(5);
+    // reading a Google or Outlook calendar is said only once it is switched on
+    expect(categories.at(-1)!.features).toHaveLength(ACCOUNT_CALENDARS_ON ? 4 : 3);
+    expect(
+      within(list())
+        .getAllByRole("button")
+        .map((button) => button.textContent)
+    ).toEqual(categories.map((category) => category.nav));
     for (const category of categories) {
-      const region = within(section()).getByRole("region", { name: new RegExp(`^${category.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
+      const region = within(section()).getByRole("region", {
+        name: new RegExp(`^${category.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)
+      });
       // the clip: loaded only once it is reached, on its first frame until then, named for what it shows
       const clip = region.querySelector<HTMLVideoElement>(`[data-slot="platform-${category.id}"]`)!;
       expect(clip.tagName).toBe("VIDEO");
@@ -259,13 +273,13 @@ describe("the platform section", () => {
     const observers = fakeIntersectionObserver();
     try {
       mount();
-      const clip = document.querySelector('[data-slot="platform-ai"]')!;
+      const clip = document.querySelector('[data-slot="platform-warn"]')!;
       expect(play).not.toHaveBeenCalled();
       observers.fire(clip, { intersectionRatio: 0.2, isIntersecting: true });
       expect(play).not.toHaveBeenCalled();
       observers.fire(clip, { intersectionRatio: 0.6, isIntersecting: true });
       expect(play).toHaveBeenCalledTimes(1);
-      const toggle = screen.getByRole("button", { name: "Pause the video: Work with AI" });
+      const toggle = screen.getByRole("button", { name: "Pause the video: Catch delays early" });
       fireEvent.click(toggle);
       expect(pause).toHaveBeenCalled();
       expect(toggle).toHaveAttribute("aria-pressed", "true");
@@ -280,14 +294,17 @@ describe("the platform section", () => {
     const observers = fakeIntersectionObserver();
     try {
       mount();
-      const current = () => within(list()).getAllByRole("button").filter((button) => button.getAttribute("aria-current") === "true");
+      const current = () =>
+        within(list())
+          .getAllByRole("button")
+          .filter((button) => button.getAttribute("aria-current") === "true");
       expect(current().map((button) => button.textContent)).toEqual([PLATFORM.categories[0].nav]);
-      const ai = PLATFORM.categories.find((category) => category.id === "ai")!;
-      observers.fire(document.getElementById("lp-plat-ai")!, { isIntersecting: true });
-      expect(current().map((button) => button.textContent)).toEqual([ai.nav]);
+      const warn = PLATFORM.categories.find((category) => category.id === "warn")!;
+      observers.fire(document.getElementById("lp-plat-warn")!, { isIntersecting: true });
+      expect(current().map((button) => button.textContent)).toEqual([warn.nav]);
       // leaving the band is not a reason to change: the next category entering it is
-      observers.fire(document.getElementById("lp-plat-ai")!, { isIntersecting: false });
-      expect(current().map((button) => button.textContent)).toEqual([ai.nav]);
+      observers.fire(document.getElementById("lp-plat-warn")!, { isIntersecting: false });
+      expect(current().map((button) => button.textContent)).toEqual([warn.nav]);
     } finally {
       observers.restore();
     }
@@ -332,6 +349,16 @@ describe("links", () => {
     fireEvent.click(pricing, { ctrlKey: true });
     fireEvent.click(pricing, { shiftKey: true });
     expect(props.onNavigate).not.toHaveBeenCalled();
+  });
+
+  it("has one main button, the same everywhere, and it goes where cta.ts says", () => {
+    const props = mount();
+    const buttons = screen.getAllByRole("link", { name: MAIN_CTA.label, hidden: true });
+    // the bar, the phone's list and the foot of the page
+    expect(buttons.length).toBeGreaterThanOrEqual(3);
+    for (const button of buttons) expect(button).toHaveAttribute("href", MAIN_CTA.hash);
+    fireEvent.click(buttons[0]);
+    expect(props.onNavigate).toHaveBeenCalledWith(MAIN_CTA.hash);
   });
 
   it("logs in from the bar", () => {
@@ -427,7 +454,7 @@ describe("the top drawer navigation", () => {
     expect(barButton("product")).toHaveAttribute("aria-expanded", "true");
     expect(panel("product")).toHaveClass("is-active");
     expect(isInert(panel("product"))).toBe(false);
-    expect(isInert(panel("ai"))).toBe(true);
+    expect(isInert(panel("resources"))).toBe(true);
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(nav()).not.toHaveAttribute("data-open");
@@ -440,10 +467,10 @@ describe("the top drawer navigation", () => {
   it("crossfades to another category in place", async () => {
     mount();
     fireEvent.click(barButton("product"));
-    fireEvent.click(barButton("ai"));
+    fireEvent.click(barButton("resources"));
 
     expect(nav().dataset.motion).toBe("swap");
-    expect(panel("ai")).toHaveClass("is-active");
+    expect(panel("resources")).toHaveClass("is-active");
     expect(panel("product")).toHaveClass("is-leaving");
     expect(isInert(panel("product"))).toBe(true);
     await waitFor(() => expect(panel("product")).not.toHaveClass("is-leaving"));
@@ -456,8 +483,8 @@ describe("the top drawer navigation", () => {
     expect(nav()).not.toHaveAttribute("data-open");
 
     fireEvent.click(barButton("company"));
-    fireEvent.click(within(panel("company")).getByRole("link", { name: "Careers" }));
-    expect(props.onNavigate).toHaveBeenCalledWith("#careers");
+    fireEvent.click(within(panel("company")).getByRole("link", { name: "About" }));
+    expect(props.onNavigate).toHaveBeenCalledWith("#about");
     expect(nav()).not.toHaveAttribute("data-open");
   });
 
@@ -482,8 +509,8 @@ describe("the top drawer navigation", () => {
       expect(document.documentElement.style.overflow).toBe("hidden");
       expect(nav()).toHaveAttribute("role", "dialog");
 
-      fireEvent.click(within(panel("menu")).getByRole("button", { name: "AI" }));
-      expect(panel("ai")).toHaveClass("is-active");
+      fireEvent.click(within(panel("menu")).getByRole("button", { name: "Resources" }));
+      expect(panel("resources")).toHaveClass("is-active");
       expect(nav()).toHaveAttribute("data-submenu");
       const back = screen.getByRole("button", { name: "Back to main menu" });
       expect(isInert(back)).toBe(false);
@@ -491,7 +518,7 @@ describe("the top drawer navigation", () => {
       fireEvent.click(back);
       expect(panel("menu")).toHaveClass("is-active");
       expect(nav()).not.toHaveAttribute("data-submenu");
-      await waitFor(() => expect(within(panel("menu")).getByRole("button", { name: "AI" })).toHaveFocus());
+      await waitFor(() => expect(within(panel("menu")).getByRole("button", { name: "Resources" })).toHaveFocus());
 
       fireEvent.click(toggle());
       expect(nav()).not.toHaveAttribute("data-open");
@@ -532,11 +559,11 @@ describe("the feature sheet", () => {
     const sheet = screen.getByRole("dialog", { name: "WeatherIQ" });
     const close = within(sheet).getByRole("button", { name: "Close" });
     expect(close).toHaveFocus();
-    expect(within(sheet).getByText("Weather call-offs on every schedule view")).toBeInTheDocument();
+    expect(within(sheet).getByText("Frees the crews and shows on every schedule page")).toBeInTheDocument();
 
     // Shift+Tab from the first control wraps round to the last
     fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
-    expect(within(sheet).getByRole("link", { name: /^Learn more about Weather Integration/ })).toHaveFocus();
+    expect(within(sheet).getByRole("link", { name: /^Learn more about Weather/ })).toHaveFocus();
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "WeatherIQ" })).not.toBeInTheDocument());

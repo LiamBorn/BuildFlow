@@ -13,18 +13,23 @@ import { AuthShell, tokenFromHash } from "./AuthShell";
 import { Beats } from "./Beats";
 import { OnboardingPreview } from "./OnboardingPreview";
 import { PasswordField } from "./PasswordField";
+import { SecondStep } from "./SecondStep";
 
 export function ResetPasswordPage({
   onBack,
-  onReset
+  onReset,
+  onSecondStep
 }: {
   onBack: () => void;
   onReset: (token: string, password: string) => Promise<void>;
+  /** The password is saved, and the code from the phone was right too. */
+  onSecondStep: () => Promise<void>;
 }) {
   const [token, setToken] = useState(tokenFromHash);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
   const missingToken = !token;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -41,6 +46,8 @@ export function ResetPasswordPage({
       await onReset(token, password);
       // On success the parent opens the workspace and this unmounts.
     } catch (err) {
+      // the new password is saved; signing in still takes the second step
+      if (err instanceof ApiError && err.code === "second_step") return setNeedsCode(true);
       /* A password the policy refuses hands back a FRESH token, because the one in the link was
          spent on the attempt. Without taking it, a second try fails on a stale token and the
          message would be about the link rather than the password. */
@@ -58,7 +65,7 @@ export function ResetPasswordPage({
       id="reset-password"
       onBack={onBack}
       backLabel="Back to sign in"
-      paneKey={missingToken ? "no-token" : "form"}
+      paneKey={missingToken ? "no-token" : needsCode ? "code" : "form"}
       preview={
         <OnboardingPreview
           step={1}
@@ -72,7 +79,9 @@ export function ResetPasswordPage({
         />
       }
     >
-      {missingToken ? (
+      {needsCode ? (
+        <SecondStep onSignedIn={onSecondStep} onStartAgain={onBack} />
+      ) : missingToken ? (
         <Beats>
           <h1 className="onb-h1" id="onb-title">
             That link is incomplete.

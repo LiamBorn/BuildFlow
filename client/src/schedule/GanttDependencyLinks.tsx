@@ -8,6 +8,7 @@ import { useLayoutEffect, useState } from "react";
 import type { JobDependency } from "@buildflow/shared";
 import { cssZoomOf, getOffset, useGantt } from "../components/ui/gantt";
 import { linkAnchors, linkPath, type BarGeometry } from "./ganttLinks";
+import { lifted } from "../look/moves";
 
 // jsdom has no CSS.escape; job ids are plain, so a quote-safe fallback is enough
 const escapeId = (id: string) =>
@@ -15,7 +16,7 @@ const escapeId = (id: string) =>
 
 export type GanttLinkRow = { id: string; name: string; startAt: Date; endAt: Date };
 
-type Drawn = { id: string; d: string; critical: boolean; title: string };
+type Drawn = { id: string; from: string; to: string; d: string; critical: boolean; title: string };
 
 export function GanttDependencyLinks({ links, rows, critical }: { links: JobDependency[]; rows: GanttLinkRow[]; critical: Set<string> }) {
   const gantt = useGantt();
@@ -37,7 +38,8 @@ export function GanttDependencyLinks({ links, rows, critical }: { links: JobDepe
         bars.set(row.id, {
           left: getOffset(row.startAt, gantt),
           right: getOffset(row.endAt, gantt),
-          y: (rect.top - listRect.top + rect.height / 2) / zoom
+          // a row still gliding to its place counts as already there
+          y: (rect.top - listRect.top + rect.height / 2) / zoom - lifted(el.parentElement)
         });
       }
       const names = new Map(rows.map((row) => [row.id, row.name]));
@@ -50,6 +52,8 @@ export function GanttDependencyLinks({ links, rows, critical }: { links: JobDepe
         const lag = link.lagDays ? ` ${link.lagDays > 0 ? "+" : ""}${link.lagDays}d` : "";
         paths.push({
           id: link.id,
+          from: link.predecessorId,
+          to: link.successorId,
           d: linkPath(from, to),
           critical: critical.has(link.predecessorId) && critical.has(link.successorId),
           title: `${names.get(link.predecessorId)} → ${names.get(link.successorId)} (${link.type}${lag})`
@@ -88,6 +92,8 @@ export function GanttDependencyLinks({ links, rows, critical }: { links: JobDepe
         <path
           key={path.id}
           d={path.d}
+          data-from={path.from}
+          data-to={path.to}
           className={path.critical ? "is-critical" : undefined}
           markerEnd={`url(#${path.critical ? "gantt-arrow-critical" : "gantt-arrow"})`}
         >

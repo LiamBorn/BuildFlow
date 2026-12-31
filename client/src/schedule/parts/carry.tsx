@@ -11,9 +11,10 @@
  * A board whose card is styled through an ancestor passes that class as `host`, so the clone
  * still matches the rules that dress it.
  */
-import { DragOverlay, defaultDropAnimationSideEffects, useDndContext, type ClientRect } from "@dnd-kit/core";
+import { DragOverlay, defaultDropAnimationSideEffects, useDndContext, type ClientRect, type DropAnimation } from "@dnd-kit/core";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { unzoomDropFlight, unzoomOverlay } from "../../dragZoom";
+import { MS, moving, spring } from "../../look/moves";
 
 /**
  * How the carried card leans.
@@ -62,6 +63,19 @@ const CARRY_DROP = {
   sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0" } } })
 };
 
+/** In the new look it lands with a small spring, and puts down the tilt and the size it was carried at on the way. */
+const landing = (): DropAnimation => ({
+  ...CARRY_DROP,
+  duration: MS.land,
+  easing: spring(0.72),
+  sideEffects: (drop) => {
+    drop.dragOverlay.node
+      .querySelector(".sched-carry")
+      ?.animate([{ rotate: "0deg", scale: 1 }], { duration: MS.land, easing: spring(0.72), fill: "forwards" });
+    return CARRY_DROP.sideEffects(drop);
+  }
+});
+
 /*
  * There is deliberately NO "tell the page what is in the air" callback here. The Month board had
  * one and used it to hold a `carrying` flag in page state; flipping that at the moment a drag began
@@ -87,7 +101,7 @@ export function ScheduleCarryLayer({
   // the flight and the lean are motion; asked to keep still, the card simply arrives
   const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   return (
-    <DragOverlay dropAnimation={reduced ? null : CARRY_DROP} style={unzoomOverlay(pickedUpFrom.current)}>
+    <DragOverlay dropAnimation={reduced ? null : moving() ? landing() : CARRY_DROP} style={unzoomOverlay(pickedUpFrom.current)}>
       {source && active ? <CarriedCard source={source} itemId={String(active.id)} host={host} lean={!reduced} /> : null}
     </DragOverlay>
   );

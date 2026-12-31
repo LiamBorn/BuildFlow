@@ -52,7 +52,6 @@ export const TUTORIAL_SCENES: Record<string, TutorialSceneSpec> = {
   "gantt-view": { shape: "timeline", action: "drag" },
   "kanban-view": { shape: "lanes", action: "drag" },
   // the paid add-ons
-  "product-schedule-ai": { shape: "list", action: "read" },
   "product-time-cards": { shape: "table", action: "read" },
   "inventory-overview": { shape: "table", action: "read" },
   "wrap-up": { shape: "tiles", action: "click" }

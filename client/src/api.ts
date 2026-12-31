@@ -27,6 +27,7 @@ import type {
   UpdatePhaseInput,
   UpdateProjectInput,
   PlanId,
+  PlanStanding,
   OnboardingProductId,
   User,
   TeamInvite,
@@ -46,6 +47,7 @@ import type {
   TimeEntryInput,
   WorkspacesPayload
 } from "@buildflow/shared";
+import { noteSignedOut } from "./signedOut";
 
 const configuredApiBaseUrl =
   (import.meta as ImportMeta & { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL?.replace(/\/+$/, "") ?? "";
@@ -93,6 +95,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Sent on the window when the server refuses a change because of the plan (402). plans/usePlans.ts listens; the caller still gets its error. */
+export const REFUSED_FOR_PLAN = "buildflow:refused-for-plan";
+function noticeRefusal(status: number, code: unknown) {
+  if (status === 402 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent(REFUSED_FOR_PLAN, { detail: code }));
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -115,7 +123,9 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   }
 
   if (!response.ok) {
+    if (response.status === 401 && !url.startsWith("/api/auth/")) noteSignedOut();
     const body = await response.json().catch(() => ({}));
+    noticeRefusal(response.status, body.code);
     throw new ApiError(
       body.error ?? `Request failed: ${response.status}`,
       response.status,
@@ -159,7 +169,14 @@ export type Org = { id: string; name: string; plan: string; createdAt: string };
 export type AuthSession = { account: Account; org: Org; demo?: boolean; readOnly?: boolean };
 
 /* ── team + invites ─────────────────────────────────────────────────────── */
-export type TeamPayload = { users: User[]; invites: TeamInvite[]; emailVerified: boolean; canManage?: boolean };
+export type TeamPayload = {
+  users: User[];
+  invites: TeamInvite[];
+  emailVerified: boolean;
+  canManage?: boolean;
+  /** How many people fit, and why nobody more does. */
+  people?: PlanStanding["people"];
+};
 /** An invite carries one thing: what the person will be allowed to do once they accept. */
 export type InviteDraft = { email: string; permission: PermissionLevel };
 export type InviteResult = { email: string; status: "sent" | "held" | "skipped"; reason?: string };
@@ -206,7 +223,8 @@ export function acceptInvite(input: { token: string; name: string; password: str
   return request<AuthSession>("/api/auth/invite/accept", { method: "POST", body: JSON.stringify(input) });
 }
 /** Name and/or email. A new email drops verification and re-sends the link. */
-export function updateAccount(patch: { name?: string; email?: string }) {
+/** `proof` goes with another email: the password, or a code for a login without one. */
+export function updateAccount(patch: { name?: string; email?: string; proof?: string }) {
   return request<{ account: Account; verificationSent: boolean }>("/api/auth/account", { method: "PATCH", body: JSON.stringify(patch) });
 }
 /** Save one per-person setting on the server (tutorial progress today). */
@@ -259,15 +277,6 @@ export function startCheckout(input: {
 }) {
   const origin = typeof window !== "undefined" ? window.location.origin : undefined;
   return request<CheckoutStart>("/api/billing/checkout", { method: "POST", body: JSON.stringify({ ...input, origin }) });
-}
-
-/** Open Stripe's customer portal (invoices, payment method, cancel). `configured: false` when billing isn't connected. */
-export function openBillingPortal(input: { email?: string; returnTo?: "plans" | "settings" }) {
-  const origin = typeof window !== "undefined" ? window.location.origin : undefined;
-  return request<{ configured: boolean; url?: string; message?: string }>("/api/billing/portal", {
-    method: "POST",
-    body: JSON.stringify({ ...input, origin })
-  });
 }
 
 export type SignupInput = {
@@ -364,26 +373,6 @@ export function verifyEmail(token: string) {
   return request<{ ok: true; account: Account }>("/api/auth/verify", { method: "POST", body: JSON.stringify({ token }) });
 }
 
-// ── BuildFlow AI ────────────────────────────────────────────────────────────
-export type AiAskResult = { mode: "live" | "demo"; answer?: string };
-
-/** Ask BuildFlow AI. Returns {mode:"demo"} (no answer) when Claude isn't
-    configured or on error, so the caller falls back to the built-in simulation. */
-export function askAi(question: string, businessType?: BusinessTypeId | "") {
-  return request<AiAskResult>("/api/ai/ask", {
-    method: "POST",
-    // the trade rides along so the answer uses the business's own vocabulary
-    body: JSON.stringify({ question, businessType: businessType || undefined })
-  });
-}
-
-/** Read uploaded schedule image(s) with Claude vision → a project/job plan.
-    {mode:"demo"} (no plan) when Claude isn't configured; caller uses its sample. */
-export type ImportScheduleResult = { mode: "live" | "demo"; plan?: unknown[] };
-export function importSchedule(images: string[]) {
-  return request<ImportScheduleResult>("/api/ai/import-schedule", { method: "POST", body: JSON.stringify({ images }) });
-}
-
 export type WorkspaceSetupInput = {
   businessType: BusinessTypeId;
   selectedPlan?: PlanId;
@@ -423,6 +412,7 @@ export async function removeScheduleAssignment(id: string): Promise<void> {
   const response = await fetch(apiUrl(`/api/schedule/${id}`), { method: "DELETE", credentials: "include" });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
+    noticeRefusal(response.status, body.code);
     throw new ApiError(
       body.error ?? `Request failed: ${response.status}`,
       response.status,
@@ -814,6 +804,7 @@ async function scheduleImportRequest<T>(url: string, input: ScheduleImportInput)
 
   const payload = (await response.json().catch(() => ({}))) as { error?: string; hint?: string; code?: string };
   if (!response.ok) {
+    noticeRefusal(response.status, payload.code);
     throw new ScheduleImportRequestError(payload.error ?? `Request failed: ${response.status}`, payload.hint, payload.code);
   }
   return payload as T;
@@ -882,9 +873,12 @@ export function notifyDelayImpact(jobId: string) {
 
 export type CalendarProviderId = "google" | "microsoft";
 
-/** Per provider: whether this deployment has credentials, and whether this person has connected. */
+/**
+ * Per provider: whether this deployment has credentials, and whether this person has connected. `lost`: they had, but the server
+ * can't open the keys it kept any more, so it counts as not connected until they connect again.
+ */
 export type CalendarStatus = {
-  providers: Record<CalendarProviderId, { configured: boolean; connected: boolean; email: string }>;
+  providers: Record<CalendarProviderId, { configured: boolean; connected: boolean; email: string; lost?: boolean }>;
 };
 
 /** How someone answered an invite. */

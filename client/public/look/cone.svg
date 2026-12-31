@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" fill="none">
+  <!-- A traffic cone, drawn for BuildFlow in the hard hat's style (hat.svg) -->
+  <defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="0"><stop offset="0.0" stop-color="#c94e0c"/><stop offset="0.25" stop-color="#ff9a45"/><stop offset="0.5" stop-color="#ffbd7a"/><stop offset="0.75" stop-color="#f47a1f"/><stop offset="1.0" stop-color="#b8420a"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0.0" stop-color="#c3cad3"/><stop offset="0.25" stop-color="#fff"/><stop offset="0.5" stop-color="#fff"/><stop offset="0.75" stop-color="#e6ebf0"/><stop offset="1.0" stop-color="#aab4c0"/></linearGradient><radialGradient id="b" cx="0.35" cy="0.1" r="0.9"><stop offset="0.0" stop-color="#ffd9a8"/><stop offset="0.33" stop-color="#ff9d45"/><stop offset="0.67" stop-color="#f2701c"/><stop offset="1.0" stop-color="#b8420a"/></radialGradient><filter id="s" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <g transform="rotate(-6 130 104)">
+    <path d="M40 156L62 140H198L220 156V170C220 178 214 184 206 184H54C46 184 40 178 40 170Z" fill="#8a2f05"/><path d="M40 152C40 148 42 146 46 144L62 134H198L214 144C218 146 220 148 220 152V162C220 170 214 176 206 176H54C46 176 40 170 40 162Z" fill="url(#b)"/>
+    <ellipse cx="130" cy="146" rx="60" ry="14" fill="#8a2f05" opacity=".55"/>
+    <path d="M118 20C118 13 142 13 142 20L186 144C178 158 82 158 74 144Z" fill="url(#o)"/>
+    <path d="M104.500 58C114 63 146 63 155.500 58L165.400 86C152 94 108 94 94.600 86Z" fill="url(#w)"/><path d="M85.700 111C104 121 156 121 174.300 111L182 133C164 145 96 145 78 133Z" fill="url(#w)"/>
+    <ellipse cx="130" cy="19" rx="12" ry="5" fill="#ffd3a1"/><ellipse cx="130" cy="19.500" rx="7.500" ry="3" fill="#8a2f05"/>
+    <ellipse cx="112" cy="84" rx="5" ry="44" transform="rotate(17 112 84)" fill="#fff" opacity="0.55" filter="url(#s)"/>
+  </g>
+</svg>

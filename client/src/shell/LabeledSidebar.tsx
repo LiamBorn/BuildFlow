@@ -9,8 +9,7 @@
  * WHAT THE REFERENCE IS MADE OF, and what stands in each place here:
  *   - the workspace with a chevron, a search and a round compose button at the head — the
  *     workspace switcher, the ⌘K search, and a Create menu that says where each thing is made;
- *   - three rows for the person — Inbox (the bell's list), My time (TimeCard) and the agent
- *     (BuildFlow AI);
+ *   - rows for the person — Inbox (the bell's list) and My time (TimeCard);
  *   - "Workspace ▾" with two rows and a "More" that folds the rest away;
  *   - "Your teams ▾ +" with a team that folds its own pages under it — here the workspace itself,
  *     holding its home (the Dashboard) and the Schedule's pages, the "+" adding a workspace;
@@ -57,8 +56,10 @@ import {
   SquarePen,
   type LucideIcon
 } from "lucide-react";
+import { SECTIONS } from "../look/sections";
+import { lookOn } from "../look/switch";
 
-/** A row: a page to open, or an action (the Inbox, the assistant, a setting). */
+/** A row: a page to open, or an action (the Inbox, a setting). */
 export type SideEntry =
   | { kind: "page"; page: string; label: string; icon: LucideIcon }
   | { kind: "action"; id: string; label: string; ariaLabel?: string; icon: LucideIcon; onSelect: () => void; opens?: "dialog" | "menu" };
@@ -93,7 +94,7 @@ const readWidth = (): number => {
     return SIDE_WIDTH.default;
   }
 };
-/** The column and everything placed beside it (the top bar, BuildFlow AI) read this one variable. */
+/** The column and everything placed beside it (the top bar) read this one variable. */
 const setWidthVariable = (width: number) => document.body.style.setProperty("--lbl-user-w", `${width}px`);
 
 const readFolds = (): Record<string, boolean> => {
@@ -159,8 +160,8 @@ export function LabeledSidebar({
   createItems: SideCreateItem[];
   primary: SideEntry[];
   groups: SideGroup[];
-  /** The newest product update, as the reference's card at the foot. */
-  whatsNew?: { title: string; onOpen: () => void } | null;
+  /** The newest product update, as the reference's card at the foot. `page`: it opens the Updates page, not a dialog. */
+  whatsNew?: { title: string; onOpen: () => void; page?: boolean } | null;
   onNavigate: (page: string) => void;
   /** The add-on a page belongs to when the workspace does not have it yet. */
   lockedFor: (page: string) => string | null;
@@ -304,19 +305,21 @@ export function LabeledSidebar({
     };
   }, [createOpen]);
 
-  if (collapsed) {
-    return (
-      <button
-        type="button"
-        className="hs-rail-show lbl-show"
-        aria-label="Show the sidebar"
-        title="Show the sidebar"
-        onClick={onToggleCollapsed}
-      >
-        <ChevronRight size={18} />
-      </button>
-    );
-  }
+  const showTab = collapsed && (
+    <button
+      type="button"
+      className="hs-rail-show lbl-show"
+      aria-label="Show the sidebar"
+      title="Show the sidebar"
+      data-sky={lookOn() ? SECTIONS[page]?.sky : undefined}
+      onClick={onToggleCollapsed}
+    >
+      <ChevronRight size={18} />
+      {lookOn() && <span className="rc-pill-dot" />}
+    </button>
+  );
+  // the new look keeps the hidden column, out of reach, so that its names can fade as it tucks in (look/Rail.tsx)
+  if (collapsed && !lookOn()) return showTab;
 
   const open = (target: string) => {
     const addOn = lockedFor(target);
@@ -384,8 +387,13 @@ export function LabeledSidebar({
     );
   };
 
-  return (
-    <aside className="lbl-side" aria-label="Primary navigation">
+  const column = (
+    <aside
+      className={collapsed ? "lbl-side is-hidden" : "lbl-side"}
+      aria-label="Primary navigation"
+      aria-hidden={collapsed || undefined}
+      inert={collapsed}
+    >
       {/* the divider is the handle: drag to resize, click to close (the reference's tip says so) */}
       <div
         className="lbl-resize"
@@ -477,7 +485,7 @@ export function LabeledSidebar({
           ))}
         </nav>
         {whatsNew && (
-          <button type="button" className="lbl-news" onClick={whatsNew.onOpen} aria-haspopup="dialog">
+          <button type="button" className="lbl-news" onClick={whatsNew.onOpen} aria-haspopup={whatsNew.page ? undefined : "dialog"}>
             <span className="lbl-news-eyebrow">What&rsquo;s new</span>
             <span className="lbl-news-title">{whatsNew.title}</span>
           </button>
@@ -513,6 +521,12 @@ export function LabeledSidebar({
         </div>
       </div>
     </aside>
+  );
+  return (
+    <>
+      {showTab}
+      {column}
+    </>
   );
 }
 

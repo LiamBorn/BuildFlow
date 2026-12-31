@@ -142,6 +142,8 @@
    ========================================================================== */
 .ss-band {
   display: grid;
+  /* narrower than its longest line when it has to be: on a phone "Tracking from this week" is one */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   padding: 22px 24px 20px;
   border: 1px solid var(--wx-line-soft, rgba(var(--bf-line-rgb), 0.07));
@@ -265,8 +267,9 @@
 .ss-facts dd {
   margin: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 7px;
+  gap: 2px 7px;
   font-family: var(--cc-sans, Inter, ui-sans-serif, system-ui, sans-serif);
   font-size: 22px;
   font-weight: 750;
@@ -275,6 +278,8 @@
   font-variant-numeric: tabular-nums;
 }
 .ss-facts dd em {
+  /* "$24M to go" is one phrase: with no room beside the figure it goes under it, whole */
+  white-space: nowrap;
   font-style: normal;
   font-size: 12.5px;
   font-weight: 600;
@@ -313,9 +318,7 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--wx-ink, #1c1c1a);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .ss-project-track {
   position: relative;
@@ -1313,6 +1316,50 @@
   gap: 10px;
   margin-top: 16px;
 }
+.sched-rx .sched-ask-actions button {
+  white-space: nowrap;
+}
+
+/* "Link … to another job": its fields had no rules of their own, so each label ran into its box
+   and the next one's. The measures are Add job's (.schedule-job-create-form). */
+.sched-link,
+.sched-link .form-field {
+  display: grid;
+  min-width: 0;
+}
+.sched-link {
+  gap: 14px;
+}
+.sched-link .form-field {
+  gap: 7px;
+}
+.sched-link .form-field span {
+  color: var(--bf-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.sched-link .form-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--bf-radius-control);
+  background: var(--bf-hover);
+  color: var(--bf-ink);
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.sched-link .form-field :is(input, select):focus {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--bf-color-accent-fill, var(--bf-accent));
+}
+.sched-link .form-grid-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 14px 12px;
+}
 
 /* ============================ the export menu ========================= */
 .sched-export {
@@ -1336,6 +1383,22 @@
   border-radius: 12px;
   background: var(--bf-surface);
   box-shadow: 0 14px 34px rgba(20, 32, 58, 0.14);
+}
+/* Month and Kanban keep Export in the board's own footer, and the board cuts what leaves it: the
+   menu opened downward and nothing but its top edge could be seen */
+.schedule-board-footer .sched-export-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+/* on a phone Export stands at the page's left, so the menu grows to the right */
+@media (max-width: 760px) {
+  .sched-export-menu {
+    right: auto;
+    left: 0;
+    width: max-content;
+    min-width: 0;
+    max-width: calc(100vw / var(--bf-ui-scale, 1) - 150px);
+  }
 }
 .sched-export-menu button {
   display: grid;
@@ -1761,7 +1824,7 @@
    schedule-calendar.css — BuildFlow Schedule redesign
    Adds a month calendar layout, a Month/Week/List segmented switch, a
    crew-availability + upcoming-milestones rail, and a trade legend — all in the
-   AI Command Center design language (white cards, --wx-* tokens, soft shadows).
+   Command Center design language (white cards, --wx-* tokens, soft shadows).
    Scoped to `.sched-rx`; reuses the existing data-reveal / dx-tilt motion so
    every current animation keeps running. New calendar cells get their own
    pure-CSS entrance so switching views still animates (the IntersectionObserver
@@ -2140,24 +2203,28 @@
   flex: 1;
   line-height: 1.25;
 }
+/* A name takes up to three lines in its day before it is shortened: a day is as tall as it needs to be,
+   and "Riverside Offic…" over "Riverside Office B…" named neither the job nor the project. */
+.sched-rx .sched-act-text :is(strong, em) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  /* only a word longer than the day is wide ("Preconstruction" on a tablet) is divided */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 4;
+}
 .sched-rx .sched-act-text strong {
-  display: block;
   font-family: var(--cc-sans, Inter, sans-serif);
   font-size: 11.5px;
   font-weight: 650;
   color: var(--wx-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .sched-rx .sched-act-text em {
   font-size: 10.5px;
   font-style: normal;
   color: var(--wx-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: block;
 }
 .sched-rx .sched-act.is-milestone {
   background: color-mix(in srgb, var(--sc-milestone) 9%, var(--wx-card));
@@ -2285,9 +2352,8 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--wx-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* the crew's name wraps: on one line a long one pushed its own state and hours off a phone */
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-avail-badge {
   display: inline-flex;
@@ -2324,6 +2390,8 @@
 /* upcoming milestones rows */
 .sched-rx .sched-miles-list {
   display: grid;
+  /* as wide as its card, or the longest name set the width and pushed the dates out of it */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .sched-rx .sched-mile-row {
@@ -2355,9 +2423,7 @@
   font-size: 13px;
   font-weight: 650;
   color: var(--wx-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-mile-body span {
   font-size: 12px;
@@ -2855,16 +2921,16 @@
   flex: none;
   background: var(--sc-tone, var(--sc-concrete));
 }
+/* the card grows with its words: a lane scrolls, so there is no reason to shorten a job's name */
 .sched-rx .sched-kan-card-top strong {
   flex: 1;
   min-width: 0;
   font-family: var(--cc-sans, Inter, sans-serif);
   font-size: 12.5px;
   font-weight: 650;
+  line-height: 1.3;
   color: var(--wx-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-kan-card > em {
   display: block;
@@ -2872,13 +2938,13 @@
   font-style: normal;
   font-size: 11.5px;
   font-weight: 500;
+  line-height: 1.35;
   color: var(--wx-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-kan-card footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
@@ -2888,16 +2954,15 @@
 .sched-rx .sched-kan-card footer .badge {
   flex: none;
 }
+/* whole, and on a line of its own when the status beside it leaves too little room */
 .sched-rx .sched-kan-phase {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   font-family: var(--cc-sans, Inter, sans-serif);
   font-size: 11px;
   font-weight: 600;
   color: var(--wx-mut);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .sched-rx .sched-kan-meta {
   display: flex;
@@ -3015,7 +3080,7 @@
 .sim-file-input {
   display: none;
 }
-/* while the file is read, and while the import commits: the BuildFlow AI particle cloud (quantum-cloud-loader.css) */
+/* while the file is read, and while the import commits: the particle cloud (quantum-cloud-loader.css) */
 .sim-drop .sim-cloud,
 .sim-working .sim-cloud {
   margin: -8px 0 -6px;
@@ -4013,11 +4078,15 @@
 .gantt-sidebar-items > * + * {
   border-top: 1px solid var(--hsx-line-soft);
 }
+/* Two lines: the job's name across the pane, then its crew and its dates. On one line the three of
+   them shared 300px and every name was cut to a few letters. */
 .gantt-sidebar-item {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 0 10px;
   box-sizing: border-box;
   height: var(--gantt-row-height);
   padding: 0 10px;
@@ -4042,22 +4111,26 @@
   border-radius: 999px;
 }
 .gantt-sidebar-item-body {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  align-items: baseline;
-  gap: 8px;
+  display: contents;
+}
+.gantt-sidebar-item .gantt-status-dot {
+  grid-row: 1 / 3;
 }
 .gantt-sidebar-item-name {
+  grid-row: 1;
+  grid-column: 2 / -1;
   min-width: 0;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
 }
 .gantt-sidebar-item-meta {
-  flex: none;
-  max-width: 45%;
+  grid-row: 2;
+  grid-column: 2;
+  min-width: 0;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4066,10 +4139,9 @@
   font-weight: 500;
 }
 .gantt-sidebar-item-trailing {
-  flex: none;
-  max-width: 46%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  grid-row: 2;
+  grid-column: 3;
+  line-height: 1.25;
   white-space: nowrap;
   color: var(--hsx-mut);
   font-size: 11.5px;
@@ -4107,6 +4179,9 @@
   box-sizing: border-box;
   width: 100%;
   height: var(--gantt-header-height);
+  /* the strip the flags stand in, under the months */
+  padding-bottom: var(--gantt-flag-strip, 0px);
+  border-bottom: 1px solid var(--hsx-line);
   background: rgba(var(--bf-surface-rgb), 0.92);
   backdrop-filter: blur(6px);
 }
@@ -4230,6 +4305,11 @@
   font-size: 11.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  /* in front of the flags' lines and the arrows, on the chart's own ground, so nothing is ruled
+     through the words */
+  z-index: 3;
+  padding-right: 4px;
+  background: rgba(var(--bf-surface-rgb), 0.9);
 }
 .gantt-group-summary-label strong {
   color: var(--hsx-ink);
@@ -4316,8 +4396,13 @@
   left: 100%;
   top: 50%;
   translate: 0 -50%;
-  max-width: 240px;
-  margin-left: 8px;
+  /* in front of the flags' lines and the arrows, as the group's label is */
+  z-index: 3;
+  max-width: 440px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(var(--bf-surface-rgb), 0.9);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4420,11 +4505,12 @@
 }
 
 /* markers */
+/* No z-index of its own: the pill stands over the header and the line runs behind the labels, which
+   one layer for the two of them could not do. */
 .gantt-marker {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4436,7 +4522,9 @@
 }
 .gantt-marker-pill {
   position: sticky;
-  top: 0;
+  top: var(--gantt-flag-top, 0px);
+  z-index: 21;
+  margin-top: var(--gantt-flag-top, 0px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4455,6 +4543,9 @@
   opacity: 0.8;
   font-weight: 500;
   transition: max-height 0.2s var(--hsx-ease);
+}
+.gantt-marker-pill:hover {
+  z-index: 22;
 }
 .gantt-marker-pill:hover .gantt-marker-date {
   max-height: 2rem;

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" fill="none">
+  <!-- BuildFlow's hard hat, off the Dashboard's own picture (public/dashboard/hero-site.svg), drawn larger so it can float by itself in the new look's sky -->
+  <defs>
+    <radialGradient id="d" cx=".34" cy=".2" r=".95"><stop offset="0" stop-color="#fff1b8"/><stop offset=".3" stop-color="#ffd45c"/><stop offset=".66" stop-color="#f8b02c"/><stop offset="1" stop-color="#d97f0c"/></radialGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".5" stop-color="#f3a320"/><stop offset="1" stop-color="#b9660a"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe79a"/><stop offset=".55" stop-color="#ffcb47"/><stop offset="1" stop-color="#e8950f"/></linearGradient>
+    <linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a06" stop-opacity=".55"/><stop offset="1" stop-color="#8a4a06" stop-opacity="0"/></linearGradient>
+    <filter id="s" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <g transform="rotate(-7 130 110)">
+    <path d="M14 140C14 126 62 117 130 117S246 126 246 140C246 158 196 170 130 170S14 158 14 140Z" fill="url(#b)"/>
+    <path d="M22 138C26 128 70 121 130 121S234 128 238 138C230 149 186 155 130 155S30 149 22 138Z" fill="#ffe08a" opacity=".55"/>
+    <path d="M42 138C40 74 78 30 130 30S220 74 218 138C196 148 166 151 130 151S64 148 42 138Z" fill="url(#d)"/>
+    <path d="M42 138C41 131 41 125 42 118C66 129 96 133 130 133S194 129 218 118C219 125 219 131 218 138C196 148 166 151 130 151S64 148 42 138Z" fill="url(#u)"/>
+    <path d="M112 34C112 22 148 22 148 34L153 141C139 145 121 145 107 141Z" fill="url(#r)"/>
+    <path d="M118 36C118 30 126 29 126 36L123 134C120 135 117 135 114 134Z" fill="#fff" opacity=".5"/>
+    <path d="M76 50C62 66 56 88 56 112C60 114 64 116 69 117C68 92 75 70 90 52C87 47 80 46 76 50Z" fill="#ffdf85" opacity=".75"/>
+    <path d="M184 50C198 66 204 88 204 112C200 114 196 116 191 117C192 92 185 70 170 52C173 47 180 46 184 50Z" fill="#c9740b" opacity=".35"/>
+    <ellipse cx="86" cy="66" rx="11" ry="25" transform="rotate(26 86 66)" fill="#fff" opacity=".55" filter="url(#s)"/>
+  </g>
+</svg>

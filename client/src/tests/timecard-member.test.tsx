@@ -87,6 +87,20 @@ describe("who sees which TimeCard", () => {
     }
   });
 
+  it("counts one stretch of time as an entry, and two as entries", async () => {
+    for (const [time, week, all] of [
+      [[entry()], "1 entry this week", "1 entry in all"],
+      [[entry(), entry({ clockIn: "16:00", clockOut: "17:00" })], "2 entries this week", "2 entries in all"]
+    ] as const) {
+      pretendServer([...time]);
+      const { unmount } = render(<TimeCardPage data={as("member")} />);
+      expect(await screen.findByText(week)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("tab", { name: /^History/ }));
+      expect(screen.getByText(all)).toBeInTheDocument();
+      unmount();
+    }
+  });
+
   it("gives a Member their own TimeCard and none of the crews' week", async () => {
     pretendServer();
     render(<TimeCardPage data={as("member")} />);
@@ -95,7 +109,7 @@ describe("who sees which TimeCard", () => {
     expect(screen.getByText("Member")).toBeInTheDocument();
     expect(screen.getByLabelText("Your time this week")).toBeInTheDocument();
     const views = within(screen.getByRole("tablist", { name: "Your TimeCard" })).getAllByRole("tab");
-    expect(views.map((view) => view.textContent?.replace(/\d+$/, ""))).toEqual(["Put in time", "History"]);
+    expect(views.map((view) => view.textContent?.replace(/\s*\d*$/, ""))).toEqual(["Put in time", "History"]);
     // nothing of the Owner's page: no costs, no approvals, no sample week
     expect(screen.queryByLabelText("TimeCard summary")).toBeNull();
     expect(screen.queryByText(/built-in sample week/)).toBeNull();

@@ -15,6 +15,8 @@ import { MapPin, X } from "lucide-react";
 import type { Project, SiteWeatherForecast } from "@buildflow/shared";
 import { useModalDialog } from "../schedule/hooks";
 import { useLocationEdit } from "./useLocationEdit";
+import { saving } from "../look/save";
+import { wrong } from "../look/wrong";
 
 const HOW: Record<SiteWeatherForecast["locatedBy"], string> = {
   custom: "Set for WeatherIQ",
@@ -37,7 +39,7 @@ export function WeatherLocationDrawer({
 }) {
   const panelRef = useModalDialog<HTMLElement>(onClose);
   // the same save the schedule panels' WeatherIQ card makes (useLocationEdit)
-  const { query, setQuery, busy, error, canSave, save, resetToAddress } = useLocationEdit(project.id, onSaved, onClose);
+  const { query, setQuery, busy, error, notFound, canSave, save, resetToAddress } = useLocationEdit(project.id, onSaved, onClose);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void save();
@@ -87,6 +89,7 @@ export function WeatherLocationDrawer({
             <input
               autoFocus
               value={query}
+              {...wrong(notFound)}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={project.address || "Example: 78701, or Round Rock, TX"}
             />
@@ -113,7 +116,7 @@ export function WeatherLocationDrawer({
             <button className="pdx-cancel" type="button" onClick={onClose}>
               Cancel
             </button>
-            <button className="pdx-save" disabled={!canSave} type="submit">
+            <button className="pdx-save" disabled={!canSave} type="submit" {...saving(busy === "save")}>
               {busy === "save" ? "Finding it" : "Save location"}
             </button>
           </div>

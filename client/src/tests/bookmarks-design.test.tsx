@@ -18,6 +18,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 import postcss, { type ChildNode, type Declaration, type Rule } from "postcss";
 import App from "../App";
+import { lookOn } from "../look/switch";
 import { ScheduleLinkTiles } from "../schedule/LinkBookmarkViews";
 import { enterDashboard, installAppHarness } from "../test/appHarness";
 
@@ -77,7 +78,8 @@ beforeAll(async () => {
 describe("the Bookmarks page's categories (the Dashboard's design)", () => {
   installAppHarness();
 
-  it("says each category's hub on its section, and every hue the sheet names is a hub the page shows", async () => {
+  // today's look: the new one has the Updates page there, and the bookmarks in the drawer
+  it.skipIf(lookOn())("says each category's hub on its section, and every hue the sheet names is a hub the page shows", async () => {
     render(<App />);
     await enterDashboard();
     // the top bar's quick-access star is also named Bookmarks: take the rail's hub button
@@ -97,7 +99,7 @@ describe("the Bookmarks page's categories (the Dashboard's design)", () => {
     expect([...first.children].map((child) => child.className)).toEqual(["hs-index-head", "bm-empty"]);
     const head = first.querySelector(".hs-index-head") as HTMLElement;
     expect(within(head).getByRole("heading", { level: 1 })).toHaveTextContent("Bookmarks");
-    expect(head.querySelector(".bm-count")).toHaveTextContent("0 pages starred");
+    expect(head.querySelector("p")).toHaveTextContent("0 pages starred");
   });
 
   it("gives the saved Schedule views the Schedule's hub", () => {
@@ -179,8 +181,8 @@ describe("the Bookmarks page's sheet (skin section 90)", () => {
     }
     expect(declsAt(`${S} .bookmarks-page .bm-tile-icon`).background).toBe("var(--edl-disc)");
     expect(declsAt(`${GROUP} > h2 svg`).background).toBe("var(--edl-disc)");
-    // the page lists the rail's hubs in its order, less Bookmarks itself (its one page is this one)
-    const listed = HUBS.filter((hub) => hub !== "bookmarks");
+    // the page lists the rail's hubs in its order, less Bookmarks itself (its one page is this one), or Updates in its place
+    const listed = HUBS.filter((hub) => hub !== "bookmarks" && hub !== "updates");
     expect(listed.length).toBeGreaterThanOrEqual(6);
     for (let i = 1; i < listed.length; i += 1) {
       expect(hue(listed[i]!)["--edl-disc-ink"], `${listed[i - 1]} beside ${listed[i]}`).not.toBe(hue(listed[i - 1]!)["--edl-disc-ink"]);

@@ -10,10 +10,8 @@
    through `font: inherit`, the control radius, the raised shadow, and the same
    hover duration and ease every other control here uses.
 
-   z-index 55: above the top bar (40), below the notifications drawer and the
-   Ask AI dock (60) so those cover it when open rather than the reverse. The dock
-   sits at the bottom-right corner; this sits at the middle of the edge, so the
-   two never meet.
+   z-index 55: above the top bar (40), below the notifications drawer
+   (60) so that covers it when open rather than the reverse.
    --------------------------------------------------------------------------- */
 .bffb-tab {
   position: fixed;

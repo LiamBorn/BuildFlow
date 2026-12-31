@@ -224,10 +224,11 @@
    Shared section head
    ============================================================ */
 .about-buildflow-page .about-section-head {
-  max-width: 24ch;
   margin-bottom: clamp(28px, 4vw, 48px);
 }
+/* the measure counts the heading's own characters, not the small text's */
 .about-buildflow-page .about-section-head h2 {
+  max-width: 24ch;
   margin: 0;
   font-family: var(--wx-serif);
   font-size: clamp(28px, 4vw, 48px);
@@ -259,122 +260,6 @@
   line-height: 1.1;
   letter-spacing: -0.012em;
   color: var(--wx-ink);
-}
-
-/* ============================================================
-   Stats
-   ============================================================ */
-.about-buildflow-page .about-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: clamp(56px, 8vw, 96px);
-}
-.about-buildflow-page .about-stat {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  padding: clamp(20px, 2.4vw, 30px);
-  border-radius: var(--wx-radius);
-  border: 1px solid var(--wx-line-soft);
-  background: var(--wx-card);
-  transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
-}
-.about-buildflow-page .about-stat:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 50px -30px rgba(28, 28, 26, 0.4);
-  border-color: var(--wx-line);
-}
-.about-buildflow-page .about-stat-ic {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--wx-bg-2);
-  color: var(--wx-blue);
-}
-.about-buildflow-page .about-stat-value {
-  font-family: var(--wx-serif);
-  font-size: clamp(32px, 3.6vw, 46px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--wx-ink);
-}
-.about-buildflow-page .about-stat-label {
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: var(--wx-mut);
-}
-
-/* ============================================================
-   Story timeline
-   ============================================================ */
-.about-buildflow-page .about-story {
-  margin-top: clamp(64px, 9vw, 120px);
-}
-.about-buildflow-page .about-timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-}
-.about-buildflow-page .about-timeline::before {
-  content: "";
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 7px;
-  width: 2px;
-  background: linear-gradient(var(--wx-line), var(--wx-line-soft));
-}
-.about-buildflow-page .about-tl-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 6px 34px;
-  align-items: baseline;
-  padding: 0 0 clamp(28px, 4vw, 44px) 34px;
-}
-.about-buildflow-page .about-tl-item:last-child {
-  padding-bottom: 0;
-}
-.about-buildflow-page .about-tl-dot {
-  position: absolute;
-  left: 0;
-  top: 8px;
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: var(--wx-blue);
-  box-shadow:
-    0 0 0 5px var(--wx-bg),
-    0 0 0 6px var(--wx-line-soft);
-}
-.about-buildflow-page .about-tl-year {
-  font-family: var(--wx-serif);
-  font-size: clamp(20px, 2.2vw, 28px);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--wx-blue);
-}
-.about-buildflow-page .about-tl-body h3 {
-  margin: 0 0 8px;
-  font-size: clamp(17px, 1.7vw, 21px);
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: var(--wx-ink);
-}
-.about-buildflow-page .about-tl-body p {
-  margin: 0;
-  max-width: 52ch;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--wx-mut);
 }
 
 /* ============================================================
@@ -439,78 +324,6 @@
 }
 
 /* ============================================================
-   Team / leadership
-   ============================================================ */
-.about-buildflow-page .about-team {
-  margin-top: clamp(64px, 9vw, 120px);
-}
-.about-buildflow-page .about-team-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.about-buildflow-page .about-leader {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  padding: clamp(22px, 2.6vw, 30px);
-  border-radius: var(--wx-radius);
-  border: 1px solid var(--wx-line-soft);
-  background: var(--wx-card);
-  transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
-}
-.about-buildflow-page .about-leader:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 50px -30px rgba(28, 28, 26, 0.4);
-  border-color: var(--wx-line);
-}
-.about-buildflow-page .about-leader-avatar {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 10px;
-  border-radius: 999px;
-  font-family: var(--wx-serif);
-  font-size: 22px;
-  font-weight: 500;
-  color: #fff;
-  background: var(--wx-ink);
-}
-.about-buildflow-page .about-leader.tone-blue .about-leader-avatar {
-  background: var(--wx-g-blue);
-}
-.about-buildflow-page .about-leader.tone-purple .about-leader-avatar {
-  background: var(--wx-g-purple);
-}
-.about-buildflow-page .about-leader.tone-coral .about-leader-avatar {
-  background: var(--wx-g-coral);
-}
-.about-buildflow-page .about-leader.tone-green .about-leader-avatar {
-  background: var(--wx-g-green);
-}
-.about-buildflow-page .about-leader.tone-amber .about-leader-avatar {
-  background: var(--wx-g-amber);
-  color: #3a2c00;
-}
-.about-buildflow-page .about-leader.tone-ink .about-leader-avatar {
-  background: var(--wx-ink);
-}
-.about-buildflow-page .about-leader strong {
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: var(--wx-ink);
-}
-.about-buildflow-page .about-leader-role {
-  font-size: 13.5px;
-  color: var(--wx-faint);
-}
-
-/* ============================================================
    CTA
    ============================================================ */
 .about-buildflow-page .about-cta {
@@ -551,146 +364,6 @@
   border-top: 1px solid var(--wx-line-soft);
   overflow: hidden;
 }
-.about-buildflow-page .wx-footer-top {
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 64px clamp(20px, 5vw, 60px) 30px;
-  display: grid;
-  grid-template-columns: 1fr 1.7fr;
-  gap: clamp(30px, 5vw, 72px);
-  align-items: start;
-}
-.about-buildflow-page .wx-footer-tagline {
-  margin: 0;
-  max-width: 16ch;
-  font-family: var(--wx-serif);
-  font-size: clamp(22px, 2.4vw, 30px);
-  line-height: 1.18;
-  font-weight: 500;
-  color: var(--wx-ink);
-}
-.about-buildflow-page .wx-footer-links {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 26px;
-}
-.about-buildflow-page .wx-footer h3 {
-  margin: 0 0 16px;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--wx-faint);
-}
-.about-buildflow-page .wx-footer a,
-.about-buildflow-page .wx-footer .wx-footer-link {
-  display: block;
-  margin-bottom: 12px;
-  font-size: 14px;
-  color: var(--wx-mut);
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.18s ease;
-  /* A <button> brings its own font, centres its text, and draws a background, border and padding;
-     and unlike a display:block <a> it does not stretch to the column. Every line below is a no-op
-     for the anchors -- measured before the change, they already compute to exactly these values. */
-  font-family: inherit;
-  font-weight: inherit;
-  text-align: start;
-  width: 100%;
-  background: none;
-  border: 0;
-  padding: 0;
-  appearance: none;
-}
-.about-buildflow-page .wx-footer a:hover,
-.about-buildflow-page .wx-footer .wx-footer-link:hover {
-  color: var(--wx-ink);
-}
-
-.about-buildflow-page .wx-footer-word {
-  margin: 10px 0 0;
-  padding: 0 clamp(12px, 2vw, 34px);
-  font-weight: 500;
-  font-size: 22vw;
-  line-height: 0.82;
-  letter-spacing: -0.03em;
-  color: var(--wx-ink);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  user-select: none;
-}
-.about-buildflow-page .wx-footer-word span {
-  display: inline-block;
-  animation: abt-word-wave 3s ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * 0.09s);
-  will-change: transform;
-}
-@keyframes abt-word-wave {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-0.05em);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .about-buildflow-page .wx-footer-word span {
-    animation: none;
-  }
-}
-
-.about-buildflow-page .wx-footer-legal {
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 20px clamp(20px, 5vw, 60px) 58px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.about-buildflow-page .wx-footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--wx-ink);
-}
-.about-buildflow-page .wx-footer-brand strong {
-  font-size: 18px;
-}
-.about-buildflow-page .wx-footer-brand .buildflow-logo-mark {
-  width: 26px;
-  height: 26px;
-}
-.about-buildflow-page .wx-footer-legal-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 22px;
-}
-.about-buildflow-page .wx-footer-legal-links a {
-  display: inline;
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--wx-mut);
-}
-.about-buildflow-page .wx-footer-legal-links a:hover {
-  color: var(--wx-ink);
-}
-
-@media (max-width: 760px) {
-  .about-buildflow-page .wx-footer-top {
-    grid-template-columns: 1fr;
-  }
-  .about-buildflow-page .wx-footer-links {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .about-buildflow-page .wx-footer-word {
-    font-size: 23vw;
-  }
-}
-
 /* ============================================================
    Responsive
    ============================================================ */
@@ -701,25 +374,9 @@
   .about-buildflow-page .about-hero-copy {
     padding-right: 0;
   }
-  .about-buildflow-page .about-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .about-buildflow-page .about-team-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 640px) {
   .about-buildflow-page .about-values-grid {
     grid-template-columns: 1fr;
-  }
-  .about-buildflow-page .about-team-grid {
-    grid-template-columns: 1fr;
-  }
-  .about-buildflow-page .about-tl-item {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
-  .about-buildflow-page .wx-footer-word {
-    font-size: 26vw;
   }
 }

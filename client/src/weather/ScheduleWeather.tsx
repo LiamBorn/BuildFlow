@@ -55,6 +55,8 @@ import {
   timeRange,
   windowsDuring
 } from "./weatherIQ";
+import { saving } from "../look/save";
+import { wrong } from "../look/wrong";
 import "./weather-iq.css";
 
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -115,6 +117,7 @@ function PlaceEditor({ where, place, onDone }: { where: WhereEdit; place?: strin
         <input
           autoFocus
           value={edit.query}
+          {...wrong(edit.notFound)}
           onChange={(event) => edit.setQuery(event.target.value)}
           placeholder={place || where.project.address || "Example: 78701, or Round Rock, TX"}
         />
@@ -129,7 +132,7 @@ function PlaceEditor({ where, place, onDone }: { where: WhereEdit; place?: strin
         </p>
       )}
       <div className="gantt-drawer-weather-actions">
-        <button className="hs-btn is-go" type="submit" disabled={!edit.canSave}>
+        <button className="hs-btn is-go" type="submit" disabled={!edit.canSave} {...saving(edit.busy === "save")}>
           {edit.busy === "save" ? "Finding it…" : "Save location"}
         </button>
         <button className="hs-btn" type="button" disabled={Boolean(edit.busy)} onClick={() => onDone(false)}>

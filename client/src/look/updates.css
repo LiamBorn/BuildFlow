@@ -1,0 +1,373 @@
+/* ============================================================================
+   UPDATES: the page with everything that was added, and the card at the top left of Home with the newest of it
+   (updates/UpdatesPage.tsx, updates/WhatsNew.tsx). The sizes are Recastable's own Updates page and What's new card.
+   ========================================================================== */
+html[data-look="recastable"] .bfm-page > .page-stack.rc-updates {
+  display: block;
+  max-width: 760px;
+  padding: 48px 24px 96px;
+  font-family: var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .rc-updates > h1 {
+  margin: 0;
+  font: 700 34px/40px var(--rc-font);
+  letter-spacing: -0.02em;
+  color: var(--rc-ink);
+}
+/* what the page is */
+html[data-look="recastable"] .rc-updates-about {
+  margin: 24px 0 0;
+  padding: 24px 28px 20px;
+  border-radius: 28px;
+  background: var(--rc-card);
+}
+html[data-look="recastable"][data-rc-mode="light"] .rc-updates-about {
+  background: var(--rc-panel);
+}
+html[data-look="recastable"] .rc-updates-about h2 {
+  margin: 0;
+  font: 600 13px/18px var(--rc-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .rc-updates-about p {
+  margin: 8px 0 0;
+  font: 400 17px/26px var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .rc-updates-about .rc-updates-count {
+  margin-top: 16px;
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+  text-align: right;
+}
+
+/* ---- the posts ---- */
+html[data-look="recastable"] .rc-updates-list {
+  list-style: none;
+  margin: 56px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 48px;
+}
+html[data-look="recastable"] .rc-post {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 16px;
+}
+html[data-look="recastable"] .rc-post-tile {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--rc-ink);
+  background: linear-gradient(var(--rc-field-hover), var(--rc-raised));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    0 4px 12px rgb(0 0 0 / 0.3);
+}
+html[data-look="recastable"][data-rc-mode="light"] .rc-post-tile {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    0 4px 12px rgb(0 0 0 / 0.14);
+}
+html[data-look="recastable"] .rc-post-tile[data-tone="plan"] {
+  color: #fff;
+  background: linear-gradient(var(--rc-accent-bright), var(--rc-accent));
+}
+html[data-look="recastable"] .rc-post-tile[data-tone="look"] {
+  color: #fff;
+  background: linear-gradient(var(--sky-auto-deep), color-mix(in srgb, var(--sky-auto-deep) 72%, #000));
+}
+html[data-look="recastable"] .rc-post-tile svg {
+  width: 20px;
+  height: 20px;
+}
+html[data-look="recastable"] .rc-post-head {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+html[data-look="recastable"] .rc-post-head h2 {
+  margin: 0;
+  font: 700 22px/28px var(--rc-font);
+  letter-spacing: -0.025em;
+  color: var(--rc-ink);
+  text-wrap: pretty;
+}
+html[data-look="recastable"] .rc-post-head p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 15px/22px var(--rc-font);
+  color: var(--rc-muted);
+  white-space: nowrap;
+}
+html[data-look="recastable"] .rc-new {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--rc-select);
+  color: var(--rc-select-ink);
+  font: 600 12px/20px var(--rc-font);
+}
+html[data-look="recastable"] .rc-post-body {
+  grid-column: 2;
+  min-width: 0;
+  padding-top: 8px;
+}
+html[data-look="recastable"] .rc-post-body :is(p, ul) {
+  margin: 0;
+  font: 400 17px/26px var(--rc-font);
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] .rc-post-body ul {
+  list-style: none;
+  margin-top: 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+html[data-look="recastable"] .rc-post-body li {
+  position: relative;
+  padding-left: 20px;
+}
+html[data-look="recastable"] .rc-post-body li::before {
+  content: "";
+  position: absolute;
+  top: 10.5px;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--rc-muted);
+}
+html[data-look="recastable"] .rc-post-open {
+  height: 40px;
+  margin: 12px 0 0 -12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--rc-ink);
+  font: 600 15px/20px var(--rc-font);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
+}
+html[data-look="recastable"] .rc-post-open:hover {
+  background: var(--rc-raised);
+}
+html[data-look="recastable"] .rc-post-open:active {
+  transform: scale(0.97);
+}
+/* with room for it, the badges hang in the margin, so the titles stand under the page's own */
+@media (min-width: 1024px) {
+  html[data-look="recastable"] .rc-post {
+    margin-left: -56px;
+  }
+}
+
+/* ---- the card on Home ---- */
+html[data-look="recastable"] .rc-hero > .rc-news-slot {
+  width: min(100%, 680px);
+  margin: 0;
+}
+html[data-look="recastable"] .rc-news {
+  position: absolute;
+  z-index: 15;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--rc-line);
+  border-radius: 16px;
+  background: var(--rc-card);
+  box-shadow: var(--rc-pop);
+  color: var(--rc-ink);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html[data-look="recastable"] .rc-news[data-place="none"] {
+  visibility: hidden;
+}
+html[data-look="recastable"] .rc-news[data-place="bar"] {
+  position: relative;
+  width: 100%;
+}
+html[data-look="recastable"] .rc-news-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+html[data-look="recastable"] .rc-news-head .rc-post-tile {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+html[data-look="recastable"] .rc-news-head .rc-post-tile svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+html[data-look="recastable"] .rc-news-head p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .rc-news-x {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rc-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .rc-news-words h2 {
+  margin: 0;
+  font: 600 16px/24px var(--rc-font);
+  letter-spacing: 0;
+  color: var(--rc-ink);
+  text-wrap: pretty;
+}
+html[data-look="recastable"] .rc-news-words p {
+  margin: 4px 0 0;
+  font: 400 15px/22px var(--rc-font);
+  color: var(--rc-ink-soft);
+  text-wrap: pretty;
+}
+/* a corner too low for all its words: they scroll, and fade at the foot to say so */
+html[data-look="recastable"] .rc-news-words[data-cut] {
+  min-height: 0;
+  margin: 0 -16px;
+  padding: 0 16px 12px;
+  overflow-y: auto;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+}
+html[data-look="recastable"] .rc-news-words .rc-post-open {
+  height: 32px;
+  margin: 4px 0 0 -10px;
+  padding: 0 10px;
+  font-size: 14px;
+  gap: 6px;
+}
+html[data-look="recastable"] .rc-news-foot {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+html[data-look="recastable"] .rc-news-dots {
+  margin-right: auto;
+  display: flex;
+  gap: 4px;
+}
+html[data-look="recastable"] .rc-news-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rc-line-strong);
+  transition:
+    width var(--rc-t-pop) var(--rc-out),
+    background-color var(--rc-t-pop) var(--rc-out);
+}
+html[data-look="recastable"] .rc-news-dots i[data-on] {
+  width: 16px;
+  background: var(--rc-ink);
+}
+html[data-look="recastable"] .rc-news-foot button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--rc-ink);
+  font: 600 14px/20px var(--rc-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--rc-t-tint),
+    transform var(--rc-t-quick) var(--rc-out);
+}
+html[data-look="recastable"] .rc-news-foot button:first-child {
+  margin-left: auto;
+}
+html[data-look="recastable"] :is(.rc-news-x, .rc-news-foot button):hover {
+  background: var(--rc-raised);
+}
+html[data-look="recastable"] .rc-news-foot button.is-main {
+  background: var(--rc-accent);
+  color: #fff;
+}
+html[data-look="recastable"] .rc-news-foot button.is-main:hover {
+  background: var(--rc-accent-hover);
+}
+html[data-look="recastable"] .rc-news-foot button:active {
+  transform: scale(0.97);
+}
+
+/* ---- on a phone ---- */
+@media (max-width: 767px) {
+  html[data-look="recastable"] .bfm-page > .page-stack.rc-updates {
+    padding: 72px 16px 48px;
+  }
+  html[data-look="recastable"] .rc-updates-about {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 22px;
+  }
+  html[data-look="recastable"] .rc-updates-list {
+    margin-top: 40px;
+    gap: 40px;
+  }
+  html[data-look="recastable"] .rc-post {
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  html[data-look="recastable"] .rc-post > .rc-post-tile {
+    grid-row: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  html[data-look="recastable"] .rc-post-head {
+    align-self: center;
+  }
+  html[data-look="recastable"] .rc-post-head h2 {
+    font-size: 19px;
+    line-height: 24px;
+  }
+  html[data-look="recastable"] .rc-post-body {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+  }
+  html[data-look="recastable"] :is(.rc-news-x, .rc-news-foot button) {
+    min-height: 40px;
+  }
+  html[data-look="recastable"] .rc-news-x {
+    width: 40px;
+  }
+}

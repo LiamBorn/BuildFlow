@@ -5,20 +5,16 @@
    and creating one hands off to the same onboarding the first workspace answered. */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Building2, Check, ChevronDown, Plus, Search } from "lucide-react";
-import type { WorkspaceSummary, WorkspacesPayload } from "@buildflow/shared";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { FREE_DAYS, daysUntil, type WorkspaceSummary, type WorkspacesPayload } from "@buildflow/shared";
 
 /** The one line under a workspace's title: where it stands. */
 export function workspaceStanding(workspace: WorkspaceSummary): { label: string; tone: "muted" | "trial" | "ended" | "setup" } {
   // Only a workspace created beside the first can be seen before its onboarding is done -- the
   // first one sends its owner to onboarding instead of the Dashboard (the seeded demo aside).
   if (!workspace.onboardingCompletedAt && workspace.kind === "extra") return { label: "Finish setup", tone: "setup" };
-  if (workspace.trialEndsAt) {
-    const daysLeft = Math.ceil((new Date(workspace.trialEndsAt).getTime() - Date.now()) / DAY_MS);
-    if (daysLeft <= 0) return { label: "Trial ended", tone: "ended" };
-    return { label: `Trial · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`, tone: "trial" };
-  }
+  if (workspace.locked) return { label: "Waits for a plan", tone: "ended" };
+  const daysLeft = daysUntil(workspace.trialEndsAt, Date.now());
+  if (daysLeft > 0) return { label: `${daysLeft} free ${daysLeft === 1 ? "day" : "days"} left`, tone: "trial" };
   return { label: workspace.kind === "home" ? "Your first workspace" : "Workspace", tone: "muted" };
 }
 
@@ -27,7 +23,8 @@ export function WorkspaceSwitcher({
   onSwitch,
   onCreate,
   busy = false,
-  error = null
+  error = null,
+  freeDays = false
 }: {
   workspaces: WorkspacesPayload;
   /** Resolve false to keep the menu open (the reason is in `error`); anything else closes it. */
@@ -35,6 +32,8 @@ export function WorkspaceSwitcher({
   onCreate: () => Promise<boolean | void> | boolean | void;
   busy?: boolean;
   error?: string | null;
+  /** A new workspace starts with free days. False while payments aren't set up: then nothing ends, and there is nothing to count. */
+  freeDays?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -156,7 +155,7 @@ export function WorkspaceSwitcher({
             disabled={!canAdd || busy}
             title={
               canAdd
-                ? "Set up another workspace: its own trade, team and a 7-day free trial"
+                ? "Set up another workspace, with a trade and a team of its own"
                 : `You've created all ${workspaces.limit} workspaces this account can have beside its first`
             }
             onClick={async () => {
@@ -171,7 +170,7 @@ export function WorkspaceSwitcher({
           </button>
           <p className="bfws-foot">
             <Building2 size={13} aria-hidden="true" />
-            Each new workspace starts on a 7-day free trial and asks for its trade and team again.
+            {freeDays ? `Each new workspace has ${FREE_DAYS} free days, and` : "Each new workspace"} asks for its trade and team again.
           </p>
         </div>
       )}

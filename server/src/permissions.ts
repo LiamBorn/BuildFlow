@@ -60,6 +60,8 @@ export const capabilities = [
   "export.data",
   // reporting and time
   "reports.read",
+  /* The whole history of changes (2026-12-31). What happened on a project is on the project, for everybody who may see it. */
+  "history.read",
   "timecard.read",
   /* Putting in your OWN time (2026-09-25): every level holds it, because everyone who works can
      log what they worked. Whose time it is comes from the session, so the capability never
@@ -137,6 +139,7 @@ const ADMIN: readonly Capability[] = [
   "import.preview",
   "import.commit",
   "timecard.approve",
+  "history.read",
   "feeds.read",
   "notify.send",
   "team.invite",
@@ -271,6 +274,12 @@ export const ROUTE_POLICY: Record<string, Policy> = {
   "GET /downloads/mac/:file": "public",
   "GET /api/field-updates": "schedule.read",
   "GET /api/health": "public",
+  /* The history of changes (features/history). The whole list is for the Owner and Admins; a project's own is for everybody who may
+     see the project. One route undoes every kind of change, so what it takes is asked in the handler, the same capability as the
+     change itself and the way back, like the Mac's tasks above. */
+  "GET /api/history": "history.read",
+  "GET /api/history/projects/:projectId": "schedule.read",
+  "POST /api/history/:id/undo": "signed-in",
   "GET /api/jobs": "schedule.read",
   /* The three ops rows are "public" because this table answers a different question than they
      do. It decides what a MEMBER of a workspace may do, by the role on their session; an ops
@@ -332,8 +341,6 @@ export const ROUTE_POLICY: Record<string, Policy> = {
   "PATCH /api/schedule-tool/projects/:projectId": "scheduletool.write",
   "PATCH /api/schedule/:id": "assignments.write",
   "PATCH /api/team/users/:id": "team.permission",
-  "POST /api/ai/ask": "schedule.read",
-  "POST /api/ai/import-schedule": "import.commit",
   "POST /api/auth/demo": "public",
   "POST /api/auth/invite/accept": "public",
   "POST /api/auth/login": "public",
@@ -345,10 +352,15 @@ export const ROUTE_POLICY: Record<string, Policy> = {
   "POST /api/auth/verify/request": "public",
   /* Buying a plan: see the note on AnonymousOrCapability above. */
   "POST /api/billing/checkout": { anonymous: "allow", signedIn: "billing.pay" },
-  /* Stripe's customer portal -- payment methods, invoices, cancellation. Owner only, and a
-     session is required: the route resolves a customer from an email in the request body,
-     so while it was public, anyone who knew a customer's email could open their billing. */
+  /* Stripe's customer portal -- payment methods, invoices, cancellation. Owner only, and for the
+     Owner's own workspace: the route takes no email and no customer from the request. */
   "POST /api/billing/portal": "billing.pay",
+  /* Picking, changing, ending and keeping a plan or an add-on, and asking what came of a visit to the
+     payment page (features/plans/routes.ts). The Owner's, like paying itself. */
+  "POST /api/billing/pick": "billing.pay",
+  "POST /api/billing/end": "billing.pay",
+  "POST /api/billing/keep": "billing.pay",
+  "POST /api/billing/return": "billing.pay",
   "POST /api/billing/webhook": "public",
   "POST /api/business-profile": "org.settings",
   "POST /api/contact-sales": "public",
@@ -404,8 +416,8 @@ export const ROUTE_POLICY: Record<string, Policy> = {
      at that login's level. Who you are is all these two read, like the settings row above. */
   "GET /api/desktop/me": "signed-in",
   "POST /api/desktop/disconnect": "signed-in",
-  /* BuildFlow for Mac, step 6: voice (desktopAsk.ts). Asking is a read that needs a body, like
-     POST /api/ai/ask, whose capability it shares. Every proposal changes a job, so accepting one needs
+  /* BuildFlow for Mac, step 6: voice (desktopAsk.ts). Asking is a read that needs a body,
+     so its capability is a read's. Every proposal changes a job, so accepting one needs
      jobs.write at the door; the handler then checks the capability of the exact write it makes, as the
      website's endpoint for it would (assignments.write when the job's bookings move). Rejecting one
      changes nothing, and only its own Mac can reach it. */
@@ -417,6 +429,23 @@ export const ROUTE_POLICY: Record<string, Policy> = {
      teammate, which deletes the login and every key it holds. See desktop.ts. */
   "GET /api/me/devices": "signed-in",
   "DELETE /api/me/devices/:id": "signed-in",
+  /* Safer sign-in (features/sign-in). Under /api/auth there is no session yet: each route asks for the ticket the first step left,
+     or for a token out of a mail. Under /api/me/security it is your own login only, the handlers ask for the password or a code
+     again, and they refuse the shared demo login everywhere, not only where it is locked. */
+  "GET /api/auth/second-step": "public",
+  "POST /api/auth/second-step": "public",
+  "POST /api/auth/second-step/lost": "public",
+  "POST /api/auth/lost-phone/start": "public",
+  "POST /api/auth/lost-phone/stop": "public",
+  "GET /api/me/security": "signed-in",
+  "POST /api/me/security/two-step/start": "signed-in",
+  "POST /api/me/security/two-step/confirm": "signed-in",
+  "POST /api/me/security/two-step/off": "signed-in",
+  "POST /api/me/security/backup-codes": "signed-in",
+  "POST /api/me/security/password": "signed-in",
+  "POST /api/me/security/lost-phone/stop": "signed-in",
+  "DELETE /api/me/security/devices": "signed-in",
+  "DELETE /api/me/security/devices/:id": "signed-in",
   /* BuildFlow for Mac, step 5: the live inbox (desktopInboxRoutes.ts), under the device gate. Reading
      the inbox and hearing its nudges is reading as yourself, like /api/desktop/me; the read state is
      your own, like /api/me/settings. Answering a task is "signed-in" at the route because one route
@@ -471,17 +500,10 @@ export function decide(policy: Policy | undefined, level: PermissionLevel | null
  * Feedback is about BuildFlow, not about the workspace, so a visitor telling us something is not a
  * visitor changing what the next one sees. Signing in and out are `"public"` and never reach this.
  *
- * `POST /api/ai/ask` is here because the method is a lie about what it does: asking BuildFlow AI a
- * question is a read that happens to need a body. Its capability says so — `schedule.read` — and the
- * handler only calls `store.bootstrap` and the model. `readOnlyRefusal` reads the METHOD on purpose,
- * because three capability names hide a mutation; this is the same coin's other face, and it cost the
- * demo its most visible feature. A visitor who cannot ask the assistant anything is being shown a
- * worse product than the one on the pricing page.
- *
- * `POST /api/ai/import-schedule` is deliberately NOT here. Its capability is `import.commit` and it
- * means it: the answer becomes projects and jobs in the workspace everyone else is looking at.
+ * `readOnlyRefusal` reads the METHOD on purpose, because three capability names hide a mutation. A
+ * route that is a read but needs a body belongs here too, or the lock takes it away from the demo.
  */
-const READ_ONLY_EXCEPTIONS = new Set(["POST /api/feedback", "POST /api/ai/ask"]);
+const READ_ONLY_EXCEPTIONS = new Set(["POST /api/feedback"]);
 
 /**
  * Whether the shared demo is locked, from the environment.
@@ -600,6 +622,13 @@ export function installRoutePolicy(app: express.Application): void {
      "never got a guard" at boot. */
 }
 
+/** What a workspace may do without a plan (features/plans/lock.ts). The app puts it on `app.locals.planRefusal` when it starts. */
+export type PlanCheck = (
+  req: express.Request,
+  policy: Policy | undefined,
+  key: string
+) => null | Promise<{ status: number; body: unknown } | null>;
+
 function guard(app: express.Application, key: string): express.RequestHandler {
   guardedKeysFor(app).add(key);
   return (req, res, next) => {
@@ -609,8 +638,11 @@ function guard(app: express.Application, key: string): express.RequestHandler {
       // after the ladder, not instead of it: a demo session is an owner, so the ladder lets it
       // through everything and this is the only thing standing between it and the next visitor's work
       (req.readOnlyDemo ? readOnlyRefusal(policy, req.method, key) : null);
-    if (!denial) return next();
-    res.status(denial.status).json(denial.body);
+    if (denial) return void res.status(denial.status).json(denial.body);
+    // last: somebody who may do this in a workspace that has a plan (null for nearly every request, without looking anything up)
+    const needsPlan = (app.locals.planRefusal as PlanCheck | undefined)?.(req, policy, key) ?? null;
+    if (!needsPlan) return next();
+    needsPlan.then((refusal) => (refusal ? void res.status(refusal.status).json(refusal.body) : next()), next);
   };
 }
 

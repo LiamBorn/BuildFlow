@@ -101,29 +101,22 @@ describe("the page's Content-Security-Policy", () => {
 });
 
 describe("the page's Permissions-Policy", () => {
-  /* The assistant's "Talk to BuildFlow AI" button listens through the browser's speech recognition,
-     which the microphone permission governs. `microphone=()` refused it on the published site without
-     the browser ever asking (fixed 2026-09-26), while development, where Vite serves the page without
-     these headers, never showed it. Written out whole on purpose: the point is the exact policy, so a
-     change to any of its three parts has to be made here too. */
-  it("lets BuildFlow's own page use the microphone, and nothing use the camera or a location", async () => {
+  /* Nothing on the site listens since the assistant and its "Talk to BuildFlow AI" button came out
+     (2026-12-28). Written out whole on purpose: the point is the exact policy, so a change to any of
+     its three parts has to be made here too. */
+  it("lets nothing use the camera, the microphone or a location", async () => {
     const app = await freshApp();
     serveClient(app, clientBuild());
     for (const page of ["/", "/index.html", "/some/deep/link"]) {
       const res = await request(app).get(page).expect(200);
-      expect(res.headers["permissions-policy"], page).toBe("camera=(), microphone=(self), geolocation=()");
+      expect(res.headers["permissions-policy"], page).toBe("camera=(), microphone=(), geolocation=()");
     }
   });
 
-  it("never opens the microphone to another origin, or to everyone", async () => {
+  it("never opens one of them to another origin, or to everyone", async () => {
     const app = await freshApp();
     serveClient(app, clientBuild());
     const policy = String((await request(app).get("/")).headers["permissions-policy"]);
-    const microphone = policy
-      .split(",")
-      .find((part) => part.trim().startsWith("microphone="))
-      ?.trim();
-    expect(microphone).toBe("microphone=(self)");
     expect(policy).not.toContain("*");
     expect(policy).not.toMatch(/https?:/);
   });

@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import App from "../App";
 import { enterDashboard, installAppHarness, state } from "../test/appHarness";
 import { bootstrapFixture } from "../test/fixture";
+import { onFree, onPro, standing } from "../test/standing";
 
 const openUpgrade = () => {
   fireEvent.click(screen.getByRole("button", { name: "Upgrade" }));
@@ -21,7 +22,10 @@ describe("the Upgrade button", () => {
   installAppHarness();
 
   it("shows the plan the workspace is on, and only the better ones", async () => {
-    state.bootstrapPayload = { ...bootstrapFixture, selectedPlan: "pro", seats: 12 };
+    state.bootstrapPayload = {
+      ...bootstrapFixture,
+      standing: onPro({ bought: { period: "monthly", people: 12, failed: false, renewsAt: "2026-07-16T09:00:00.000Z", endsAt: null } })
+    };
     render(<App />);
     await enterDashboard();
 
@@ -29,7 +33,7 @@ describe("the Upgrade button", () => {
     // requirement 1: the current plan, read off the org rather than this browser
     expect(within(menu).getByText("Your plan")).toBeInTheDocument();
     expect(within(menu).getByText("Pro")).toBeInTheDocument();
-    expect(within(menu).getByText(/12 seats/)).toBeInTheDocument();
+    expect(within(menu).getByText(/\$240 a month for 12 people/)).toBeInTheDocument();
 
     // requirement 2: the plans above it, and nothing at or below it
     const rows = within(menu).getAllByRole("menuitem");
@@ -42,7 +46,7 @@ describe("the Upgrade button", () => {
   });
 
   it("offers everything above Free on a free workspace", async () => {
-    state.bootstrapPayload = { ...bootstrapFixture, selectedPlan: "free" };
+    state.bootstrapPayload = { ...bootstrapFixture, standing: onFree() };
     render(<App />);
     await enterDashboard();
 
@@ -56,7 +60,7 @@ describe("the Upgrade button", () => {
 
   /** The whole reason the button is conditional: there is no upgrade from the top plan. */
   it("is absent on the top plan, rather than leading nowhere", async () => {
-    state.bootstrapPayload = { ...bootstrapFixture, selectedPlan: "enterprise" };
+    state.bootstrapPayload = { ...bootstrapFixture, standing: standing({ state: "arranged", plan: "enterprise" }) };
     render(<App />);
     await enterDashboard();
 
@@ -64,12 +68,12 @@ describe("the Upgrade button", () => {
   });
 
   it("opens Billing, which is where a plan is actually changed", async () => {
-    state.bootstrapPayload = { ...bootstrapFixture, selectedPlan: "free" };
+    state.bootstrapPayload = { ...bootstrapFixture, standing: onFree() };
     render(<App />);
     await enterDashboard();
 
     const menu = openUpgrade();
-    fireEvent.click(within(menu).getByRole("menuitem", { name: /Business/ }));
+    fireEvent.click(within(menu).getByRole("menuitem", { name: /^Business/ }));
 
     expect(await screen.findByRole("heading", { name: "Billing" })).toBeInTheDocument();
     // and the menu is gone, not left hanging over the page it navigated to

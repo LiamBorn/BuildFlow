@@ -9,9 +9,9 @@
  * pages share comes from the one page hook; this file is the board and its
  * drop rule.
  */
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { DragEndEvent, DragOverEvent } from "@dnd-kit/core";
-import type { BootstrapPayload, Status } from "@buildflow/shared";
+import type { BootstrapPayload, Job, Status } from "@buildflow/shared";
 import { updateJob } from "../../api";
 import { KANBAN_LANES, ScheduleCarryLayer, ScheduleKanbanView, plural } from "../parts";
 import { scheduleAccessibility } from "../dragKeyboard";
@@ -21,6 +21,9 @@ import { kanbanLaneOf, kanbanMove } from "../lanes";
 import { ScheduleExportMenu } from "../ExportMenu";
 import type { ScheduleTarget } from "../links";
 import { BackToScheduleButton, SchedulePageFrame, useSchedulePage } from "../page";
+import { finished, landed } from "../../look/landing";
+import { BoardHead, todayStamp } from "../../look/Board";
+import { lookOn } from "../../look/switch";
 
 export type KanbanPageProps = {
   data: BootstrapPayload;
@@ -36,7 +39,10 @@ export type KanbanPageProps = {
 const KANBAN_FILTERS = { statuses: false } as const;
 
 export function KanbanPage({ data: liveData, reload, onOpenSchedule, onOpenPage, releaseTag }: KanbanPageProps) {
-  const page = useSchedulePage({ data: liveData, reload, onOpenPage, page: "kanban", filterOptions: KANBAN_FILTERS });
+  /* A card stays in the lane it was dropped in while its move is being saved, and goes back only when the save was refused. (In the
+     look before, it goes home first and turns up in the new lane once the board has been read again.) */
+  const [moved, setMoved] = useState<Record<string, Partial<Job>>>({});
+  const page = useSchedulePage({ data: liveData, reload, onOpenPage, page: "kanban", overrides: moved, filterOptions: KANBAN_FILTERS });
   const { data, scope, jobs, weekIso, selectedJob, openJob, suppressClick, releaseClick, busy, pendingId, runChange, say } = page;
 
   /* THE PLANNER'S OWN ORDER for each lane, and the preview while a card is between lanes. Both
@@ -76,7 +82,13 @@ export function KanbanPage({ data: liveData, reload, onOpenSchedule, onOpenPage,
   const onDragOver = (event: DragOverEvent) => {
     const dragged = event.active.data.current as { jobId?: string; lane?: string } | undefined;
     const dropped = event.over?.data.current as { jobId?: string; status?: Status; lane?: string } | undefined;
-    trackHover({ itemId: dragged?.jobId, section: laneUnder(dropped), overId: dropped?.jobId ?? null, ownSection: dragged?.lane });
+    trackHover({
+      itemId: dragged?.jobId,
+      section: laneUnder(dropped),
+      overId: dropped?.jobId ?? null,
+      ownSection: dragged?.lane,
+      at: event.delta
+    });
   };
 
   // the live announcements name the job and the lane
@@ -126,19 +138,30 @@ export function KanbanPage({ data: liveData, reload, onOpenSchedule, onOpenPage,
     if (!targetStatus) return; // the lane it already sits in
     const job = data.jobs.find((candidate) => candidate.id === jobId);
     const name = job?.name ?? "Job";
+    const look = lookOn();
+    if (look) setMoved((current) => ({ ...current, [jobId]: { status: targetStatus } }));
+    const inPlace = landed(jobId);
     // where it lands in the new lane is the planner's too, saved before the status goes over
     await persistOrder({ ...order, [targetLane]: insertInLane(laneIds(targetLane, order), jobId, overJobId) });
-    await runChange({
+    const saved = await runChange({
       id: jobId,
       name,
       // the version this card was drawn from, so a lane drop cannot overwrite somebody else's move
-      write: () => updateJob(jobId, { status: targetStatus }, job?.version),
+      write: async () => {
+        const result = await updateJob(jobId, { status: targetStatus }, job?.version);
+        await inPlace; // the line with Undo opens above the board, so the card lands first
+        return result;
+      },
       done: `${name} moved to ${kanbanLaneOf(targetStatus)?.label ?? targetStatus}`,
       // for a few seconds the move can be taken back: the status it had before. No version on the
       // way back — this move has already moved it on by one.
       undo: sourceStatus ? () => updateJob(jobId, { status: sourceStatus }) : null,
       undone: `${name} back to ${sourceStatus}`
     });
+    if (!look) return;
+    // from here the board says where the card is: the new lane when it was saved, its own when it was not
+    setMoved(({ [jobId]: _, ...rest }) => rest);
+    if (saved && targetStatus === "Complete") finished(jobId);
   };
 
   return (
@@ -149,6 +172,7 @@ export function KanbanPage({ data: liveData, reload, onOpenSchedule, onOpenPage,
       title="Kanban"
       titleTutorialId="kanban-page-title"
       sub="Every job by status. Drag a card into another lane to move it along, or between two cards to place it there; open one for the details."
+      opening={{ name: "Kanban", rest: `${plural(jobs.length, "job")} by status` }}
       releaseTag={releaseTag}
       onOpenSchedule={onOpenSchedule}
       controls={
@@ -160,6 +184,13 @@ export function KanbanPage({ data: liveData, reload, onOpenSchedule, onOpenPage,
       boardLabel="Jobs by status"
       drag={{ accessibility, onDragEnd, onDragOver, onDragCancel: clearHover }}
     >
+      {lookOn() && (
+        <BoardHead
+          stamp={todayStamp()}
+          title="Jobs by status"
+          range={`${plural(jobs.length, "job")} · ${plural(new Set(jobs.map((job) => job.projectId)).size, "project")}`}
+        />
+      )}
       {/* the card under the hand (parts/carry.tsx) */}
       <ScheduleCarryLayer />
       <ScheduleKanbanView

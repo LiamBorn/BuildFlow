@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import App from "../App";
 import { enterDashboard, installAppHarness, state } from "../test/appHarness";
 import { bootstrapFixture } from "../test/fixture";
-import { DEFAULT_PREFERENCES, parsePreferences } from "../preferences";
+import { DEFAULT_PREFERENCES, FONT_OPTIONS, parsePreferences, PREFERENCES_SETTING } from "../preferences";
 
 /** The panel, once the gear has been clicked. */
 async function openPreferences() {
@@ -121,9 +121,13 @@ describe("the top bar's Preferences panel", () => {
   it("switches theme mode, and tells the browser so its own chrome follows", async () => {
     const panel = await openPreferences();
     expect(shell().dataset.bfMode).toBe("light");
+    // the dialogs stand outside the shell and read the same marks on the body
+    expect(document.body).toHaveClass("shell-on");
+    expect(document.body.dataset.onMode).toBe("light");
 
     choose(panel, "Theme Mode", "Dark");
     await waitFor(() => expect(shell().dataset.bfMode).toBe("dark"));
+    expect(document.body.dataset.onMode).toBe("dark");
 
     choose(panel, "Theme Mode", "System");
     await waitFor(() => expect(shell().dataset.bfMode).toBe("system"));
@@ -218,6 +222,22 @@ describe("the top bar's Preferences panel", () => {
       expect(parsePreferences({ colors }).colors, colors).toBe(colors);
     }
     expect(parsePreferences({ colors: "purple" }).colors).toBe(DEFAULT_PREFERENCES.colors);
+  });
+
+  /* Fonts was a disabled control when the reader was written, and it went on answering Inter after the
+     eighteen were built: a font could be picked, was saved, and was gone on the next visit. */
+  it("reads every font it offers back from a saved copy, and nothing else", () => {
+    for (const { id } of FONT_OPTIONS) expect(parsePreferences({ font: id }).font, id).toBe(id);
+    for (const other of ["comic-sans", 7, undefined]) expect(parsePreferences({ font: other }).font).toBe(DEFAULT_PREFERENCES.font);
+  });
+
+  it("opens in the font picked last time, and fetches it", async () => {
+    const saved = JSON.stringify({ ...DEFAULT_PREFERENCES, font: "lora" });
+    state.bootstrapPayload = { ...bootstrapFixture, userSettings: { [PREFERENCES_SETTING]: saved } };
+    const panel = await openPreferences();
+    await waitFor(() => expect(shell().dataset.bfFont).toBe("lora"));
+    expect((document.getElementById("bf-font-active") as HTMLLinkElement | null)?.href).toContain("family=Lora");
+    expect(within(panel).getByLabelText("Fonts")).toHaveValue("lora");
   });
 
   it("offers the colour sets — Default (white, gray, black), Blue, Red, Green and Yellow — and carries the choice on data-bf-colors, never a theme", async () => {

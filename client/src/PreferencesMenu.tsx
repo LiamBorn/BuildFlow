@@ -16,6 +16,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Check, ChevronDown, RotateCcw, Settings } from "lucide-react";
 import { isInOwnPopup } from "./components/ui/selectMenu";
+import { spreadFrom } from "./look/spread";
 import {
   FONT_GROUP_LABELS,
   FONT_OPTIONS,
@@ -65,7 +66,7 @@ function Segmented<T extends string>({
   value: T;
   options: Array<{ id: T; label: string }>;
   disabled?: boolean;
-  onChange: (value: T) => void;
+  onChange: (value: T, button: Element) => void;
 }) {
   return (
     <div className="pref-segmented" role="radiogroup" aria-label={label} data-disabled={disabled ? "true" : undefined}>
@@ -77,7 +78,7 @@ function Segmented<T extends string>({
           className="pref-seg"
           aria-checked={value === option.id}
           disabled={disabled}
-          onClick={() => onChange(option.id)}
+          onClick={(event) => onChange(option.id, event.currentTarget)}
         >
           {option.label}
         </button>
@@ -108,7 +109,8 @@ export function PreferencesMenu({
   onRestoreDefaults,
   isDefault,
   onOpenSettings,
-  onClose
+  onClose,
+  inSettings = false
 }: {
   preferences: AppPreferences;
   onUpdate: (patch: Partial<AppPreferences>) => void;
@@ -117,6 +119,8 @@ export function PreferencesMenu({
   isDefault: boolean;
   onOpenSettings: () => void;
   onClose: () => void;
+  /** Drawn as the first section of Settings › Preferences (the new look), where it is a part of the page and not a panel of its own. */
+  inSettings?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const ids = useId();
@@ -160,9 +164,14 @@ export function PreferencesMenu({
   }, [onClose]);
 
   return (
-    <div className="pref-menu" ref={panelRef} role="dialog" aria-label="Preferences">
+    <div
+      className="pref-menu"
+      ref={panelRef}
+      role={inSettings ? "group" : "dialog"}
+      aria-label={inSettings ? "Look and layout" : "Preferences"}
+    >
       <header className="pref-head">
-        <h2>Preferences</h2>
+        <h2>{inSettings ? "Look and layout" : "Preferences"}</h2>
         <p>Customize your dashboard layout preferences.</p>
       </header>
 
@@ -214,7 +223,12 @@ export function PreferencesMenu({
       </Field>
 
       <Field label="Theme Mode">
-        <Segmented label="Theme Mode" value={preferences.mode} options={MODE_OPTIONS} onChange={(mode) => onUpdate({ mode })} />
+        <Segmented
+          label="Theme Mode"
+          value={preferences.mode}
+          options={MODE_OPTIONS}
+          onChange={(mode, button) => spreadFrom(button, mode, () => onUpdate({ mode }))}
+        />
       </Field>
 
       <Field label="Page Layout">

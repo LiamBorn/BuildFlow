@@ -42,7 +42,7 @@ import type { BuildFlowStore } from "./database.js";
 import type { PersonsMeetings } from "./calendar.js";
 import { buildDesktopInbox, dayIn, desktopTasks, type DesktopInbox } from "./desktopInbox.js";
 import type { DesktopNudges } from "./desktopNudges.js";
-import { can } from "./permissions.js";
+import { can, type PlanCheck } from "./permissions.js";
 
 /* ── what the routes are handed ───────────────────────────────────────────── */
 
@@ -292,6 +292,10 @@ export function registerDesktopInboxRoutes(app: express.Application, deps: Deskt
       });
       return;
     }
+    // and whether the workspace's plan allows that answer: this route names no capability, so the guard couldn't tell which one it needs
+    const planRefusal = req.app.locals.planRefusal as PlanCheck | undefined;
+    const refused = await planRefusal?.(req, asIfAllowed.action.capability, "POST /api/desktop/tasks/:taskId/:actionId");
+    if (refused) return void res.status(refused.status).json(refused.body);
     // then exactly as the inbox listed it for them: a task that is somebody else's to do is not theirs to answer
     const mine = find(desktopTasks(data, { ...options, can: (capability) => can(account.role, capability) }));
     if (!mine) return gone();

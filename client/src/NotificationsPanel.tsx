@@ -28,6 +28,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bell, Check, ChevronRight, Laptop, MoreHorizontal, Search, Settings, X } from "lucide-react";
+import { MAC_PAGE_SHOWN } from "./landing/cta";
 import { notificationNeedsAttention, projectsManagedBy, type BootstrapPayload } from "@buildflow/shared";
 import type { NotificationItem, NotificationTarget } from "./notifications/bellItems";
 import type { useReadNotifications } from "./notifications/readState";
@@ -72,6 +73,7 @@ function targetLabel(target?: NotificationTarget): string {
  * BuildFlow for Mac puts these same notifications in the MacBook's notch (2026-09-26), so the drawer
  * offers it at its foot to someone reading on a Mac, until they hide it; the "more" menu keeps the way
  * there either way. Its page opens in a new tab, as Settings › Devices opens it, so the app stays put.
+ * While the Mac app is out of the launch, nothing here mentions it (MAC_PAGE_SHOWN in landing/cta.ts).
  */
 const MAC_PAGE = "/#mac";
 /** A Mac's browser says "Macintosh", and so does an iPad's Safari, which a touch screen tells apart. */
@@ -194,9 +196,11 @@ export function NotificationsPanel({ id, items, data, onClose, onOpenSettings, o
                 >
                   <Check size={15} /> Mark all as read
                 </button>
-                <a role="menuitem" href={MAC_PAGE} target="_blank" rel="noopener noreferrer" onClick={() => setMoreOpen(false)}>
-                  <Laptop size={15} /> Get BuildFlow for Mac
-                </a>
+                {MAC_PAGE_SHOWN && (
+                  <a role="menuitem" href={MAC_PAGE} target="_blank" rel="noopener noreferrer" onClick={() => setMoreOpen(false)}>
+                    <Laptop size={15} /> Get BuildFlow for Mac
+                  </a>
+                )}
               </div>
             )}
           </div>
@@ -230,7 +234,7 @@ export function NotificationsPanel({ id, items, data, onClose, onOpenSettings, o
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search notifications by project, crew and more…"
+            placeholder="Search by project, crew and more…"
             aria-label="Search notifications"
           />
         </span>
@@ -310,7 +314,7 @@ export function NotificationsPanel({ id, items, data, onClose, onOpenSettings, o
         </div>
       )}
 
-      {macOffer && (
+      {MAC_PAGE_SHOWN && macOffer && (
         <aside className="bfnt-mac" aria-label="BuildFlow for Mac">
           <span className="bfnt-mac-mark" aria-hidden="true">
             <Laptop size={17} />

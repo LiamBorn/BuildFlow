@@ -23,6 +23,7 @@ import { localIsoDate, type BootstrapPayload, type PermissionLevel, type TimeEnt
 import { TimeCardPage } from "../TimeCard";
 import { weekDays } from "../schedule/scheduleUtils";
 import { bootstrapFixture } from "../test/fixture";
+import { lookOn } from "../look/switch";
 
 const as = (permission: PermissionLevel): BootstrapPayload => ({
   ...bootstrapFixture,
@@ -291,7 +292,7 @@ describe("the team's week", () => {
     await waitFor(() => expect(asked.at(-1)).toEqual({ from: monday, to: shift(monday, 6) }));
     expect(await screen.findByText("Nobody put time in for that week.")).toBeInTheDocument();
     const label = new Date(`${monday}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    expect(document.querySelector(".tc-week-chip")).toHaveTextContent(label);
+    expect(document.querySelector(lookOn() ? ".tc-bar-week" : ".tc-week-chip")).toHaveTextContent(label);
     expect(screen.getByRole("button", { name: "Next week" })).toBeEnabled();
 
     fireEvent.click(screen.getByRole("button", { name: "This week" }));

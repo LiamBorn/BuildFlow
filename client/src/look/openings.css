@@ -1,0 +1,477 @@
+/* ============================================================================
+   HOW EVERY PAGE BUT HOME OPENS. It is Home's own piece (`.rc-hero`, pages.css) set a little closer, so a page's first figures
+   and rows show without scrolling; what is here is only what the other pages put into it.
+   ========================================================================== */
+html[data-look="recastable"] .rc-hero.is-section {
+  position: relative;
+  min-width: 0;
+  flex-wrap: nowrap;
+  padding: 156px 0 4px;
+  gap: 0;
+}
+html[data-look="recastable"] .rc-hero :is(.rc-hero-name, .rc-hero-rest) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.26em;
+  background: none;
+}
+html[data-look="recastable"] .rc-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-look="recastable"] .is-section .rc-hero-title {
+  align-items: center;
+}
+html[data-look="recastable"] .is-section .rc-hero-sub {
+  margin: 4px 0 16px;
+  max-width: 760px;
+  color: var(--rc-ink-soft);
+  text-wrap: balance;
+}
+
+/* ---- the bar: a search on the lists, the filters on the Schedule pages ---- */
+html[data-look="recastable"] .is-section :is(.rc-hero-bar, .sched-filters) {
+  margin-inline: auto;
+}
+html[data-look="recastable"] .rc-hero .rc-hero-field :is(input, select) {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-ink);
+  font: 400 16px/24px var(--rc-font);
+  text-overflow: ellipsis;
+  appearance: none;
+  outline: 0;
+}
+html[data-look="recastable"] .rc-hero .rc-hero-field input::placeholder {
+  color: var(--rc-muted);
+  opacity: 1;
+}
+html[data-look="recastable"] .rc-hero .rc-hero-field select {
+  cursor: pointer;
+}
+html[data-look="recastable"] .rc-hero-field.is-plain {
+  color: var(--rc-ink);
+  cursor: default;
+}
+html[data-look="recastable"] .rc-hero-field svg {
+  flex: none;
+}
+html[data-look="recastable"] .rc-hero-clear {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rc-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .rc-hero-clear:hover {
+  background: var(--rc-field-hover);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .rc-hero-go {
+  flex: none;
+  padding: 0;
+}
+
+/* the Schedule pages: the filters every one of them shares stand in the bar, side by side */
+html[data-look="recastable"] .rc-hero-filters {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+html[data-look="recastable"] .rc-hero .sched-filters {
+  width: 100%;
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+}
+html[data-look="recastable"] .rc-hero .sched-filters > .filter-strip {
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 28px;
+  background: var(--rc-field);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  transition: box-shadow var(--rc-t-tint);
+}
+html[data-look="recastable"] .rc-hero .sched-filters > .filter-strip:focus-within {
+  box-shadow: 0 0 0 2px var(--rc-accent-line);
+}
+/* each list as wide as what it says, so none is cut while there is room */
+html[data-look="recastable"] .rc-hero .filter-strip .schedule-select {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+html[data-look="recastable"] .rc-hero .filter-strip :is(.schedule-select, .schedule-select select, .outline-button, .sched-filters-clear) {
+  border: 0;
+  border-radius: 20px;
+  background-color: transparent;
+  box-shadow: none;
+}
+html[data-look="recastable"] .rc-hero .filter-strip .schedule-select select {
+  field-sizing: content;
+  min-width: 100%;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 34px 0 14px;
+  text-overflow: ellipsis;
+}
+html[data-look="recastable"] .rc-hero .filter-strip :is(.schedule-select, .outline-button, .sched-filters-clear):hover {
+  background-color: var(--rc-field-hover);
+}
+html[data-look="recastable"] .rc-hero .filter-strip :is(.outline-button, .sched-filters-clear) {
+  flex: none;
+  height: 40px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+html[data-look="recastable"] .rc-hero .filter-strip > .rc-hero-go {
+  margin-left: 6px;
+}
+html[data-look="recastable"] .rc-hero .sched-filters-note {
+  margin: 0;
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .rc-hero .sched-filters > .schedule-filter-panel {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}
+html[data-look="recastable"] .rc-hero .sched-views-bar {
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+}
+
+/* ---- the chips: what you mostly come to do in blue, then the page's views, each with how many it holds ---- */
+html[data-look="recastable"] .rc-hero .rc-chips {
+  margin: 14px 0 0;
+}
+html[data-look="recastable"] .rc-chips-views {
+  display: contents;
+}
+html[data-look="recastable"] .rc-chip {
+  white-space: nowrap;
+}
+html[data-look="recastable"] .rc-chip .rc-chip-n {
+  order: -1;
+  box-sizing: border-box;
+  min-width: 24px;
+  width: auto;
+  padding: 0 6px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+html[data-look="recastable"] .rc-chip.is-bare {
+  padding: 0 14px;
+}
+html[data-look="recastable"] .is-section .rc-chip.is-main {
+  padding: 0 16px 0 13px;
+}
+html[data-look="recastable"] .rc-chip.is-on,
+html[data-look="recastable"] .rc-chip.is-on:hover {
+  border-color: transparent;
+  background: var(--rc-select);
+  color: var(--rc-select-ink);
+}
+html[data-look="recastable"] .rc-chip.is-on .rc-chip-n {
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .is-section .rc-hero-meta {
+  margin-top: 12px;
+}
+
+/* the TimeCard's eight sections, still one row at 1440 */
+html[data-look="recastable"] .rc-chips:has(.rc-chips-views > :nth-child(8)) {
+  gap: 6px;
+}
+html[data-look="recastable"] .rc-chips:has(.rc-chips-views > :nth-child(8)) .rc-chip {
+  padding-right: 11px;
+  gap: 6px;
+  font-size: 13px;
+}
+/* four figures stand four or two to a row, never three and one */
+@media (min-width: 768px) {
+  html[data-look="recastable"] .hs-kpis:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  html[data-look="recastable"] .hs-kpis:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* and five all in one row, or three over two that fill theirs: never a gap at the end */
+html[data-look="recastable"] .hs-kpis:has(> :nth-child(5):last-child) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 1099px) {
+  html[data-look="recastable"] .hs-kpis:has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-look="recastable"] .hs-kpis > :nth-child(-n + 3):has(~ :nth-child(5):last-child) {
+    grid-column: span 2;
+  }
+  html[data-look="recastable"] .hs-kpis > :nth-child(4):has(+ :last-child),
+  html[data-look="recastable"] .hs-kpis > :nth-child(5):last-child {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .hs-kpis > :nth-child(-n + 4):has(~ :nth-child(5):last-child) {
+    grid-column: span 3;
+  }
+  html[data-look="recastable"] .hs-kpis > :nth-child(5):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* what the bar finds comes up clear of the buttons along the top */
+html[data-look="recastable"]
+  :is(.hs-index-card, .hs-kpis, .reports-card, .schedule-board, .schedule-kpis, .dash-board, .tc-grid, .gantt-page .schedule-control-row) {
+  scroll-margin-top: 60px;
+}
+
+/* a narrow page gives the pill room on one side only: its opening stays under the picture, and clear of the pill */
+@media (min-width: 768px) and (max-width: 1279px) {
+  html[data-look="recastable"] .rc-hero.is-section {
+    margin-right: calc(24px - var(--rc-pill-room));
+    padding-inline: calc(var(--rc-pill-room) - 24px);
+  }
+}
+
+/* ---- under the opening of a Schedule page ---- */
+html[data-look="recastable"] .rc-how {
+  margin: 0 0 12px;
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .schedule-page .schedule-control-row {
+  margin: 0;
+  align-items: center;
+}
+html[data-look="recastable"] .schedule-control-row > .sched-cpm {
+  flex: 0 1 auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+html[data-look="recastable"] .schedule-control-row > .gantt-zoom {
+  margin-left: 0;
+}
+/* the TimeCard: its week stands in the bar */
+html[data-look="recastable"] .tc-bar-week {
+  flex: 1;
+  min-width: 0;
+  font: 400 16px/24px var(--rc-font);
+}
+html[data-look="recastable"] .rc-hero-field .tc-weeknav {
+  margin: 0;
+  background: none;
+}
+html[data-look="recastable"] .tc-bar-days {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+html[data-look="recastable"] .tc-bar-days button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rc-ink);
+  font: 500 14px/20px var(--rc-font);
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .tc-bar-days button:hover:not(:disabled) {
+  background: var(--rc-field-hover);
+}
+html[data-look="recastable"] .tc-bar-days button[aria-pressed="true"] {
+  background: var(--rc-select);
+  color: var(--rc-select-ink);
+}
+/* the Schedule: how the plan stands and what decides its end, side by side */
+html[data-look="recastable"] .rc-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+html[data-look="recastable"] .rc-facts > * {
+  margin: 0;
+  min-width: 0;
+}
+@media (min-width: 1360px) {
+  html[data-look="recastable"] .rc-facts {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+/* the board's own buttons stand at the end of the saved views' row */
+@media (min-width: 1100px) {
+  html[data-look="recastable"] .rc-hero.is-section > .hs-home-topline-actions {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    margin: 0;
+    flex-direction: row;
+  }
+  html[data-look="recastable"] .rc-hero.is-section:has(> .hs-home-topline-actions) .rc-hero-meta {
+    max-width: calc(100% - 560px);
+    min-height: 36px;
+  }
+}
+/* the four figures: Home's, with what each one counts on one line */
+html[data-look="recastable"] .schedule-page .kpi-grid.schedule-kpis .kpi-card {
+  min-height: 0;
+  padding: 12px 16px;
+}
+
+/* no room for the filters side by side: a small card of them, three to a row, two on a phone */
+@media (max-width: 1099px) {
+  html[data-look="recastable"] .rc-hero .sched-filters > .filter-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 6px;
+    border-radius: 24px;
+  }
+  html[data-look="recastable"] .rc-hero .sched-filters > .filter-strip > :is(.schedule-select, .outline-button, .sched-filters-clear) {
+    width: 100%;
+    justify-content: center;
+  }
+  html[data-look="recastable"] .rc-hero .filter-strip > .rc-hero-go {
+    grid-column: -2 / -1;
+    margin: 0 0 0 auto;
+  }
+}
+
+/* ---- a phone: the section's pages stand over the picture, the filters make a small card, the chips run in one row ---- */
+/* on an upright tablet the bar may stand as wide as the page, or "All Crew Types" is cut */
+@media (min-width: 768px) and (max-width: 1099px) {
+  html[data-look="recastable"] .is-section > .rc-hero-filters {
+    width: calc(100% + 96px);
+    margin-inline: -48px;
+  }
+}
+@media (max-width: 767px) {
+  html[data-look="recastable"] .main-panel:has(.rc-phone-pages) .rc-sky-spot.is-small {
+    top: 112px;
+    width: 156px;
+    height: 120px;
+    margin-left: -78px;
+  }
+  html[data-look="recastable"] .rc-hero.is-section {
+    padding-top: 160px;
+  }
+  html[data-look="recastable"] .is-section .rc-hero-title {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  html[data-look="recastable"] .is-section .rc-hero-top {
+    margin: 0 0 2px;
+  }
+  html[data-look="recastable"][data-rc-mode] .rc-hero.is-section .rc-hero-top .rc-top-text {
+    height: auto;
+    padding: 0;
+    font: 500 13px/20px var(--rc-font);
+    color: var(--rc-ink-soft);
+  }
+  html[data-look="recastable"] .app-shell:has(.rc-sky) .is-section .rc-hero-top .rc-top-text {
+    min-height: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+  html[data-look="recastable"] .rc-phone-pages button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  html[data-look="recastable"] .rc-hero .sched-filters > .filter-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* without the Statuses button the arrow would stand in a row of its own */
+  html[data-look="recastable"] .rc-hero .filter-strip:not(:has(> .outline-button, > .sched-filters-clear)) > .rc-hero-go {
+    display: none;
+  }
+  html[data-look="recastable"] .is-section .rc-hero-bar:has(.tc-bar-week) {
+    height: auto;
+  }
+  html[data-look="recastable"] .is-section .rc-hero-field:has(.tc-bar-week) {
+    height: auto;
+    padding-block: 8px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  html[data-look="recastable"] .rc-hero-field :is(.tc-weeknav, .tc-bar-days) {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+  html[data-look="recastable"] .is-section .rc-chips {
+    align-self: stretch;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    margin: 8px -16px 0;
+    padding: 6px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 16px calc(100% - 28px), transparent);
+  }
+  html[data-look="recastable"] .is-section .rc-chips::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-look="recastable"] .is-section .rc-chip {
+    flex: none;
+  }
+  html[data-look="recastable"] .is-section .sched-views-empty {
+    order: 3;
+  }
+  /* the row of names at the top already turns to these */
+  html[data-look="recastable"] .is-section .rc-chip:is(.is-key[title*="press"], [title^="Back to"]) {
+    display: none;
+  }
+}

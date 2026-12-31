@@ -31,7 +31,7 @@ const PLANS: OnboardingFlowProps["plans"] = [
     priceMonthly: 20,
     features: ["Everything in Free: all of it", "Unlimited Seats: everyone", "Readiness Rules: hold work"]
   },
-  { id: "business", name: "Business", priceMonthly: 48, features: ["Everything in Pro: all of it", "Cross-Project Dispatch: one board"] },
+  { id: "business", name: "Business", priceMonthly: 25, features: ["Everything in Pro: all of it", "Cross-Project Dispatch: one board"] },
   { id: "enterprise", name: "Enterprise", priceMonthly: null, features: ["Custom Seat Count: agreed with you"] }
 ];
 
@@ -210,7 +210,7 @@ describe("the five-step signup and setup", () => {
     next();
 
     expect(await screen.findByRole("heading", { name: "Business" })).toBeInTheDocument();
-    expect(screen.getByText("$48")).toBeInTheDocument();
+    expect(screen.getByText("$25")).toBeInTheDocument();
     expect(screen.getByText("/ user / month")).toBeInTheDocument();
     expect(screen.getByText(/With 51 to 200 people/)).toBeInTheDocument();
     // the features show their labels, not their explanations
@@ -224,12 +224,12 @@ describe("the five-step signup and setup", () => {
     expect(onFinish).toHaveBeenLastCalledWith("free", 75);
   });
 
-  it("recommends Pro, on a trial, when the size is skipped", async () => {
+  it("recommends Pro, after the free days, when the size is skipped", async () => {
     render(<OnboardingFlow {...props({ entry: "additional-products" })} />);
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(await screen.findByRole("heading", { name: "Pro" })).toBeInTheDocument();
-    expect(screen.getByText(/Most crews start on Pro/)).toBeInTheDocument();
-    expect(screen.getByText(/Starts a 14-day trial/)).toBeInTheDocument();
+    expect(screen.getByText(/Pro has no limit on people/)).toBeInTheDocument();
+    expect(screen.getByText(/The first 14 days are free, with everything open/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with Pro" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue for free" })).toBeInTheDocument();
   });

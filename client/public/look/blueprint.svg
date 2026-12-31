@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" width="260" height="200" fill="none">
+  <!-- A half unrolled blueprint, drawn for BuildFlow in the hard hat's style (hat.svg) -->
+  <defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0.0" stop-color="#d3ecff"/><stop offset="0.33" stop-color="#76bdff"/><stop offset="0.67" stop-color="#2f86e8"/><stop offset="1.0" stop-color="#1450a6"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0.0" stop-color="#1450a6"/><stop offset="0.25" stop-color="#8fcbff"/><stop offset="0.5" stop-color="#e6f5ff"/><stop offset="0.75" stop-color="#5aa9f5"/><stop offset="1.0" stop-color="#1450a6"/></linearGradient><radialGradient id="e" cx="0.5" cy="0.5" r="0.6"><stop offset="0.0" stop-color="#f3faff"/><stop offset="0.5" stop-color="#9fd2ff"/><stop offset="1.0" stop-color="#2f86e8"/></radialGradient><filter id="s" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <g transform="rotate(-7 130 104)">
+    <path d="M44 46H216V166C188 158 160 170 130 164S70 158 44 166Z" fill="#0f3f85"/>
+    <path d="M44 40H216V158C188 150 160 162 130 156S70 150 44 158Z" fill="url(#a)"/>
+    <path d="M68 44V160M90 44V160M112 44V160M134 44V160M156 44V160M178 44V160M50 58H210M50 78H210M50 98H210M50 118H210M50 138H210" stroke="#fff" stroke-opacity=".17"/>
+    <g stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M78 132V88L112 62L146 88V132ZM104 132V108H120V132M146 100H184V132H146M158 112H172" stroke-width="4.5"/><path d="M78 144H184M78 140V148M184 140V148" stroke-width="2.5" opacity=".75"/></g>
+    <rect x="26" y="26" width="30" height="148" rx="13" fill="url(#r)"/><ellipse cx="41" cy="32" rx="15" ry="8" fill="url(#e)"/><path d="M34 32C34 28 48 28 48 32S38 36 38 32.500S44 30.500 44 32.500" stroke="#1450a6" stroke-width="1.800"/>
+    <rect x="204" y="26" width="30" height="148" rx="13" fill="url(#r)"/><ellipse cx="219" cy="32" rx="15" ry="8" fill="url(#e)"/><path d="M212 32C212 28 226 28 226 32S216 36 216 32.500S222 30.500 222 32.500" stroke="#1450a6" stroke-width="1.800"/>
+    <path d="M56 40H72V154C66 154 61 155 56 156Z" fill="#0b2f66" opacity=".22"/>
+    <ellipse cx="96" cy="56" rx="34" ry="9" transform="rotate(-8 96 56)" fill="#fff" opacity="0.35" filter="url(#s)"/>
+  </g>
+</svg>

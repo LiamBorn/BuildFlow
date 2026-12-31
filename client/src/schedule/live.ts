@@ -7,6 +7,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { ScheduleLiveEvent } from "@buildflow/shared";
 import { CLIENT_ID, apiUrl } from "../api";
+import { noteSignedOut } from "../signedOut";
 
 /** How long a changed card stays marked. */
 export const LIVE_FLASH_MS = 6000;
@@ -138,7 +139,17 @@ export function useScheduleLive(reload: () => Promise<void>, announce?: (text: s
         );
       }, RELOAD_COALESCE_MS);
     };
+    /* Taken off the team: their login is gone, so nothing here can be opened again. Closed by hand, because an EventSource whose
+       stream ends comes back by itself, and then the sign-in page (App.tsx, onSignedOut). Being signed out does not close it: this
+       browser may have signed in again in another tab, and coming back is what gives this one its feed again. */
+    const onRemoved = () => {
+      source.close();
+      if (timer) clearTimeout(timer);
+      noteSignedOut();
+    };
     source.addEventListener("schedule", onSchedule);
+    source.addEventListener("signed-out", noteSignedOut);
+    source.addEventListener("removed", onRemoved);
     return () => {
       source.removeEventListener("schedule", onSchedule);
       source.close();

@@ -54,7 +54,7 @@ const DAY_MINUTES = 24 * 60;
 const DEFAULT_STEP = 15;
 
 /** The same scope the calendar and the dropdown enhance; section 57's inert glyph uses it too. */
-const SURFACES = ".app-shell.hs-shell, .pdx, .bf-breeze, .schedule-dialog-backdrop";
+const SURFACES = ".app-shell.hs-shell, .pdx, .schedule-dialog-backdrop";
 
 const zoomOf = (element: Element): number => {
   const zoom = (element as Element & { currentCSSZoom?: number }).currentCSSZoom;
