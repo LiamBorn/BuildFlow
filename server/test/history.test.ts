@@ -417,6 +417,19 @@ describe("who may see it", () => {
     expect(page.lines[0].undo).toEqual({ state: "cannot", why: "This is the demo. It can be looked at, not changed." });
     await demo.post(`/api/history/${page.lines[0].id}/undo`).send({}).expect(403);
   });
+
+  it("the page is told the login's level, which is all it has to go by in the demo", async () => {
+    const { app, owner, join } = await historyWorkspace();
+    const demo = request.agent(app);
+    await demo.post("/api/auth/demo").expect(200);
+    const told = async (who: typeof demo) => {
+      const { account, activeUser } = (await who.get("/api/bootstrap").expect(200)).body;
+      return [account.level, activeUser.permission];
+    };
+    expect(await told(demo)).toEqual(["owner", null]);
+    expect(await told(owner)).toEqual(["owner", "owner"]);
+    expect(await told(await join("member", "Sam Rivera"))).toEqual(["member", "member"]);
+  });
 });
 
 describe("finding something", () => {

@@ -226,4 +226,10 @@ describe("the page in Settings", () => {
     const as = (permission: string) => show!({ activeUser: { permission } } as unknown as SettingsPaneProps["data"]);
     expect([as("owner"), as("admin"), as("member")]).toEqual([true, true, false]);
   });
+
+  it("goes by the login where the person in the team has no level, as in the demo", () => {
+    const { show } = SETTINGS_PANES.find(({ id }) => id === "history")!;
+    const as = (level: string) => show!({ activeUser: { permission: null }, account: { level } } as unknown as SettingsPaneProps["data"]);
+    expect([as("owner"), as("member")]).toEqual([true, false]);
+  });
 });

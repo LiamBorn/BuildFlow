@@ -839,8 +839,11 @@ export type BootstrapPayload = {
   billingStatus?: BillingStatus;
   /** Where the workspace stands with its plan: free days left, reading only, how many people fit (plans.ts). */
   standing?: PlanStanding;
-  /** The signed-in login behind this bootstrap, for the "verify your email" notice. */
-  account?: { email: string; emailVerifiedAt: string | null } | null;
+  /**
+   * The signed-in login behind this bootstrap, for the "verify your email" notice. `level` is the one the server decides on. It is
+   * activeUser.permission for everybody but the shared demo, whose person in the team has no login of their own.
+   */
+  account?: { email: string; emailVerifiedAt: string | null; level?: PermissionLevel } | null;
   /** The workspace's working week and holidays (Settings › Work calendar). Older tenants read the computed default. */
   workCalendar?: WorkCalendarSetting;
   /** Per-person preferences kept on the server (tutorial progress today), keyed by setting name. */

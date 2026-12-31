@@ -1913,7 +1913,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
   const withBilling = (
     payload: BootstrapPayload,
     orgId: string,
-    account?: { email: string; emailVerifiedAt?: string | null }
+    account?: { email: string; emailVerifiedAt?: string | null; role: PermissionLevel }
   ): BootstrapPayload => {
     const standing = plans.standing(orgId, store);
     return {
@@ -1921,7 +1921,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       standing,
       billingStatus: billingStatusOf(standing),
       trialEndsAt: standing.freeUntil,
-      account: account ? { email: account.email, emailVerifiedAt: account.emailVerifiedAt ?? null } : null
+      account: account ? { email: account.email, emailVerifiedAt: account.emailVerifiedAt ?? null, level: account.role } : null
     };
   };
 

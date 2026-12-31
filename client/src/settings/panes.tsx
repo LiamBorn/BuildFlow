@@ -57,6 +57,7 @@ export const SETTINGS_PANES: readonly SettingsPane[] = [
     title: "History",
     description: `Who changed what, and when. BuildFlow keeps the last ${HISTORY_LIMITS.lines.toLocaleString("en-US")} changes, for up to a year.`,
     Panel: HistoryPane,
-    show: (data) => data.activeUser?.permission === "owner" || data.activeUser?.permission === "admin"
+    // the login's level and not the person's: the demo's person has none, and the server opens the history to that login too
+    show: (data) => ["owner", "admin"].includes(data.account?.level ?? data.activeUser?.permission ?? "")
   }
 ];
