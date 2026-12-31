@@ -43,7 +43,8 @@ The calendar keys should get the same. `lockUp` and `openUp` in `server/src/feat
 | The same spare code twice | Works once |
 | 25 guesses sent at once, and guesses from other addresses | Stopped per login |
 | Getting in with a password reset or Google | Asks for the code |
-| Getting in with Microsoft or an invite | Read in the code only: they open a session through the same one function |
+| Getting in with an invite sent to somebody who has two-step sign-in | Refused, in a test: an invite only makes new logins |
+| Getting in with Microsoft | Read in the code only: it opens a session through the same one function as Google |
 | Finishing a first step after the password was changed | Refused |
 | Signing out somebody else's device | Not found |
 | Copying the locked key of one login to another in the database | Can't be opened |
@@ -57,7 +58,7 @@ What remains, on purpose:
 
 ## Checked
 
-In a real Chrome on a private copy with test accounts, driven by a script, with the pictures looked at by eye: a password, a spare code, Google, a reset, an invite and the lost-phone way with the clock moved three days on. Light and dark, at 1440, 768 and 390 px, with the keyboard alone, as Owner and Member, and in a workspace without jobs. No script errors, nothing cut off on these pages. A login made before the change was still signed in after it. The square code was read by macOS from a picture of the page.
+In a real Chrome on a private copy with test accounts, driven by a script, with the pictures looked at by eye: a password, a spare code, a stand-in for Google, a reset and the lost-phone way with the clock moved three days on. Light and dark, at 1440, 768 and 390 px, with the keyboard alone, as Owner and Member, and in a workspace without jobs. No script errors, nothing cut off on these pages. A login made before the change was still signed in after it. The square code was read by macOS from a picture of the page. A new teammate's invite link was opened in the browser, but accepted by a request from the script, not by filling in the form.
 
 With `?look=off` the Security page works and is in order, but it isn't finished there.
 
@@ -74,7 +75,7 @@ New tests: `server/test/sign-in.test.ts`, `server/test/sign-in-codes.test.ts`, `
 ## Not checked
 
 - **A real phone app.** The codes match the published test values, and macOS reads the square code, but nobody has scanned it with Google Authenticator or an iPhone yet. Please do that once before launch.
-- **The real Google and Microsoft.** A stand-in for Google was used by hand. Microsoft takes the same path, and was not tried.
+- **The real Google and Microsoft.** Only a stand-in for Google was tried. Microsoft takes the same path, and was not tried.
 - **Real mail.** The mails were read in the log.
 
 ## Found on the way, not changed

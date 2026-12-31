@@ -755,6 +755,33 @@ describe("with Google", () => {
   });
 });
 
+describe("with an invite", () => {
+  it("is no way around the second step: an invite makes a new login, or none", async () => {
+    const ana = await signUp("ana@ortiz.example");
+    await ana
+      .post("/api/team/invites")
+      .send({ invites: [{ email: EMAIL, permission: "member" }] })
+      .expect(201);
+    // the link's token is only in the mail: a fresh one from the store, as in api.test.ts
+    const main = app.locals.storeManager.main as BuildFlowStore;
+    const [{ id, orgId }] = main.all<{ id: string; orgId: string }>("SELECT id, orgId FROM invites");
+    const { token } = main.refreshInvite(id, orgId, DAY)!;
+    // the invite was sent first, the login and its second step came later
+    await turnOn(await signUp());
+    const agent = request.agent(app);
+    const joined = await agent
+      .post("/api/auth/invite/accept")
+      .send({ token, name: "Sam Rivera", password: NEXT_PASSWORD, acceptTerms: true })
+      .expect(409);
+    expect(joined.body.code).toBe("email_taken");
+    expect(cookie(joined, SESSION_COOKIE)).toBeUndefined();
+    expect(await inside(agent)).toBe(false);
+    // and the password is still the old one
+    await logIn(request.agent(app), NEXT_PASSWORD).expect(401);
+    expect((await logIn(request.agent(app))).body.code).toBe("second_step");
+  });
+});
+
 describe("the shared demo login", () => {
   it("can't be changed by anybody, also where the demo isn't locked", async () => {
     const demo = request.agent(app);
