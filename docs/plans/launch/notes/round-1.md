@@ -21,6 +21,18 @@ The four branches of round 1 (`honest-site`, `history`, `sign-in`, `plans`) are 
 - **Data of the version before**, opened with this one: nothing lost, eight new tables, old passwords and sessions still work.
 - By hand, with test accounts: two-step sign-in, the history as Owner and as Member, Billing, sign-up, the public pages, Updates; 1440, 768 and 390 px, light and dark, and the look before.
 
+## Small fixes after round 1
+
+Joined on 31 December 2026, on the user's yes to each:
+
+- The keys of connected calendars are encrypted (`calendar-keys.md`), and a calendar stays connected when Google or Microsoft is down (`calendar-outage.md`).
+- Somebody who is removed gets no more live changes in a Schedule that is still open (`feed-removal.md`).
+- The menu of Settings isn't cut off at tablet width, and the window's corners are clean.
+- Billing says "the Owner" once where a workspace has none, as in the demo.
+- Settings shows History in the demo. Its person in the team has no login, so `activeUser.permission` is null there. The page is told the login's own level as `account.level`, and only History goes by it: with that level everywhere, the demo would show the Owner's buttons too.
+
+**Tested together:** the page in the new look 1,459 passed and in the look before 1,463; the server 854 passed and 4 failed, the ones that count on New Year's Day; shared 170. In the browser as the demo, as Owner and as Member, at 1117, 800 and 390 px. **Not checked:** a real Google or Outlook calendar.
+
 ## Round 2 must know
 
 - A table, column or setting that is new needs a decision in `features/history/decided.ts`; a route or right that is new needs one in `features/plans/lock.ts`. The tests say so when it is missing.
