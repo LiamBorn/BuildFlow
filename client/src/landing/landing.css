@@ -840,9 +840,12 @@ video.lp-media {
   margin-top: 64px;
 }
 
+/* a picture doesn't stretch between two edges as an empty box does, so each one here is given its height; what doesn't fit is
+   cut at the bottom and the right */
 .lp-frame {
   position: absolute;
   border-radius: 12px;
+  object-position: left top;
 }
 
 .lp-frame-float {
@@ -853,33 +856,38 @@ video.lp-media {
   box-shadow: var(--lp-float-shadow);
 }
 
+/* as high as the page's picture, so the job panel beside it hides the page's black bar from top to bottom */
+.lp-visual.lp-visual-board {
+  height: auto;
+  aspect-ratio: 1000 / 537;
+}
+
 .lp-visual-board .lp-frame-main {
   top: 32px;
   right: 0;
-  bottom: 0;
-  left: 18%;
-  width: auto;
+  width: 82%;
+  height: calc(100% - 32px);
 }
 
 .lp-visual-board .lp-frame-float {
   top: 0;
-  bottom: 48px;
   left: 0;
-  width: 28%;
+  width: 30%;
+  height: 100%;
 }
 
 .lp-visual-timeline .lp-frame-main {
   top: 0;
-  bottom: 40px;
   left: 0;
   width: 64%;
+  height: calc(100% - 40px);
 }
 
 .lp-visual-timeline .lp-frame-float {
   top: 56px;
   right: 0;
-  bottom: 0;
   width: 44%;
+  height: calc(100% - 56px);
 }
 
 .lp-visual-cards {
@@ -888,23 +896,29 @@ video.lp-media {
   gap: 12px;
 }
 
+.lp-visual.lp-visual-cards {
+  height: auto;
+}
+
+/* a whole phone: its bar at the bottom belongs to the picture */
 .lp-visual-cards .lp-frame {
   position: static;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 780 / 1664;
 }
 
 .lp-visual-review .lp-frame-main {
   top: 40px;
-  bottom: 0;
   left: 0;
   width: 44%;
+  height: calc(100% - 40px);
 }
 
 .lp-visual-review .lp-frame-float {
   top: 0;
   right: 0;
-  bottom: 40px;
   width: 66%;
+  height: calc(100% - 40px);
 }
 
 .lp-feature-foot {
@@ -1628,6 +1642,10 @@ video.lp-media {
   .lp-visual {
     height: auto;
     margin-top: 40px;
+  }
+
+  .lp-visual.lp-visual-board {
+    aspect-ratio: auto;
   }
 
   /* one picture each on a phone; the overlapping ones need the width */
