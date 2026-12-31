@@ -25,6 +25,7 @@ import App from "../App";
 import { DEFAULT_PREFERENCES } from "../preferences";
 import { bootstrapFixture } from "../test/fixture";
 import { enterDashboard, installAppHarness, state } from "../test/appHarness";
+import { onFree } from "../test/standing";
 import { lookOn } from "../look/switch";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -98,6 +99,7 @@ describe("the Labeled sidebar", () => {
   });
 
   it("lays out the reference's sections: the person's rows, Workspace, the team and its pages, Try, and What's new", async () => {
+    state.bootstrapPayload = { ...bootstrapFixture, standing: onFree() }; // on Free, TimeCard is bought beside it
     chooseLabeledBeforehand();
     render(<App />);
     await enterDashboard();
@@ -131,6 +133,7 @@ describe("the Labeled sidebar", () => {
   });
 
   it("opens a page from its row and marks it, keeps the add-on prompt, and unfolds More", async () => {
+    state.bootstrapPayload = { ...bootstrapFixture, standing: onFree() }; // on Free, TimeCard is bought beside it
     chooseLabeledBeforehand();
     render(<App />);
     await enterDashboard();

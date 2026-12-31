@@ -869,7 +869,7 @@ describe("the Client Desk skin", () => {
     expect(portalRoots.size, "no createPortal roots found — the pattern must have changed").toBeGreaterThan(5);
     /* The palette is declared for these; a root counts as covered when ANY of its classes is one
        (the project and crew dialogs are `.pdx` as well). */
-    const darkened = [".pdx", ".schedule-dialog-backdrop", ".bfsel", ".bfdate", ".hs-upd-backdrop", ".bfsp"];
+    const darkened = [".pdx", ".schedule-dialog-backdrop", ".bfsel", ".bfdate", ".hs-upd-backdrop", ".bfsp", ".bfplan-backdrop"];
     for (const one of darkened) {
       expect(
         declsOf(`body:has(${S}[data-bf-mode="dark"]) ${one}`)["--bf-surface"],

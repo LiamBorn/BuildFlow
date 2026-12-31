@@ -24,6 +24,7 @@ export const workspacesFixture: WorkspacesPayload = {
       active: true,
       onboardingCompletedAt: "2026-06-01T00:00:00.000Z",
       trialEndsAt: null,
+      locked: false,
       createdAt: "2026-06-01T00:00:00.000Z"
     }
   ],

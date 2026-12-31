@@ -68,6 +68,7 @@ import "./feedback-tab.css"; // the Dashboard's "Give feedback" tab and the part
 import "./section-picker.css"; // the Dashboard's "+": the Add-a-section drawer, on the notifications drawer's chrome
 import "./workspace-switcher.css"; // the Dashboard's workspace switcher: one login, several BuildFlow programs
 import "./schedule-board.css"; // the Schedule page's sections on the Dashboard's panel board — after the panel sheets it leans on
+import "./plans/plans.css"; // plans, the free days and paying, as the look before shows them
 import "./app-shell-client-desk.css"; // the whole product on the Client Desk language: tokens, the frame, the top row, the rail — loads LAST so it wins ties
 import "./look/sheets"; // the look the program wears (docs/plans/recastable-look), over all of the above, which sit in a layer under it
 

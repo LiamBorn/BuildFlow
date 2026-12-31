@@ -310,7 +310,8 @@ describe("BuildFlow app", () => {
         })
       })
     );
-    expect(screen.getAllByText(/Business plan/).length).toBeGreaterThan(0);
+    // a plan that was only wished for isn't shown as one the workspace has (plans/standing.ts)
+    expect(screen.queryByText(/Business plan/)).toBeNull();
     // a blank workspace shows the board's own empty states (the weekly board,
     // job list and project table retired to their pages in Phase 3)
     expect(screen.getByText("No approvals waiting on you")).toBeInTheDocument();

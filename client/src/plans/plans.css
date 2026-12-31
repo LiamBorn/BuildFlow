@@ -1,0 +1,181 @@
+/* ============================================================================
+   PLANS IN THE LOOK BEFORE (?look=off): plain, in that look's own colours, light and dark. The drawn version is look/plans.css.
+   Everything is bound to "without the new look", so nothing of it shows through there.
+   ========================================================================== */
+html:not([data-look]) :is(.bfplan, .bfplan-window) {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  color: var(--bf-ink);
+}
+html:not([data-look]) :is(.bfplan, .bfplan-window) :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+html:not([data-look]) :is(.bfplan, .bfplan-window) h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--bf-ink);
+}
+html:not([data-look]) :is(.bfplan, .bfplan-window) h3 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--bf-ink);
+}
+html:not([data-look]) :is(.bfplan, .bfplan-window) :is(p, li, label) {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bf-ink-muted);
+}
+html:not([data-look]) .bfplan > section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+html:not([data-look]) :is(.bfplan-row, .bfplan-head, .bfplan-price, .bfplan-news, .bfplan-window > header, .bfplan-window > footer) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+html:not([data-look]) .bfplan-head h2,
+html:not([data-look]) .bfplan-window > header > div:first-child {
+  flex: 1 1 260px;
+}
+html:not([data-look]) .bfplan-window > footer > :last-child {
+  margin-left: auto;
+}
+html:not([data-look]) .bfplan-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+html:not([data-look]) :is(.bfplan-card, .bfplan-extra, .bfplan-now, .bfplan-news, .bfplan-error) {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--bf-line-solid);
+  border-radius: 16px;
+  background: var(--bf-surface);
+}
+html:not([data-look]) .bfplan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html:not([data-look]) :is(.bfplan-card, .bfplan-extra).is-lit {
+  border-color: var(--bf-ink);
+}
+html:not([data-look]) .bfplan-card > :is(.bfplan-btn, .bfplan-word) {
+  margin-top: auto;
+}
+html:not([data-look]) .bfplan-card ul {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+html:not([data-look]) .bfplan-card li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+}
+html:not([data-look]) .bfplan-price strong {
+  font-size: 28px;
+  line-height: 36px;
+  color: var(--bf-ink);
+}
+html:not([data-look]) .bfplan-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+html:not([data-look]) .bfplan-extra > div:first-child {
+  flex: 1 1 260px;
+}
+html:not([data-look]) .bfplan-people {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+html:not([data-look]) .bfplan-people input {
+  width: 84px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--bf-line-solid);
+  border-radius: 10px;
+  background: var(--bf-surface);
+  color: var(--bf-ink);
+  font: inherit;
+}
+html:not([data-look]) :is(.bfplan-btn, .bfplan-seg button, .bfplan-notice button) {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--bf-line-solid);
+  border-radius: 999px;
+  background: var(--bf-surface);
+  color: var(--bf-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
+html:not([data-look]) .bfplan-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+html:not([data-look]) :is(.bfplan-btn.hs-btn-primary, .bfplan-seg button[aria-pressed="true"], .bfplan-notice button) {
+  border-color: var(--bf-ink);
+  background: var(--bf-ink);
+  color: var(--bf-surface);
+}
+html:not([data-look]) .bfplan-seg {
+  display: inline-flex;
+  gap: 6px;
+}
+html:not([data-look]) .bfplan-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgb(0 0 0 / 0.5);
+}
+html:not([data-look]) .bfplan-window {
+  width: min(860px, 100%);
+  padding: 28px;
+  border: 1px solid var(--bf-line-solid);
+  border-radius: 24px;
+  background: var(--bf-surface);
+}
+html:not([data-look]) .bfplan-window.is-small {
+  width: min(480px, 100%);
+}
+html:not([data-look]) .bfplan-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--bf-line-solid);
+  border-radius: 14px;
+  background: var(--bf-surface);
+  color: var(--bf-ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+html:not([data-look]) .bfplan-notice.is-bar {
+  margin: 8px 12px 0;
+}
+html:not([data-look]) .bfplan-notice > span {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+html:not([data-look]) .bfplan-place {
+  padding: 0 16px 12px;
+}

@@ -99,11 +99,12 @@ export type InvitePreview = {
   orgName: string;
   inviterName: string;
   expiresAt: string;
+  /** Nobody more fits into the workspace right now: its plan is full, or it has none. */
+  full?: boolean;
 };
 
 /**
- * Where the org stands with money. Derived on the server from the trial the
- * org started at onboarding and any Stripe subscription on the owner's email.
+ * Where the workspace stands with money, in one word. Made from `standing` (plans.ts), which says it in full.
  */
 export type BillingStatus = "free" | "trial" | "active" | "trial_expired" | "enterprise";
 
@@ -287,6 +288,7 @@ export {
 } from "./progress";
 
 import type { DependencyType, ConstraintType } from "./cpm";
+import type { PlanStanding } from "./plans";
 
 /** A dependency link in the schedule network. `lagDays` may be negative (lead). */
 export type JobDependency = {
@@ -830,11 +832,13 @@ export type BootstrapPayload = {
   selectedPlan?: PlanId | null;
   selectedProducts?: OnboardingProductId[];
   seats?: number | null;
-  /** A paid plan without a completed checkout runs as a dated trial; this is when it ends. */
+  /** When the free days end. Null when they are over, or when nothing ends because payments aren't set up. */
   trialEndsAt?: string | null;
-  /** True for a workspace created beside the person's first one (2026-09-15): a dated free trial whatever its plan. */
+  /** True for a workspace created beside the person's first one (2026-09-15). */
   workspaceTrial?: boolean;
   billingStatus?: BillingStatus;
+  /** Where the workspace stands with its plan: free days left, reading only, how many people fit (plans.ts). */
+  standing?: PlanStanding;
   /** The signed-in login behind this bootstrap, for the "verify your email" notice. */
   account?: { email: string; emailVerifiedAt: string | null } | null;
   /** The workspace's working week and holidays (Settings › Work calendar). Older tenants read the computed default. */
@@ -849,8 +853,7 @@ export type BootstrapPayload = {
  * One of a person's workspaces, as the Dashboard's switcher lists them (GET /api/workspaces).
  * `title` is the trade the workspace is set up for -- "Roofing", "Asphalt" -- which is what the
  * switcher calls it; `name` is the company behind it. `kind` tells the original ("home") from
- * the ones created beside it ("extra"): those are what the limit counts and the 7-day trial
- * applies to.
+ * the ones created beside it ("extra"): those are what the limit counts.
  */
 export type WorkspaceSummary = {
   id: string;
@@ -861,7 +864,10 @@ export type WorkspaceSummary = {
   role: PermissionLevel;
   active: boolean;
   onboardingCompletedAt: string | null;
+  /** When its free days end. Null when they are over, or when nothing ends because payments aren't set up. */
   trialEndsAt: string | null;
+  /** Its free days are over and no plan was picked: reading only. */
+  locked: boolean;
   createdAt: string;
 };
 export type WorkspacesPayload = {
@@ -1170,3 +1176,6 @@ export {
 /* Safer sign-in (2026-12-31): the Security page's shapes, and the square code a phone scans. */
 export * from "./security";
 export * from "./squareCode";
+
+/* What each plan costs, how many people it is for and what it holds, and where a workspace stands (2026-12-31). */
+export * from "./plans";

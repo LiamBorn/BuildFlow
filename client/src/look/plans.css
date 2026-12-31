@@ -1,0 +1,419 @@
+/* ============================================================================
+   PLANS: Settings › Billing, the window of day 15, and the line that says a change waits for a plan (client/src/plans/).
+   The look before (?look=off) has a plain version of its own in client/src/plans/plans.css.
+   ========================================================================== */
+html[data-look="recastable"] :is(.bfplan, .bfplan-backdrop, .bfplan-notice) {
+  color: var(--rc-ink);
+  font-family: var(--rc-font);
+}
+html[data-look="recastable"] .bfplan :is(h2, h3, p, ul),
+html[data-look="recastable"] .bfplan-window :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- Settings › Billing ---- */
+html[data-look="recastable"] .bfplan {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+html[data-look="recastable"] .bfplan > section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+html[data-look="recastable"] .bfplan h2 {
+  font: 600 16px/22px var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .bfplan .bfplan-now {
+  gap: 6px;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .bfplan .bfplan-now h2 {
+  font: 650 24px/30px var(--rc-font);
+  letter-spacing: -0.01em;
+}
+html[data-look="recastable"] .bfplan .bfplan-now p {
+  max-width: 62ch;
+  font: 400 15px/22px var(--rc-font);
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] .bfplan .bfplan-now.is-careful h2 {
+  color: var(--rc-warn);
+}
+html[data-look="recastable"] .bfplan-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+html[data-look="recastable"] .bfplan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+html[data-look="recastable"] .bfplan-head h2 {
+  margin-right: auto;
+}
+html[data-look="recastable"] .bfplan-people {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px/20px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .bfplan .bfplan-people input[type="number"] {
+  width: 84px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-field);
+  color: var(--rc-ink);
+  font: 500 14px/20px var(--rc-font);
+}
+html[data-look="recastable"] .bfplan .bfplan-foot,
+html[data-look="recastable"] .bfplan-word,
+html[data-look="recastable"] .bfplan-window .bfplan-word {
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .bfplan-foot a {
+  color: var(--rc-link);
+  font-weight: 600;
+}
+
+/* what came of the trip to the payment page */
+html[data-look="recastable"] .bfplan-news {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--rc-field);
+  font: 400 14px/20px var(--rc-font);
+}
+html[data-look="recastable"] .bfplan-news strong {
+  font-weight: 600;
+}
+html[data-look="recastable"] .bfplan-news.is-good {
+  background: var(--rc-ok-bg);
+  color: var(--rc-ok);
+}
+html[data-look="recastable"] .bfplan-news.is-wait {
+  background: var(--rc-info-bg);
+  color: var(--rc-info);
+}
+html[data-look="recastable"] .bfplan .bfplan-error,
+html[data-look="recastable"] .bfplan-window .bfplan-error {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--rc-err-bg);
+  color: var(--rc-err);
+  font: 500 14px/20px var(--rc-font);
+}
+
+/* ---- the cards ---- */
+html[data-look="recastable"] .bfplan-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+html[data-look="recastable"] .bfplan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  border: 2.5px solid transparent;
+  border-radius: 22px;
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .bfplan-card.is-lit {
+  border-color: var(--rc-accent);
+}
+html[data-look="recastable"] .bfplan-card h3,
+html[data-look="recastable"] .bfplan-extra h3 {
+  font: 600 16px/22px var(--rc-font);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .bfplan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+}
+html[data-look="recastable"] .bfplan-price strong {
+  font: 650 34px/40px var(--rc-font);
+  letter-spacing: -0.02em;
+  color: var(--rc-ink);
+  font-variant-numeric: tabular-nums;
+}
+html[data-look="recastable"] .bfplan-price span {
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+  white-space: nowrap;
+}
+html[data-look="recastable"] .bfplan-sum,
+html[data-look="recastable"] .bfplan-aside {
+  font: 400 13px/18px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .bfplan-card ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+html[data-look="recastable"] .bfplan-card li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  font: 400 14px/18px var(--rc-font);
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] .bfplan-card li svg {
+  margin-top: 1px;
+  color: var(--rc-ok);
+}
+html[data-look="recastable"] .bfplan-card > :is(.bfplan-btn, .bfplan-word) {
+  margin-top: auto;
+}
+html[data-look="recastable"] .bfplan-card > .bfplan-word {
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  color: var(--rc-ink);
+}
+/* a button on a tile stands on the card's ground, or it would be the tile's own colour */
+html[data-look="recastable"] :is(.bfplan-card, .bfplan-now, .bfplan-extra, .bfplan-news) .bfplan-btn:not(.hs-btn-primary) {
+  background: var(--rc-card);
+}
+html[data-look="recastable"]
+  :is(.bfplan-card, .bfplan-now, .bfplan-extra, .bfplan-news)
+  .bfplan-btn:not(.hs-btn-primary):hover:not(:disabled) {
+  background: var(--rc-field-hover);
+}
+html[data-look="recastable"] .bfplan-btn {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-look="recastable"] .bfplan-card .bfplan-btn {
+  height: auto;
+  padding: 8px 12px;
+  white-space: normal;
+}
+
+/* ---- monthly or yearly ---- */
+html[data-look="recastable"] .bfplan-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .bfplan-seg button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--rc-muted);
+  font: 500 14px/20px var(--rc-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-look="recastable"] .bfplan-seg button[aria-pressed="true"] {
+  background: var(--rc-control);
+  color: var(--rc-ink);
+}
+html[data-look="recastable"][data-rc-mode="light"] .bfplan-seg button[aria-pressed="true"] {
+  background: var(--rc-panel);
+}
+
+/* ---- an extra ---- */
+html[data-look="recastable"] .bfplan-extra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 18px;
+  border: 2.5px solid transparent;
+  border-radius: 22px;
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .bfplan-extra.is-lit {
+  border-color: var(--rc-accent);
+}
+html[data-look="recastable"] .bfplan-extra > div {
+  display: grid;
+  gap: 2px;
+}
+html[data-look="recastable"] .bfplan-extra > div > p:not(.bfplan-word) {
+  font: 400 14px/20px var(--rc-font);
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] .bfplan-extra .bfplan-price strong {
+  font: 650 22px/28px var(--rc-font);
+}
+
+/* ---- the window of day 15 ---- */
+html[data-look="recastable"] .bfplan-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgb(0 0 0 / 0.5);
+}
+html[data-look="recastable"] .bfplan-window {
+  display: grid;
+  gap: 20px;
+  width: min(860px, 100%);
+  padding: 32px;
+  border-radius: 30px;
+  background: var(--rc-card);
+  box-shadow: var(--rc-pop);
+}
+html[data-look="recastable"] .bfplan-window.is-small {
+  width: min(480px, 100%);
+}
+html[data-look="recastable"] .bfplan-window > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+html[data-look="recastable"] .bfplan-window > header > div:first-child {
+  flex: 1 1 300px;
+}
+html[data-look="recastable"] .bfplan-window h2 {
+  font: 650 27px/34px var(--rc-font);
+  letter-spacing: -0.02em;
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .bfplan-window header p {
+  max-width: 46ch;
+  margin-top: 6px;
+  font: 400 15px/22px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .bfplan-window > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+html[data-look="recastable"] .bfplan-window > footer > :last-child {
+  margin-left: auto;
+}
+
+/* ---- the line that says it first ---- */
+html[data-look="recastable"] .bfplan-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 8px 8px 8px 14px;
+  border-radius: 16px;
+  background: var(--rc-warn-bg);
+  color: var(--rc-warn);
+  font: 400 14px/20px var(--rc-font);
+}
+html[data-look="recastable"] .bfplan-notice svg {
+  flex: none;
+}
+html[data-look="recastable"] .bfplan-notice > span {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 4px 0;
+}
+html[data-look="recastable"] .bfplan-notice strong {
+  font-weight: 600;
+}
+html[data-look="recastable"] .bfplan-notice button {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rc-inverse);
+  color: var(--rc-on-inverse);
+  font: 600 14px/20px var(--rc-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-look="recastable"] .bfplan-notice.is-bar {
+  margin: 8px 12px 0;
+}
+/* In the new look a page lies over its whole panel, so a line above it would be covered. It floats at the bottom, where it stays in view
+   while the page scrolls, and the page ends that much earlier. */
+html[data-look="recastable"] .main-panel > .bfplan-notice.is-bar {
+  position: absolute;
+  z-index: 3;
+  bottom: 16px;
+  left: 50%;
+  width: max-content;
+  max-width: min(720px, calc(100% - 32px));
+  margin: 0;
+  box-shadow: var(--rc-pop);
+  transform: translateX(-50%);
+}
+html[data-look="recastable"] .main-panel:has(> .bfplan-notice.is-bar) > .content-scroll {
+  padding-bottom: 72px;
+}
+html[data-look="recastable"] .app-shell[data-rc-drawer="open"] .main-panel > .bfplan-notice.is-bar {
+  visibility: hidden;
+}
+html[data-look="recastable"] .bfplan-place {
+  position: relative;
+  z-index: 1;
+  padding: 0 16px 12px;
+}
+
+@media (max-width: 767px) {
+  html[data-look="recastable"] .bfplan-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-look="recastable"] .bfplan-card > .bfplan-word {
+    place-items: center start;
+  }
+  html[data-look="recastable"] .bfplan-extra {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-look="recastable"] .main-panel > .bfplan-notice.is-bar {
+    bottom: 12px;
+    width: calc(100% - 24px);
+    max-width: none;
+  }
+  html[data-look="recastable"] .main-panel:has(> .bfplan-notice.is-bar) > .content-scroll {
+    padding-bottom: 116px;
+  }
+  html[data-look="recastable"] .bfplan-backdrop {
+    place-items: end stretch;
+    padding: 12px 0 0;
+  }
+  html[data-look="recastable"] .bfplan-window,
+  html[data-look="recastable"] .bfplan-window.is-small {
+    width: 100%;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px 24px 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look="recastable"] .bfplan-backdrop {
+    animation: rc-fade var(--rc-t-quick) linear both;
+  }
+  html[data-look="recastable"] .bfplan-window {
+    animation: rc-dialog-in var(--rc-t-panel) var(--rc-out) both;
+  }
+}

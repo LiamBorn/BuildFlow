@@ -14,6 +14,7 @@ import { buildNotificationItems, linkHash, type LinkDestination } from "@buildfl
 import App from "../App";
 import { enterDashboard, installAppHarness, respondToBuildflowApi, state } from "../test/appHarness";
 import { bootstrapFixture } from "../test/fixture";
+import { onFree } from "../test/standing";
 
 const focusNode = (id: string) => document.querySelector(`[data-bf-focus="${id}"]`);
 const panel = (id: string) => document.querySelector(`[data-dash-drag-id="${id}"]`);
@@ -98,7 +99,7 @@ describe("a record link, loaded cold", () => {
   });
 
   it("offers the add-on instead of a page the workspace does not have", async () => {
-    state.bootstrapPayload = { ...bootstrapFixture, selectedProducts: [], selectedPlan: "free" };
+    state.bootstrapPayload = { ...bootstrapFixture, standing: onFree() };
     load(linkHash({ kind: "timecard", week: "2026-06-08" }));
     // the Dashboard, with the add-on offered over it
     expect(await screen.findByRole("dialog", { name: /^Get / })).toBeInTheDocument();

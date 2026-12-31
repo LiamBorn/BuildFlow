@@ -175,7 +175,7 @@ describe("Settings", () => {
       ["General", "General", "Company and trade"],
       ["Work calendar", "Work calendar", "Working week"],
       ["People", "People", "Team"],
-      ["Billing", "Billing", /^Free plan/]
+      ["Billing", "Billing", "Everything is open"]
     ] as const;
 
     for (const [label, title, section] of categories) {
@@ -244,7 +244,7 @@ describe("Settings", () => {
         return json({
           results: [
             { email: sent.invites[0].email, status: "held" },
-            { email: sent.invites[1].email, status: "skipped", reason: "already a member" }
+            { email: sent.invites[1].email, status: "skipped", reason: "Already has a BuildFlow account." }
           ],
           invites,
           emailVerified: false
@@ -279,7 +279,7 @@ describe("Settings", () => {
 
     expect(await within(team).findByRole("status", { name: "" })).toBeInTheDocument();
     expect(
-      within(team).getByText("1 held until you confirm your email. carlos@buildflow.test already has an account.")
+      within(team).getByText("1 held until you confirm your email. carlos@buildflow.test wasn't invited: Already has a BuildFlow account.")
     ).toBeInTheDocument();
 
     // emails are trimmed + lower-cased before they go out, with the level each row picked
@@ -417,56 +417,6 @@ describe("Settings", () => {
     expect(bodyOf(patches[0])).toEqual({ name: "Liam J. Santos", email: "liam@santos-concrete.test", proof: ACCOUNT.password });
   });
 
-  it("shows the trial on Billing, starts checkout, and can fall back to Free", async () => {
-    state.bootstrapPayload = liamWorkspace({
-      selectedPlan: "pro",
-      seats: 5,
-      billingStatus: "trial",
-      trialEndsAt: "2026-06-30T12:00:00.000Z"
-    });
-    const fetchMock = stubApi((url, init) => {
-      if (url.endsWith("/api/billing/checkout") && isMethod(init, "POST"))
-        return json({ configured: false, message: "Billing isn't connected in this test." });
-      if (url.endsWith("/api/business-profile") && isMethod(init, "POST")) {
-        state.bootstrapPayload = liamWorkspace({ selectedPlan: "free", seats: 5, billingStatus: "free" });
-        return json(state.bootstrapPayload);
-      }
-      return undefined;
-    });
-    render(<App />);
-    await enterDashboard();
-    await openSettingsCategory("Billing");
-
-    const billing = screen.getByRole("region", { name: /^Pro plan/ });
-    expect(within(billing).getByRole("heading", { level: 2, name: /^Pro plan/ })).toHaveTextContent("Trial · 14 days left");
-    expect(within(billing).getByText(/Nothing is charged during the trial\./)).toBeInTheDocument();
-    expect(within(billing).getByText("5 seats · $100/mo")).toBeInTheDocument();
-    expect(within(billing).getByLabelText("Plan")).toHaveValue("pro");
-    expect(within(billing).getByLabelText("Seats")).toHaveValue(5);
-    expect(within(billing).getByRole("button", { name: "Update plan" })).toBeDisabled();
-
-    fireEvent.click(within(billing).getByRole("button", { name: "Add a payment method now" }));
-    expect(await within(billing).findByRole("alert")).toHaveTextContent("Billing isn't connected in this test.");
-    const checkouts = callsTo(fetchMock, "/api/billing/checkout", "POST");
-    expect(checkouts).toHaveLength(1);
-    expect(bodyOf(checkouts[0])).toEqual({
-      plan: "pro",
-      period: "monthly",
-      seats: 5,
-      email: ACCOUNT.email,
-      returnTo: "settings",
-      origin: window.location.origin
-    });
-
-    fireEvent.click(within(billing).getByRole("button", { name: "Switch to Free instead" }));
-    expect(await within(billing).findByText("You're on Free. Nothing will be charged.")).toBeInTheDocument();
-    const profiles = callsTo(fetchMock, "/api/business-profile", "POST");
-    expect(profiles).toHaveLength(1);
-    expect(bodyOf(profiles[0])).toEqual({ businessType: "Concrete", selectedPlan: "free", seats: 5 });
-    // the reloaded workspace is on Free
-    expect(await screen.findByRole("heading", { level: 2, name: /^Free plan/ })).toHaveTextContent("Free");
-    expect(screen.queryByRole("button", { name: "Add a payment method now" })).not.toBeInTheDocument();
-  });
   it("lets the owner change what a teammate may do, and never their own", async () => {
     const owner = {
       id: "u-owner",

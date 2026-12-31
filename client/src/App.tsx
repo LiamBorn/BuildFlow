@@ -189,6 +189,7 @@ import {
   plannedPercentAt,
   scheduleCalendar
 } from "@buildflow/shared";
+import { PLANS, dollars } from "@buildflow/shared";
 import { NOTIFICATION_STATE_SETTING, greetingFor, type LinkDestination } from "@buildflow/shared";
 import {
   applyBusinessProfile,
@@ -209,7 +210,6 @@ import {
   updateAccount as apiUpdateAccount,
   renameOrg as apiRenameOrg,
   setUserSetting as apiSetUserSetting,
-  openBillingPortal as apiOpenBillingPortal,
   type InviteDraft,
   type TeamPayload,
   createCrew,
@@ -308,6 +308,11 @@ import { PreferencesMenu } from "./PreferencesMenu";
 import { SetupStage, useSetupStage } from "./SetupStage";
 import { TutorialStage } from "./TutorialStage";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { BillingPage } from "./plans/BillingPage";
+import { PlanBar, PlanNoticeLayer } from "./plans/PlanNotice";
+import { PlanWindow } from "./plans/PlanWindow";
+import { isAddOnOpen, planFacts, standingOf, whereItStands } from "./plans/standing";
+import { usePlans, type Plans } from "./plans/usePlans";
 import { LabeledSidebar, OPEN_NOTIFICATIONS_EVENT } from "./shell/LabeledSidebar";
 import { LABELED_CREATE, labeledSections } from "./shell/labeledSections";
 import { DashboardHeroArt } from "./dashboard/DashboardHeroArt";
@@ -526,7 +531,6 @@ function readStoredBusinessType(): BusinessTypeId | "" {
 }
 
 /** Starting seat count on the plan step — a typical small crew office. */
-const DEFAULT_SEATS = 5;
 
 function readStoredPlan(): ProductPlanId | "" {
   if (typeof window === "undefined") return "";
@@ -876,10 +880,17 @@ function PageReleaseTag({ page }: { page: Page }) {
 // ---- Paid add-on programs ---------------------------------------------------
 // Programs that aren't part of the workspace yet get a HubSpot-style up-arrow
 // in the navigation: hovering explains the add-on, choosing it prompts where
-// to buy it (Settings → Billing → Add-ons). Equipment has been part of every
+// to buy it (Settings → Billing → Extras). Equipment has been part of every
 // plan since 2026-09-23 (it was a $9 add-on), so it never locks a page.
+// Whether it is part of the workspace is the server's answer (plans/standing.ts).
+// While the workspace waits for a plan the page simply opens: the bar over it
+// already says what is needed, and what was logged stays there to read.
 const ADD_ON_PAGE_LOCKS: Partial<Record<Page, OnboardingProductId>> = {
   timecard: "time-cards"
+};
+const lockedAddOnOf = (page: Page, data: BootstrapPayload | null): OnboardingProductId | null => {
+  const productId = ADD_ON_PAGE_LOCKS[page];
+  return productId && !isAddOnOpen(data, productId) && !standingOf(data).locked ? productId : null;
 };
 type AddOnCatalogEntry = { price: string; unit: string; includedIn: ProductPlanId[]; pitch: string };
 const ADD_ON_CATALOG: Record<OnboardingProductId, AddOnCatalogEntry> = {
@@ -890,9 +901,6 @@ const ADD_ON_CATALOG: Record<OnboardingProductId, AddOnCatalogEntry> = {
     pitch: "Crew hours logged against jobs and approved for payroll and job costing."
   }
 };
-function isAddOnUnlocked(productId: OnboardingProductId, selectedProductIds: OnboardingProductId[], planId: ProductPlanId | ""): boolean {
-  return selectedProductIds.includes(productId) || (planId !== "" && ADD_ON_CATALOG[productId].includedIn.includes(planId));
-}
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names.join("");
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
@@ -1593,19 +1601,7 @@ function App() {
     }
     return true;
   };
-  const lockedAddOnForPage = useCallback(
-    (nextPage: Page): OnboardingProductId | null => {
-      const productId = ADD_ON_PAGE_LOCKS[nextPage];
-      return productId && !isAddOnUnlocked(productId, selectedProductIds, selectedPlanId) ? productId : null;
-    },
-    [selectedProductIds, selectedPlanId]
-  );
-  /** The add-on a page needs that this workspace does not have, read off the workspace itself. */
-  const lockedAddOnIn = (nextPage: Page, workspace: BootstrapPayload): OnboardingProductId | null => {
-    const productId = ADD_ON_PAGE_LOCKS[nextPage];
-    const plan = workspace.selectedPlan && isProductPlanId(workspace.selectedPlan) ? workspace.selectedPlan : "";
-    return productId && !isAddOnUnlocked(productId, workspace.selectedProducts ?? [], plan) ? productId : null;
-  };
+  const lockedAddOnForPage = useCallback((nextPage: Page) => lockedAddOnOf(nextPage, data), [data]);
   const setPage = useCallback(
     (nextPage: Page) => {
       const lockedAddOn = lockedAddOnForPage(nextPage);
@@ -1696,6 +1692,14 @@ function App() {
   );
   useEffect(() => askNowAndThen(), []);
 
+  // Everything about the plan: the free days, the payment page and the way back (client/src/plans)
+  const plans = usePlans({ data, reload, quiet: page === "welcome" || page === "settings" || tutorialStatus === "active" });
+  const actOnPlan = (about: "plan" | "add-on" | "payment") => {
+    if (about === "plan" && page !== "settings") plans.openWindow();
+    else if (about === "add-on") openSettingsBilling("time-cards");
+    else openSettingsView("billing");
+  };
+
   // The trade lives on the org, not the browser: a sign-in from another
   // device picks it up from bootstrap and overrides whatever this browser
   // last stored, so every trade-aware surface re-bases on the same answer.
@@ -1736,11 +1740,17 @@ function App() {
         // are signed in and onboarded, so open the workspace, not the landing.
         if (typeof window === "undefined") return;
         const params = new URLSearchParams(window.location.search);
-        if (params.get("from") === "onboarding") {
+        const paid = params.get("payment") === "back" && !demoFallback.current;
+        if (paid) {
+          // Paid, changed, ended or gone back: Billing says which, once the server has asked the payment service.
+          window.history.replaceState(null, "", window.location.pathname);
+          openSettingsView("billing");
+          void plans.cameBack();
+        } else if (params.get("from") === "onboarding") {
           window.history.replaceState(null, "", window.location.pathname);
           openAppPage("dashboard");
         }
-        if (params.get("from") === "settings") {
+        if (!paid && params.get("from") === "settings") {
           window.history.replaceState(null, "", window.location.pathname);
           openSettingsView("billing");
         }
@@ -1836,7 +1846,7 @@ function App() {
     const deepLink = requestedPage === "dashboard" ? consumeScheduleDeepLink() : null;
     const nextPage: Page = deepLink ? deepLink.page : requestedPage;
     // a locked add-on page prompts for the add-on instead of opening
-    const lockedAddOn = workspace ? lockedAddOnIn(nextPage, workspace) : lockedAddOnForPage(nextPage);
+    const lockedAddOn = workspace ? lockedAddOnOf(nextPage, workspace) : lockedAddOnForPage(nextPage);
     if (lockedAddOn) {
       setAddOnPrompt(lockedAddOn);
       // a link followed on a fresh load has no page behind it yet: the Dashboard, with the offer over it
@@ -2221,8 +2231,8 @@ function App() {
       window.localStorage.setItem(selectedProductsStorageKey, JSON.stringify(selectedProducts));
     }
     // A paid plan goes to Stripe Checkout when billing is connected. When it
-    // isn't (or Stripe can't be reached) the server has already started a
-    // 14-day trial, so the person still lands in their workspace.
+    // isn't (or Stripe can't be reached) the person still lands in their
+    // workspace, where everything is open for the free days at least.
     if (selectedPlan === "pro" || selectedPlan === "business") {
       try {
         const session = await apiFetchSession().catch(() => null);
@@ -2257,11 +2267,6 @@ function App() {
   // "Purchase in Billing" from the add-on prompt deep-links Settings → Billing → Add-ons.
   const [settingsInitialView, setSettingsInitialView] = useState<SettingsView | null>(null);
   const [settingsFocusAddOn, setSettingsFocusAddOn] = useState<OnboardingProductId | null>(null);
-  const addProductToWorkspace = (productId: OnboardingProductId) => {
-    const next = selectedProductIds.includes(productId) ? selectedProductIds : [...selectedProductIds, productId];
-    setSelectedProductIds(next);
-    if (typeof window !== "undefined") window.localStorage.setItem(selectedProductsStorageKey, JSON.stringify(next));
-  };
 
   const openSettingsPage = () => {
     setSettingsReturnPage(page === "welcome" || page === "settings" ? "dashboard" : page);
@@ -2440,9 +2445,7 @@ function App() {
       onClose={closeSettingsPage}
       initialView={settingsInitialView ?? undefined}
       focusAddOn={settingsFocusAddOn}
-      selectedProductIds={selectedProductIds}
-      selectedPlanId={selectedPlanId}
-      onAddProduct={addProductToWorkspace}
+      plans={plans}
       data={data}
       reload={reload}
       onChangeBusinessType={changeBusinessType}
@@ -2522,6 +2525,7 @@ function App() {
                     onCreate={handleCreateWorkspace}
                     busy={workspaceBusy}
                     error={workspaceError}
+                    freeDays={standingOf(data).state !== "open"}
                   />
                 ) : (
                   <span className="lbl-brand">
@@ -2573,7 +2577,7 @@ function App() {
               onToggleCollapsed={() => setIsSidebarCollapsed((current) => !current)}
               page={page}
               selectedProductIds={selectedProductIds}
-              selectedPlanId={selectedPlanId}
+              lockedAddOnForPage={lockedAddOnForPage}
               setPage={navigateFromSidebar}
               onOpenSettings={openSettingsPage}
               onRequestAddOn={setAddOnPrompt}
@@ -2604,6 +2608,7 @@ function App() {
               </span>
             </p>
           )}
+          <PlanBar data={data} addOn={ADD_ON_PAGE_LOCKS[shown.page]} onAct={actOnPlan} />
           <section className={shown.page === "settings" ? "settings-content-scroll" : "content-scroll"}>
             {look && <LookSky page={shown.page} />}
             {/* the page you are leaving goes rather than vanishing (docs/motion-spec.md §4).
@@ -2612,7 +2617,6 @@ function App() {
               {shown.page === "dashboard" && (
                 <Dashboard
                   key={pageEntrance}
-                  onOpenBilling={() => openSettingsView("billing")}
                   onOpenSearch={() => setPaletteOpen(true)}
                   news={
                     look && tutorialStatus !== "active" ? (
@@ -2624,7 +2628,6 @@ function App() {
                   setPage={setPage}
                   reload={reload}
                   selectedBusinessType={selectedBusinessType}
-                  selectedPlanId={selectedPlanId}
                   selectedProductIds={selectedProductIds}
                   panelFocus={panelFocus}
                   workspaces={workspaces}
@@ -2640,8 +2643,7 @@ function App() {
                   bookmarks={bookmarks}
                   onToggleBookmark={toggleBookmark}
                   setPage={openAppPage}
-                  selectedProductIds={selectedProductIds}
-                  selectedPlanId={selectedPlanId}
+                  lockedAddOnForPage={lockedAddOnForPage}
                   onRequestAddOn={setAddOnPrompt}
                   links={linkBookmarks}
                   onToggleLink={toggleLinkBookmark}
@@ -2726,12 +2728,19 @@ function App() {
       {addOnPrompt && (
         <AddOnPrompt
           productId={addOnPrompt}
-          selectedPlanId={selectedPlanId}
+          currentPlan={planFacts(standingOf(data))[0] ?? null}
           onClose={() => setAddOnPrompt(null)}
           onGoToBilling={() => openSettingsBilling(addOnPrompt)}
+          onRead={() => {
+            const read = (Object.keys(ADD_ON_PAGE_LOCKS) as Page[]).find((target) => ADD_ON_PAGE_LOCKS[target] === addOnPrompt);
+            setAddOnPrompt(null);
+            if (read) setPageRaw(read);
+          }}
         />
       )}
-      {pendingUpdate && tutorialStatus !== "active" && page !== "settings" && (
+      <PlanNoticeLayer data={data} addOn={ADD_ON_PAGE_LOCKS[shown.page]} onAct={actOnPlan} />
+      {plans.windowOpen && <PlanWindow data={data} plans={plans} />}
+      {pendingUpdate && tutorialStatus !== "active" && page !== "settings" && !plans.windowOpen && (
         <ProductUpdateModal
           entry={pendingUpdate}
           onClose={dismissPendingUpdate}
@@ -2891,14 +2900,18 @@ function ProductUpdateModal({
 // is chosen: explains the add-on and points at where it can be purchased.
 function AddOnPrompt({
   productId,
-  selectedPlanId,
+  currentPlan,
   onClose,
-  onGoToBilling
+  onGoToBilling,
+  onRead
 }: {
   productId: OnboardingProductId;
-  selectedPlanId: ProductPlanId | "";
+  /** "Pro plan" */
+  currentPlan: string | null;
   onClose: () => void;
   onGoToBilling: () => void;
+  /** What was logged while it was open stays there to read. */
+  onRead: () => void;
 }) {
   const dialogRef = useRef<HTMLElement | null>(null);
   useModalDialog(dialogRef, onClose, true);
@@ -2906,7 +2919,6 @@ function AddOnPrompt({
   const catalog = ADD_ON_CATALOG[productId];
   const Icon = program.icon;
   const includedPlans = addOnIncludedPlanNames(productId);
-  const currentPlan = selectedPlanId ? planById[selectedPlanId].name : null;
 
   return createPortal(
     <div className="hs-upd-backdrop" role="presentation">
@@ -2944,8 +2956,8 @@ function AddOnPrompt({
           <div>
             <strong>Where to get it</strong>
             <span>
-              Settings → Billing → Add-ons: add {program.label} to {currentPlan ? `your ${currentPlan} plan` : "your plan"} for{" "}
-              {catalog.price} {catalog.unit}. It comes included with the {includedPlans} plans.
+              Settings → Billing → Extras: add {program.label} to {currentPlan ? `your ${currentPlan}` : "your plan"} for {catalog.price}{" "}
+              {catalog.unit}. It comes included with the {includedPlans} plans.
             </span>
           </div>
         </div>
@@ -2953,6 +2965,9 @@ function AddOnPrompt({
           <button type="button" className="hs-upd-btn hs-upd-btn-primary" onClick={onGoToBilling}>
             <ShoppingCart size={16} />
             Purchase in Billing
+          </button>
+          <button type="button" className="hs-upd-btn hs-upd-btn-secondary" onClick={onRead}>
+            Read what was logged
           </button>
           <button type="button" className="hs-upd-btn hs-upd-btn-secondary" onClick={onClose}>
             Not now
@@ -8925,8 +8940,7 @@ function BookmarksPage({
   setPage,
   links = [],
   onToggleLink,
-  selectedProductIds,
-  selectedPlanId,
+  lockedAddOnForPage,
   onRequestAddOn
 }: {
   bookmarks: Page[];
@@ -8935,14 +8949,10 @@ function BookmarksPage({
   /** Bookmarked schedule views, kept as their links. */
   links?: ScheduleLink[];
   onToggleLink?: (link: ScheduleLink) => void;
-  selectedProductIds: OnboardingProductId[];
-  selectedPlanId: ProductPlanId | "";
+  /** The add-on a page belongs to when that add-on isn't in the workspace yet. */
+  lockedAddOnForPage: (target: Page) => OnboardingProductId | null;
   onRequestAddOn: (productId: OnboardingProductId) => void;
 }) {
-  const lockedAddOnForPage = (target: Page): OnboardingProductId | null => {
-    const productId = ADD_ON_PAGE_LOCKS[target];
-    return productId && !isAddOnUnlocked(productId, selectedProductIds, selectedPlanId) ? productId : null;
-  };
   const open = (target: Page) => {
     const locked = lockedAddOnForPage(target);
     if (locked) onRequestAddOn(locked);
@@ -9086,7 +9096,7 @@ function Sidebar({
   onToggleCollapsed,
   page,
   selectedProductIds,
-  selectedPlanId,
+  lockedAddOnForPage,
   setPage,
   onOpenSettings,
   onRequestAddOn,
@@ -9101,7 +9111,8 @@ function Sidebar({
   onToggleCollapsed?: () => void;
   page: Page;
   selectedProductIds: OnboardingProductId[];
-  selectedPlanId: ProductPlanId | "";
+  /** The add-on a page belongs to when that add-on isn't in the workspace yet. */
+  lockedAddOnForPage: (target: Page) => OnboardingProductId | null;
   setPage: (page: Page) => void;
   onOpenSettings: () => void;
   /** A program that isn't part of the workspace was chosen — prompt where to get it. */
@@ -9118,11 +9129,6 @@ function Sidebar({
   tagFor?: (page: Page) => PageReleaseTag | null;
 }) {
   const highlightedPages = new Set(selectedProductIds.flatMap(programPages));
-  // The add-on a page belongs to when that add-on isn't in the workspace yet.
-  const lockedAddOnForPage = (hubPage: Page): OnboardingProductId | null => {
-    const productId = ADD_ON_PAGE_LOCKS[hubPage];
-    return productId && !isAddOnUnlocked(productId, selectedProductIds, selectedPlanId) ? productId : null;
-  };
   const [openHubId, setOpenHubId] = useState<string | null>(null);
   const [flyoutTop, setFlyoutTop] = useState(8);
   const closeTimer = useRef<number | null>(null);
@@ -9401,8 +9407,8 @@ const indexRowClass = (selected: boolean, focused: boolean) =>
  *
  * IT HIDES ITSELF WHEN THERE IS NOTHING TO SELL. On the top plan there is no upgrade, so an
  * "Upgrade" button would be a dead end; the button is simply absent. That is also why the
- * current plan is read from the ORG (`data.selectedPlan`) rather than from this browser's
- * localStorage copy: a teammate signing in on another machine must see the same answer.
+ * current plan is the server's answer (plans/standing.ts) rather than this browser's
+ * localStorage copy: a teammate signing in on another machine must see the same one.
  */
 function PlanUpgradeButton({ data, onOpenBilling }: { data: BootstrapPayload; onOpenBilling?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -9425,22 +9431,17 @@ function PlanUpgradeButton({ data, onOpenBilling }: { data: BootstrapPayload; on
     };
   }, [open]);
 
-  const currentId = (data.selectedPlan ?? "free") as ProductPlanId;
-  const currentIndex = productPlans.findIndex((plan) => plan.id === currentId);
-  const current = productPlans[currentIndex === -1 ? 0 : currentIndex];
+  const standing = standingOf(data);
+  const where = whereItStands(standing);
   // `productPlans` is ordered cheapest first, so "better" is simply everything after it
-  const better = productPlans.slice((currentIndex === -1 ? 0 : currentIndex) + 1);
+  const better = productPlans.slice(productPlans.findIndex((plan) => plan.id === (standing.plan ?? "free")) + 1);
   if (better.length === 0) return null;
-
-  const trialing = data.billingStatus === "trial";
-  const expired = data.billingStatus === "trial_expired";
-  const seats = data.seats ?? null;
 
   return (
     <div className="hs-upgrade" ref={menuRef}>
       <button
         type="button"
-        className={`hs-upgrade-btn${expired ? " is-urgent" : ""}`}
+        className={`hs-upgrade-btn${standing.locked ? " is-urgent" : ""}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((isOpen) => !isOpen)}
@@ -9452,16 +9453,8 @@ function PlanUpgradeButton({ data, onOpenBilling }: { data: BootstrapPayload; on
         <div className="hs-menu hs-upgrade-menu" role="menu" aria-label="Plans">
           <div className="hs-upgrade-current">
             <span className="hs-upgrade-eyebrow">Your plan</span>
-            <strong>{current.name}</strong>
-            <span className="hs-upgrade-meta">
-              {[
-                current.priceMonthly === null ? current.price : `${current.price} ${current.priceNote.toLowerCase()}`,
-                seats ? `${seats} ${seats === 1 ? "seat" : "seats"}` : "",
-                expired ? "Trial ended" : trialing && data.trialEndsAt ? `Trial ends ${formatDate(data.trialEndsAt)}` : ""
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <strong>{where.title}</strong>
+            <span className="hs-upgrade-meta">{where.text}</span>
           </div>
           <div className="hs-menu-head">Better plans</div>
           {better.map((plan) => {
@@ -9485,11 +9478,11 @@ function PlanUpgradeButton({ data, onOpenBilling }: { data: BootstrapPayload; on
                     {plan.name}
                     {plan.recommended && <em>Recommended</em>}
                   </strong>
-                  <span>{plan.detail}</span>
+                  <span>{PLANS[plan.id].points.join(" · ")}</span>
                 </span>
                 <span className="hs-upgrade-price">
-                  {plan.price}
-                  {plan.priceMonthly !== null && <i>/user/mo</i>}
+                  {PLANS[plan.id].monthly === null ? plan.price : dollars(PLANS[plan.id].monthly ?? 0)}
+                  {PLANS[plan.id].monthly !== null && <i>/user/mo</i>}
                 </span>
               </button>
             );
@@ -10049,205 +10042,6 @@ function BuildFlowTutorial({
   );
 }
 
-// Billing → "Plans that grow with you": the reference two-card layout, in the
-// Command Center light palette, reusing the existing Monthly/Yearly slide +
-// price-count tweens (BillingToggle / AnimatedPlanPrice).
-const SETTINGS_PLAN_SEGMENTS: Array<{ id: "individual" | "team"; label: string; plans: [ProductPlanId, ProductPlanId] }> = [
-  { id: "individual", label: "Individual", plans: ["pro", "business"] },
-  { id: "team", label: "Team & Enterprise", plans: ["business", "enterprise"] }
-];
-const SETTINGS_PLAN_CARDS: Record<
-  ProductPlanId,
-  { tagline: string; featureHead: string; cta: string; toggle: boolean; note?: string; current?: boolean }
-> = {
-  free: { tagline: "Demo of BuildFlow", featureHead: "Includes:", cta: "Start free demo", toggle: false },
-  pro: {
-    tagline: "Live crew scheduling, readiness, and reporting",
-    featureHead: "Everything in Free and:",
-    cta: "Downgrade to Pro",
-    toggle: true
-  },
-  business: {
-    tagline: "Cross-project dispatch and field control",
-    featureHead: "Everything in Pro, plus:",
-    cta: "Manage plan",
-    toggle: false,
-    note: "No commitment · Cancel anytime",
-    current: true
-  },
-  enterprise: {
-    tagline: "Custom workflows and priority support",
-    featureHead: "Everything in Business, plus:",
-    cta: "Contact sales",
-    toggle: false,
-    note: "Tailored onboarding"
-  }
-};
-
-function SettingsBillingPlans({
-  selectedProductIds,
-  selectedPlanId,
-  focusAddOn = null,
-  onAddProduct
-}: {
-  selectedProductIds: OnboardingProductId[];
-  selectedPlanId: ProductPlanId | "";
-  /** Arriving from an add-on prompt: bring that add-on into view and pulse it. */
-  focusAddOn?: OnboardingProductId | null;
-  onAddProduct: (productId: OnboardingProductId) => void;
-}) {
-  const [segment, setSegment] = useState<"individual" | "team">("individual");
-  const [billing, setBilling] = useState<BillingPeriod>("yearly");
-  const [addOnNotice, setAddOnNotice] = useState<string | null>(null);
-  const focusRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (!focusAddOn || !focusRef.current) return;
-    const el = focusRef.current;
-    const timer = window.setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 120);
-    return () => window.clearTimeout(timer);
-  }, [focusAddOn]);
-  const active = SETTINGS_PLAN_SEGMENTS.find((seg) => seg.id === segment) ?? SETTINGS_PLAN_SEGMENTS[0];
-
-  return (
-    <div className="sx-plans">
-      <h2 className="sx-plans-title">Plans that grow with you</h2>
-      <div className="sx-seg" role="tablist" aria-label="Plan audience">
-        <span className={`sx-seg-ind sx-seg-ind-${segment}`} aria-hidden="true" />
-        {SETTINGS_PLAN_SEGMENTS.map((seg) => (
-          <button
-            key={seg.id}
-            type="button"
-            role="tab"
-            aria-selected={segment === seg.id}
-            className={`sx-seg-opt ${segment === seg.id ? "on" : ""}`}
-            onClick={() => setSegment(seg.id)}
-          >
-            {seg.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="sx-plan-grid" key={segment}>
-        {active.plans.map((planId, index) => {
-          const plan = planById[planId];
-          const card = SETTINGS_PLAN_CARDS[planId];
-          const Icon = plan.icon;
-          const isPaid = plan.priceMonthly !== null && plan.priceMonthly > 0;
-          const pricing = planPricing(plan, billing);
-          const features = plan.features.filter((feature) => !/^everything in /i.test(feature));
-          return (
-            <article key={planId} className={`sx-plan-card${card.current ? " current" : ""}`} style={{ "--i": index } as CSSProperties}>
-              <div className="sx-plan-top">
-                <span className={`sx-plan-icon tone-${plan.tone}`} aria-hidden="true">
-                  <Icon size={22} />
-                </span>
-                {card.toggle && isPaid && <BillingToggle value={billing} onChange={setBilling} className="sx-plan-toggle" />}
-              </div>
-              <h3 className="sx-plan-name">{plan.name}</h3>
-              <p className="sx-plan-tag">{card.tagline}</p>
-              <div className="sx-plan-price">
-                <strong>
-                  {card.toggle ? <AnimatedPlanPrice plan={plan} period={billing} /> : isPaid ? `From ${plan.price}` : plan.price}
-                </strong>
-                <span className="sx-plan-unit">
-                  {card.toggle ? pricing.note : isPaid ? "USD / user · billed monthly" : "Custom pricing"}
-                </span>
-              </div>
-              <button type="button" className={`sx-plan-cta${card.current ? " primary" : ""}`}>
-                {card.cta}
-              </button>
-              {card.note && <span className="sx-plan-note">{card.note}</span>}
-              <div className="sx-plan-sep" aria-hidden="true" />
-              <div className="sx-plan-feat">
-                <span className="sx-plan-feat-head">{card.featureHead}</span>
-                <ul>
-                  {features.map((feature) => (
-                    <li key={feature}>
-                      <Check size={16} /> <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {/* Add-ons: the programs the nav marks with an up-arrow until they're added here */}
-      <section className="sx-addons" id="settings-addons" aria-labelledby="sx-addons-title">
-        <div className="sx-addons-head">
-          <h3 id="sx-addons-title">Add-ons</h3>
-          <p>Programs you can add to any plan. Business and Enterprise include them all.</p>
-        </div>
-        <div className="sx-addon-grid">
-          {onboardingProductOptions.map((option) => {
-            const program = programRegistry[option.id];
-            const catalog = ADD_ON_CATALOG[option.id];
-            const Icon = program.icon;
-            const owned = selectedProductIds.includes(option.id);
-            const included = !owned && selectedPlanId !== "" && catalog.includedIn.includes(selectedPlanId);
-            const focused = focusAddOn === option.id;
-            return (
-              <article
-                key={option.id}
-                ref={focused ? focusRef : undefined}
-                className={`sx-addon-card${focused ? " focused" : ""}${owned || included ? " owned" : ""}`}
-              >
-                <span className={`sx-plan-icon tone-${program.tone}`} aria-hidden="true">
-                  <Icon size={20} />
-                </span>
-                <div className="sx-addon-body">
-                  <h4>{program.label}</h4>
-                  <p>{program.description}</p>
-                </div>
-                <div className="sx-addon-side">
-                  <strong>{catalog.price}</strong>
-                  <span>{catalog.unit}</span>
-                  {owned ? (
-                    <span className="sx-addon-state">
-                      <Check size={14} /> Added
-                    </span>
-                  ) : included ? (
-                    <span className="sx-addon-state">
-                      <Check size={14} /> Included with your plan
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="sx-plan-cta primary sx-addon-cta"
-                      onClick={() => {
-                        onAddProduct(option.id);
-                        setAddOnNotice(`${program.label} is now part of your workspace — find it in the left rail.`);
-                      }}
-                    >
-                      Add to plan
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        {addOnNotice && (
-          <p className="sx-addons-notice" role="status">
-            <Check size={14} /> {addOnNotice}
-          </p>
-        )}
-      </section>
-
-      <p className="sx-plans-foot">
-        {/* No href, deliberately. This was `href="#usage-limits"` with a preventDefault: a
-            control that announced itself as a link, took focus, and did nothing when activated,
-            for a footnote with nowhere to go. An anchor without an href is what the HTML spec
-            provides for exactly this — "a placeholder for where a link might otherwise have been
-            placed" — so it keeps the `.sx-plans-foot a` styling while losing the link role and
-            the tab stop. Give it an href if usage limits ever get a page. */}
-        <a>*Usage limits apply.</a> Prices and plans are subject to change at BuildFlow's discretion.
-      </p>
-    </div>
-  );
-}
-
 /** Settings → People: the real roster + open invites. */
 function TeamSettingsPanel({ data, reload }: { data: BootstrapPayload; reload: () => Promise<void> }) {
   const [team, setTeam] = useState<TeamPayload | null>(null);
@@ -10297,7 +10091,7 @@ function TeamSettingsPanel({ data, reload }: { data: BootstrapPayload; reload: (
         [
           sent ? `${sent} invite${sent === 1 ? "" : "s"} sent.` : "",
           held ? `${held} held until you confirm your email.` : "",
-          skipped.length ? `${skipped.map((r) => r.email).join(", ")} already ${skipped.length === 1 ? "has" : "have"} an account.` : ""
+          ...skipped.map((r) => `${r.email} wasn't invited: ${r.reason ?? "it already has an account."}`)
         ]
           .filter(Boolean)
           .join(" ")
@@ -10325,6 +10119,8 @@ function TeamSettingsPanel({ data, reload }: { data: BootstrapPayload; reload: (
 
   const users = team?.users ?? data.users;
   const me = data.activeUser;
+  const room = team?.people ?? standingOf(data).people;
+  const noRoom = room.room === 0;
 
   return (
     <section className="settings-team-section" aria-labelledby="settings-team-title">
@@ -10338,7 +10134,8 @@ function TeamSettingsPanel({ data, reload }: { data: BootstrapPayload; reload: (
           <p>Everyone who can sign in to this workspace, plus invites still waiting on an answer.</p>
         </div>
         <span className="settings-owner-summary">
-          {users.filter((user) => user.accountId).length} with logins · {users.filter((user) => user.isSample).length} sample
+          {users.filter((user) => user.accountId).length}
+          {room.limit !== null && ` of ${room.limit}`} with logins · {users.filter((user) => user.isSample).length} sample
         </span>
       </div>
 
@@ -10516,10 +10313,18 @@ function TeamSettingsPanel({ data, reload }: { data: BootstrapPayload; reload: (
           <h3>Invite people</h3>
           <p>Each person gets an email with a link that drops them straight into this workspace with the role you pick.</p>
         </div>
-        <InviteRows rows={rows} onChange={setRows} errors={rowErrors} />
-        <button type="submit" className="acct-primary settings-invite-submit" disabled={busy}>
-          {busy ? "Sending…" : "Send invites"}
-        </button>
+        {noRoom ? (
+          <p className="acct-hint" role="status">
+            {room.why}
+          </p>
+        ) : (
+          <>
+            <InviteRows rows={rows} onChange={setRows} errors={rowErrors} />
+            <button type="submit" className="acct-primary settings-invite-submit" disabled={busy}>
+              {busy ? "Sending…" : "Send invites"}
+            </button>
+          </>
+        )}
       </form>
     </section>
   );
@@ -10670,245 +10475,6 @@ function WorkspaceSettingsPanel({
   );
 }
 
-/** Settings → Billing: where the org stands with money, and the two ways out of a trial. */
-function SettingsBillingPanel({ data, reload }: { data: BootstrapPayload; reload: () => Promise<void> }) {
-  const currentPlan = (data.selectedPlan && isProductPlanId(data.selectedPlan) ? data.selectedPlan : "free") as ProductPlanId;
-  const [plan, setPlan] = useState<ProductPlanId>(currentPlan);
-  const [seats, setSeats] = useState(data.seats ?? DEFAULT_SEATS);
-  const [busy, setBusy] = useState<"plan" | "checkout" | "portal" | null>(null);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
-  useEffect(() => {
-    setPlan(currentPlan);
-    setSeats(data.seats ?? DEFAULT_SEATS);
-  }, [currentPlan, data.seats]);
-
-  const status = data.billingStatus ?? "free";
-  const paid = currentPlan === "pro" || currentPlan === "business";
-  const price = planById[plan]?.priceMonthly;
-  const monthly = typeof price === "number" ? price * seats : null;
-  const trialEnd = data.trialEndsAt ? new Date(data.trialEndsAt) : null;
-  const daysLeft = trialEnd ? Math.max(0, Math.ceil((trialEnd.getTime() - Date.now()) / (24 * 60 * 60 * 1000))) : 0;
-  const statusLabel =
-    status === "active"
-      ? "Subscribed"
-      : status === "trial"
-        ? `Trial · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
-        : status === "trial_expired"
-          ? "Trial ended"
-          : status === "enterprise"
-            ? "Enterprise"
-            : "Free";
-
-  const applyPlan = async () => {
-    if (!isBusinessTypeId(data.businessType ?? "")) {
-      setError("Pick your trade under General first, then choose a plan.");
-      return;
-    }
-    setBusy("plan");
-    setError("");
-    setNotice("");
-    try {
-      await applyBusinessProfile({ businessType: data.businessType as BusinessTypeId, selectedPlan: plan, seats });
-      await reload();
-      setNotice(
-        plan === "free"
-          ? "You're on Free. Nothing will be charged."
-          : `Plan set to ${planById[plan].name} for ${seats} ${seats === 1 ? "seat" : "seats"}.`
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not change the plan.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const checkout = async () => {
-    if (currentPlan !== "pro" && currentPlan !== "business") return;
-    setBusy("checkout");
-    setError("");
-    setNotice("");
-    try {
-      const result = await apiStartCheckout({
-        plan: currentPlan,
-        period: "monthly",
-        seats: data.seats ?? seats,
-        email: data.account?.email,
-        returnTo: "settings"
-      });
-      if (result.configured && result.url) {
-        track(EVENTS.checkoutStarted, { plan: currentPlan, seats: data.seats ?? seats, source: "settings" });
-        window.location.assign(result.url);
-        return;
-      }
-      setError(result.message ?? "Billing isn't connected yet. Your plan is saved; nothing is charged until it is.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start checkout.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const portal = async () => {
-    setBusy("portal");
-    setError("");
-    try {
-      const result = await apiOpenBillingPortal({ email: data.account?.email, returnTo: "settings" });
-      if (result.configured && result.url) {
-        window.location.assign(result.url);
-        return;
-      }
-      setError(result.message ?? "Billing isn't connected yet.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open billing.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  return (
-    <section className="settings-team-section settings-billing-panel" aria-labelledby="settings-billing-title" data-status={status}>
-      <div className="settings-team-heading">
-        <div>
-          <span className="settings-team-kicker">
-            <CreditCard size={18} />
-            Plan &amp; billing
-          </span>
-          <h2 id="settings-billing-title">
-            {planById[currentPlan]?.name ?? "Free"} plan
-            <em className="settings-status-pill">{statusLabel}</em>
-          </h2>
-          <p>
-            {status === "trial_expired"
-              ? `Your ${planById[currentPlan]?.name ?? "paid"} trial ended${trialEnd ? ` on ${formatDate(trialEnd.toISOString())}` : ""}. Add a payment method to keep it, or switch to Free — your projects, crews and schedule stay either way.`
-              : status === "trial"
-                ? `Nothing is charged during the trial. It ends ${trialEnd ? formatDate(trialEnd.toISOString()) : "soon"}; add a payment method any time before then.`
-                : status === "active"
-                  ? "Your subscription is active. Invoices, payment method and cancellation live in the billing portal."
-                  : status === "enterprise"
-                    ? "Enterprise is priced by sales. Reach out to change seats or terms."
-                    : "Free covers scheduling, projects, materials and field updates for the whole team. Upgrade for add-ons."}
-          </p>
-        </div>
-        <span className="settings-owner-summary">
-          {data.seats ?? "—"} {data.seats === 1 ? "seat" : "seats"}
-          {typeof planById[currentPlan]?.priceMonthly === "number" && data.seats
-            ? ` · $${(planById[currentPlan].priceMonthly as number) * data.seats}/mo`
-            : ""}
-        </span>
-      </div>
-      {error && (
-        <p className="acct-error" role="alert">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p className="acct-success" role="status">
-          {notice}
-        </p>
-      )}
-
-      {(status === "trial" || status === "trial_expired" || status === "active") && (
-        <div className="settings-billing-actions">
-          {status !== "active" && paid && (
-            <button type="button" className="acct-primary settings-inline-submit" onClick={checkout} disabled={busy !== null}>
-              {busy === "checkout" ? "Opening checkout…" : status === "trial_expired" ? "Add a payment method" : "Add a payment method now"}
-            </button>
-          )}
-          {status === "active" && (
-            <button type="button" className="acct-primary settings-inline-submit" onClick={portal} disabled={busy !== null}>
-              {busy === "portal" ? "Opening…" : "Manage billing"}
-            </button>
-          )}
-          {paid && status !== "active" && (
-            <button
-              type="button"
-              className="acct-link-btn"
-              onClick={() => {
-                setPlan("free");
-                setTimeout(() => void applyPlanWith("free"), 0);
-              }}
-              disabled={busy !== null}
-            >
-              Switch to Free instead
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className="settings-inline-form settings-inline-form-2">
-        <div className="acct-field">
-          <label htmlFor="settings-billing-plan">Plan</label>
-          <select
-            id="settings-billing-plan"
-            className="acct-input acct-select"
-            value={plan}
-            onChange={(event) => setPlan(event.target.value as ProductPlanId)}
-          >
-            {productPlans.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name} — {option.price} {option.priceNote.toLowerCase()}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="acct-field">
-          <label htmlFor="settings-billing-seats">Seats</label>
-          <div className="acct-input-wrap">
-            <input
-              id="settings-billing-seats"
-              className="acct-input"
-              type="number"
-              min={1}
-              max={1000}
-              value={seats}
-              onChange={(event) => setSeats(Math.min(1000, Math.max(1, Math.round(Number(event.target.value) || 1))))}
-            />
-          </div>
-        </div>
-        <button
-          type="button"
-          className="acct-primary settings-inline-submit"
-          onClick={applyPlan}
-          disabled={busy !== null || (plan === currentPlan && seats === (data.seats ?? DEFAULT_SEATS))}
-        >
-          {busy === "plan" ? "Saving…" : "Update plan"}
-        </button>
-      </div>
-      <p className="acct-hint">
-        {monthly === 0
-          ? "$0 / month."
-          : monthly != null
-            ? `$${monthly.toLocaleString("en-US")} / month for ${seats} ${seats === 1 ? "seat" : "seats"} on ${planById[plan].name}.`
-            : "Custom pricing — sales will size Enterprise."}
-        {plan !== "free" && plan !== "enterprise" && status !== "active"
-          ? " Paid plans start with a 14-day trial; nothing is charged until a payment method is added."
-          : ""}
-      </p>
-    </section>
-  );
-
-  // "Switch to Free" needs the fresh value, not the state that is still updating.
-  async function applyPlanWith(next: ProductPlanId) {
-    if (!isBusinessTypeId(data.businessType ?? "")) {
-      setError("Pick your trade under General first, then choose a plan.");
-      return;
-    }
-    setBusy("plan");
-    setError("");
-    setNotice("");
-    try {
-      await applyBusinessProfile({ businessType: data.businessType as BusinessTypeId, selectedPlan: next, seats });
-      await reload();
-      setNotice("You're on Free. Nothing will be charged.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not change the plan.");
-    } finally {
-      setBusy(null);
-    }
-  }
-}
-
 /** Settings → your name: login name and email. A new email has to be confirmed again. */
 function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload: () => Promise<void> }) {
   const [name, setName] = useState(data.activeUser?.name ?? "");
@@ -11041,9 +10607,7 @@ function SettingsPage({
   onClose,
   initialView,
   focusAddOn = null,
-  selectedProductIds,
-  selectedPlanId,
-  onAddProduct,
+  plans,
   data,
   reload,
   onChangeBusinessType,
@@ -11055,9 +10619,8 @@ function SettingsPage({
   /** Open on a specific view (Billing when arriving from an add-on prompt). */
   initialView?: SettingsView;
   focusAddOn?: OnboardingProductId | null;
-  selectedProductIds: OnboardingProductId[];
-  selectedPlanId: ProductPlanId | "";
-  onAddProduct: (productId: OnboardingProductId) => void;
+  /** Picking, changing and ending a plan (plans/usePlans.ts). */
+  plans: Plans;
   /** The live workspace, for the Team, Workspace and Account panels. */
   data: BootstrapPayload;
   reload: () => Promise<void>;
@@ -11138,18 +10701,8 @@ function SettingsPage({
     billing: {
       eyebrow: "Admin settings",
       title: "Billing",
-      description: "Manage your plan and billing details.",
-      feature: (
-        <>
-          <SettingsBillingPanel data={data} reload={reload} />
-          <SettingsBillingPlans
-            selectedProductIds={selectedProductIds}
-            selectedPlanId={selectedPlanId}
-            focusAddOn={focusAddOn}
-            onAddProduct={onAddProduct}
-          />
-        </>
-      )
+      description: "Your plan, what it costs, and the way to the bills.",
+      feature: <BillingPage data={data} plans={plans} focusAddOn={focusAddOn} />
     }
   };
 
@@ -11162,7 +10715,9 @@ function SettingsPage({
         feature: <activePane.Panel data={data} reload={reload} openView={setChosenView} />
       }
     : settingsContent[activeSettingsView as CoreSettingsView];
-  const ActiveIcon = settingsNav.find((item) => item.id === activeSettingsView)?.icon ?? Settings;
+  const activeNav = settingsNav.find((item) => item.id === activeSettingsView);
+  const activeGroup = activeNav?.group;
+  const ActiveIcon = activeNav?.icon ?? Settings;
 
   return (
     <div className="settings-rx" ref={settingsRootRef}>
@@ -11228,6 +10783,10 @@ function SettingsPage({
                 </div>
               </div>
             </header>
+            {/* said before anything is typed; one's own settings and Billing go on without a plan */}
+            {["Workspace", "Features"].includes(activeGroup ?? "") && standingOf(data).locked && (
+              <PlanBar data={data} onAct={() => setChosenView("billing")} className="is-inside" />
+            )}
             {activeContent.feature}
           </div>
         </div>
@@ -11849,9 +11408,7 @@ function Dashboard({
   activeUser,
   setPage,
   reload,
-  onOpenBilling,
   selectedBusinessType,
-  selectedPlanId,
   selectedProductIds,
   panelFocus,
   workspaces = null,
@@ -11866,14 +11423,11 @@ function Dashboard({
   news?: ReactNode;
   /** The ⌘K search, for the new look's big bar (look/Hero.tsx). */
   onOpenSearch?: () => void;
-  /** Opens Settings › Billing; the dashboard shows the way there when a trial has ended. */
-  onOpenBilling?: () => void;
   data: BootstrapPayload;
   activeUser: { id: string };
   setPage: (page: Page) => void;
   reload: () => Promise<void>;
   selectedBusinessType: BusinessTypeId | "";
-  selectedPlanId: ProductPlanId | "";
   selectedProductIds: OnboardingProductId[];
   /** A notification pointed at a panel on this board (weather, inspections). */
   panelFocus?: { id: string; nonce: number } | null;
@@ -12081,7 +11635,6 @@ function Dashboard({
       .map((delayIQ) => delayIQ.projectId)
   );
   const materialCounts = materialReadiness(data);
-  const selectedPlanName = selectedPlanId ? planById[selectedPlanId].name : "";
   const selectedProductsText = selectedProductLabels(selectedProductIds).join(", ");
   const dashboardFeeds: Record<DashboardFeedKey, DashboardFeed> = {
     jobs: {
@@ -12899,6 +12452,7 @@ function Dashboard({
       onCreate={onCreateWorkspace}
       busy={workspaceBusy}
       error={workspaceError}
+      freeDays={standingOf(data).state !== "open"}
     />
   );
   const heroControls = !stackedBoard && (
@@ -12914,9 +12468,7 @@ function Dashboard({
     <p className="hs-home-meta" aria-label="Selected BuildFlow setup" data-tutorial-id="dashboard-setup-banner">
       {[
         selectedBusinessType ? `${selectedBusinessType} workspace` : "BuildFlow workspace",
-        selectedPlanName ? `${selectedPlanName} plan` : "",
-        data.seats ? `${data.seats} ${data.seats === 1 ? "seat" : "seats"}` : "",
-        data.billingStatus === "trial" && data.trialEndsAt ? `Trial ends ${formatDate(data.trialEndsAt)}` : "",
+        ...planFacts(standingOf(data)),
         selectedProductsText ? `Selected products: ${selectedProductsText}` : ""
       ]
         .filter(Boolean)
@@ -12934,7 +12486,7 @@ function Dashboard({
       {customizing && panelLayout.hidden.length > 0 && (
         <HiddenPanelChips hidden={panelLayout.hidden} titles={panelTitles} onShow={panelLayout.show} />
       )}
-      {promoOpen && data.billingStatus !== "trial_expired" && (
+      {promoOpen && !standingOf(data).locked && (
         <section className="hs-home-promo" aria-label="Product announcement">
           <h2>Try the new Gantt Chart</h2>
           <p>Every job on one timeline, grouped by project. Drag a bar to move a job or an edge to change its dates.</p>
@@ -12946,20 +12498,6 @@ function Dashboard({
             <X size={16} />
           </button>
         </section>
-      )}
-      {data.billingStatus === "trial_expired" && (
-        <p className="business-context-verify is-billing" role="status">
-          <CreditCard size={15} aria-hidden="true" />
-          <span>
-            Your {data.selectedPlan ? (planById[data.selectedPlan as ProductPlanId]?.name ?? "paid") : "paid"} trial has ended. Add a
-            payment method or switch to Free to keep going.
-          </span>
-          {onOpenBilling && (
-            <button type="button" onClick={onOpenBilling}>
-              Choose a plan
-            </button>
-          )}
-        </p>
       )}
     </>
   );
@@ -13119,11 +12657,7 @@ function Dashboard({
 
         <section data-reveal>
           <Suspense fallback={null}>
-            <TimeCardDashboardCards
-              data={data}
-              onOpen={() => setPage("timecard")}
-              locked={!isAddOnUnlocked("time-cards", selectedProductIds, selectedPlanId)}
-            />
+            <TimeCardDashboardCards data={data} onOpen={() => setPage("timecard")} locked={lockedAddOnOf("timecard", data) !== null} />
           </Suspense>
         </section>
       </div>

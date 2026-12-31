@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 
 /* One login, several workspaces (2026-09-15): the original plus up to three created beside it,
-   each its own org with its own data, trade, team and a 7-day trial; the session's org is the
-   active one. */
+   each its own org with its own data, trade, team and free days (plan-days.test.ts); the session's
+   org is the active one. */
 async function freshApp() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "buildflow-workspaces-"));
   return createApp({ dataFile: path.join(dir, "test.sqlite"), reset: true });
@@ -24,20 +24,20 @@ type Summary = {
 };
 
 describe("workspaces", () => {
-  it("lets one login create up to three workspaces beside its first, each on a 7-day trial and called by its trade", async () => {
+  it("lets one login create up to three workspaces beside its first, each called by its trade", async () => {
     const app = await freshApp();
     const agent = request.agent(app);
     await agent.post("/api/auth/signup").send(OWNER).expect(201);
     await agent.post("/api/business-profile").send({ businessType: "Asphalt" }).expect(200);
 
-    // the first workspace: home, active, called by its trade, no trial clock of its own
+    // the first workspace: home, active, called by its trade
     const first = await agent.get("/api/workspaces").expect(200);
     expect(first.body.workspaces).toHaveLength(1);
     expect(first.body.workspaces[0]).toMatchObject({ kind: "home", active: true, title: "Asphalt", name: "Asphalt Co", trialEndsAt: null });
     expect(first.body).toMatchObject({ limit: 3, remaining: 3 });
     const homeId: string = first.body.workspaces[0].id;
 
-    // creating one switches to it: onboarding still to do there, the trial clock already running
+    // creating one switches to it: onboarding still to do there, and nothing ends, because payments aren't set up
     const created = await agent.post("/api/workspaces").send({}).expect(201);
     expect(created.body.activeId).not.toBe(homeId);
     expect(created.body.remaining).toBe(2);
@@ -47,12 +47,9 @@ describe("workspaces", () => {
     const boot = await agent.get("/api/bootstrap").expect(200);
     expect(boot.body.onboardingCompletedAt).toBeNull();
     expect(boot.body.workspaceTrial).toBe(true);
-    expect(boot.body.billingStatus).toBe("trial");
-    const daysLeft = (new Date(boot.body.trialEndsAt).getTime() - Date.now()) / 86_400_000;
-    expect(daysLeft).toBeGreaterThan(6.9);
-    expect(daysLeft).toBeLessThanOrEqual(7);
+    expect(boot.body).toMatchObject({ billingStatus: "free", trialEndsAt: null, standing: { state: "open" } });
 
-    // the same questions again: the trade names it, and picking Free does not end the trial
+    // the same questions again: the trade names it
     await agent
       .post("/api/business-profile")
       .send({ businessType: "Roofing", selectedPlan: "free", selectedProducts: [], seats: 3 })
@@ -61,10 +58,10 @@ describe("workspaces", () => {
     expect((named.body.workspaces as Summary[]).find((w) => w.id === extra.id)).toMatchObject({
       title: "Roofing",
       businessType: "Roofing",
-      trialEndsAt: expect.any(String),
+      trialEndsAt: null,
+      locked: false,
       onboardingCompletedAt: expect.any(String)
     });
-    expect((await agent.get("/api/bootstrap").expect(200)).body.billingStatus).toBe("trial");
     // the owner is a person in the new workspace, at their level
     const me = await agent.get("/api/auth/me").expect(200);
     const team = await agent.get("/api/team").expect(200);

@@ -5293,12 +5293,14 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) .schedule-dialog-bac
 body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) .bfsel,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) .bfdate,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) .hs-upd-backdrop,
+body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) .bfplan-backdrop,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="dark"]) .bfsp,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .pdx,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .schedule-dialog-backdrop,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bfsel,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bfdate,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .hs-upd-backdrop,
+body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bfplan-backdrop,
 body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bfsp {
   color-scheme: dark;
   --cd-ground: #0e0d0b;
@@ -5326,6 +5328,7 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-theme="dark"]) .bfsp {
   body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="system"]) .bfsel,
   body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="system"]) .bfdate,
   body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="system"]) .hs-upd-backdrop,
+  body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="system"]) .bfplan-backdrop,
   body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="system"]) .bfsp {
     color-scheme: dark;
     --cd-ground: #0e0d0b;
@@ -19400,6 +19403,7 @@ body:has(.app-shell.hs-shell.bf-shell)
     .schedule-dialog-backdrop,
     .hs-upd-backdrop,
     .bfsp,
+    .bfplan-backdrop,
     .bfsel,
     .bfdate,
     .gantt-menu,
@@ -19449,6 +19453,7 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="light"])
     .schedule-dialog-backdrop,
     .hs-upd-backdrop,
     .bfsp,
+    .bfplan-backdrop,
     .bfsel,
     .bfdate,
     .gantt-menu,
@@ -19483,6 +19488,7 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="light"])
       .schedule-dialog-backdrop,
       .hs-upd-backdrop,
       .bfsp,
+      .bfplan-backdrop,
       .bfsel,
       .bfdate,
       .gantt-menu,
@@ -19520,6 +19526,7 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:is([data-bf-colors="
     .schedule-dialog-backdrop,
     .hs-upd-backdrop,
     .bfsp,
+    .bfplan-backdrop,
     .bfsel,
     .bfdate,
     .gantt-menu,
@@ -19574,6 +19581,7 @@ body:has(.app-shell.hs-shell.bf-shell[data-bf-mode="light"]:is([data-bf-colors="
       .schedule-dialog-backdrop,
       .hs-upd-backdrop,
       .bfsp,
+      .bfplan-backdrop,
       .bfsel,
       .bfdate,
       .gantt-menu,
@@ -19630,6 +19638,7 @@ body:has(.app-shell.hs-shell.bf-shell:is([data-bf-font="inter"], :not([data-bf-f
     .schedule-dialog-backdrop,
     .hs-upd-backdrop,
     .bfsp,
+    .bfplan-backdrop,
     .bfsel,
     .bfdate,
     .gantt-menu,

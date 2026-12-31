@@ -9,7 +9,6 @@ import {
   PASSWORD_MIN_LENGTH,
   onboardingProductOptions,
   planOptions,
-  type BillingStatus,
   type BootstrapPayload,
   type InvitePreview,
   invitablePermissionLevels,
@@ -19,7 +18,6 @@ import {
   type TeamInvite,
   type User,
   type OnboardingProductId,
-  type PlanId,
   localIsoDate,
   passwordProblem,
   portfolioScheduleStatus,
@@ -30,7 +28,8 @@ import {
   type TimeEntry,
   clockMinutes,
   type WorkspaceSummary,
-  type WorkspacesPayload
+  type WorkspacesPayload,
+  WORKSPACE_FULL
 } from "@buildflow/shared";
 import {
   BuildFlowStore,
@@ -81,6 +80,8 @@ import { keepHistory } from "./features/history/routes.js";
 import { openKeysWarning } from "./features/sign-in/codes.js";
 import type { SignInWay } from "./features/sign-in/events.js";
 import { answerRefusal, createSignIn, SECOND_STEP_NEEDED } from "./features/sign-in/service.js";
+import { planCheck } from "./features/plans/lock.js";
+import { Plans, billingStatusOf } from "./features/plans/standing.js";
 import { assertRoutePolicyCovers, can, demoLockOn, installRoutePolicy, outranks } from "./permissions.js";
 import { authenticateDevice, DESKTOP_TOKEN_PATH, isDesktopApiPath, LAST_SEEN_INTERVAL_MS, registerDesktopRoutes } from "./desktop.js";
 import { mergeNotificationStateSetting, type TaskOutcome } from "./desktopInboxRoutes.js";
@@ -119,17 +120,6 @@ import {
   inviteMessage
 } from "./email.js";
 import { updatesSubscriptionEmail, waitlistConfirmationEmail, waitlistLaunchEmail } from "./email.js"; // waitlist (removable feature)
-import type Stripe from "stripe";
-import {
-  createCheckoutSession,
-  createPortalSession,
-  constructWebhookEvent,
-  isBillingConfigured,
-  isWebhookConfigured,
-  billingMode,
-  configuredPlans,
-  planForPriceId
-} from "./billing.js";
 import {
   sendOpsNotice,
   assignmentNotice,
@@ -334,7 +324,6 @@ const businessProfileSchema = z.object({
     .optional(),
   seats: z.number().int().min(1).max(1000).optional()
 });
-const PLAN_LABELS: Record<PlanId, string> = { free: "Free", pro: "Pro", business: "Business", enterprise: "Enterprise" };
 
 // waitlist (removable feature): email signup validation
 const waitlistEmailSchema = z.object({
@@ -446,25 +435,6 @@ const contactSalesSchema = z.object({
   message: z.string().trim().max(4000).optional().default("")
 });
 
-const billingCheckoutSchema = z.object({
-  plan: z.enum(["pro", "business"]),
-  period: z.enum(["monthly", "yearly"]),
-  seats: z.number().int().min(1).max(1000).optional(),
-  email: z.string().email().optional(),
-  origin: z.string().url().optional(),
-  /** Where Stripe sends the person back: the pricing page (default), straight into the app after onboarding, or Settings › Billing. */
-  returnTo: z.enum(["plans", "onboarding", "settings"]).optional()
-});
-const billingPortalSchema = z.object({
-  email: z.string().email().optional(),
-  customerId: z.string().optional(),
-  origin: z.string().url().optional(),
-  returnTo: z.enum(["plans", "settings"]).optional()
-});
-
-/* Map a verified Stripe webhook event onto our subscriptions table. Only the
-   events we care about are handled; anything else is acknowledged and ignored.
-   Fields that shift between Stripe API versions are read through a permissive view. */
 /** Shift an ISO date by whole days, staying on the date axis (no timezone drift). */
 function shiftDays(iso: string, days: number) {
   const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
@@ -477,51 +447,6 @@ function mondayOf(iso: string) {
   const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
   const weekday = date.getUTCDay(); // 0 = Sunday
   return shiftDays(iso, weekday === 0 ? -6 : 1 - weekday);
-}
-
-function handleBillingEvent(store: BuildFlowStore, event: Stripe.Event) {
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
-    store.upsertSubscription({
-      id: subId ?? session.id,
-      customerId: typeof session.customer === "string" ? session.customer : (session.customer?.id ?? null),
-      email: session.customer_details?.email ?? session.customer_email ?? null,
-      planId: session.metadata?.planId ?? null,
-      period: session.metadata?.period ?? null,
-      seats: session.metadata?.seats ? Number(session.metadata.seats) : null,
-      status: "active",
-      raw: session
-    });
-    return;
-  }
-  if (
-    event.type === "customer.subscription.created" ||
-    event.type === "customer.subscription.updated" ||
-    event.type === "customer.subscription.deleted"
-  ) {
-    const sub = event.data.object as Stripe.Subscription;
-    const view = sub as unknown as {
-      metadata?: Record<string, string>;
-      current_period_end?: number;
-      items?: { data?: Array<{ quantity?: number; price?: { id?: string }; current_period_end?: number }> };
-    };
-    const item = view.items?.data?.[0];
-    const priceId = item?.price?.id ?? null;
-    const mapped = planForPriceId(priceId);
-    const periodEndUnix = view.current_period_end ?? item?.current_period_end;
-    store.upsertSubscription({
-      id: sub.id,
-      customerId: typeof sub.customer === "string" ? sub.customer : (sub.customer?.id ?? null),
-      priceId,
-      planId: mapped?.plan ?? view.metadata?.planId ?? null,
-      period: mapped?.period ?? view.metadata?.period ?? null,
-      seats: item?.quantity ?? (view.metadata?.seats ? Number(view.metadata.seats) : null),
-      status: sub.status,
-      currentPeriodEnd: periodEndUnix ? new Date(periodEndUnix * 1000).toISOString() : null,
-      raw: sub
-    });
-  }
 }
 
 /** Bump when the Terms or Privacy Policy change materially; stored on each account at signup. */
@@ -761,6 +686,9 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
   /* Every route registered from here on gets its permission check prepended, and any route
      with no entry in ROUTE_POLICY throws as it is registered. See server/src/permissions.ts. */
   installRoutePolicy(app);
+  // Where each workspace stands with its plan, and what the guard refuses in one that has none (features/plans).
+  const plans = new Plans(mainStore, manager);
+  app.locals.planRefusal = planCheck(plans);
   // Expose the store manager to the server entrypoint (backup scheduler/boot snapshot) + ops routes.
   app.locals.storeManager = manager;
   // So the entrypoint can say at boot whether the auth limits are shared or per-process.
@@ -1660,7 +1588,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
   });
 
   // The link in the email lands here.
-  app.post("/api/auth/verify", limiter.byIp("verify", 20, QUARTER), (req, res) => {
+  app.post("/api/auth/verify", limiter.byIp("verify", 20, QUARTER), async (req, res) => {
     const token = typeof req.body?.token === "string" ? req.body.token : "";
     const account = mainStore.consumeAuthToken(token, "verify");
     if (!account) {
@@ -1672,8 +1600,9 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     const verified = mainStore.markEmailVerified(account.id);
     // Invites written while the address was unconfirmed go out now.
     const org = mainStore.getOrg(account.orgId);
-    for (const held of mainStore.unsentInvites(account.orgId)) {
-      const refreshed = mainStore.refreshInvite(held.id, account.orgId, INVITE_TTL_MS);
+    const held = org && !(await plans.of(org.id)).people.full ? mainStore.unsentInvites(account.orgId) : [];
+    for (const invite of held) {
+      const refreshed = mainStore.refreshInvite(invite.id, account.orgId, INVITE_TTL_MS);
       if (refreshed && org) {
         sendInviteEmail(req, refreshed.invite, refreshed.token, account.name, org.name).catch((error) =>
           console.error("[team] held invite failed to send:", error instanceof Error ? error.message : error)
@@ -1800,7 +1729,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
   });
 
   /* ── Invites: the public half (the invited person has no session yet) ────── */
-  app.get("/api/auth/invite/:token", limiter.byIp("invite-peek", 30, QUARTER), (req, res) => {
+  app.get("/api/auth/invite/:token", limiter.byIp("invite-peek", 30, QUARTER), async (req, res) => {
     const invite = mainStore.inviteByToken(String(req.params.token));
     const org = invite ? mainStore.getOrg(invite.orgId) : undefined;
     const inviter = invite ? mainStore.getAccountById(invite.invitedBy) : undefined;
@@ -1813,7 +1742,9 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       permission: invite.permission,
       orgName: org.name,
       inviterName: inviter?.name ?? "A teammate",
-      expiresAt: invite.expiresAt
+      expiresAt: invite.expiresAt,
+      // said before anybody types a name and a password for nothing
+      full: (await plans.of(org.id)).people.full
     };
     res.json(preview);
   });
@@ -1846,6 +1777,17 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     }
     if (mainStore.emailExists(invite.email)) {
       res.status(409).json({ error: "An account with this email already exists. Sign in instead.", field: "email", code: "email_taken" });
+      return;
+    }
+    // Counted again here: the plan may have changed, or others may have joined, since the invite was written. The invite stays open.
+    const standing = await plans.of(org.id);
+    if (standing.people.full) {
+      res.status(409).json({
+        error: `Nobody more can join ${org.name} right now: ${
+          standing.locked ? "it has no plan at the moment" : "everybody its plan is for is already here"
+        }. Ask the person who invited you, then open this link again.`,
+        code: WORKSPACE_FULL
+      });
       return;
     }
     const account = mainStore.createAccount({
@@ -1942,28 +1884,21 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
         });
     };
 
-  /* Where the org stands with money, from the trial it started at onboarding
-     and any Stripe subscription on the owner's email (main store). */
-  const billingStatusFor = (payload: BootstrapPayload, account?: { email: string }): BillingStatus => {
-    const sub = account ? mainStore.getSubscriptionByEmail(account.email) : undefined;
-    if (sub && (sub.status === "active" || sub.status === "trialing" || sub.status === "past_due")) return "active";
-    if (payload.workspaceTrial) {
-      // a workspace created beside the first one: a dated free trial whatever its plan
-      if (!payload.trialEndsAt) return "trial";
-      return new Date(payload.trialEndsAt).getTime() > Date.now() ? "trial" : "trial_expired";
-    }
-    if (payload.selectedPlan === "enterprise") return "enterprise";
-    if (payload.selectedPlan === "pro" || payload.selectedPlan === "business") {
-      if (!payload.trialEndsAt) return "trial";
-      return new Date(payload.trialEndsAt).getTime() > Date.now() ? "trial" : "trial_expired";
-    }
-    return "free";
+  /** The payload with where its workspace stands: free days, plan, how many people fit (features/plans/standing.ts). */
+  const withBilling = (
+    payload: BootstrapPayload,
+    orgId: string,
+    account?: { email: string; emailVerifiedAt?: string | null }
+  ): BootstrapPayload => {
+    const standing = plans.standing(orgId, store);
+    return {
+      ...payload,
+      standing,
+      billingStatus: billingStatusOf(standing),
+      trialEndsAt: standing.freeUntil,
+      account: account ? { email: account.email, emailVerifiedAt: account.emailVerifiedAt ?? null } : null
+    };
   };
-  const withBilling = (payload: BootstrapPayload, account?: { email: string; emailVerifiedAt?: string | null }): BootstrapPayload => ({
-    ...payload,
-    billingStatus: billingStatusFor(payload, account),
-    account: account ? { email: account.email, emailVerifiedAt: account.emailVerifiedAt ?? null } : null
-  });
 
   /**
    * Put each roster row's permission level on it, resolved as the payload is serialised.
@@ -1992,7 +1927,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     // `readOnly` rides along so the shell can say so before anyone clicks: the permission guard
     // already refuses these writes, and this is the same decision reported rather than a second one.
     res.json({
-      ...withPermissions(withBilling(store.bootstrap(req.account?.id), req.account), req.org!.id),
+      ...withPermissions(withBilling(store.bootstrap(req.account?.id), req.org!.id, req.account), req.org!.id),
       ...(req.readOnlyDemo ? { readOnly: true } : {})
     });
   });
@@ -2033,7 +1968,9 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       // job titles went (migration 25) means the Owner alone, because an Admin who can mint
       // another Admin is an Owner by a longer route.
       canManage: can(req.account!.role, "team.permission"),
-      emailVerified: Boolean(req.account?.emailVerifiedAt)
+      emailVerified: Boolean(req.account?.emailVerifiedAt),
+      // how many more fit, and why nobody does when that is so: the page says it before anybody types an address
+      people: plans.standing(req.org!.id, store).people
     });
   });
 
@@ -2064,6 +2001,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     // unverified signup from being a spam cannon.
     const canSend = Boolean(account.emailVerifiedAt);
     const results: Array<{ email: string; status: "sent" | "held" | "skipped"; reason?: string }> = [];
+    const waiting = new Set(mainStore.openInvites(org.id).map((invite) => invite.email));
     for (const item of parsed.data.invites) {
       const email = item.email.toLowerCase();
       if (email === account.email || mainStore.emailExists(email)) {
@@ -2080,6 +2018,12 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
        */
       if (item.permission !== "member" && !can(account.role, "team.permission")) {
         results.push({ email, status: "skipped", reason: "Only the workspace owner can invite an admin." });
+        continue;
+      }
+      // Counted one by one, so the first ones of a list still go out. An invite written again replaces its old one and takes no new place.
+      const { room, why } = plans.standing(org.id, store).people;
+      if (room === 0 && !waiting.has(email)) {
+        results.push({ email, status: "skipped", reason: why ?? "This workspace is full." });
         continue;
       }
       const { invite, token } = mainStore.createInvite({
@@ -2110,6 +2054,12 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     const org = req.org!;
     if (!account.emailVerifiedAt) {
       res.status(403).json({ error: "Confirm your own email first — then invites can go out.", code: "email_unverified" });
+      return;
+    }
+    // A link nobody could use would only disappoint them.
+    const { full, why } = plans.standing(org.id, store).people;
+    if (full) {
+      res.status(409).json({ error: why ?? "This workspace is full.", code: WORKSPACE_FULL });
       return;
     }
     const refreshed = mainStore.refreshInvite(String(req.params.id), org.id, INVITE_TTL_MS);
@@ -2273,11 +2223,9 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
    * The outgoing Owner becomes an Admin rather than losing their place: they keep running the work,
    * which is almost always what a handover means, and a workspace is never left with nobody in it.
    *
-   * WHAT THIS DOES NOT DO, stated here because it is invisible otherwise: it does not move the Stripe
-   * subscription. `subscriptions` has no orgId column and is resolved by the requester's email, so
-   * after a transfer the new Owner's email will not find the row the old Owner's did. Making billing
-   * follow ownership means a column on subscriptions and a backfill -- a separate change, not a side
-   * effect of a role update. Until then a transferred workspace needs its billing re-attached.
+   * The plan stays where it is: it belongs to the workspace, not to a person (features/plans), so the new
+   * Owner finds it in Billing and nothing has to be bought again. The payment service keeps sending its
+   * bills to the address it has until the new Owner changes that on its page.
    */
   app.post("/api/org/transfer", (req, res) => {
     const parsed = z.object({ accountId: z.string().trim().min(1, "Choose who should own the workspace.") }).safeParse(req.body);
@@ -2304,7 +2252,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     }
     // The tenant database keeps its own display copy of who the owner is, and it is sticky.
     store.moveOwnerTitle(actor.id, target.id);
-    res.json({ owner, former, billingFollowsOwner: false });
+    res.json({ owner, former, billingFollowsOwner: true });
   });
 
   /**
@@ -2368,16 +2316,16 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
 
   /* ── Workspaces: one login, several BuildFlow programs (2026-09-15) ──────────
      A person's first workspace is the org their login was created in; they can create up to
-     EXTRA_WORKSPACE_LIMIT more, each a separate org with its own data file, trade, team and a
-     WORKSPACE_TRIAL_DAYS free trial. The session's org is the ACTIVE workspace: creating one
+     EXTRA_WORKSPACE_LIMIT more, each a separate org with its own data file, trade, team, free days
+     and plan. The session's org is the ACTIVE workspace: creating one
      switches to it, so the onboarding that follows (trade, plan, invites -- the same questions
      the first workspace answered) sets up the new one, and the switcher moves the session
      between them. A workspace is called by its trade -- "Roofing" -- with the company beneath. */
   const EXTRA_WORKSPACE_LIMIT = 3;
-  const WORKSPACE_TRIAL_DAYS = 7;
   const workspaceSummary = async (membership: WorkspaceMemberRow, activeOrgId: string): Promise<WorkspaceSummary> => {
     const orgStore = await manager.getOrgStore(membership.orgId);
     const businessType = orgStore.businessType();
+    const standing = plans.standing(membership.orgId, orgStore);
     return {
       id: membership.orgId,
       name: membership.orgName,
@@ -2387,7 +2335,8 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       role: isPermissionLevel(membership.role) ? membership.role : "member",
       active: membership.orgId === activeOrgId,
       onboardingCompletedAt: orgStore.onboardingCompletedAt(),
-      trialEndsAt: orgStore.isWorkspaceTrial() ? orgStore.workspaceSetup().trialEndsAt : null,
+      trialEndsAt: standing.state === "trial" ? standing.freeUntil : null,
+      locked: standing.locked,
       createdAt: membership.orgCreatedAt
     };
   };
@@ -2426,7 +2375,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     try {
       const orgStore = await manager.getOrgStore(org.id);
       orgStore.ensureAccountUser(account);
-      orgStore.startWorkspaceTrial(WORKSPACE_TRIAL_DAYS);
+      orgStore.markExtraWorkspace();
     } catch (error) {
       console.error("[workspaces] could not prepare the new workspace:", error instanceof Error ? error.message : error);
       res.status(500).json({ error: "The new workspace could not be created. Please try again." });
@@ -2487,9 +2436,9 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       return;
     }
     const payload = store.applyBusinessProfile(businessType, req.account, { selectedPlan, selectedProducts, seats });
-    // The org record (main store) carries the plan label the admin tools read.
-    if (selectedPlan && req.org) mainStore.updateOrgPlan(req.org.id, PLAN_LABELS[selectedPlan]);
-    res.json(withBilling(payload, req.account));
+    // What was picked here is a wish. The label the admin tools read says what the workspace is on.
+    plans.label(req.org!.id, plans.standing(req.org!.id, store));
+    res.json(withBilling(payload, req.org!.id, req.account));
   });
 
   // ── Schedule import: Primavera P6 (.xer) and MS Project XML (MSPDI) ──────────
@@ -4004,105 +3953,6 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
   });
   /* ───────────────────────── end feedback ─────────────────────────────────── */
 
-  /* ── Billing / subscriptions (Stripe) ─────────────────────────────────────
-     Turns the pricing plans into real Stripe Checkout subscriptions. Runs in a
-     safe "not configured" mode until STRIPE_SECRET_KEY + price IDs are set in
-     server/.env (see server/src/billing.ts). Card data never touches this server
-     — Checkout is hosted by Stripe. ──────────────────────────────────────────── */
-  app.get("/api/billing/status", (_req, res) => {
-    res.json({
-      configured: isBillingConfigured(),
-      mode: billingMode(),
-      webhookReady: isWebhookConfigured(),
-      plans: configuredPlans()
-    });
-  });
-
-  app.post("/api/billing/checkout", costLimit("billing-checkout", 20, HOUR), async (req, res) => {
-    const parsed = billingCheckoutSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Choose a plan (pro or business), a billing period, and an optional seat count." });
-      return;
-    }
-    const { plan, period, seats, email, returnTo } = parsed.data;
-    const base = redirectBase(req, parsed.data.origin);
-    // After onboarding or from Settings the person is signed in, so land them in the app, not on the pricing page.
-    const suffix = returnTo === "onboarding" ? "&from=onboarding" : returnTo === "settings" ? "&from=settings" : "#compare-plans";
-    try {
-      const result = await createCheckoutSession({
-        plan,
-        period,
-        seats: seats ?? 1,
-        email,
-        successUrl: `${base}/?checkout=success&plan=${plan}${suffix}`,
-        cancelUrl: `${base}/?checkout=cancelled${suffix}`
-      });
-      // 200 with configured:false is intentional — it's a normal "billing not connected
-      // yet" state the pricing UI shows as a notice, not a server error.
-      if (!result.ok) {
-        res.status(200).json({ configured: false, reason: result.reason, message: result.message });
-        return;
-      }
-      res.status(200).json({ configured: true, url: result.url });
-    } catch (error) {
-      console.error("[billing] checkout failed:", error instanceof Error ? error.message : error);
-      res.status(502).json({ error: "Could not start checkout. Please try again." });
-    }
-  });
-
-  app.post("/api/billing/portal", costLimit("billing-portal", 20, HOUR), async (req, res) => {
-    const parsed = billingPortalSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Provide the email or Stripe customer id to manage." });
-      return;
-    }
-    if (!isBillingConfigured()) {
-      res.status(200).json({ configured: false, message: "Billing isn't connected yet." });
-      return;
-    }
-    const { email, customerId, origin } = parsed.data;
-    const sub = customerId ? store.getSubscriptionByCustomer(customerId) : email ? store.getSubscriptionByEmail(email) : undefined;
-    const resolvedCustomer = customerId ?? sub?.customerId ?? undefined;
-    if (!resolvedCustomer) {
-      res.status(404).json({ error: "No subscription found for that account yet." });
-      return;
-    }
-    const base = redirectBase(req, origin);
-    try {
-      const result = await createPortalSession({
-        customerId: resolvedCustomer,
-        returnUrl: parsed.data.returnTo === "settings" ? `${base}/?from=settings` : `${base}/#compare-plans`
-      });
-      if (!result.ok) {
-        res.status(200).json({ configured: false, message: result.message });
-        return;
-      }
-      res.status(200).json({ configured: true, url: result.url });
-    } catch (error) {
-      console.error("[billing] portal failed:", error instanceof Error ? error.message : error);
-      res.status(502).json({ error: "Could not open the billing portal. Please try again." });
-    }
-  });
-
-  // Stripe → us. Raw body (see the JSON-parser carve-out above) so the signature verifies.
-  app.post("/api/billing/webhook", express.raw({ type: "application/json" }), (req, res) => {
-    let event: Stripe.Event;
-    try {
-      event = constructWebhookEvent(req.body as Buffer, req.headers["stripe-signature"] as string | undefined);
-    } catch (error) {
-      console.error("[billing] webhook signature verification failed:", error instanceof Error ? error.message : error);
-      res.status(400).json({ error: "Invalid signature" });
-      return;
-    }
-    try {
-      handleBillingEvent(store, event);
-    } catch (error) {
-      console.error("[billing] webhook handler error:", error instanceof Error ? error.message : error);
-    }
-    res.json({ received: true });
-  });
-  /* ─────────────────────────── end billing ─────────────────────────────────── */
-
   /* ── Ops / data — backups ─────────────────────────────────────────────────
      Admin-guarded snapshot + restore-point listing for the SQLite data layer.
      Guard: OPS_ADMIN_TOKEN sent as the `x-ops-token` header (or ?token=). When
@@ -4285,12 +4135,15 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       }
     },
     appOriginFor,
+    redirectBase,
+    costLimit,
     opsRecipients,
     live,
     announce,
     signIn,
     sessionPayload,
-    exposeTokens
+    exposeTokens,
+    plans
   });
 
   /* Last thing before the app is handed back: prove the policy and the router still agree. */

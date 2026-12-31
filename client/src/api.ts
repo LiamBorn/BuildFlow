@@ -27,6 +27,7 @@ import type {
   UpdatePhaseInput,
   UpdateProjectInput,
   PlanId,
+  PlanStanding,
   OnboardingProductId,
   User,
   TeamInvite,
@@ -94,6 +95,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Sent on the window when the server refuses a change because of the plan (402). plans/usePlans.ts listens; the caller still gets its error. */
+export const REFUSED_FOR_PLAN = "buildflow:refused-for-plan";
+function noticeRefusal(status: number, code: unknown) {
+  if (status === 402 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent(REFUSED_FOR_PLAN, { detail: code }));
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -118,6 +125,7 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   if (!response.ok) {
     if (response.status === 401 && !url.startsWith("/api/auth/")) noteSignedOut();
     const body = await response.json().catch(() => ({}));
+    noticeRefusal(response.status, body.code);
     throw new ApiError(
       body.error ?? `Request failed: ${response.status}`,
       response.status,
@@ -161,7 +169,14 @@ export type Org = { id: string; name: string; plan: string; createdAt: string };
 export type AuthSession = { account: Account; org: Org; demo?: boolean; readOnly?: boolean };
 
 /* ── team + invites ─────────────────────────────────────────────────────── */
-export type TeamPayload = { users: User[]; invites: TeamInvite[]; emailVerified: boolean; canManage?: boolean };
+export type TeamPayload = {
+  users: User[];
+  invites: TeamInvite[];
+  emailVerified: boolean;
+  canManage?: boolean;
+  /** How many people fit, and why nobody more does. */
+  people?: PlanStanding["people"];
+};
 /** An invite carries one thing: what the person will be allowed to do once they accept. */
 export type InviteDraft = { email: string; permission: PermissionLevel };
 export type InviteResult = { email: string; status: "sent" | "held" | "skipped"; reason?: string };
@@ -262,15 +277,6 @@ export function startCheckout(input: {
 }) {
   const origin = typeof window !== "undefined" ? window.location.origin : undefined;
   return request<CheckoutStart>("/api/billing/checkout", { method: "POST", body: JSON.stringify({ ...input, origin }) });
-}
-
-/** Open Stripe's customer portal (invoices, payment method, cancel). `configured: false` when billing isn't connected. */
-export function openBillingPortal(input: { email?: string; returnTo?: "plans" | "settings" }) {
-  const origin = typeof window !== "undefined" ? window.location.origin : undefined;
-  return request<{ configured: boolean; url?: string; message?: string }>("/api/billing/portal", {
-    method: "POST",
-    body: JSON.stringify({ ...input, origin })
-  });
 }
 
 export type SignupInput = {
@@ -406,6 +412,7 @@ export async function removeScheduleAssignment(id: string): Promise<void> {
   const response = await fetch(apiUrl(`/api/schedule/${id}`), { method: "DELETE", credentials: "include" });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
+    noticeRefusal(response.status, body.code);
     throw new ApiError(
       body.error ?? `Request failed: ${response.status}`,
       response.status,
@@ -797,6 +804,7 @@ async function scheduleImportRequest<T>(url: string, input: ScheduleImportInput)
 
   const payload = (await response.json().catch(() => ({}))) as { error?: string; hint?: string; code?: string };
   if (!response.ok) {
+    noticeRefusal(response.status, payload.code);
     throw new ScheduleImportRequestError(payload.error ?? `Request failed: ${response.status}`, payload.hint, payload.code);
   }
   return payload as T;

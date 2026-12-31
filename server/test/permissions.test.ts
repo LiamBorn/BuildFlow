@@ -833,7 +833,7 @@ describe("the routes the permissions were waiting for", () => {
     expect({ status: self.status, code: self.body.code }).toEqual({ status: 409, code: "self_remove" });
   });
 
-  it("transfers ownership, demotes the outgoing Owner, and says billing did not follow", async () => {
+  it("transfers ownership, demotes the outgoing Owner, and takes billing along", async () => {
     const { owner, join } = await workspace();
     const admin = await join("admin");
     const roster = await owner.get("/api/team").expect(200);
@@ -845,9 +845,8 @@ describe("the routes the permissions were waiting for", () => {
     const done = await owner.post("/api/org/transfer").send({ accountId: adminRow.accountId }).expect(200);
     expect(done.body.owner).toMatchObject({ id: adminRow.accountId, role: "owner" });
     expect(done.body.former.role).toBe("admin");
-    // Stated in the response rather than left to be discovered: the Stripe subscription is matched
-    // by email and has no workspace column, so it does not move with ownership.
-    expect(done.body.billingFollowsOwner).toBe(false);
+    // A plan belongs to the workspace, not to an email, so it stays when the Owner changes (plan-payments.test.ts buys one and hands it over).
+    expect(done.body.billingFollowsOwner).toBe(true);
 
     /* The new levels are real on the very next request, because a session re-reads its account
        every time rather than caching what it was issued with. So the Owner-only routes swap sides

@@ -126,6 +126,22 @@ export function AcceptInvitePage({
             </button>
           </div>
         </Beats>
+      ) : preview?.full ? (
+        /* said before a name and a password are typed; the server would refuse them all the same */
+        <Beats>
+          <h1 className="onb-h1" id="onb-title">
+            {org} is full right now.
+          </h1>
+          <p className="onb-sub">
+            {preview.inviterName} invited you, but nobody more can join at the moment. Ask them to make room, then open this link again: it
+            keeps working until it runs out.
+          </p>
+          <div className="onb-actions">
+            <button type="button" className="onb-btn onb-btn-primary" onClick={onLogin}>
+              Sign in instead
+            </button>
+          </div>
+        </Beats>
       ) : (
         <form className="onb-form" onSubmit={submit} noValidate>
           <Beats>

@@ -352,10 +352,15 @@ export const ROUTE_POLICY: Record<string, Policy> = {
   "POST /api/auth/verify/request": "public",
   /* Buying a plan: see the note on AnonymousOrCapability above. */
   "POST /api/billing/checkout": { anonymous: "allow", signedIn: "billing.pay" },
-  /* Stripe's customer portal -- payment methods, invoices, cancellation. Owner only, and a
-     session is required: the route resolves a customer from an email in the request body,
-     so while it was public, anyone who knew a customer's email could open their billing. */
+  /* Stripe's customer portal -- payment methods, invoices, cancellation. Owner only, and for the
+     Owner's own workspace: the route takes no email and no customer from the request. */
   "POST /api/billing/portal": "billing.pay",
+  /* Picking, changing, ending and keeping a plan or an add-on, and asking what came of a visit to the
+     payment page (features/plans/routes.ts). The Owner's, like paying itself. */
+  "POST /api/billing/pick": "billing.pay",
+  "POST /api/billing/end": "billing.pay",
+  "POST /api/billing/keep": "billing.pay",
+  "POST /api/billing/return": "billing.pay",
   "POST /api/billing/webhook": "public",
   "POST /api/business-profile": "org.settings",
   "POST /api/contact-sales": "public",
@@ -617,6 +622,13 @@ export function installRoutePolicy(app: express.Application): void {
      "never got a guard" at boot. */
 }
 
+/** What a workspace may do without a plan (features/plans/lock.ts). The app puts it on `app.locals.planRefusal` when it starts. */
+export type PlanCheck = (
+  req: express.Request,
+  policy: Policy | undefined,
+  key: string
+) => null | Promise<{ status: number; body: unknown } | null>;
+
 function guard(app: express.Application, key: string): express.RequestHandler {
   guardedKeysFor(app).add(key);
   return (req, res, next) => {
@@ -626,8 +638,11 @@ function guard(app: express.Application, key: string): express.RequestHandler {
       // after the ladder, not instead of it: a demo session is an owner, so the ladder lets it
       // through everything and this is the only thing standing between it and the next visitor's work
       (req.readOnlyDemo ? readOnlyRefusal(policy, req.method, key) : null);
-    if (!denial) return next();
-    res.status(denial.status).json(denial.body);
+    if (denial) return void res.status(denial.status).json(denial.body);
+    // last: somebody who may do this in a workspace that has a plan (null for nearly every request, without looking anything up)
+    const needsPlan = (app.locals.planRefusal as PlanCheck | undefined)?.(req, policy, key) ?? null;
+    if (!needsPlan) return next();
+    needsPlan.then((refusal) => (refusal ? void res.status(refusal.status).json(refusal.body) : next()), next);
   };
 }
 
