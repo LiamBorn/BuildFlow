@@ -9,7 +9,7 @@
 import { HISTORY_LIMITS } from "@buildflow/shared";
 import { CalendarDays, Database, HardHat, LifeBuoy, Plug, Wallet, type LucideIcon } from "lucide-react";
 import { ACCOUNT_CALENDARS_ON, HELP_EMAIL, HELP_REPLY_TIME } from "./cta";
-import { FREE_DAYS, FREE_PLAN_SEATS, TIMECARD_PRICE, formatPlanUsd, planById, planRate } from "./plans";
+import { BUSINESS_SAVES_TEXT, FREE_DAYS, FREE_PLAN_SEATS, TIMECARD_PRICE, formatPlanUsd, planById, planRate } from "./plans";
 
 export type HelpPicture = { src: string; alt: string; width: number; height: number };
 export type HelpStep = { title: string; text: string; picture?: HelpPicture };
@@ -154,7 +154,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: "What is TimeCard, and what does it cost?",
-        a: `Everybody puts in their own hours and an Owner or Admin approves the week. It's ${formatPlanUsd(TIMECARD_PRICE)} per person a month on Free and Pro, and part of Business and Enterprise.`
+        a: `Everybody puts in their own hours and an Owner or Admin approves the week. It's ${formatPlanUsd(TIMECARD_PRICE)} per person a month on Free and Pro, and part of Business and Enterprise.${BUSINESS_SAVES_TEXT}`
       },
       {
         q: "Who counts as a person?",

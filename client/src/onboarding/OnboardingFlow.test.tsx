@@ -31,7 +31,7 @@ const PLANS: OnboardingFlowProps["plans"] = [
     priceMonthly: 20,
     features: ["Everything in Free: all of it", "Unlimited Seats: everyone", "Readiness Rules: hold work"]
   },
-  { id: "business", name: "Business", priceMonthly: 48, features: ["Everything in Pro: all of it", "Cross-Project Dispatch: one board"] },
+  { id: "business", name: "Business", priceMonthly: 25, features: ["Everything in Pro: all of it", "Cross-Project Dispatch: one board"] },
   { id: "enterprise", name: "Enterprise", priceMonthly: null, features: ["Custom Seat Count: agreed with you"] }
 ];
 
@@ -210,7 +210,7 @@ describe("the five-step signup and setup", () => {
     next();
 
     expect(await screen.findByRole("heading", { name: "Business" })).toBeInTheDocument();
-    expect(screen.getByText("$48")).toBeInTheDocument();
+    expect(screen.getByText("$25")).toBeInTheDocument();
     expect(screen.getByText("/ user / month")).toBeInTheDocument();
     expect(screen.getByText(/With 51 to 200 people/)).toBeInTheDocument();
     // the features show their labels, not their explanations
