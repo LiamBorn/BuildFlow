@@ -721,8 +721,12 @@ html[data-look="recastable"] .rc-window .settings-page {
   gap: 0;
   max-width: none;
 }
+/* without the older sheet's blur, which drew the dark page into the window's round corners. The blur also made the rail the frame
+   the lit row's ground is placed in ([data-bfm-pill]::before), so the rail is that itself now */
 html[data-look="recastable"] .rc-window .settings-rail {
-  position: static;
+  position: relative;
+  isolation: isolate;
+  backdrop-filter: none;
   height: 100%;
   min-height: 0;
   margin: 0;

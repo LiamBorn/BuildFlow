@@ -80,4 +80,13 @@ describe("the list of sections in Settings", () => {
       expect(said(look, ".settings-rail", width, false)["flex-flow"], `${width} px`).toBeUndefined();
     }
   });
+
+  it("blurs nothing into the window's corners, and still frames the lit row's ground", () => {
+    for (const width of [390, ...COLUMN])
+      expect(said(look, ".settings-rail", width, false), `${width} px`).toMatchObject({
+        "backdrop-filter": "none",
+        position: "relative",
+        isolation: "isolate"
+      });
+  });
 });
