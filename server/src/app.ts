@@ -77,6 +77,7 @@ import {
 import { NOTIFICATION_STATE_SETTING, buildNotificationItems } from "@buildflow/shared";
 import { CURRENT_RELEASE } from "@buildflow/shared";
 import { registerFeatures } from "./features/index.js";
+import { keepHistory } from "./features/history/routes.js";
 import { assertRoutePolicyCovers, can, demoLockOn, installRoutePolicy, outranks } from "./permissions.js";
 import { authenticateDevice, DESKTOP_TOKEN_PATH, isDesktopApiPath, LAST_SEEN_INTERVAL_MS, registerDesktopRoutes } from "./desktop.js";
 import { mergeNotificationStateSetting, type TaskOutcome } from "./desktopInboxRoutes.js";
@@ -896,7 +897,9 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
        checked on a request that has no account attached. */
     "/api/billing",
     // A person's own time (TimeCard): whose it is comes from the session, so it must have one.
-    "/api/time-entries"
+    "/api/time-entries",
+    // The history of changes: what is written down about the caller's own workspace.
+    "/api/history"
   ];
   /**
    * Paths that sit UNDER a gated prefix but must stay public, checked before the prefix
@@ -1056,6 +1059,8 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     if (!gated) return next();
     await bindTenant(session.org.id, res, next);
   });
+  // who is behind what gets saved from here on: the history of changes
+  keepHistory(app, mainStore, () => orgStoreALS.getStore());
 
   app.get("/", (req, res, next) => {
     // One process serving the built pages too (serveClient.ts, a deployment): the landing page is here.

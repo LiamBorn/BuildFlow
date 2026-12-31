@@ -14,10 +14,11 @@
  * - Write it so that it can run twice: CREATE TABLE IF NOT EXISTS, and hasColumn() before ALTER TABLE.
  */
 import type { Database } from "sql.js";
+import { HISTORY_TABLES } from "./history/tables.js";
 
 export type FeatureTables = { name: string; up: (db: Database) => void };
 
-export const FEATURE_TABLES: readonly FeatureTables[] = [];
+export const FEATURE_TABLES: readonly FeatureTables[] = [...HISTORY_TABLES];
 
 export function hasTable(db: Database, table: string): boolean {
   const found = db.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [table]);
@@ -30,11 +31,22 @@ export function hasColumn(db: Database, table: string, column: string): boolean 
   return (found[0]?.values.length ?? 0) > 0;
 }
 
+const alreadyThere = (db: Database): Set<string> =>
+  new Set((db.exec("SELECT name FROM feature_tables")[0]?.values ?? []).map(([name]) => String(name)));
+
+/** Whether this database is still without one of them. */
+export function featureTablesMissing(db: Database, tables: readonly FeatureTables[] = FEATURE_TABLES): boolean {
+  if (tables.length === 0) return false;
+  if (!hasTable(db, "feature_tables")) return true;
+  const had = alreadyThere(db);
+  return tables.some(({ name }) => !had.has(name));
+}
+
 /** Runs what this database hasn't had yet. Returns whether there was anything. */
 export function addFeatureTables(db: Database, tables: readonly FeatureTables[] = FEATURE_TABLES): string[] {
   if (tables.length === 0) return [];
   db.exec("CREATE TABLE IF NOT EXISTS feature_tables (name TEXT PRIMARY KEY, addedAt TEXT NOT NULL)");
-  const had = new Set((db.exec("SELECT name FROM feature_tables")[0]?.values ?? []).map(([name]) => String(name)));
+  const had = alreadyThere(db);
   const added: string[] = [];
   for (const { name, up } of tables) {
     if (had.has(name)) continue;

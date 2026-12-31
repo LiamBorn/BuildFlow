@@ -60,6 +60,8 @@ export const capabilities = [
   "export.data",
   // reporting and time
   "reports.read",
+  /* The whole history of changes (2026-12-31). What happened on a project is on the project, for everybody who may see it. */
+  "history.read",
   "timecard.read",
   /* Putting in your OWN time (2026-09-25): every level holds it, because everyone who works can
      log what they worked. Whose time it is comes from the session, so the capability never
@@ -137,6 +139,7 @@ const ADMIN: readonly Capability[] = [
   "import.preview",
   "import.commit",
   "timecard.approve",
+  "history.read",
   "feeds.read",
   "notify.send",
   "team.invite",
@@ -271,6 +274,12 @@ export const ROUTE_POLICY: Record<string, Policy> = {
   "GET /downloads/mac/:file": "public",
   "GET /api/field-updates": "schedule.read",
   "GET /api/health": "public",
+  /* The history of changes (features/history). The whole list is for the Owner and Admins; a project's own is for everybody who may
+     see the project. One route undoes every kind of change, so what it takes is asked in the handler, the same capability as the
+     change itself and the way back, like the Mac's tasks above. */
+  "GET /api/history": "history.read",
+  "GET /api/history/projects/:projectId": "schedule.read",
+  "POST /api/history/:id/undo": "signed-in",
   "GET /api/jobs": "schedule.read",
   /* The three ops rows are "public" because this table answers a different question than they
      do. It decides what a MEMBER of a workspace may do, by the role on their session; an ops

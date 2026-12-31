@@ -1155,3 +1155,14 @@ export {
 /* The release this code is, for the update notification (2026-09-27): the server answers /api/release
    with it, the website compares its own against that, and only a raised number offers an update. */
 export { CURRENT_RELEASE, compareVersions, isNewerRelease, type AppRelease } from "./release";
+export {
+  HISTORY_ITSELF,
+  HISTORY_KINDS,
+  HISTORY_LIMITS,
+  isHistoryKind,
+  type HistoryChange,
+  type HistoryKind,
+  type HistoryLine,
+  type HistoryPage,
+  type HistoryUndo
+} from "./history";

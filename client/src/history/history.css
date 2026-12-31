@@ -1,0 +1,319 @@
+/* The history of changes: in Settings and on a project. In the look before, the colours come from the text around it. */
+.hist {
+  --hi-ink: var(--rc-ink, currentColor);
+  --hi-soft: var(--rc-muted, color-mix(in srgb, currentColor 68%, transparent));
+  --hi-card: var(--rc-card, color-mix(in srgb, currentColor 5%, transparent));
+  --hi-line: var(--rc-line, color-mix(in srgb, currentColor 14%, transparent));
+  --hi-button: var(--rc-control, color-mix(in srgb, currentColor 11%, transparent));
+  --hi-button-hover: var(--rc-control-hover, color-mix(in srgb, currentColor 18%, transparent));
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  color: var(--hi-ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* what to look for */
+.hist-find {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.hist-find > * {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+}
+html:not([data-look="recastable"]) .hist-find > * {
+  padding: 0 12px;
+  border: 1px solid var(--hi-line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+/* one choice out of a few: Details or History, and which kind */
+.hist-switch {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--rc-card, color-mix(in srgb, currentColor 7%, transparent));
+}
+.hist-switch button {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--rc-muted, color-mix(in srgb, currentColor 68%, transparent));
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.hist-switch button:hover {
+  color: var(--rc-ink, currentColor);
+}
+.hist-switch button[aria-pressed="true"] {
+  background: var(--rc-control, color-mix(in srgb, currentColor 14%, transparent));
+  color: var(--rc-ink, currentColor);
+}
+
+.hist-say {
+  margin: 0;
+  color: var(--hi-soft);
+}
+.hist-say[role="alert"] {
+  color: var(--rc-err, #b42318);
+}
+/* only for whoever listens to the page */
+.hist-listen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hist-days {
+  display: grid;
+  gap: 18px;
+}
+.hist-day {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.hist-day h3 {
+  margin: 0;
+  color: var(--hi-soft);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.hist-day ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--hi-card);
+  list-style: none;
+}
+
+/* one line */
+.hist-line {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 12px 14px;
+}
+.hist-line + .hist-line {
+  border-top: 1px solid var(--hi-line);
+}
+.hist-line:focus {
+  outline: none;
+}
+.hist-line:focus-visible {
+  outline: 2px solid var(--rc-accent-line, currentColor);
+  outline-offset: -2px;
+}
+.hist-who {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--hi-button);
+  font-size: 12px;
+  font-weight: 600;
+}
+.hist-who.is-undo {
+  background: var(--rc-ok-bg, color-mix(in srgb, #137a3c 16%, transparent));
+  color: var(--rc-ok, #137a3c);
+}
+.hist-what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hist-what strong {
+  font-weight: 600;
+}
+.hist-what p,
+.hist-what dl {
+  margin: 0;
+  color: var(--hi-soft);
+  font-size: 13px;
+  line-height: 19px;
+}
+.hist-what dl {
+  display: grid;
+  gap: 2px;
+}
+.hist-what dt,
+.hist-what dd {
+  display: inline;
+  margin: 0;
+}
+.hist-what dd {
+  margin-left: 6px;
+  color: var(--hi-ink);
+  white-space: pre-line;
+}
+.hist-what dd svg {
+  width: 13px;
+  height: 13px;
+  margin: 0 5px;
+  vertical-align: -2px;
+  color: var(--hi-soft);
+}
+.hist-line.is-undone strong {
+  color: var(--hi-soft);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+.hist-why {
+  padding-top: 4px;
+}
+
+.hist-do {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+}
+.hist-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hi-button);
+  color: var(--hi-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hist-button:hover:not(:disabled) {
+  background: var(--hi-button-hover);
+}
+.hist-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.hist-ask {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--hi-soft);
+  cursor: pointer;
+}
+.hist-ask:hover,
+.hist-ask[aria-expanded="true"] {
+  background: var(--hi-button);
+  color: var(--hi-ink);
+}
+.hist-undone {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--rc-ok-bg, color-mix(in srgb, #137a3c 16%, transparent));
+  color: var(--rc-ok, #137a3c);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.hist-more {
+  justify-self: center;
+}
+
+/* on a project, in the window with its details */
+.hist-tabs {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 12px 22px;
+}
+html[data-look="recastable"] .hist-tabs {
+  padding-top: 0;
+}
+/* the window's head and tabs hold still, the lines scroll under them */
+.hist-project {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  align-content: start;
+  min-height: 0;
+  padding: 4px 22px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pdx .pdx-form[hidden] {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .hist-find {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hist-find > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .hist-line {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 6px 10px;
+    padding: 12px;
+  }
+  .hist-who {
+    width: 32px;
+    height: 32px;
+  }
+  .hist-do {
+    grid-column: 2;
+    min-height: 0;
+  }
+  .hist-ask {
+    margin-left: -9px;
+  }
+}
+@media (pointer: coarse) {
+  .hist-button,
+  .hist-ask,
+  .hist-switch button {
+    min-height: 44px;
+  }
+  .hist-ask {
+    width: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hist-line.is-new {
+    animation: hist-in 420ms cubic-bezier(0.17, 0.84, 0.44, 1);
+  }
+  @keyframes hist-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+}
