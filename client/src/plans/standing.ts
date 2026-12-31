@@ -43,7 +43,13 @@ export const isAddOnOpen = (data: Workspace | null | undefined, id: OnboardingPr
 
 /** Only the Owner picks, pays and ends. */
 export const isOwner = (data: WithPeople) => data.activeUser?.permission === "owner";
-export const ownerOf = (data: WithPeople) => data.users.find((user) => user.permission === "owner")?.name ?? "the Owner";
+const ownersName = (data: WithPeople) => data.users.find((user) => user.permission === "owner")?.name;
+export const ownerOf = (data: WithPeople) => ownersName(data) ?? "the Owner";
+/** For the middle of a sentence: "Ana Ruiz, the Owner," or only "the Owner" where nobody has that role, as in the demo. */
+export const theOwner = (data: WithPeople) => {
+  const name = ownersName(data);
+  return name ? `${name}, the Owner,` : "the Owner";
+};
 
 export const nameOf = (id: PlanId | OnboardingProductId) =>
   id in ADD_ONS ? ADD_ONS[id as OnboardingProductId].name : PLANS[id as PlanId].name;

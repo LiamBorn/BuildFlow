@@ -12,7 +12,7 @@ import {
 } from "@buildflow/shared";
 import { Leaving } from "./Leaving";
 import { PeriodSwitch, PlanCards } from "./PlanCards";
-import { costWords, day, isOwner, nameOf, ownerOf, peopleWords, standingOf, whereItStands } from "./standing";
+import { costWords, day, isOwner, nameOf, peopleWords, standingOf, theOwner, whereItStands } from "./standing";
 import type { Plans } from "./usePlans";
 
 export function BillingPage({
@@ -92,7 +92,7 @@ export function BillingPage({
             </button>
           </div>
         )}
-        {!owner && <p className="bfplan-word">Only {ownerOf(data)}, the Owner, can pick a plan and see the bills.</p>}
+        {!owner && <p className="bfplan-word">Only {theOwner(data)} can pick a plan and see the bills.</p>}
       </section>
 
       <section aria-labelledby="bfplan-plans-title">
