@@ -58,7 +58,7 @@ export const PLANS: Record<PlanId, PlanRow> = {
   business: {
     id: "business",
     name: "Business",
-    monthly: 48,
+    monthly: 25,
     people: "paid",
     includes: ["time-cards"],
     points: ["As many people as you need", "Everything in Pro", "TimeCard included"]
@@ -104,7 +104,7 @@ export function priceTotal(id: PlanId | OnboardingProductId, period: PlanPeriod,
   return Math.round(each * Math.max(1, people) * (period === "yearly" ? 12 : 1) * 100) / 100;
 }
 
-/** "$48", "$38.40": cents only when there are any. */
+/** "$25", "$6.40": cents only when there are any. */
 export function dollars(amount: number): string {
   const whole = Number.isInteger(amount);
   return `$${amount.toLocaleString("en-US", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 })}`;

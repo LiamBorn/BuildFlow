@@ -30,7 +30,7 @@ Do this first in the payment service's test mode, then once more for real money.
    | Product | Monthly price | Yearly price |
    |---|---|---|
    | Pro | $20 | $192 |
-   | Business | $48 | $460.80 |
+   | Business | $25 | $240 |
    | TimeCard | $8 | $76.80 |
 
 3. Copy the ID of each price (`price_…`) into its setting: `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY`, `STRIPE_PRICE_BUSINESS_MONTHLY`, `STRIPE_PRICE_BUSINESS_YEARLY`, `STRIPE_PRICE_TIMECARD_MONTHLY`, `STRIPE_PRICE_TIMECARD_YEARLY`.
@@ -67,7 +67,7 @@ Where the steps come from: [webhooks](https://docs.stripe.com/webhooks), [retrie
 
 ## Decide some time
 
-- **Business sells nothing Pro doesn't have, except TimeCard.** Business is $48, Pro with TimeCard is $28. Either Business gets something of its own or its price changes.
+- **The price of Business: decided on 31 December 2026.** It was $48, though it holds nothing but Pro and TimeCard, which cost $28 bought apart. The user chose $25, or $20 paid by the year.
 - **Tax** isn't added to the prices. The payment service can do it; ask whoever does the books.
 
 ## How it was tried
@@ -114,7 +114,7 @@ Line numbers are `client/src/App.tsx` on this branch.
 | Enterprise | SSO and a security review | Not in the program |
 | `onboarding/PlanStep.tsx:94`, `onboarding/recommendPlan.ts:92` and `:100` | "Starts a 14-day trial", "on a 14-day trial" | 14 days of everything, whatever is picked |
 
-The prices themselves ($0, $20 or $16, $48 or $38.40, TimeCard $8) are the same everywhere. `FREE_PLAN_SEATS` in App.tsx and in `recommendPlan.ts` can become `PLANS.free.people`.
+The prices themselves ($0, $20 or $16, $25 or $20, TimeCard $8) are the same everywhere. `FREE_PLAN_SEATS` in App.tsx and in `recommendPlan.ts` can become `PLANS.free.people`.
 
 ## For the Updates page
 

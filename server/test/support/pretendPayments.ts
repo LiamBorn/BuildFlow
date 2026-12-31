@@ -17,8 +17,8 @@ export const PRETEND_SECRET = "whsec_pretend_only";
 const PRICES: Record<string, { product: string; name: string; dollars: number; interval: "month" | "year" }> = {
   price_pretend_pro_monthly: { product: "prod_pro", name: "Pro", dollars: 20, interval: "month" },
   price_pretend_pro_yearly: { product: "prod_pro", name: "Pro", dollars: 192, interval: "year" },
-  price_pretend_business_monthly: { product: "prod_business", name: "Business", dollars: 48, interval: "month" },
-  price_pretend_business_yearly: { product: "prod_business", name: "Business", dollars: 460.8, interval: "year" },
+  price_pretend_business_monthly: { product: "prod_business", name: "Business", dollars: 25, interval: "month" },
+  price_pretend_business_yearly: { product: "prod_business", name: "Business", dollars: 240, interval: "year" },
   price_pretend_timecard_monthly: { product: "prod_timecard", name: "TimeCard", dollars: 8, interval: "month" },
   price_pretend_timecard_yearly: { product: "prod_timecard", name: "TimeCard", dollars: 76.8, interval: "year" }
 };
