@@ -112,7 +112,7 @@ const state = () =>
         "[aria-expanded=true], [aria-pressed=true], [aria-selected=true], [aria-current=true], details[open], .is-active, .is-open"
       )
     ]
-      .map((e) => e.outerHTML.length)
+      .map((e) => `${e.getAttribute("aria-label") ?? e.id} ${e.outerHTML.length}`)
       .join(),
     document.body.innerText.length,
     [...document.querySelectorAll("video")].map((v) => v.paused).join(),

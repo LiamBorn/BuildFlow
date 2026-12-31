@@ -136,9 +136,9 @@ export const scenes = {
       });
       const row = (n) => k.page.locator(".wiq-risk").nth(n);
       await k.go(1300);
-      await k.tap(row(0), { after: 2600 });
+      await k.tap(row(0), { after: 3700 });
       await k.key("Escape", 900);
-      await k.tap(row(1), { after: 2600 });
+      await k.tap(row(1), { after: 4000 });
       await k.key("Escape", 700);
       await end();
     }

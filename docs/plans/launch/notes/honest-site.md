@@ -9,6 +9,7 @@ Every sentence, number, picture and button on the public pages was checked again
 | Choose one address for questions, and how fast you answer | `HELP_EMAIL` and `HELP_REPLY_TIME` in `client/src/landing/cta.ts` | Until then the pages point to the contact form and promise no time.             |
 | Make sure somebody reads the contact form's mail          | `SALES_EMAIL` on the server                                       | Without it, messages go to `sales@buildflow.com`, a mailbox that may not exist. |
 | Have a lawyer read Privacy, Terms and Security            | the three pages keep their "Draft" note                           | I corrected what isn't true today. I can't say what the law needs.              |
+| Put your real web address in the page's head              | five lines in `client/index.html` that say `buildflow.com`        | Search engines and shared links use it. It has to be the address you own.       |
 | Decide what Business is for                               | see "One question for you"                                        | Today it costs more than Pro with TimeCard and gives the same.                  |
 
 **On the day you open,** change one line in `client/src/landing/cta.ts`: `MAIN_CTA = { label: "Start free", hash: "#create-account" }`. Every main button on every page changes with it. The same file has the switches for the Mac page and for the Google and Outlook calendars.
@@ -56,6 +57,7 @@ Ask for anything back: it is all in the version before (`git show 97b2d1b:client
 
 - **Five product pages** had a button that said "Join the waitlist" and opened the sign-up form. It now opens the waitlist.
 - **The Updates page** had no footer. It has one.
+- **"Show me one by one"** on the product pages did nothing for people who set their device to show less motion. Now each press shows the next card.
 - **The footer's big word** lay over three links on wide screens, so they couldn't be pressed. They can now.
 - **What shows when the address is shared:** a new picture. The old one said "real time" and "Field ops" and named an address that isn't ours.
 - **Page titles and descriptions** in the page's head, and the one phones use.
@@ -119,8 +121,9 @@ All three keep the "Draft" note.
 
 ## Pictures and films
 
-- All pictures of the program are new, taken from the demo with made-up jobs. The scripts are in `docs/plans/launch/tools/honest-site/`: `stills.mjs` takes them, `scenes.mjs` films, `shrink.py` makes them small, `share.mjs` makes the sharing picture. Run them again when the program looks different.
+- All pictures of the program are new, taken from the demo with made-up jobs. The scripts are in `docs/plans/launch/tools/honest-site/`: `stills.mjs` takes them, `scenes.mjs` films, `shrink.py` makes them small, `share.mjs` makes the sharing picture, `film30.swift` writes a film's file. Run them again when the program looks different.
 - Three films were made again because they showed the AI: the front page's, "Plan", and "Weather and warnings".
+- The filming tool `docs/plans/recastable-look/tools/record.mjs` isn't mine. I changed one line in it: a film taken at a finer scale came out too small.
 - For the pictures the dates stand two weeks later, so that no holiday lies in the week. The team's hours, one weekly summary and one report are made up, because the demo has none.
 - Not taken again: the films for the field, resources and workspace. They show an older look, and nothing that isn't there.
 - `platform-workspace-4.webp` isn't shown while the calendars are off.
@@ -140,7 +143,12 @@ These aren't on the public pages, so I left them. Most deserve a small fix:
 - A crew's calendar link can't be renewed when it falls into the wrong hands.
 - Settings › Devices still has a link to the Mac page. It now opens the overview.
 - The weather service is free only for non-commercial use.
-- The page's head and the feedback address are fixed in the code: `buildflow.com` in `client/index.html`, and a personal address on the server.
+- The address that gets the feedback is fixed in the server's code when `FEEDBACK_EMAIL` isn't set, and it is a personal one.
+
+## What was checked
+
+- **Every link:** `docs/plans/launch/tools/honest-site/links.mjs` opened all 58 addresses, the old ones too, at 1440 and at 390 wide. It looked at about 1,390 links and pressed about 1,100 buttons and links at each width.
+- **By hand, in a browser:** joining the waitlist, the start of the sign-up, the menus and the help with the keyboard only, 14 pages at 768 and 1920, in the dark setting, in the look before (`?look=off`), and signed in as an Owner, in an empty workspace and in the demo.
 
 ## For the Updates page
 
