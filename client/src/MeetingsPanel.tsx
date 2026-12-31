@@ -54,7 +54,8 @@ function readStatus(value: unknown): CalendarStatus {
           {
             configured: entry?.configured === true,
             connected: entry?.connected === true,
-            email: typeof entry?.email === "string" ? entry.email : ""
+            email: typeof entry?.email === "string" ? entry.email : "",
+            lost: entry?.lost === true
           }
         ];
       })
@@ -257,6 +258,7 @@ export function MeetingsPanel() {
 
   const connected = status ? PROVIDER_IDS.filter((id) => status.providers[id].connected) : [];
   const isConnected = status !== null && connected.length > 0;
+  const lost = status ? PROVIDER_IDS.filter((id) => status.providers[id].lost) : [];
 
   return (
     <div className="bfmt" ref={rootRef}>
@@ -269,6 +271,12 @@ export function MeetingsPanel() {
           {note.text}
         </p>
       )}
+
+      {lost.map((id) => (
+        <p key={id} className="bfmt-note is-error" role="status">
+          {CALENDAR_NAME[id]} is no longer connected, because BuildFlow can’t open the key it had saved. Please connect it again.
+        </p>
+      ))}
 
       {isConnected ? (
         <MeetingsCalendar

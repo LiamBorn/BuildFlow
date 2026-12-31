@@ -1289,12 +1289,22 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
   app.get("/api/calendar/status", (req, res) => {
     const configured = calendarConfigured();
     const rows = mainStore.calendarConnectionsForAccount(req.account!.id);
+    const lost = mainStore.lostCalendarConnections(req.account!.id);
     res.json({
       providers: Object.fromEntries(
         CALENDAR_PROVIDERS.map((provider) => {
           const row = rows.find((candidate) => candidate.provider === provider);
-          // `email` is the only thing about a connection the client is ever told
-          return [provider, { configured: configured[provider], connected: Boolean(row), email: row?.email ?? "" }];
+          // `email` is the only thing about a connection the client is ever told, and `lost`: there was one, and its keys
+          // can't be opened any more, so it has to be connected again
+          return [
+            provider,
+            {
+              configured: configured[provider],
+              connected: Boolean(row),
+              email: row?.email ?? "",
+              ...(lost.includes(provider) ? { lost: true } : {})
+            }
+          ];
         })
       )
     });

@@ -873,9 +873,12 @@ export function notifyDelayImpact(jobId: string) {
 
 export type CalendarProviderId = "google" | "microsoft";
 
-/** Per provider: whether this deployment has credentials, and whether this person has connected. */
+/**
+ * Per provider: whether this deployment has credentials, and whether this person has connected. `lost`: they had, but the server
+ * can't open the keys it kept any more, so it counts as not connected until they connect again.
+ */
 export type CalendarStatus = {
-  providers: Record<CalendarProviderId, { configured: boolean; connected: boolean; email: string }>;
+  providers: Record<CalendarProviderId, { configured: boolean; connected: boolean; email: string; lost?: boolean }>;
 };
 
 /** How someone answered an invite. */

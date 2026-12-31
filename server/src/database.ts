@@ -6,11 +6,13 @@ import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
 import { hashPassword, hashToken, newAuthToken, newDeviceKey, newSessionToken, newId, SESSION_TTL_MS } from "./auth.js";
 import { createBusinessProfile } from "./businessProfiles.js";
 import { isPermissionLevel, type PermissionLevel } from "@buildflow/shared";
+import { HAS_AN_OPEN_KEY, lockCalendarKey, lockKeptCalendarKey, openCalendarKey } from "./calendarKeys.js";
 import { startWatching, stopWatching, watchReplacedRows } from "./features/history/catch.js";
 import { recordHistory } from "./features/history/write.js";
 import { SIGN_IN_ACCOUNT_TABLES } from "./features/sign-in/tables.js";
 import type { DeviceWords } from "./features/sign-in/devices.js";
 import { addFeatureTables, featureTablesMissing } from "./features/tables.js";
+import { keysAreLocked } from "./keyLock.js";
 import { metrics } from "./metrics.js";
 import type {
   CrewClash,
@@ -1319,8 +1321,8 @@ SCHEMA_MIGRATIONS.push({
 export const LATEST_SCHEMA_VERSION = SCHEMA_MIGRATIONS.reduce((max, m) => Math.max(max, m.version), 0);
 
 /**
- * One person's connection to one calendar provider. `refreshToken` is a secret: it never
- * leaves the server, and `calendarConnectionsForAccount` is the only reader.
+ * One person's connection to one calendar provider. `refreshToken` and `accessToken` are secrets:
+ * they never leave the server, and in the table they are locked (calendarKeys.ts). Here they are open.
  */
 export interface CalendarConnectionRow {
   accountId: string;
@@ -3050,21 +3052,73 @@ export class BuildFlowStore {
    */
   /* ── calendar connections (control db, per account) ───────────────────── */
 
-  /** Every provider this person has connected. Includes the refresh token, so server-side only. */
+  /**
+   * Every provider this person has connected. Includes the refresh token, so server-side only. A connection whose keys can't be
+   * opened is not one: it is left out here and in calendarConnection, and named by lostCalendarConnections.
+   */
   calendarConnectionsForAccount(accountId: string): CalendarConnectionRow[] {
-    return this.all<CalendarConnectionRow>("SELECT * FROM calendar_connections WHERE accountId = ? ORDER BY provider", [accountId]);
+    return this.keptCalendarConnections(accountId).flatMap(({ opened }) => opened ?? []);
   }
 
   calendarConnection(accountId: string, provider: string): CalendarConnectionRow | undefined {
-    return this.get<CalendarConnectionRow>("SELECT * FROM calendar_connections WHERE accountId = ? AND provider = ?", [
-      accountId,
-      provider
-    ]);
+    return this.calendarConnectionsForAccount(accountId).find((row) => row.provider === provider);
+  }
+
+  /**
+   * The providers whose keys were locked under another BUILDFLOW_SECRET than the one there is now. The rows stay: with the right
+   * secret back they work again, and connecting anew replaces them.
+   */
+  lostCalendarConnections(accountId: string): string[] {
+    return this.keptCalendarConnections(accountId).flatMap(({ provider, opened }) => (opened ? [] : provider));
+  }
+
+  private keptCalendarConnections(accountId: string): Array<{ provider: string; opened: CalendarConnectionRow | null }> {
+    this.lockOpenCalendarKeys();
+    return this.all<CalendarConnectionRow>("SELECT * FROM calendar_connections WHERE accountId = ? ORDER BY provider", [accountId]).map(
+      (row) => {
+        const refreshToken = openCalendarKey(row.refreshToken, accountId);
+        const accessToken = openCalendarKey(row.accessToken, accountId);
+        const opened = refreshToken === null || accessToken === null ? null : { ...row, refreshToken, accessToken };
+        if (!opened && !this.saidCalendarKeysLost) {
+          this.saidCalendarKeysLost = true;
+          console.error("[calendar] a calendar's keys can't be opened: BUILDFLOW_SECRET is not the one they were locked with.");
+        }
+        return { provider: row.provider, opened };
+      }
+    );
+  }
+
+  /** Once is enough: the page asks every time somebody comes back to it, and a Mac every minute. */
+  private saidCalendarKeysLost = false;
+
+  /**
+   * Locks every key that still stands readable: from before there was a lock, or kept while there was no BUILDFLOW_SECRET. Runs
+   * before anything reads or writes the table, and finds nothing after the first time.
+   *
+   * VACUUM is the half that is easy to miss. SQLite leaves what was overwritten standing in the file's free space, so the old key
+   * could still be read there; this writes the file anew without it. It can't run inside a transaction, so there the next call does it.
+   */
+  private lockOpenCalendarKeys() {
+    if (!keysAreLocked() || this.inTransaction) return;
+    const rows = this.all<CalendarConnectionRow>(`SELECT * FROM calendar_connections WHERE ${HAS_AN_OPEN_KEY}`);
+    if (rows.length === 0) return;
+    for (const { accountId, provider, refreshToken, accessToken } of rows) {
+      this.run("UPDATE calendar_connections SET refreshToken = ?, accessToken = ? WHERE accountId = ? AND provider = ?", [
+        lockKeptCalendarKey(refreshToken, accountId),
+        lockKeptCalendarKey(accessToken, accountId),
+        accountId,
+        provider
+      ]);
+    }
+    this.db.exec("VACUUM");
+    // quiet: nothing anybody sees has changed
+    this.save({ quiet: true });
   }
 
   /** Connecting again replaces the row, so a re-consent cannot leave a stale token behind. */
   saveCalendarConnection(row: Omit<CalendarConnectionRow, "connectedAt"> & { connectedAt?: string }): CalendarConnectionRow {
     const connectedAt = row.connectedAt ?? new Date().toISOString();
+    this.lockOpenCalendarKeys();
     this.run(
       `INSERT INTO calendar_connections (accountId, provider, email, refreshToken, accessToken, expiresAt, connectedAt)
        VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -3074,7 +3128,15 @@ export class BuildFlowStore {
          accessToken = excluded.accessToken,
          expiresAt = excluded.expiresAt,
          connectedAt = excluded.connectedAt`,
-      [row.accountId, row.provider, row.email, row.refreshToken, row.accessToken, row.expiresAt, connectedAt]
+      [
+        row.accountId,
+        row.provider,
+        row.email,
+        lockCalendarKey(row.refreshToken, row.accountId),
+        lockCalendarKey(row.accessToken, row.accountId),
+        row.expiresAt,
+        connectedAt
+      ]
     );
     this.save();
     return this.calendarConnection(row.accountId, row.provider)!;
@@ -3082,9 +3144,10 @@ export class BuildFlowStore {
 
   /** After a refresh: the new access token, and the refresh token if the provider rotated it. */
   updateCalendarTokens(accountId: string, provider: string, tokens: { accessToken: string; refreshToken: string; expiresAt: number }) {
+    this.lockOpenCalendarKeys();
     this.run("UPDATE calendar_connections SET accessToken = ?, refreshToken = ?, expiresAt = ? WHERE accountId = ? AND provider = ?", [
-      tokens.accessToken,
-      tokens.refreshToken,
+      lockCalendarKey(tokens.accessToken, accountId),
+      lockCalendarKey(tokens.refreshToken, accountId),
       tokens.expiresAt,
       accountId,
       provider
@@ -3093,6 +3156,7 @@ export class BuildFlowStore {
   }
 
   deleteCalendarConnection(accountId: string, provider: string) {
+    this.lockOpenCalendarKeys();
     this.run("DELETE FROM calendar_connections WHERE accountId = ? AND provider = ?", [accountId, provider]);
     this.save();
   }

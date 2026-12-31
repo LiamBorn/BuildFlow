@@ -21,7 +21,7 @@ import { SIGN_IN_TIMING } from "../meetings/signInWindow";
 const NOW = new Date(2026, 8, 14, 9, 0).getTime();
 const at = (minutes: number) => new Date(NOW + minutes * 60_000).toISOString();
 
-type Providers = Record<"google" | "microsoft", { configured: boolean; connected: boolean; email: string }>;
+type Providers = Record<"google" | "microsoft", { configured: boolean; connected: boolean; email: string; lost?: boolean }>;
 
 /**
  * Answers the calls the panel makes, and nothing else. `providers` is live: a DELETE disconnects,
@@ -350,6 +350,23 @@ describe("the Meetings panel", () => {
         .slice(before)
         .every((url) => url.includes("fresh=1"))
     ).toBe(true);
+  });
+
+  it("says when a calendar has to be connected again because its key can't be opened, beside one that works too", async () => {
+    const lost = { configured: true, connected: false, email: "", lost: true };
+    const words = "Outlook Calendar is no longer connected, because BuildFlow can’t open the key it had saved. Please connect it again.";
+    vi.stubGlobal("fetch", calendarApi({ ...NOT_CONFIGURED(), microsoft: lost }));
+    const { unmount } = render(<MeetingsPanel />);
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(screen.getByText("Not connected")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Outlook" })).toBeInTheDocument();
+    unmount();
+
+    vi.stubGlobal("fetch", calendarApi({ ...GOOGLE(), microsoft: lost }, [WALKTHROUGH]));
+    render(<MeetingsPanel />);
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(await screen.findAllByText("dana@asphaltco.com")).toHaveLength(2);
+    expect(screen.queryByText(/Google Calendar is no longer connected/)).not.toBeInTheDocument();
   });
 
   it("goes back to the sign-in pitch when the last calendar is disconnected", async () => {
