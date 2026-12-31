@@ -469,6 +469,11 @@ try {
       if (rolling) {
         await kit.mouse(slot.locator("button").first(), 480);
         await kit.go(260);
+        const name = page.locator(".rc-rail-name"); // resting on the name opens the menu
+        if (await name.count()) {
+          await kit.mouse(name, 220);
+          await kit.go(320);
+        }
         if (await item.count()) await kit.tap(item, { ms: 260 });
         else {
           await page.mouse.down();
@@ -479,7 +484,9 @@ try {
         if (after) await kit.go(after);
         return;
       }
-      await slot.hover();
+      await slot.locator("button").first().focus();
+      await page.keyboard.press("ArrowRight"); // the menu's own key
+      await page.waitForTimeout(300);
       if (await item.count()) await item.click();
       else await slot.locator("button").first().click();
       await page.mouse.move(SIZE.width * 0.6, 40);

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BuildFlow launch plan</title>
+<meta name="claude:search" content="The plan for launching the BuildFlow scheduling program: ten new features shown in short video clips, what has to be set up outside the program, what is untrue or unfinished and must change first, the order of the work, a last check and five decisions. A person watches the clips and reads what to do before going live. Also known as: go-live plan, launch checklist, roadmap.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#181818);--card:light-dark(#f5f5f6,#1e1e1e);--field:light-dark(#ececef,#323232);--line:light-dark(#e4e4e7,#333433);
+--ink:light-dark(#18181b,#f2f2f2);--soft:light-dark(#3f3f46,#d0d0d0);--mute:light-dark(#5c5c64,#a3a3a3);--link:light-dark(#0060c9,#47a8fd);--accent:#0064d2;
+--sky:light-dark(#63bffe,#14466f);--sky2:light-dark(#c4e6ff,#1a3247);
+--ok:light-dark(#137a3c,#7ee2a4);--okb:light-dark(#e3f5e9,#17291f);--er:light-dark(#b42318,#ff9a9a);--erb:light-dark(#fde8e7,#361c1e);--in:light-dark(#0b3d75,#dcebff);--inb:light-dark(#dbe9fb,#16324f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+h3{font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+a{color:var(--link)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-inline:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.lead{color:var(--soft);max-width:64ch}
+h2+.lead{margin-top:8px}
+:is(a,button,video,input):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button{font:inherit;color:inherit}
+video{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:18px;background:#0b0b0c}
+
+.top{background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 46%,var(--bg) 90%)}
+.top .in{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,3.4vw,48px);align-items:center}
+.top .words{display:grid;gap:16px}
+.top .lead{color:var(--ink);font-size:17px}
+.show{display:grid;gap:10px}
+.show p{font-weight:600;min-height:26px}
+.show .clip{box-shadow:0 18px 50px rgb(20 20 60/.22)}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;align-items:center;gap:4px;overflow-x:auto;padding-block:8px;padding-inline:max(4vw,16px,50vw - 634px);scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;color:var(--soft);text-decoration:none;font-size:15px;font-weight:500;gap:5px}
+nav a:hover{background:var(--field)}
+.seg{flex:none;display:inline-flex;padding:3px;border-radius:999px;background:var(--field);margin-inline:auto 8px}
+.seg button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+
+.mvs{list-style:none;display:grid;gap:clamp(36px,4.5vw,60px)}
+.mv{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px clamp(20px,3vw,44px);align-items:center;scroll-margin-top:80px}
+.mv .clip{box-shadow:0 0 0 1px var(--line)}
+.clip{position:relative;border-radius:18px;cursor:pointer}
+.ctl{position:absolute;right:10px;bottom:10px;display:flex;gap:8px;opacity:0;transition:opacity .15s}
+.clip:is(:hover,:focus-within,.off) .ctl{opacity:1}
+.ctl button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgb(20 20 22/.78);color:#fff;cursor:pointer}
+.ctl span{display:grid}.pa,.clip.off .pl{display:grid}.pl,.clip.off .pa{display:none!important}.clip.off .pl{display:grid!important}
+.clip:fullscreen{border-radius:0;display:grid;place-items:center;background:#0b0b0c}.clip:fullscreen video{border-radius:0;width:100vw;height:100vh;object-fit:contain}
+@media(hover:none){.ctl{opacity:1}}
+.tx{display:grid;gap:10px}
+.wh{color:var(--mute);font-size:14px;font-weight:500;margin-top:-6px}
+.tx dl{display:grid;gap:7px;font-size:14px;line-height:1.5;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.tx dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}
+dt{color:var(--mute)}dd{color:var(--soft)}
+.nt{font-size:14px;line-height:1.5;background:var(--card);border-radius:12px;padding:10px 14px;color:var(--soft)}
+.bu{display:flex;align-items:center;gap:8px;min-height:48px;margin-top:4px;color:var(--ink);font-weight:600}.bu svg{color:var(--link)}
+
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;list-style:none}
+.three li{border-top:1px solid var(--line);padding-top:12px;color:var(--soft)}
+.three b{display:block;color:var(--ink);font-weight:600}
+.end{background:var(--card)}
+.small{font-size:14px;color:var(--mute);max-width:74ch}
+@media(max-width:900px){.top .in,.mv{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:repeat(2,minmax(0,1fr))}nav .seg{order:-1;margin-inline:4px}}
+@media(max-width:600px){.three{grid-template-columns:minmax(0,1fr)}.tx dl div{grid-template-columns:86px minmax(0,1fr)}}
+
+.tag{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--field);color:var(--soft);white-space:nowrap}
+.tag.er{background:var(--erb);color:var(--er)}.tag.ok{background:var(--okb);color:var(--ok)}.tag.star{background:var(--inb);color:var(--in)}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.way{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:w}
+.way li{counter-increment:w;background:var(--card);border-radius:20px;padding:20px 22px;display:grid;gap:8px;align-content:start;color:var(--soft)}
+.way b{color:var(--ink);font-size:18px;font-weight:600;line-height:1.25}.way b::before{content:counter(w) ". "}
+.way li:first-child{background:var(--erb)}
+.wrong{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 28px}
+.wrong li{display:grid;gap:9px;align-content:start}.wrong img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;box-shadow:0 0 0 1px var(--line);margin-bottom:4px}
+.wrong p{color:var(--soft)}.wrong .fix{color:var(--ink);font-weight:500}
+.plain{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sets{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px clamp(20px,3vw,44px);align-items:start}
+.sets img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 0 0 1px var(--line)}.sets figure{margin:0;display:grid;gap:10px}
+figcaption{font-size:14px;color:var(--mute)}
+.rows{list-style:none}.rows>li{display:grid;grid-template-columns:190px minmax(0,1fr) 230px;gap:6px 24px;padding:14px 0;border-top:1px solid var(--line);color:var(--soft)}.rows b{color:var(--ink);font-weight:600}
+.rows small{font-size:14px;color:var(--mute)}.rows.two>li{grid-template-columns:210px minmax(0,1fr) auto}.rows.set>li{grid-template-columns:150px minmax(0,1fr)}.rows.set small{grid-column:2}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}.cols h3{margin-bottom:8px}.cols ul{list-style:none}.cols li{padding:9px 0;border-top:1px solid var(--line);color:var(--soft)}
+.chk{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}.chk li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}.chk li::before{content:"";width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);margin-top:2px}
+.dec{list-style:none;display:grid;gap:14px;counter-reset:d}.dec li{counter-increment:d;background:var(--bg);border-radius:20px;padding:20px 24px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:6px 28px}.dec b{font-size:18px;font-weight:600}.dec b::before{content:counter(d) ". "}.dec p+p{color:var(--mute)}
+@media(max-width:900px){.way{grid-template-columns:repeat(2,minmax(0,1fr))}.plain{grid-template-columns:repeat(2,minmax(0,1fr))}.sets,.dec li{grid-template-columns:minmax(0,1fr)}.rows>li{grid-template-columns:150px minmax(0,1fr)}.rows>li>:nth-child(3){grid-column:2}}
+@media(max-width:600px){.way,.wrong,.plain,.cols,.chk,.rows>li,.rows.two>li,.rows.set>li{grid-template-columns:minmax(0,1fr)}.rows>li>:nth-child(n){grid-column:1}.rows .tag{justify-self:start}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<div class="words"><h1>BuildFlow launch plan</h1>
+<p class="lead">The program itself works. Three things stand between it and launch: some of what it says isn't true, ten outside things need setting up, and eight features are worth adding first.</p>
+<p class="lead">Nothing here is built. The clips show how the new features would look inside BuildFlow.</p></div>
+<div class="show"><div class="clip"><video id="reel" muted playsinline preload="auto" aria-label="The features for launch, one after the other"></video><!--BUTTONS--></div><p id="reel-name" aria-live="off"></p></div>
+</div></header>
+<nav aria-label="Sections"><div class="scroll"><a href="#order">The order</a><a href="#first">Change first</a><a href="#features">New features</a><a href="#set-up">Set up</a><a href="#also">Also change</a><a href="#check">Last check</a><a href="#decide">Decide</a><div class="seg" role="group" aria-label="Speed of the clips"><button type="button" id="speed-1" aria-pressed="true">Normal</button><button type="button" id="speed-half" aria-pressed="false">Half speed</button></div></div></nav>
+<main>
+<section class="band" id="order"><div class="in"><h2>The order I would do it in</h2><ol class="way"><!--STEPS--></ol></div></section>
+<section class="band" id="first"><div class="in"><div><h2>Change first: what isn't true</h2><p class="lead">Anyone can open these pages. I looked at the public site on December 30, 2026, and all of this is on it now. If one of them is true after all, tell me and it stays.</p></div>
+<ul class="wrong"><!--WRONG--></ul><ul class="wrong plain"><!--PLAIN--></ul>
+</div></section>
+<section class="band end" id="settings"><div class="in"><div><h2>34 settings do nothing</h2><p class="lead">You can press them, and nothing happens. The new features make 13 of them real. The time zone should become real too. The other 20 go until there is something behind them.</p></div>
+<div class="sets"><figure><img src="posters/still-security.jpg" alt="The Security page in Settings with the two-factor switch turned on" width="976" height="692" loading="lazy"><figcaption>The worst one: this switch stands on, so people think their account is safer than it is.</figcaption></figure><ul class="rows set"><!--DEAD--></ul></div>
+</div></section>
+<section class="band" id="features"><div class="in"><div><h2>New features</h2><p class="lead">A star means before launch. I left out what BuildFlow has already. Texts to crews, daily logs and pages for customers are things other contractor programs already offer (<a href="LINK_tools">Connecteam's list</a>, <a href="LINK_tools2">ProjectManager's list</a>; both companies sell such a program themselves).</p></div><ul class="mvs"><!--FEATURES--></ul></div></section>
+<section class="band end" id="later"><div class="in cols"><div><h3>Later, without a clip</h3><ul><!--LATER--></ul></div><div><h3>Topics the site and the help need</h3><ul><!--TOPICS--></ul></div></div></section>
+<section class="band" id="set-up"><div class="in"><div><h2>What needs to be set up</h2><p class="lead">You make the accounts and type in the keys; I never see them. I do the parts inside BuildFlow. Prices are from the linked pages, so look again before you pay.</p></div><ol class="rows"><!--SETUP--></ol></div></section>
+<section class="band end" id="also"><div class="in"><h2>Also change before launch</h2><div class="cols"><!--FIXES--></div></div></section>
+<section class="band" id="check"><div class="in"><div><h2>The last check</h2><p class="lead">BuildFlow opens when all twelve are done.</p></div><ul class="chk"><!--CHECK--></ul></div></section>
+<section class="band end" id="decide"><div class="in"><div><h2>Five things to decide</h2><p class="lead">Say “go with the recommended picks”, or tell me which one you want different.</p></div><ol class="dec"><!--DECIDE--></ol>
+<p class="small">The clips are drawn inside a private copy of BuildFlow with made-up people and 555 phone numbers. I am not a lawyer or an accountant: where the plan touches law, tax or insurance, it says who to ask.</p></div></section>
+</main>
+<script>
+{
+const list=/*LIST*/;
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let speed=1;
+const clips=[...document.querySelectorAll('.mv video')],reel=$('reel'),stars=list.filter(m=>m.star);
+const setSpeed=v=>{speed=v;for(const c of [...clips,reel])c.playbackRate=v;$('speed-1').setAttribute('aria-pressed',v===1);$('speed-half').setAttribute('aria-pressed',v!==1)};
+$('speed-1').onclick=()=>setSpeed(1);$('speed-half').onclick=()=>setSpeed(.5);
+for(const c of [...clips,reel])c.addEventListener('play',()=>{c.playbackRate=speed});
+for(const box of document.querySelectorAll('.clip')){const v=box.querySelector('video'),pp=box.querySelector('.pp');
+const say=()=>{box.classList.toggle('off',v.paused);pp.setAttribute('aria-label',v.paused?'Play':'Pause')};
+v.addEventListener('play',say);v.addEventListener('pause',say);say();
+box.addEventListener('click',e=>{if(e.target.closest('.fs')){if(document.fullscreenElement)document.exitFullscreen();else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});else v.webkitEnterFullscreen?.();return}
+v.paused?v.play().catch(()=>{}):v.pause()})}
+// a clip runs while you look at it; one you stopped yourself stays stopped until you come back to it
+const sight=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){if(!calm)e.target.play().catch(()=>{})}else e.target.pause()}},{threshold:.6});
+clips.forEach(c=>sight.observe(c));
+let at=0;
+const show=i=>{at=i%stars.length;const m=stars[at];reel.src='videos/'+m.id+'.mp4';reel.poster='posters/'+m.id+'.jpg';$('reel-name').textContent=(list.indexOf(m)+1)+'. '+m.name;reel.playbackRate=speed};
+reel.addEventListener('ended',()=>{show(at+1);reel.play().catch(()=>{})});
+show(0);
+const reelSight=new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!calm)reel.play().catch(()=>{})}else reel.pause()},{threshold:.4});
+reelSight.observe(reel);
+}
+</script>
+</body>
+</html>
