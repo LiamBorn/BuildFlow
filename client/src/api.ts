@@ -46,6 +46,7 @@ import type {
   TimeEntryInput,
   WorkspacesPayload
 } from "@buildflow/shared";
+import { noteSignedOut } from "./signedOut";
 
 const configuredApiBaseUrl =
   (import.meta as ImportMeta & { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL?.replace(/\/+$/, "") ?? "";
@@ -115,6 +116,7 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   }
 
   if (!response.ok) {
+    if (response.status === 401 && !url.startsWith("/api/auth/")) noteSignedOut();
     const body = await response.json().catch(() => ({}));
     throw new ApiError(
       body.error ?? `Request failed: ${response.status}`,
@@ -206,7 +208,8 @@ export function acceptInvite(input: { token: string; name: string; password: str
   return request<AuthSession>("/api/auth/invite/accept", { method: "POST", body: JSON.stringify(input) });
 }
 /** Name and/or email. A new email drops verification and re-sends the link. */
-export function updateAccount(patch: { name?: string; email?: string }) {
+/** `proof` goes with another email: the password, or a code for a login without one. */
+export function updateAccount(patch: { name?: string; email?: string; proof?: string }) {
   return request<{ account: Account; verificationSent: boolean }>("/api/auth/account", { method: "PATCH", body: JSON.stringify(patch) });
 }
 /** Save one per-person setting on the server (tutorial progress today). */

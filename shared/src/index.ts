@@ -1155,3 +1155,7 @@ export {
 /* The release this code is, for the update notification (2026-09-27): the server answers /api/release
    with it, the website compares its own against that, and only a raised number offers an update. */
 export { CURRENT_RELEASE, compareVersions, isNewerRelease, type AppRelease } from "./release";
+
+/* Safer sign-in (2026-12-31): the Security page's shapes, and the square code a phone scans. */
+export * from "./security";
+export * from "./squareCode";

@@ -24,6 +24,7 @@ vi.mock("../api", async (importOriginal) => {
 const props = (over: Partial<Parameters<typeof LoginPage>[0]> = {}) => ({
   onBack: vi.fn(),
   onLoginSubmit: vi.fn(async () => undefined),
+  onSecondStep: vi.fn(async () => undefined),
   onSwitchToSignup: vi.fn(),
   ...over
 });

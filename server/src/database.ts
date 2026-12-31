@@ -7,6 +7,8 @@ import { hashPassword, hashToken, newAuthToken, newDeviceKey, newSessionToken, n
 import { createBusinessProfile } from "./businessProfiles.js";
 import { isPermissionLevel, type PermissionLevel } from "@buildflow/shared";
 import { addFeatureTables } from "./features/tables.js";
+import { SIGN_IN_ACCOUNT_TABLES } from "./features/sign-in/tables.js";
+import type { DeviceWords } from "./features/sign-in/devices.js";
 import { metrics } from "./metrics.js";
 import type {
   CrewClash,
@@ -76,7 +78,7 @@ export type Account = {
   providerSubject?: string | null;
 };
 
-export type AuthTokenKind = "verify" | "reset";
+export type AuthTokenKind = "verify" | "reset" | "lost-phone" | "lost-phone-stop";
 
 /** A Mac connected to one login in one workspace (migration 29). `keyHash` never leaves the server. */
 export type DesktopDeviceRow = {
@@ -108,7 +110,7 @@ export type InviteRow = {
   acceptedAt: string | null;
   createdAt: string;
 };
-type AccountRow = Account & { passwordHash: string };
+export type AccountRow = Account & { passwordHash: string };
 export type SessionContext = { account: Account; org: Org };
 /** A membership row joined to its org: the shape workspacesForAccount and workspaceMembership return. */
 const WORKSPACE_MEMBER_SELECT = `SELECT m.accountId, m.orgId, m.role, m.kind, m.createdAt,
@@ -3156,6 +3158,8 @@ export class BuildFlowStore {
     // Macs connected to this workspace, or to a login that is about to go with it (migration 29)
     this.run("DELETE FROM desktop_devices WHERE orgId = ? OR accountId IN (SELECT id FROM accounts WHERE orgId = ?)", [orgId, orgId]);
     this.run("DELETE FROM desktop_connect_codes WHERE orgId = ?", [orgId]);
+    for (const table of SIGN_IN_ACCOUNT_TABLES)
+      this.run(`DELETE FROM ${table} WHERE accountId IN (SELECT id FROM accounts WHERE orgId = ?)`, [orgId]);
     this.run("DELETE FROM accounts WHERE orgId = ?", [orgId]);
     this.run("DELETE FROM orgs WHERE id = ?", [orgId]);
     this.save();
@@ -3190,6 +3194,7 @@ export class BuildFlowStore {
       this.run("DELETE FROM auth_tokens WHERE accountId = ?", [accountId]);
       this.run("DELETE FROM desktop_devices WHERE accountId = ?", [accountId]);
       this.run("DELETE FROM desktop_connect_codes WHERE accountId = ?", [accountId]);
+      for (const table of SIGN_IN_ACCOUNT_TABLES) this.run(`DELETE FROM ${table} WHERE accountId = ?`, [accountId]);
       this.run("DELETE FROM accounts WHERE id = ?", [accountId]);
     });
     return true;
@@ -3443,19 +3448,22 @@ export class BuildFlowStore {
    * New password + every other session signed out (a reset is how you evict whoever had the old one).
    * Every connected Mac is disconnected too: whoever had the old password could have connected one,
    * and a device key outlives the session that approved it, so leaving them would leave that person in.
+   * `keepSession`: the one it was changed in, on the Security page.
    */
-  setAccountPassword(accountId: string, password: string) {
+  setAccountPassword(accountId: string, password: string, keepSession = "") {
     this.run("UPDATE accounts SET passwordHash = ? WHERE id = ?", [hashPassword(password), accountId]);
-    this.run("DELETE FROM sessions WHERE accountId = ?", [accountId]);
+    this.run("DELETE FROM sessions WHERE accountId = ? AND token != ?", [accountId, keepSession]);
     this.run("UPDATE desktop_devices SET revokedAt = ? WHERE accountId = ? AND revokedAt IS NULL", [new Date().toISOString(), accountId]);
     this.save();
   }
 
-  createSession(accountId: string, orgId: string): { token: string; expiresAt: string } {
+  /** `device`: what the browser says it is, for the list of signed-in devices (features/sign-in). */
+  createSession(accountId: string, orgId: string, device?: DeviceWords): { token: string; expiresAt: string } {
     const token = newSessionToken();
     const now = Date.now();
+    const createdAt = new Date(now).toISOString();
     const expiresAt = new Date(now + SESSION_TTL_MS).toISOString();
-    this.insert("sessions", { token, accountId, orgId, createdAt: new Date(now).toISOString(), expiresAt });
+    this.insert("sessions", { token, accountId, orgId, createdAt, expiresAt, deviceId: newId("dev"), lastUsedAt: createdAt, ...device });
     this.save();
     return { token, expiresAt };
   }

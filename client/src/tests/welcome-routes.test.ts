@@ -113,12 +113,12 @@ describe("every page the app navigates to is also reachable by its URL", () => {
   });
 
   /**
-   * The three emailed links carry a token after a "?" inside the hash, so the router matches
+   * The emailed links carry a token after a "?" inside the hash, so the router matches
    * them by prefix and they are deliberately absent from the table. If one is ever added to it,
    * the exact match would shadow the prefix branch and every emailed link would break.
    */
   it("leaves the token-carrying routes to the prefix branch", () => {
-    for (const hash of ["#reset-password", "#verify-email", "#accept-invite"]) {
+    for (const hash of ["#reset-password", "#verify-email", "#accept-invite", "#lost-phone"]) {
       expect(table[hash], `${hash} must stay out of the table`).toBeUndefined();
       expect(source, `${hash} must be matched by prefix`).toContain(`hash.startsWith("${hash}")`);
     }

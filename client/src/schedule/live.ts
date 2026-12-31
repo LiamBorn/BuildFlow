@@ -7,6 +7,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { ScheduleLiveEvent } from "@buildflow/shared";
 import { CLIENT_ID, apiUrl } from "../api";
+import { noteSignedOut } from "../signedOut";
 
 /** How long a changed card stays marked. */
 export const LIVE_FLASH_MS = 6000;
@@ -139,6 +140,7 @@ export function useScheduleLive(reload: () => Promise<void>, announce?: (text: s
       }, RELOAD_COALESCE_MS);
     };
     source.addEventListener("schedule", onSchedule);
+    source.addEventListener("signed-out", noteSignedOut);
     return () => {
       source.removeEventListener("schedule", onSchedule);
       source.close();

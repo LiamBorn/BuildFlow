@@ -16,11 +16,11 @@ import { SseHub } from "../sseHub.js";
  * that hub with the schedule's frames. live-stream-health.test.ts still holds this class to them.
  */
 export class ScheduleLiveHub {
-  private readonly hub = new SseHub();
+  private readonly hub = new SseHub<string>();
 
-  /** Opens the stream on `res` and keeps it until the tab goes away. */
-  subscribe(orgId: string, res: Response) {
-    this.hub.open(orgId, res, undefined, {
+  /** Opens the stream on `res` and keeps it until the tab goes away, or `session` is signed out (signOut). */
+  subscribe(orgId: string, res: Response, session = "") {
+    this.hub.open(orgId, res, session, {
       retryMs: 3000,
       hello: `event: hello\ndata: ${JSON.stringify({ orgId, at: new Date().toISOString() })}\n\n`
     });
@@ -39,6 +39,11 @@ export class ScheduleLiveHub {
   /** How many tabs of the org are listening. */
   size(orgId: string) {
     return this.hub.size(orgId);
+  }
+
+  /** Ends the streams of these sessions, whatever workspace they are in: signed out elsewhere means signed out now. */
+  signOut(which: (session: string) => boolean) {
+    return this.hub.end(which, "event: signed-out\ndata: {}\n\n");
   }
 
   /** Ends every stream (shutdown, tests). */

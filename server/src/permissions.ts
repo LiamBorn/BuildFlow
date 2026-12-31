@@ -415,6 +415,23 @@ export const ROUTE_POLICY: Record<string, Policy> = {
      teammate, which deletes the login and every key it holds. See desktop.ts. */
   "GET /api/me/devices": "signed-in",
   "DELETE /api/me/devices/:id": "signed-in",
+  /* Safer sign-in (features/sign-in). Under /api/auth there is no session yet: each route asks for the ticket the first step left,
+     or for a token out of a mail. Under /api/me/security it is your own login only, the handlers ask for the password or a code
+     again, and they refuse the shared demo login everywhere, not only where it is locked. */
+  "GET /api/auth/second-step": "public",
+  "POST /api/auth/second-step": "public",
+  "POST /api/auth/second-step/lost": "public",
+  "POST /api/auth/lost-phone/start": "public",
+  "POST /api/auth/lost-phone/stop": "public",
+  "GET /api/me/security": "signed-in",
+  "POST /api/me/security/two-step/start": "signed-in",
+  "POST /api/me/security/two-step/confirm": "signed-in",
+  "POST /api/me/security/two-step/off": "signed-in",
+  "POST /api/me/security/backup-codes": "signed-in",
+  "POST /api/me/security/password": "signed-in",
+  "POST /api/me/security/lost-phone/stop": "signed-in",
+  "DELETE /api/me/security/devices": "signed-in",
+  "DELETE /api/me/security/devices/:id": "signed-in",
   /* BuildFlow for Mac, step 5: the live inbox (desktopInboxRoutes.ts), under the device gate. Reading
      the inbox and hearing its nudges is reading as yourself, like /api/desktop/me; the read state is
      your own, like /api/me/settings. Answering a task is "signed-in" at the route because one route

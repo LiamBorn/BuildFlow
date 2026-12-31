@@ -14,10 +14,11 @@
  * - Write it so that it can run twice: CREATE TABLE IF NOT EXISTS, and hasColumn() before ALTER TABLE.
  */
 import type { Database } from "sql.js";
+import { SIGN_IN_TABLES } from "./sign-in/tables.js";
 
 export type FeatureTables = { name: string; up: (db: Database) => void };
 
-export const FEATURE_TABLES: readonly FeatureTables[] = [];
+export const FEATURE_TABLES: readonly FeatureTables[] = [...SIGN_IN_TABLES];
 
 export function hasTable(db: Database, table: string): boolean {
   const found = db.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [table]);

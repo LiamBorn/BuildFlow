@@ -118,14 +118,15 @@ describe("labels and aria attributes point at ids that exist", () => {
 });
 
 describe("every #anchor names a route or something on the page", () => {
-  /** What the router answers, read from App.tsx's table plus its three prefix-matched routes. */
+  /** What the router answers, read from App.tsx's table plus its four prefix-matched routes. */
   const app = files.find((f) => f.path === "App.tsx")!.text;
   const table = app.slice(app.indexOf("const welcomeRoutes: Record<string, WelcomeView> = {"));
   const routes = new Set([
     ...[...table.slice(0, table.indexOf("\n};")).matchAll(/"(#[^"]+)"/g)].map((m) => m[1]),
     "#reset-password",
     "#verify-email",
-    "#accept-invite"
+    "#accept-invite",
+    "#lost-phone"
   ]);
 
   const anchors: { href: string; at: string }[] = [];
