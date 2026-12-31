@@ -11,8 +11,9 @@
  * - show: leave it out for a page everybody has; otherwise it says who sees it (the server decides again who may do what).
  */
 import type { ComponentType } from "react";
-import type { BootstrapPayload } from "@buildflow/shared";
-import type { LucideIcon } from "lucide-react";
+import { HISTORY_LIMITS, type BootstrapPayload } from "@buildflow/shared";
+import { History, type LucideIcon } from "lucide-react";
+import { HistoryPane } from "./HistoryPane";
 
 export const SETTINGS_GROUPS = ["Account", "Workspace", "Features", "Admin"] as const;
 export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
@@ -37,4 +38,15 @@ export type SettingsPane = {
   show?: (data: BootstrapPayload) => boolean;
 };
 
-export const SETTINGS_PANES: readonly SettingsPane[] = [];
+export const SETTINGS_PANES: readonly SettingsPane[] = [
+  {
+    id: "history",
+    group: "Admin",
+    label: "History",
+    icon: History,
+    title: "History",
+    description: `Who changed what, and when. BuildFlow keeps the last ${HISTORY_LIMITS.lines.toLocaleString("en-US")} changes, for up to a year.`,
+    Panel: HistoryPane,
+    show: (data) => data.activeUser?.permission === "owner" || data.activeUser?.permission === "admin"
+  }
+];

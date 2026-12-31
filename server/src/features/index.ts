@@ -15,6 +15,7 @@ import type { OpsRecipients } from "../notify.js";
 import type { RateLimiter } from "../rateLimit.js";
 import type { ScheduleLiveHub } from "../schedule/live.js";
 import type { StoreManager } from "../stores.js";
+import { registerHistoryRoutes } from "./history/routes.js";
 
 export type FeatureContext = {
   /** The caller's workspace, on paths under OPS_PREFIXES. Everywhere else it is the main database: see above. */
@@ -35,6 +36,7 @@ export type FeatureContext = {
   announce: (req: express.Request, event: Pick<ScheduleLiveEvent, "kind" | "op" | "ids">) => void;
 };
 
-export function registerFeatures(_app: express.Express, _context: FeatureContext): void {
-  // one line for each feature, for example: registerShareRoutes(app, context);
+export function registerFeatures(app: express.Express, context: FeatureContext): void {
+  // one line for each feature
+  registerHistoryRoutes(app, context);
 }

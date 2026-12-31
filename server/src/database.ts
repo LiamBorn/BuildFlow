@@ -6,7 +6,9 @@ import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
 import { hashPassword, hashToken, newAuthToken, newDeviceKey, newSessionToken, newId, SESSION_TTL_MS } from "./auth.js";
 import { createBusinessProfile } from "./businessProfiles.js";
 import { isPermissionLevel, type PermissionLevel } from "@buildflow/shared";
-import { addFeatureTables } from "./features/tables.js";
+import { startWatching, stopWatching, watchReplacedRows } from "./features/history/catch.js";
+import { recordHistory } from "./features/history/write.js";
+import { addFeatureTables, featureTablesMissing } from "./features/tables.js";
 import { metrics } from "./metrics.js";
 import type {
   CrewClash,
@@ -1420,6 +1422,8 @@ export class BuildFlowStore {
       store.ensureCrewRoleCounts();
       store.seedDemoAccount();
     }
+    // from here on every change is somebody's: the history of changes (features/history)
+    startWatching(db);
     /**
      * Write only if opening it actually changed something.
      *
@@ -1463,7 +1467,9 @@ export class BuildFlowStore {
 
   private save(options: { quiet?: boolean } = {}) {
     if (this.inTransaction) return;
+    recordHistory(this, this.db);
     const data = Buffer.from(this.db.export());
+    watchReplacedRows(this.db);
     /**
      * Published atomically, because sql.js has no incremental write: every save re-exports
      * and rewrites the WHOLE file, and there are ~80 call sites, so this runs constantly.
@@ -1677,6 +1683,7 @@ export class BuildFlowStore {
     // listed earlier would otherwise bump user_version past the ones after it
     // and silently skip them on fresh databases.
     const ordered = [...SCHEMA_MIGRATIONS].sort((a, b) => a.version - b.version);
+    if (ordered.some((migration) => migration.version > version) || featureTablesMissing(this.db)) stopWatching(this.db);
     for (const migration of ordered) {
       if (migration.version <= version) continue;
       migration.up(this.db);

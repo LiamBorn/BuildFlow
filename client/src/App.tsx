@@ -244,6 +244,7 @@ import { DxTilt, KpiCard, isText, deriveScheduleMilestones, formatScheduleDate }
 import { KanbanPage } from "./schedule/pages/KanbanPage";
 import { MonthPage } from "./schedule/pages/MonthPage";
 import { SchedulePage } from "./schedule/pages/SchedulePage";
+import { ProjectHistory, ProjectTabs, type ProjectView } from "./history/ProjectHistory";
 import { InventoryPage } from "./inventory/InventoryPage";
 import { requestInventoryView, type InventoryView } from "./inventory/inventory";
 import { ScheduleStatusBand } from "./schedule/ScheduleStatusBand";
@@ -22662,6 +22663,7 @@ function ProjectEditorDialog({
   const [projectScheduleHealth, setProjectScheduleHealth] = useState<Project["scheduleHealth"]>(projectInitialInput.scheduleHealth);
   const [projectFormError, setProjectFormError] = useState("");
   const [isProjectSubmitting, setIsProjectSubmitting] = useState(false);
+  const [projectView, setProjectView] = useState<ProjectView>("details");
   const dialogRef = useRef<HTMLElement | null>(null);
   useModalDialog(dialogRef, onClose, true);
 
@@ -22787,7 +22789,9 @@ function ProjectEditorDialog({
             <X size={18} />
           </button>
         </header>
-        <form className="project-form pdx-form" onSubmit={submitProject}>
+        {project && mode === "edit" && <ProjectTabs view={projectView} onView={setProjectView} />}
+        {project && projectView === "history" && <ProjectHistory projectId={project.id} onUndone={() => onSaved(project)} />}
+        <form className="project-form pdx-form" hidden={projectView === "history"} onSubmit={submitProject}>
           <label>
             <span>Project Name</span>
             <input value={projectNameValue} onChange={(event) => setProjectNameValue(event.target.value)} />
