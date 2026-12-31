@@ -7,6 +7,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import type * as Cta from "../landing/cta";
 import { enterDashboard, installAppHarness } from "../test/appHarness";
 
 const MAC_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
@@ -15,7 +16,7 @@ const WINDOWS_CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/53
 // BuildFlow for Mac is out of the launch (landing/cta.ts); these tests are about the day it is back
 const shown = vi.hoisted(() => ({ mac: true }));
 vi.mock("../landing/cta", async (original) => {
-  const cta = await original<typeof import("../landing/cta")>();
+  const cta = await original<typeof Cta>();
   return Object.defineProperty({ ...cta }, "MAC_PAGE_SHOWN", { get: () => shown.mac, enumerable: true });
 });
 
