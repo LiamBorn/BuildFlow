@@ -5,7 +5,7 @@ import type { BootstrapPayload, PlanPeriod } from "@buildflow/shared";
 import { useModalDialog } from "../schedule/hooks";
 import { Leaving } from "./Leaving";
 import { PeriodSwitch, PlanCards } from "./PlanCards";
-import { isOwner, ownerOf, standingOf } from "./standing";
+import { isOwner, standingOf, theOwner } from "./standing";
 import type { Plans } from "./usePlans";
 
 export function PlanWindow({ data, plans }: { data: BootstrapPayload; plans: Plans }) {
@@ -20,7 +20,7 @@ export function PlanWindow({ data, plans }: { data: BootstrapPayload; plans: Pla
     ? (plans.news?.text ?? "")
     : owner
       ? "Nothing is lost. You can still read everything; pick a plan to change it again."
-      : `Nothing is lost. You can still read everything. It can be changed again once ${ownerOf(data)}, the Owner, has picked a plan.`;
+      : `Nothing is lost. You can still read everything. It can be changed again once ${theOwner(data)} has picked a plan.`;
   return createPortal(
     <div className="bfplan-backdrop" role="presentation">
       <section
