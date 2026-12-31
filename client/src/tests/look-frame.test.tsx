@@ -159,7 +159,7 @@ describe("the new look's frame", () => {
     fireEvent.keyDown(operations, { key: "ArrowRight" });
     const menu = await screen.findByRole("menu", { name: "Operations menu" });
     const items = within(menu).getAllByRole("menuitem");
-    await waitFor(() => expect(document.activeElement).toBe(items[0]));
+    expect(document.activeElement).toBe(items[0]);
     fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
     expect(document.activeElement).toBe(items[1]);
     fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
@@ -167,6 +167,10 @@ describe("the new look's frame", () => {
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(document.activeElement).toBe(operations);
     await waitFor(() => expect(screen.queryByRole("menu", { name: "Operations menu" })).toBeNull());
+    // the same key goes into a menu that the mouse has opened already
+    const again = await openHubMenu(operations);
+    fireEvent.keyDown(operations, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(within(again).getAllByRole("menuitem")[0]);
   });
 
   it("opens every page like Home, from the phone's More sheet: a sky, a picture of its own, the bar, and one blue chip", async () => {

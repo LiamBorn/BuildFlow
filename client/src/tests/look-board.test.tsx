@@ -79,7 +79,8 @@ describe.runIf(lookOn())("a list in Month's design", () => {
   it("filters from the big bar, says so in its head, and clears it all with one button", async () => {
     await open();
     const all = bootstrapFixture.projects.length;
-    const bar = document.querySelector<HTMLElement>(".rc-hero-bar")!;
+    // the page's own bar: Home, with its search, is still on its way out
+    const bar = document.querySelector<HTMLElement>(".projects-page .rc-hero-bar")!;
     expect(within(bar).queryByRole("button", { name: "Clear filters" })).toBeNull();
     expect(names()).toHaveLength(all);
 

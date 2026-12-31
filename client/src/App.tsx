@@ -16,7 +16,7 @@ import {
   type MouseEvent,
   type ReactNode
 } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import LandingPage, { type LandingUpdate } from "./landing/LandingPage";
 import { landingHidden } from "./landing/landingVisibility";
 import {
@@ -18492,7 +18492,6 @@ function Sidebar({
      (or the right arrow key) opens its menu. In today's look pointing at the category opens the menu. */
   const look = onSearch !== undefined;
   const nameTimer = useRef<number | null>(null);
-  const byKeyboard = useRef(false);
   const flyoutRef = useRef<HTMLDivElement>(null);
   const activeHubId = navHubs.find((hub) => hub.pages.includes(page))?.id ?? null;
 
@@ -18527,10 +18526,6 @@ function Sidebar({
     cancelClose();
     if (openHubId !== hubId) setOpenHubId(null);
   };
-  useEffect(() => {
-    if (openHubId && byKeyboard.current) flyoutRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    byKeyboard.current = false;
-  }, [openHubId]);
   const onMenuKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')];
     const at = items.indexOf(document.activeElement as HTMLElement);
@@ -18624,8 +18619,9 @@ function Sidebar({
                   onKeyDown={(event) => {
                     if (!look || event.key !== "ArrowRight") return;
                     event.preventDefault();
-                    byKeyboard.current = true;
-                    openHub(hub.id, event.currentTarget.parentElement as HTMLElement);
+                    const slot = event.currentTarget.parentElement as HTMLElement;
+                    flushSync(() => openHub(hub.id, slot)); // drawn before the focus goes into it
+                    flyoutRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
                   }}
                   onClick={() => {
                     offName();

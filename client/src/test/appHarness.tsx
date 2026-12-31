@@ -159,12 +159,12 @@ export const HUB_OF: Record<string, string> = {
   Reports: "Reporting",
   TimeCard: "TimeCard"
 };
-/** Open an app page from the rail: hover its hub (React listens to mouseover, not mouseenter), then pick it from the flyout. */
+/** Open an app page from the rail: open its hub's menu, then pick it there. */
 export async function openAppPage(item: string) {
   const hub = HUB_OF[item];
   if (!hub) throw new Error(`openAppPage: no hub mapped for ${item}`);
   const hubButton = await screen.findByRole("button", { name: new RegExp(`^${hub}( \\(.*\\))?$`) });
-  fireEvent.mouseOver(hubButton);
+  await openHubMenu(hubButton);
   fireEvent.click(await screen.findByRole("menuitem", { name: new RegExp(`^${item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) }));
 }
 
@@ -177,8 +177,8 @@ export async function openSchedule(view?: "Month" | "Gantt" | "Kanban") {
     await screen.findByRole("heading", { name: "The whole plan, at a glance." });
     return;
   }
-  // a view is its own page under the Schedule hub: hover the hub, pick it from the flyout
-  fireEvent.mouseOver(hub);
+  // a view is its own page under the Schedule hub: open the hub's menu, pick it there
+  await openHubMenu(hub);
   fireEvent.click(await screen.findByRole("menuitem", { name: new RegExp(`^${view}`) }));
 }
 
