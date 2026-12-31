@@ -1115,7 +1115,7 @@ function BillingToggle({
         className={`plans-billing-opt ${value === "yearly" ? "on" : ""}`}
         onClick={() => onChange("yearly")}
       >
-        Yearly {showSave && <span className="plans-billing-save">Save 20%</span>}
+        Yearly {showSave && <span className="plans-billing-save">Save {Math.round(YEARLY_DISCOUNT * 100)}%</span>}
       </button>
     </div>
   );
@@ -1125,12 +1125,6 @@ const productPlanHashes: Record<ProductPlanId, "#free-plan" | "#pro-plan" | "#bu
   pro: "#pro-plan",
   business: "#business-plan",
   enterprise: "#enterprise-plan"
-};
-const productPlanViews: Record<ProductPlanId, "freePlan" | "proPlan" | "businessPlan" | "enterprisePlan"> = {
-  free: "freePlan",
-  pro: "proPlan",
-  business: "businessPlan",
-  enterprise: "enterprisePlan"
 };
 
 type TutorialStatus = "idle" | "active" | "skipped" | "completed";
@@ -5913,16 +5907,17 @@ function WelcomeCrewSchedulingPage({
     const card = track?.querySelector<HTMLElement>(".cpx-rail-card");
     return (card?.offsetWidth ?? 300) + 16;
   };
+  const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const onRailScroll = () => {
     measureRail();
     const track = railRef.current;
     if (track) setRailIndex(Math.round(track.scrollLeft / railStep()));
   };
   const goRail = (index: number) => {
-    railRef.current?.scrollTo({ left: index * railStep(), behavior: "smooth" });
+    railRef.current?.scrollTo({ left: index * railStep(), behavior: lessMotion() ? "auto" : "smooth" });
   };
   const moveRail = (direction: 1 | -1) => {
-    railRef.current?.scrollBy({ left: direction * railStep(), behavior: "smooth" });
+    railRef.current?.scrollBy({ left: direction * railStep(), behavior: lessMotion() ? "auto" : "smooth" });
   };
 
   // "Show me one by one": steps through the feature cards.
@@ -5930,10 +5925,6 @@ function WelcomeCrewSchedulingPage({
   const demoIndexRef = useRef(0);
   useEffect(() => {
     if (!demoPlaying) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDemoPlaying(false);
-      return;
-    }
     const timer = window.setInterval(() => {
       const next = demoIndexRef.current + 1;
       if (next >= highlights.length) {
@@ -5952,6 +5943,11 @@ function WelcomeCrewSchedulingPage({
   const watchDemo = () => {
     if (demoPlaying) {
       setDemoPlaying(false);
+      return;
+    }
+    // nothing moves by itself for a person who asked for less motion: each press shows the next card
+    if (lessMotion()) {
+      goRail(railIndex >= highlights.length - 1 ? 0 : railIndex + 1);
       return;
     }
     const start = railIndex >= highlights.length - 1 ? 0 : railIndex;

@@ -18,7 +18,7 @@ const pill = (k, name) => k.page.locator(".rc-pill button", { hasText: new RegEx
 const panel = (id) => `[data-dash-drag-id="${id}"]`;
 
 /** Opens a page, stops time, and starts the film. Returns the function that lets it run on until it is exactly `frames` long. */
-async function start(k, name, page, { frames, cut, wide, before }) {
+async function start(k, name, page, { frames, cut, wide, view, before }) {
   let count = 0,
     rolling = false;
   const { go, roll } = k;
@@ -27,15 +27,24 @@ async function start(k, name, page, { frames, cut, wide, before }) {
     return go(ms, each);
   };
   k.roll = (on = true) => roll((rolling = on));
-  await k.page.setViewportSize({ width: 1440, height: Math.max(cut.height, 786) });
+  const size = view ?? { width: 1440, height: 786 };
+  await k.page.setViewportSize(size);
   await k.page.route("**/api/**", answers());
   await k.open("#schedule/month", 700);
+  // now and then Chrome keeps room for its own bar, and the page comes out too short: a black band under the program
+  const fits = () => k.page.evaluate((s) => innerWidth === s.width && innerHeight === s.height, size);
+  for (let i = 0; i < 8 && !(await fits()); i++) {
+    await k.page.setViewportSize({ width: size.width, height: size.height + 1 });
+    await k.page.setViewportSize(size);
+    await k.page.waitForTimeout(400);
+  }
   // the news card on Home is gone once the Updates page has been read
   await k.page.locator('.hs-rail-slot[data-hub="updates"] button').first().click();
   await k.page.waitForTimeout(900);
   await k.page_(page);
   await k.page.waitForTimeout(1500);
   await before?.();
+  if (!(await fits())) throw new Error(`${name}: the window isn't ${size.width} x ${size.height}`);
   await k.freeze();
   if (process.env.POSTERS) {
     const cdp = await k.page.context().newCDPSession(k.page);
@@ -62,8 +71,9 @@ const to = async (k, target, gap) => {
 };
 
 const HERO = { cut: { x: 0, y: 0, width: 1440, height: 786 }, wide: 2400 };
-const PLAN = { cut: { x: 350, y: 56, width: 1090, height: 509.4 }, wide: 1900 };
-const WARN = { cut: { x: 160, y: 56, width: 1280, height: 598.2 }, wide: 1900 };
+// a wider window: the job panel docks beside the page, and the calendar keeps its width
+const PLAN = { view: { width: 1700, height: 720 }, cut: { x: 470, y: 0, width: 1230, height: 574.9 }, wide: 1900 };
+const WARN = { view: { width: 1700, height: 820 }, cut: { x: 72, y: 0, width: 1628, height: 760.9 }, wide: 1900 };
 
 export const scenes = {
   // 26.4 s: Home, a job from Ready to In Progress on the Kanban, its panel, the Gantt chart.
@@ -79,7 +89,7 @@ export const scenes = {
       await k.scroll(700, 1300);
       await k.go(900);
       await k.tap('.hs-rail-slot[data-hub="schedule"] button', { after: 1000 });
-      await k.tap(pill(k, "Kanban"), { after: 900 });
+      await k.tap(k.page.locator(".content-scroll button", { hasText: /^\d?\s*Kanban/ }).first(), { after: 900 });
       await k.scroll(555, 1100);
       await k.go(400);
       const lane = await k.page.locator(".sched-kan-lane").nth(2).boundingBox();
@@ -89,6 +99,8 @@ export const scenes = {
       await k.tap(".gantt-drawer-close", { after: 600 });
       await k.tap(pill(k, "Gantt"), { after: 1000 });
       await k.scroll(560, 1100);
+      await k.go(1100);
+      await k.tap(k.page.locator(".content-scroll button", { hasText: /^Week$/ }).first(), { after: 300 });
       await end();
     }
   },
@@ -101,7 +113,7 @@ export const scenes = {
       const end = await start(k, "platform-plan", "month", {
         ...PLAN,
         frames: 598,
-        before: () => to(k, day(0), 100)
+        before: () => to(k, day(0), 130)
       });
       await k.go(500);
       const chip = () => k.page.locator(".sched-act:not(.is-milestone)", { hasText: "Riverwalk" }).first();
@@ -120,7 +132,7 @@ export const scenes = {
       const end = await start(k, "platform-warn", "dashboard", {
         ...WARN,
         frames: 754,
-        before: () => to(k, panel("weather"), 74)
+        before: () => to(k, panel("weather"), 90)
       });
       const row = (n) => k.page.locator(".wiq-risk").nth(n);
       await k.go(1300);

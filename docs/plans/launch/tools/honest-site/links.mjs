@@ -33,8 +33,12 @@ const say = (where, what) => {
 
 /** Runs in the page: numbers everything that can be pressed, and says what it is. */
 const collect = () => {
+  // what is in a closed menu has no innerText, but it has a name
   const name = (el) =>
-    (el.getAttribute("aria-label") || el.innerText || el.querySelector("img")?.alt || "").replace(/\s+/g, " ").trim().slice(0, 70);
+    (el.getAttribute("aria-label") || el.innerText || el.textContent || el.querySelector("img")?.alt || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 70);
   const shown = (el) => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
@@ -48,6 +52,10 @@ const collect = () => {
       href: el.getAttribute("href"),
       shown: shown(el),
       off: el.disabled || el.type === "submit",
+      // it is chosen already, or it leads to the page it stands on: there is nothing left for it to do
+      done:
+        /true/.test(["aria-pressed", "aria-selected", "aria-current"].map((a) => el.getAttribute(a)).join()) ||
+        (!location.hash && el.getAttribute("href") === "/"),
       place: el.closest("footer, [aria-label='Footer']")
         ? "footer"
         : el.closest("header, [aria-label='Main navigation'], .welcome-nav")
@@ -57,10 +65,23 @@ const collect = () => {
   });
 };
 /** Runs in the page: brings a thing to the middle and asks what lies there. "" when it is the thing itself. */
-const over = async (n) => {
+const over = async ([n, stay]) => {
   const el = document.querySelector(`[data-lk="${n}"]`);
   if (!el) return "it is gone";
-  el.scrollIntoView({ block: "center", behavior: "instant" });
+  document.activeElement?.blur();
+  const outside = () => {
+    const r = el.getBoundingClientRect();
+    return r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth;
+  };
+  // in an open menu nothing may be moved that is in the window already (`stay`)
+  if (!stay || outside()) el.scrollIntoView({ block: "center", behavior: "instant" });
+  // the product pages' own bar takes the place of the site's bar further down
+  if (!stay && el.closest("header, .welcome-nav, [data-drawer-nav]")) scrollTo({ top: 0, behavior: "instant" });
+  // "Skip to content" waits outside the window until the keyboard reaches it
+  if (outside()) {
+    el.focus({ focusVisible: true });
+    await new Promise((ok) => setTimeout(ok, 300));
+  }
   await new Promise((ok) => setTimeout(ok, 60));
   // a link that wraps onto two lines has a hole in its middle; any of its lines will do
   let last = "";
@@ -95,7 +116,7 @@ const state = () =>
       .join(),
     document.body.innerText.length,
     [...document.querySelectorAll("video")].map((v) => v.paused).join(),
-    document.activeElement?.dataset?.lk && document.activeElement.tagName === "INPUT"
+    /^(MAIN|INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) && document.activeElement.id
   ]);
 
 async function visitor(browser) {
@@ -113,11 +134,23 @@ async function visitor(browser) {
     // a visitor who isn't signed in: the program asks who they are, and hears "nobody"
     if (m.type() === "error" && !/status of (401|429)/.test(m.text())) say(where, `script error: ${m.text().slice(0, 160)}`);
   });
-  const open = async (hash) => {
+  const ready = () =>
+    page.waitForFunction(() => document.querySelector("h1, h2") && document.body.innerText.length > 120, null, { timeout: 15000 });
+  /** Opens a page: from scratch, or (`fresh` false) the way a link does it, if another page is open. That is new too, and much faster. */
+  const open = async (hash, fresh = true) => {
     where = hash;
+    if (!fresh && (await page.evaluate(() => location.hash)) !== hash) {
+      await page.evaluate((to) => {
+        location.hash = to;
+        scrollTo({ top: 0, behavior: "instant" });
+      }, hash);
+      await page.waitForTimeout(60);
+      await ready();
+      return;
+    }
     await page.goto("about:blank");
     await page.goto(`${BASE}/${hash}`);
-    await page.waitForFunction(() => document.querySelector("h1, h2") && document.body.innerText.length > 120, null, { timeout: 15000 });
+    await ready();
     await page.waitForTimeout(250);
   };
   return { page, open, close: () => ctx.close() };
@@ -163,7 +196,7 @@ async function walk(v, hash) {
   }
   // can everything that shows really be pressed?
   for (const it of all.filter((i) => i.shown && !i.off)) {
-    const what = await page.evaluate(over, it.n);
+    const what = await page.evaluate(over, [it.n]);
     if (what) say(hash, `"${it.name}" (${it.place}) can't be pressed: ${what}`);
   }
   // and does it do something?
@@ -173,19 +206,26 @@ async function walk(v, hash) {
   for (const it of todo) {
     if (it.kind === "a" && !it.href.startsWith("#") && it.href !== "/") continue;
     if (it.place !== "page") pressed.add(`${hash ? "sub" : "front"} ${it.place} ${it.name}`);
-    await open(hash);
-    const now = (await page.evaluate(collect))[it.n];
+    await open(hash, false);
+    let now = (await page.evaluate(collect))[it.n];
+    if (now?.name !== it.name) {
+      await open(hash); // the page doesn't look the way it did: from scratch
+      now = (await page.evaluate(collect))[it.n];
+    }
     if (now?.name !== it.name || !now.shown) {
       // it only shows further down, or after a moment
       await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
       await page.waitForTimeout(500);
       await page.evaluate(collect);
     }
-    await page.evaluate(over, it.n);
+    if (await page.evaluate(over, [it.n])) {
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" })); // that bar is only there further down
+      await page.waitForTimeout(500);
+    }
     const before = await page.evaluate(state);
     await page
       .locator(`[data-lk="${it.n}"]`)
-      .click({ timeout: 4000 })
+      .click({ timeout: 10000 })
       .catch((e) => say(hash, `"${it.name}" can't be clicked: ${String(e).split("\n")[0].slice(0, 90)}`));
     seen.pressed++;
     let after = before;
@@ -195,7 +235,7 @@ async function walk(v, hash) {
     }
     const here = (await page.evaluate(() => location.hash)) || "";
     // a link to the page it stands on goes to its top, which is where this one may already be
-    if (after === before && it.href !== hash && !(it.kind === "a" && here === it.href))
+    if (after === before && !it.done && it.href !== hash && !(it.kind === "a" && here === it.href))
       say(hash, `"${it.name}" (${it.kind}, ${it.place}) does nothing`);
     if (here !== hash) {
       await page.waitForTimeout(300);
@@ -218,29 +258,28 @@ async function menus(v, hash) {
   const small = await burger.isVisible();
   if (small) await burger.click();
   await page.waitForTimeout(500);
+  // by what each one opens: its words may be drawn letter by letter
   const heads = await page.evaluate(() =>
-    [...document.querySelectorAll("[aria-expanded], summary")]
+    [...document.querySelectorAll("[aria-expanded][aria-controls]")]
       .filter((e) => e.checkVisibility() && e.getBoundingClientRect().height && e.closest("nav, header, [role=dialog]"))
-      .map((e) => e.innerText.trim())
-      .filter(Boolean)
+      .filter((e) => !/^(open|close) menu$/i.test(e.getAttribute("aria-label") ?? ""))
+      .map((e) => e.getAttribute("aria-controls"))
   );
+  if (!heads.length) say(hash, "no menu found");
   for (const head of heads) {
     await open(hash);
     if (small) await burger.click();
     await page.waitForTimeout(500);
-    await page.locator("[aria-expanded]:visible, summary:visible", { hasText: head }).first().click();
+    await page.locator(`[aria-controls="${head}"]:visible`).first().click();
     await page.waitForTimeout(700);
     const items = (await page.evaluate(collect)).filter((i) => i.kind === "a" || i.kind === "button");
-    const inside = await page.evaluate(() =>
-      [
-        ...document.querySelectorAll(
-          "[data-panel].is-active a, [data-panel].is-active button, [id^=welcome-menu-] a, [id^=welcome-menu-] button, #welcome-mobile-menu a, #welcome-mobile-menu button"
-        )
-      ].map((e) => Number(e.dataset.lk))
+    const inside = await page.evaluate(
+      (id) => [...document.getElementById(id).querySelectorAll("a, button")].map((e) => Number(e.dataset.lk)),
+      head
     );
     for (const it of items.filter((i) => inside.includes(i.n) && i.shown)) {
       seen.links++;
-      const what = await page.evaluate(over, it.n);
+      const what = await page.evaluate(over, [it.n, true]);
       if (what) say(hash, `menu ${head}, "${it.name}": ${what}`);
       if (it.href?.startsWith("#") && !routes.includes(it.href))
         say(hash, `menu ${head}, "${it.name}" goes to ${it.href}, which there isn't`);
