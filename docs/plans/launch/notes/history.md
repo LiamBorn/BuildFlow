@@ -88,7 +88,7 @@ Nothing.
 
 - **TimeCard › Approvals shows made-up people** ("Marcus Bell"), and Approve there saves nothing. The real approvals are under "Team's time".
 - At 768 px the list at the left of Settings is cut off at its left edge.
-- `npx stylelint` downloaded stylelint into npm's cache on this Mac (`~/.npm/_npx/69cd2ba96dd4b8d2`, 9 MB). My mistake: no downloads was the rule. Nothing in the project uses it. It can be deleted.
+- `npx stylelint` downloaded stylelint into npm's cache on this Mac. My mistake: no downloads was the rule. Nothing in the project uses it. The folder (`~/.npm/_npx/69cd2ba96dd4b8d2`, 9 MB, first made on Sep 14, before this chat) is in the Trash since Dec 31. npm's shared store (`~/.npm/_cacache`) still has its own copy.
 
 ## For the Updates page
 
