@@ -15,10 +15,11 @@
  */
 import type { Database } from "sql.js";
 import { HISTORY_TABLES } from "./history/tables.js";
+import { SIGN_IN_TABLES } from "./sign-in/tables.js";
 
 export type FeatureTables = { name: string; up: (db: Database) => void };
 
-export const FEATURE_TABLES: readonly FeatureTables[] = [...HISTORY_TABLES];
+export const FEATURE_TABLES: readonly FeatureTables[] = [...HISTORY_TABLES, ...SIGN_IN_TABLES];
 
 export function hasTable(db: Database, table: string): boolean {
   const found = db.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [table]);

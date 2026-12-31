@@ -1,0 +1,128 @@
+/* Security and the six boxes for a code in the look before (?look=off): in order and easy to read, no more. The look of the program
+   is in look/security.css. */
+html:not([data-look="recastable"]) :is(.sec, .sec-group, .sec-card, .sec-field) {
+  display: grid;
+  gap: 10px;
+}
+html:not([data-look="recastable"]) .sec {
+  gap: 24px;
+}
+html:not([data-look="recastable"]) :is(.sec-row, .sec-head, .sec-buttons, .sec-scan) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+html:not([data-look="recastable"]) .sec-head {
+  justify-content: space-between;
+}
+html:not([data-look="recastable"]) .sec-row > div {
+  flex: 1;
+}
+html:not([data-look="recastable"]) .sec-row :is(b, small) {
+  display: block;
+}
+html:not([data-look="recastable"]) :is(.sec-row, .sec-card) {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f4f4f6;
+  color: #1d1d1f;
+}
+html:not([data-look="recastable"]) .sec-card.is-good {
+  background: #e4f5ea;
+}
+html:not([data-look="recastable"]) .sec-card:is(.is-warn, .is-bad) {
+  background: #fdeee0;
+}
+html:not([data-look="recastable"]) .sec-problem {
+  color: #b3261e;
+}
+html:not([data-look="recastable"]) .sec-btn {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #e2e2e6;
+  color: #1d1d1f;
+}
+html:not([data-look="recastable"]) .sec-btn.is-main {
+  background: #4f5fe8;
+  color: #fff;
+}
+html:not([data-look="recastable"]) .sec-switch {
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: #8e8e96;
+}
+html:not([data-look="recastable"]) .sec-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+}
+html:not([data-look="recastable"]) .sec-switch[aria-checked="true"] {
+  background: #4f5fe8;
+}
+html:not([data-look="recastable"]) .sec-switch[aria-checked="true"] span {
+  margin-left: 16px;
+}
+html:not([data-look="recastable"]) :is(.sec-switch, .sec-btn):disabled {
+  opacity: 0.5;
+}
+/* black on white, or a phone can't read it */
+html:not([data-look="recastable"]) .sec-scan > svg {
+  flex: none;
+  width: 164px;
+  height: 164px;
+  background: #fff;
+  fill: #000;
+}
+html:not([data-look="recastable"]) .sec-key {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+html:not([data-look="recastable"]) .code-boxes {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  max-width: 300px;
+}
+/* the real field, out of sight over the boxes. The id belongs to nothing: it outweighs the old rules for every field */
+html:not([data-look="recastable"]) :is(.code-boxes, #_) > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+  caret-color: transparent;
+}
+html:not([data-look="recastable"]) .code-boxes span {
+  flex: 1;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #c9c9d2;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d1d1f;
+  font-size: 21px;
+}
+html:not([data-look="recastable"]) .code-boxes input:focus ~ .is-next {
+  border-color: #4f5fe8;
+}
+html:not([data-look="recastable"]) .code-boxes.is-invalid span {
+  border-color: #b3261e;
+}
+@media (max-width: 560px) {
+  html:not([data-look="recastable"]) .sec-scan {
+    flex-direction: column;
+  }
+}

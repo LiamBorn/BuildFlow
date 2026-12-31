@@ -10,12 +10,14 @@
  */
 import type express from "express";
 import type { ScheduleLiveEvent } from "@buildflow/shared";
-import type { BuildFlowStore } from "../database.js";
+import type { Account, BuildFlowStore, Org } from "../database.js";
 import type { OpsRecipients } from "../notify.js";
 import type { RateLimiter } from "../rateLimit.js";
 import type { ScheduleLiveHub } from "../schedule/live.js";
 import type { StoreManager } from "../stores.js";
 import { registerHistoryRoutes } from "./history/routes.js";
+import { registerSignInRoutes } from "./sign-in/routes.js";
+import type { SignIn } from "./sign-in/service.js";
 
 export type FeatureContext = {
   /** The caller's workspace, on paths under OPS_PREFIXES. Everywhere else it is the main database: see above. */
@@ -34,9 +36,16 @@ export type FeatureContext = {
   live: ScheduleLiveHub;
   /** Tells every open page of this workspace that something changed, so it reads it again. */
   announce: (req: express.Request, event: Pick<ScheduleLiveEvent, "kind" | "op" | "ids">) => void;
+  /** The second step, the devices and the password (sign-in/service.ts). */
+  signIn: SignIn;
+  /** What signing in answers. */
+  sessionPayload: (account: Account, org: Org) => object;
+  /** Tests read mailed tokens from the answer. Never on in production. */
+  exposeTokens: boolean;
 };
 
 export function registerFeatures(app: express.Express, context: FeatureContext): void {
   // one line for each feature
   registerHistoryRoutes(app, context);
+  registerSignInRoutes(app, context);
 }

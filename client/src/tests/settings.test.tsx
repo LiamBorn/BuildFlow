@@ -403,6 +403,8 @@ describe("Settings", () => {
 
     fireEvent.change(nameInput, { target: { value: " Liam J. Santos " } });
     fireEvent.change(emailInput, { target: { value: "Liam@Santos-Concrete.test" } });
+    // another address asks who is changing it
+    fireEvent.change(within(login).getByLabelText("Your password"), { target: { value: ACCOUNT.password } });
     fireEvent.click(within(login).getByRole("button", { name: "Save" }));
 
     expect(
@@ -412,7 +414,7 @@ describe("Settings", () => {
     ).toBeInTheDocument();
     const patches = callsTo(fetchMock, "/api/auth/account", "PATCH");
     expect(patches).toHaveLength(1);
-    expect(bodyOf(patches[0])).toEqual({ name: "Liam J. Santos", email: "liam@santos-concrete.test" });
+    expect(bodyOf(patches[0])).toEqual({ name: "Liam J. Santos", email: "liam@santos-concrete.test", proof: ACCOUNT.password });
   });
 
   it("shows the trial on Billing, starts checkout, and can fall back to Free", async () => {

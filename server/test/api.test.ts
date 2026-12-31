@@ -401,7 +401,9 @@ describe("BuildFlow API", () => {
     const boot = await agent.get("/api/bootstrap").expect(200);
     expect(boot.body.activeUser.name).toBe("Dana B. Brooks");
 
-    const email = await agent.patch("/api/auth/account").send({ email: "dana@asphaltco.net" }).expect(200);
+    // another address asks for the password (features/sign-in/service.ts, emailWasChanged)
+    await agent.patch("/api/auth/account").send({ email: "dana@asphaltco.net" }).expect(400);
+    const email = await agent.patch("/api/auth/account").send({ email: "dana@asphaltco.net", proof: "Roller-Tack-2026" }).expect(200);
     expect(email.body.account.email).toBe("dana@asphaltco.net");
     expect(email.body.account.emailVerifiedAt).toBeNull();
     expect(email.body.verificationSent).toBe(true);

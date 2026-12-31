@@ -78,20 +78,15 @@ import { NOTIFICATION_STATE_SETTING, buildNotificationItems } from "@buildflow/s
 import { CURRENT_RELEASE } from "@buildflow/shared";
 import { registerFeatures } from "./features/index.js";
 import { keepHistory } from "./features/history/routes.js";
+import { openKeysWarning } from "./features/sign-in/codes.js";
+import type { SignInWay } from "./features/sign-in/events.js";
+import { answerRefusal, createSignIn, SECOND_STEP_NEEDED } from "./features/sign-in/service.js";
 import { assertRoutePolicyCovers, can, demoLockOn, installRoutePolicy, outranks } from "./permissions.js";
 import { authenticateDevice, DESKTOP_TOKEN_PATH, isDesktopApiPath, LAST_SEEN_INTERVAL_MS, registerDesktopRoutes } from "./desktop.js";
 import { mergeNotificationStateSetting, type TaskOutcome } from "./desktopInboxRoutes.js";
 import { DesktopNudges } from "./desktopNudges.js";
 import crypto from "node:crypto";
-import {
-  parseCookies,
-  verifyPassword,
-  secretsMatch,
-  cookiesAreSecure,
-  SESSION_COOKIE,
-  SESSION_TTL_MS,
-  sessionCookieOptions
-} from "./auth.js";
+import { parseCookies, verifyPassword, secretsMatch, cookiesAreSecure, SESSION_COOKIE } from "./auth.js";
 import { AI_QUESTION_LIMIT } from "./ai.js";
 import { analyzeSchedule, buildImportPlan, parseSchedule, ScheduleImportError } from "./import/index.js";
 import { detectDelayRisks } from "./delayiq.js";
@@ -717,6 +712,8 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     if (warning) console.warn(warning);
     const links = emailLinkWarning();
     if (links) console.warn(links);
+    const openKeys = openKeysWarning();
+    if (openKeys) console.warn(openKeys);
   }
   /**
    * A route answers only to the case it was registered with.
@@ -1055,6 +1052,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
        would be locking the workbench rather than the shop window. DEMO_READ_ONLY forces it either
        way — which is also how the tests for it get a locked demo without pretending to be deployed. */
     req.readOnlyDemo = demoLockOn() && session.account.email === DEMO_ACCOUNT_EMAIL;
+    signIn.touch(req, token, session.account);
     // Identity is enough for a public path; only a gated one binds the tenant store.
     if (!gated) return next();
     await bindTenant(session.org.id, res, next);
@@ -1182,10 +1180,11 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     const demo = account.email === DEMO_ACCOUNT_EMAIL;
     return { account, org, demo, readOnly: demo && demoLockOn() };
   };
-  const issueSession = (res: Response, account: Account, org: Org, remember = true) => {
-    const { token } = mainStore.createSession(account.id, org.id);
-    res.cookie(SESSION_COOKIE, token, sessionCookieOptions(remember ? SESSION_TTL_MS : null));
-  };
+  /* Every sign-in ends here. False: the person has a second step, no session was opened, and the caller
+     answers SECOND_STEP_NEEDED instead of a session (features/sign-in/service.ts, "the one door"). */
+  const signIn = createSignIn({ mainStore, limiter, limitBackend, live: () => live, appOriginFor });
+  const issueSession = (res: Response, account: Account, org: Org, remember: boolean, way: SignInWay): boolean =>
+    signIn.enter(res, account, org, remember, way);
 
   app.post("/api/auth/signup", limiter.byIp("signup", 10, HOUR), async (req, res) => {
     const parsed = signupSchema.safeParse(req.body);
@@ -1228,7 +1227,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     }
     // "Keep me signed in" now applies to signup too — unticked on a shared
     // site computer means closing the browser signs the new account out.
-    issueSession(res, account, org, remember ?? true);
+    issueSession(res, account, org, remember ?? true, "signup");
     // The confirmation email goes out in the background; signup never waits on SMTP.
     sendVerificationEmail(req, account).catch((error) =>
       console.error("[auth] verification email failed:", error instanceof Error ? error.message : error)
@@ -1264,7 +1263,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       res.status(500).json({ error: "Account workspace is missing." });
       return;
     }
-    issueSession(res, toAccount(row), org, parsed.data.remember ?? true);
+    if (!issueSession(res, toAccount(row), org, parsed.data.remember ?? true, "password")) return answerRefusal(res, SECOND_STEP_NEEDED);
     res.json(sessionPayload(toAccount(row), org));
   });
 
@@ -1291,7 +1290,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     // date that says onboarding is done -- and switching BACK to it from a workspace the demo
     // created went to onboarding, which turns a demo session away. It is set up; say so.
     if (!mainStore.onboardingCompletedAt()) mainStore.setWorkspaceSetting("onboardingCompletedAt", new Date().toISOString());
-    issueSession(res, demo, org);
+    issueSession(res, demo, org, true, "password");
     res.json({ account: demo, org });
   });
 
@@ -1596,8 +1595,8 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       }
       const account = mainStore.markEmailVerified(existing.id) ?? toAccount(existing);
       await loginGuard.clear(account.email);
-      issueSession(res, account, org, saved.remember);
-      res.redirect(`${returnTo}/?oauth=login`);
+      const signedIn = issueSession(res, account, org, saved.remember, provider);
+      res.redirect(signedIn ? `${returnTo}/?oauth=login` : `${returnTo}/?oauth=second-step#create-account`);
       return;
     }
     if (saved.mode === "login") {
@@ -1635,7 +1634,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     } catch (error) {
       console.error("[oauth] could not create the owner's workspace user:", error instanceof Error ? error.message : error);
     }
-    issueSession(res, account, org, saved.remember);
+    issueSession(res, account, org, saved.remember, provider);
     res.redirect(`${returnTo}/?oauth=signup#business-type`);
   });
 
@@ -1694,7 +1693,8 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     }
     const email = parsed.data.email.toLowerCase();
     const perEmail = await limiter.hit("reset-email", email, 3, HOUR);
-    const row = perEmail.ok ? mainStore.getAccountRowByEmail(email) : undefined;
+    // the demo login is everybody's, so nobody sets its password
+    const row = perEmail.ok && email !== DEMO_ACCOUNT_EMAIL ? mainStore.getAccountRowByEmail(email) : undefined;
     let debugToken: string | undefined;
     if (row) {
       try {
@@ -1718,7 +1718,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     }
     // Peek at the account first so the password policy can check "not your email".
     const account = mainStore.consumeAuthToken(parsed.data.token, "reset");
-    if (!account) {
+    if (!account || signIn.isDemo(account)) {
       res.status(400).json({ error: "This reset link is invalid or has already been used. Request a new one.", code: "token_invalid" });
       return;
     }
@@ -1729,7 +1729,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       res.status(400).json({ error: weak, field: "password", code: "weak_password", token: fresh });
       return;
     }
-    mainStore.setAccountPassword(account.id, parsed.data.password);
+    signIn.passwordWasReset(account, parsed.data.password);
     await loginGuard.clear(account.email);
     // Following the emailed link proves the address, so count it as verified.
     const verified = mainStore.markEmailVerified(account.id) ?? account;
@@ -1738,7 +1738,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       res.status(500).json({ error: "Account workspace is missing." });
       return;
     }
-    issueSession(res, verified, org, true);
+    if (!issueSession(res, verified, org, true, "reset")) return answerRefusal(res, SECOND_STEP_NEEDED);
     res.json({ account: verified, org });
   });
 
@@ -1749,10 +1749,16 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       res.status(401).json({ error: "Please sign in to continue." });
       return;
     }
+    // "public" in the route policy, so the demo's lock doesn't reach it (permissions.ts): refused here, everywhere
+    if (signIn.isDemo(session.account)) {
+      res.status(403).json({ error: "This is the shared demo login, so its name and email can't be changed.", code: "demo" });
+      return;
+    }
     const parsed = z
       .object({
         name: z.string().trim().min(1, "Enter your name.").max(120, "Name is too long (120 characters max).").optional(),
-        email: z.string().trim().email("Enter a valid email address.").max(320).optional()
+        email: z.string().trim().email("Enter a valid email address.").max(320).optional(),
+        proof: z.string().max(200).default("")
       })
       .safeParse(req.body);
     if (!parsed.success) {
@@ -1765,6 +1771,10 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     if (emailChanged && mainStore.emailExists(nextEmail!)) {
       res.status(409).json({ error: "An account with this email already exists.", field: "email", code: "email_taken" });
       return;
+    }
+    if (emailChanged) {
+      const proved = await signIn.prove(req, session.account, parsed.data.proof);
+      if (!proved.ok) return answerRefusal(res, proved.refusal);
     }
     const account = mainStore.updateAccount(session.account.id, { name: parsed.data.name, email: emailChanged ? nextEmail : undefined });
     if (!account) {
@@ -1781,6 +1791,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       }
     }
     if (emailChanged) {
+      signIn.emailWasChanged(req, session.account);
       sendVerificationEmail(req, account).catch((error) =>
         console.error("[auth] verification email failed:", error instanceof Error ? error.message : error)
       );
@@ -1859,7 +1870,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     } catch (error) {
       console.error("[team] could not create the teammate's workspace user:", error instanceof Error ? error.message : error);
     }
-    issueSession(res, verified, org, parsed.data.remember ?? true);
+    issueSession(res, verified, org, parsed.data.remember ?? true, "invite");
     res.status(201).json(sessionPayload(verified, org));
   });
 
@@ -2870,7 +2881,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
 
   /* One Server-Sent Events stream per open tab: schedule changes the org's other tabs made. */
   app.get("/api/schedule/events", (req, res) => {
-    live.subscribe(req.org!.id, res);
+    live.subscribe(req.org!.id, res, parseCookies(req.headers.cookie)[SESSION_COOKIE]);
   });
 
   /** Book a crew on a job's day: the website's Book, and the Mac's "Book a crew" on a job with none. */
@@ -4276,7 +4287,10 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     appOriginFor,
     opsRecipients,
     live,
-    announce
+    announce,
+    signIn,
+    sessionPayload,
+    exposeTokens
   });
 
   /* Last thing before the app is handed back: prove the policy and the router still agree. */

@@ -1,0 +1,383 @@
+/* Settings › Security (settings/SecurityPane.tsx), and the six boxes for a code, which the sign-in page has too. With ?look=off
+   settings/security-plain.css does the least they need. */
+html[data-look="recastable"] .sec {
+  display: grid;
+  gap: 24px;
+  color: var(--rc-ink);
+  font: 400 14px/20px var(--rc-font);
+}
+html[data-look="recastable"] .sec :is(p, h2, ul) {
+  margin: 0;
+}
+html[data-look="recastable"] .sec-say:empty {
+  display: none;
+}
+html[data-look="recastable"] .sec-group {
+  display: grid;
+  gap: 8px;
+}
+html[data-look="recastable"] .sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding-inline: 4px;
+}
+html[data-look="recastable"] .sec-head h2 {
+  font: 500 14px/20px var(--rc-font);
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .sec-quiet {
+  padding: 16px;
+  color: var(--rc-muted);
+}
+
+/* a line: what it is, how it stands, and one thing to press */
+html[data-look="recastable"] .sec-row,
+html[data-look="recastable"] .sec-card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .sec-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  box-sizing: border-box;
+}
+html[data-look="recastable"] .sec-row > div {
+  flex: 1;
+  min-width: 0;
+}
+html[data-look="recastable"] .sec-row b,
+html[data-look="recastable"] .sec-card > b,
+html[data-look="recastable"] .sec-scan b {
+  display: block;
+  font: 600 14px/20px var(--rc-font);
+  overflow-wrap: anywhere;
+}
+html[data-look="recastable"] .sec-row small {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .sec-row small.is-warn {
+  color: var(--rc-warn);
+}
+html[data-look="recastable"] .sec-icon {
+  display: grid;
+  color: var(--rc-muted);
+}
+html[data-look="recastable"] .sec-icon svg {
+  width: 20px;
+  height: 20px;
+}
+html[data-look="recastable"] .sec-tag {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--rc-ok-bg);
+  color: var(--rc-ok);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+html[data-look="recastable"] .sec-card {
+  display: grid;
+  gap: 12px;
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] .sec-card > b,
+html[data-look="recastable"] .sec-scan b {
+  color: var(--rc-ink);
+}
+html[data-look="recastable"] .sec-card > b svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+}
+html[data-look="recastable"] .sec-card.is-good {
+  background: var(--rc-ok-bg);
+}
+html[data-look="recastable"] .sec-card.is-warn {
+  background: var(--rc-warn-bg);
+}
+html[data-look="recastable"] .sec-card.is-bad {
+  background: var(--rc-err-bg);
+  color: var(--rc-err);
+}
+
+html[data-look="recastable"] .sec-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-look="recastable"] .sec-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rc-control);
+  color: var(--rc-ink);
+  font: 600 13px/18px var(--rc-font);
+  cursor: pointer;
+  transition: background-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .sec-btn:hover:not(:disabled) {
+  background: var(--rc-control-hover);
+}
+html[data-look="recastable"] .sec-btn.is-main {
+  background: var(--rc-accent);
+  color: #fff;
+}
+html[data-look="recastable"] .sec-btn.is-main:hover:not(:disabled) {
+  background: var(--rc-accent-hover);
+}
+html[data-look="recastable"] .sec-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+html[data-look="recastable"] .sec-btn svg {
+  width: 16px;
+  height: 16px;
+}
+html[data-look="recastable"] .sec-switch {
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rc-switch-off);
+  cursor: pointer;
+  transition: background-color var(--rc-t-pop);
+}
+html[data-look="recastable"] .sec-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform var(--rc-t-pop) var(--rc-out);
+}
+html[data-look="recastable"] .sec-switch[aria-checked="true"] {
+  background: var(--rc-accent);
+}
+html[data-look="recastable"] .sec-switch[aria-checked="true"] span {
+  transform: translateX(16px);
+}
+html[data-look="recastable"] .sec-switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+html[data-look="recastable"][data-rc-mode="light"] .sec-switch[aria-checked="false"] {
+  background: #8e8e96;
+}
+
+/* fields */
+html[data-look="recastable"] .sec-field {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+}
+html[data-look="recastable"] .sec :is(.sec-field, .sec-scan) label {
+  font: 500 13px/18px var(--rc-font);
+  color: var(--rc-ink-soft);
+}
+html[data-look="recastable"] .sec-field small {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--rc-muted);
+}
+/* the id in :is() belongs to nothing: it makes this heavier than the look's rule for every field in Settings (parts.css), whose
+   colour is the one of the card behind it */
+html[data-look="recastable"] .sec :is(.sec-field, #_) input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rc-card);
+  color: var(--rc-ink);
+  font: 400 16px/22px var(--rc-font);
+}
+html[data-look="recastable"] .sec :is(.sec-field, #_) input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--rc-err);
+}
+html[data-look="recastable"] .sec-secret {
+  position: relative;
+  display: block;
+}
+html[data-look="recastable"] .sec :is(.sec-field, #_) .sec-secret input {
+  padding-right: 48px;
+}
+html[data-look="recastable"] .sec-secret button {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  width: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rc-muted);
+  cursor: pointer;
+}
+html[data-look="recastable"] .sec-secret button svg {
+  width: 18px;
+  height: 18px;
+}
+html[data-look="recastable"] .sec-problem {
+  color: var(--rc-err);
+  font-size: 13px;
+  line-height: 18px;
+}
+html[data-look="recastable"] .sec :is(button, input):focus-visible {
+  outline: 2px solid var(--rc-accent-line);
+  outline-offset: 2px;
+}
+
+/* under the email on your own page: the form there has two columns */
+html[data-look="recastable"] .sec-email-proof {
+  grid-column: 1 / -1;
+  gap: 12px;
+}
+
+/* the square code: black on white in both modes, or a phone can't read it */
+html[data-look="recastable"] .sec-scan {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+html[data-look="recastable"] .sec-scan > svg {
+  flex: none;
+  width: 164px;
+  height: 164px;
+  border-radius: 14px;
+  background: #fff;
+  fill: #000;
+}
+html[data-look="recastable"] .sec-scan > div {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+html[data-look="recastable"] .sec-key {
+  color: var(--rc-ink);
+  font: 500 13px/20px var(--rc-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+html[data-look="recastable"] .sec .sec-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+html[data-look="recastable"] .sec-codes li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--rc-card);
+  color: var(--rc-ink);
+  font: 500 14px/20px var(--rc-mono);
+  text-align: center;
+}
+
+/* six boxes, and the real field over them */
+html[data-look="recastable"] .code-boxes {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  max-width: 300px;
+}
+/* this field must not be seen, only the boxes under it (the id: as for .sec-field) */
+html[data-look="recastable"] :is(.code-boxes, #_) > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  /* 16 px or a phone zooms in on it */
+  font-size: 16px;
+  cursor: text;
+}
+html[data-look="recastable"] .code-boxes > input::selection {
+  background: transparent;
+}
+/* the look's own ring would run round all six: the box that comes next lights up instead (.is-next) */
+html[data-look="recastable"] :is(.code-boxes, #_) > input {
+  outline: none;
+  /* over the edge that look/wrong.ts plays on a wrong field: here the six boxes turn red */
+  box-shadow: none !important;
+}
+html[data-look="recastable"] .code-boxes span {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--rc-card);
+  color: var(--rc-ink);
+  font: 650 21px/1 var(--rc-font);
+  transition: border-color var(--rc-t-tint);
+}
+html[data-look="recastable"] .onb .code-boxes span {
+  background: var(--rc-field);
+}
+html[data-look="recastable"] .code-boxes input:focus ~ .is-next {
+  border-color: var(--rc-accent-line);
+}
+html[data-look="recastable"] .code-boxes.is-invalid span {
+  border-color: var(--rc-err);
+}
+html[data-look="recastable"] .second-step-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--onb-ink-soft);
+}
+
+@media (max-width: 560px) {
+  html[data-look="recastable"] .sec-scan {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  html[data-look="recastable"] .sec-scan > svg {
+    align-self: center;
+    width: 200px;
+    height: 200px;
+  }
+  html[data-look="recastable"] .sec-btn {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-look="recastable"] .sec *,
+  html[data-look="recastable"] .code-boxes * {
+    transition: none;
+  }
+}

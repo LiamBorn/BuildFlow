@@ -1166,3 +1166,7 @@ export {
   type HistoryPage,
   type HistoryUndo
 } from "./history";
+
+/* Safer sign-in (2026-12-31): the Security page's shapes, and the square code a phone scans. */
+export * from "./security";
+export * from "./squareCode";

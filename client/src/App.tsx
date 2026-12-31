@@ -258,6 +258,11 @@ import {
 } from "./schedule/useScheduleContext";
 import { WorkCalendarPanel } from "./schedule/WorkCalendarPanel";
 import { SETTINGS_GROUPS, SETTINGS_PANES, type SettingsGroup } from "./settings/panes";
+import { takeComeBack } from "./settings/comeBack";
+import { EmailProof } from "./settings/EmailProof";
+import { askNowAndThen, forgetSignedIn, onSignedOut, rememberSignedIn, SIGNED_OUT_URL, signedOutPage } from "./signedOut";
+import { arrival } from "./onboarding/arrival";
+import { LostPhonePage } from "./onboarding/LostPhonePage";
 import { scheduleTourSteps, type ScheduleTourTargetId } from "./schedule/tour";
 import { SavedViewsFlyout } from "./schedule/SavedViewsBar";
 import { ScheduleLinkMenu, ScheduleLinkTiles } from "./schedule/LinkBookmarkViews";
@@ -401,6 +406,7 @@ type WelcomeView =
   | "resetPassword"
   | "verifyEmail"
   | "acceptInvite"
+  | "lostPhone"
   | "inviteTeam"
   | "weatherIntegration"
   | "delayIQDetection"
@@ -444,6 +450,7 @@ type WelcomeHash =
   | "#reset-password"
   | "#verify-email"
   | "#accept-invite"
+  | "#lost-phone"
   | "#invite-team"
   | "#business-type"
   | "#additional-products"
@@ -704,6 +711,7 @@ function getWelcomeViewFromHash(): WelcomeView {
   if (hash.startsWith("#reset-password")) return "resetPassword";
   if (hash.startsWith("#verify-email")) return "verifyEmail";
   if (hash.startsWith("#accept-invite")) return "acceptInvite";
+  if (hash.startsWith("#lost-phone")) return "lostPhone";
   // a deep link may carry its own query or anchor after the route
   return welcomeRoutes[hash.split("?")[0]] ?? "home";
 }
@@ -716,7 +724,8 @@ const GETTING_IN: WelcomeView[] = [
   "inviteTeam",
   "resetPassword",
   "verifyEmail",
-  "acceptInvite"
+  "acceptInvite",
+  "lostPhone"
 ];
 
 const navItems: Array<{ page: Page; label: string; icon: typeof Grid2X2 }> = [
@@ -1619,6 +1628,8 @@ function App() {
   // enterAfterAuth). reload() below is the void-returning form used as a prop.
   // whether a workspace load fell back to a demo session (nobody was signed in); a real sign-in clears it
   const demoFallback = useRef(false);
+  /** Whose workspace is on the screen, when it isn't the demo's. Signed out elsewhere, they get the sign-in page (signedOut.ts). */
+  const signedInAs = useRef("");
   /**
    * Which refresh is the newest. Two are in flight whenever a save's own refresh overlaps one the
    * live feed started, and they can answer out of order — so the older reply used to paint last
@@ -1635,8 +1646,11 @@ function App() {
       // fresh visit or "Preview the live demo"), get a frictionless demo session
       // and retry once, so the demo works end-to-end. A real login sets its own
       // session first, so this fallback only fires when nobody is signed in.
-      if (err instanceof Error && /sign in|not authenticated|401/i.test(err.message)) {
+      if (!signedInAs.current && err instanceof Error && /sign in|not authenticated|401/i.test(err.message)) {
         demoFallback.current = true;
+        // somebody's own workspace was open here: the sign-in page, not a demo that looks as if their work were gone
+        if (landingHidden() && getWelcomeViewFromHash() === "home" && forgetSignedIn())
+          window.history.replaceState(null, "", SIGNED_OUT_URL);
         await retryTransient(apiDemoLogin);
         payload = await retryTransient(loadBootstrap);
       } else {
@@ -1647,6 +1661,8 @@ function App() {
     // for it — that caller wanted that answer — but it does not get to be the board.
     if (ticket === newestLoad.current) {
       setData(payload);
+      signedInAs.current = demoFallback.current ? "" : (payload.account?.email ?? "");
+      if (signedInAs.current) rememberSignedIn();
       syncUserSettings(payload.userSettings);
       // The signed-in owner is always the active user. Otherwise (demo store,
       // older data) keep whoever is current if they still exist.
@@ -1663,6 +1679,22 @@ function App() {
   const reload = async (): Promise<void> => {
     await loadWorkspace();
   };
+
+  useEffect(
+    () =>
+      onSignedOut(() => {
+        if (!signedInAs.current) return;
+        // asked once more before leaving: only a session that is really gone sends somebody away
+        void apiFetchSession().catch((err: unknown) => {
+          if (!signedInAs.current || !(err instanceof ApiError) || err.status !== 401) return;
+          signedInAs.current = "";
+          forgetSignedIn();
+          signedOutPage.open();
+        });
+      }),
+    []
+  );
+  useEffect(() => askNowAndThen(), []);
 
   // The trade lives on the org, not the browser: a sign-in from another
   // device picks it up from bootstrap and overrides whatever this browser
@@ -1696,7 +1728,9 @@ function App() {
     rememberDesktopConnect();
     setError(null);
     setIsLoading(true);
-    loadWorkspace()
+    const loading = loadWorkspace();
+    const mine = newestLoad.current;
+    loading
       .then((payload) => {
         // Stripe sends the person back to "/?checkout=…&from=onboarding"; they
         // are signed in and onboarded, so open the workspace, not the landing.
@@ -1751,7 +1785,10 @@ function App() {
           followOpenLink(payload);
         }
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Unable to load BuildFlow data"))
+      .catch((err: unknown) => {
+        // overtaken by somebody signing in: what this one was refused no longer matters
+        if (mine === newestLoad.current) setError(err instanceof Error ? err.message : "Unable to load BuildFlow data");
+      })
       .finally(() => setIsLoading(false));
   };
 
@@ -1924,6 +1961,8 @@ function App() {
        out as it follows it (openLinks.ts). Someone who followed it meant it, so signing in goes there. */
     if (followOpenLink(payload)) return;
     openAppPage("dashboard");
+    const settings = takeComeBack(); // signed in again on the way through a page of Settings
+    if (settings) openSettingsView(settings);
   };
   const handleSignup = async (input: SignupInput) => {
     await apiSignup(input); // throws on failure (e.g. email taken) — surfaced by the form
@@ -1933,6 +1972,11 @@ function App() {
   const handleLoginSubmit = async (input: { email: string; password: string; remember?: boolean }) => {
     await apiLogin(input);
     track(EVENTS.login, { remember: input.remember !== false });
+    await enterAfterAuth();
+  };
+  // The code from the phone was right: the first step was a password, a reset, Google or Microsoft.
+  const handleSecondStep = async () => {
+    track(EVENTS.login, { remember: true });
     await enterAfterAuth();
   };
   // The emailed reset link ends with a signed-in person, same as login.
@@ -2072,6 +2116,8 @@ function App() {
   };
 
   const handleLogout = async () => {
+    signedInAs.current = "";
+    forgetSignedIn();
     try {
       await apiLogout();
     } catch {
@@ -2289,6 +2335,7 @@ function App() {
         onOpenSettings={openSettingsPage}
         onSignup={handleSignup}
         onLoginSubmit={handleLoginSubmit}
+        onSecondStep={handleSecondStep}
         onResetPassword={handleResetPassword}
         onAfterVerify={handleAfterVerify}
         onAcceptInvite={handleAcceptInvite}
@@ -2927,6 +2974,7 @@ function WelcomePage({
   onOpenSchedule,
   onSignup,
   onLoginSubmit,
+  onSecondStep,
   onResetPassword,
   onAfterVerify,
   onAcceptInvite
@@ -2943,6 +2991,7 @@ function WelcomePage({
   onOpenSettings: () => void;
   onSignup: (input: SignupInput) => Promise<void>;
   onLoginSubmit: (input: { email: string; password: string; remember?: boolean }) => Promise<void>;
+  onSecondStep: () => Promise<void>;
   onResetPassword: (token: string, password: string) => Promise<void>;
   onAfterVerify: () => Promise<boolean>;
   onAcceptInvite: (input: { token: string; name: string; password: string; acceptTerms: true; remember?: boolean }) => Promise<void>;
@@ -3163,7 +3212,9 @@ function WelcomePage({
   const showComparePlansPage = () => showWelcomeSubpage("comparePlans", "#compare-plans");
   const showContactSalesPage = () => showWelcomeSubpage("contactSales", "#contact-sales");
   // Sent here by the Mac's Connect page, the person has an account to sign in to, so the form opens on it.
-  const [accountMode, setAccountMode] = useState<"login" | "signup">(() => (openOnLogin || pendingDesktopConnect() ? "login" : "signup"));
+  const [accountMode, setAccountMode] = useState<"login" | "signup">(() =>
+    openOnLogin || pendingDesktopConnect() || arrival() ? "login" : "signup"
+  );
   const showCreateAccountPage = () => {
     setAccountMode("signup");
     showWelcomeSubpage("createAccount", "#create-account");
@@ -3287,6 +3338,7 @@ function WelcomePage({
           clip the panel. */}
       {welcomeView !== "createAccount" &&
         welcomeView !== "resetPassword" &&
+        welcomeView !== "lostPhone" &&
         welcomeView !== "verifyEmail" &&
         welcomeView !== "acceptInvite" &&
         welcomeView !== "inviteTeam" &&
@@ -3464,7 +3516,12 @@ function WelcomePage({
       {welcomeView === "createAccount" && accountMode === "login" ? (
         /* Signing in is the flow's own design (onboarding/LoginPage.tsx, 2026-09-22) — the same
            column, card and beats, without the five-step progress it is not part of. */
-        <LoginPage onBack={showWelcomeHome} onLoginSubmit={onLoginSubmit} onSwitchToSignup={showCreateAccountPage} />
+        <LoginPage
+          onBack={showWelcomeHome}
+          onLoginSubmit={onLoginSubmit}
+          onSecondStep={onSecondStep}
+          onSwitchToSignup={showCreateAccountPage}
+        />
       ) : welcomeView === "createAccount" || welcomeView === "businessType" || welcomeView === "additionalProducts" ? (
         /* Signing up and setting the workspace up are one five-step flow (onboarding/, 2026-09-22).
            It stays mounted across the three hashes so a step can fade into the next; the hash says
@@ -3485,11 +3542,13 @@ function WelcomePage({
       ) : welcomeView === "resetPassword" ? (
         /* The three pages an emailed link lands on are the flow's design too (onboarding/,
            2026-09-22) — the same column, card and beats as signing in. */
-        <ResetPasswordPage onBack={showLoginPage} onReset={onResetPassword} />
+        <ResetPasswordPage onBack={showLoginPage} onReset={onResetPassword} onSecondStep={onSecondStep} />
       ) : welcomeView === "verifyEmail" ? (
         <VerifyEmailPage onContinue={onAfterVerify} onLogin={showLoginPage} />
       ) : welcomeView === "acceptInvite" ? (
         <AcceptInvitePage onAccept={onAcceptInvite} onLogin={showLoginPage} />
+      ) : welcomeView === "lostPhone" ? (
+        <LostPhonePage onLogin={showLoginPage} />
       ) : welcomeView === "inviteTeam" ? (
         /* the signup flow's last step, on the flow's own design (onboarding/, 2026-09-22) */
         <InviteTeamPage onDone={finishInviteStep} />
@@ -10856,8 +10915,10 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
   const [email, setEmail] = useState(data.account?.email ?? "");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "email", string>>>({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "email" | "proof", string>>>({});
   const [error, setError] = useState("");
+  const [proof, setProof] = useState("");
+  const otherEmail = EMAIL_PATTERN.test(email.trim()) && email.trim().toLowerCase() !== (data.account?.email ?? "");
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -10866,9 +10927,9 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
     if (!EMAIL_PATTERN.test(email.trim())) problems.email = "Enter a valid email address.";
     setFieldErrors(problems);
     if (Object.keys(problems).length > 0) return;
-    const patch: { name?: string; email?: string } = {};
+    const patch: { name?: string; email?: string; proof?: string } = {};
     if (name.trim() !== (data.activeUser?.name ?? "")) patch.name = name.trim();
-    if (email.trim().toLowerCase() !== (data.account?.email ?? "")) patch.email = email.trim().toLowerCase();
+    if (email.trim().toLowerCase() !== (data.account?.email ?? "")) Object.assign(patch, { email: email.trim().toLowerCase(), proof });
     if (!patch.name && !patch.email) {
       setNotice("Nothing to save.");
       return;
@@ -10878,6 +10939,7 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
     setNotice("");
     try {
       const result = await apiUpdateAccount(patch);
+      setProof("");
       await reload();
       await showSaved();
       setNotice(
@@ -10887,7 +10949,8 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
       );
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not save.";
-      if (err instanceof ApiError && (err.field === "name" || err.field === "email")) setFieldErrors({ [err.field]: message });
+      if (err instanceof ApiError && (err.field === "name" || err.field === "email" || err.field === "proof"))
+        setFieldErrors({ [err.field]: message });
       else setError(message);
     } finally {
       setBusy(false);
@@ -10958,6 +11021,7 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
             <p className="acct-hint">Changing it sends a confirmation link to the new address.</p>
           )}
         </div>
+        {otherEmail && <EmailProof value={proof} onChange={setProof} problem={fieldErrors.proof} />}
         <button type="submit" className="acct-primary settings-inline-submit" disabled={busy || !data.account} {...saving(busy)}>
           {busy ? "Saving…" : "Save"}
         </button>

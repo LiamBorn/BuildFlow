@@ -359,7 +359,7 @@ const FEEDBACK_LABELS: Record<string, string> = {
 
 /* ── account emails: verify address, reset password ─────────────────────── */
 
-function accountEmailShell(title: string, intro: string, buttonLabel: string, link: string, footer: string) {
+export function accountEmailShell(title: string, intro: string, buttonLabel: string, link: string, footer: string) {
   const text = `${title}\n\n${intro}\n\n${buttonLabel}: ${link}\n\n${footer}`;
   const html = `
     <div style="font-family:Inter,ui-sans-serif,system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;color:#1c1c1a;line-height:1.5">

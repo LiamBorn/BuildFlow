@@ -12,8 +12,9 @@
  */
 import type { ComponentType } from "react";
 import { HISTORY_LIMITS, type BootstrapPayload } from "@buildflow/shared";
-import { History, type LucideIcon } from "lucide-react";
+import { History, ShieldCheck, type LucideIcon } from "lucide-react";
 import { HistoryPane } from "./HistoryPane";
+import { SecurityPane } from "./SecurityPane";
 
 export const SETTINGS_GROUPS = ["Account", "Workspace", "Features", "Admin"] as const;
 export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
@@ -39,6 +40,15 @@ export type SettingsPane = {
 };
 
 export const SETTINGS_PANES: readonly SettingsPane[] = [
+  {
+    id: "security",
+    group: "Account",
+    label: "Security",
+    icon: ShieldCheck,
+    title: "Security",
+    description: "How you sign in, and where you are signed in.",
+    Panel: SecurityPane
+  },
   {
     id: "history",
     group: "Admin",
