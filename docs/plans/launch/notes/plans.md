@@ -78,6 +78,13 @@ In a private copy on this Mac, by clicking through a real browser, with a clock 
 - On day 15: a refused card, going back without paying, the browser's own Back, Pro for 6 people, then for 9, a refused change to yearly, a failed payment, paid after all, the same news twice and late, given up and back to Free. Then Business by the year with a slow bank, ending it, keeping it, ending it for good, TimeCard added and ended. Afterwards everything that had been made was still there.
 - Light and dark at 1440, 768 and 390 px, by keyboard, as Owner and as Member, in an empty workspace, and with `?look=off`.
 
+### The tests
+
+- **Shared:** 165 passed.
+- **Server:** 715 passed, 4 failed, 2 skipped. The four are in `server/test/weather-conflicts.test.ts` and failed before this work too (New Year's Day; the chat `week` puts them right). Afterwards only an unused word and line breaks changed in the server's files; the plan, permission and payment-news tests ran again after that, and all 97 passed.
+- **Page, new look:** 1326 passed, 1 failed, 8 skipped. The one was mine: the plan window was missing from a list of colours in the look before. That is six lines in `client/src/app-shell-client-desk.css`. All 28 test files that read style sheets ran again after that and passed; the whole page suite didn't.
+- **Types, lint, styles, formatting:** all passed, after the last change.
+
 ## Not done, not checked
 
 - Never tried against the real payment service: there is no account yet.
