@@ -16,14 +16,19 @@ import { SseHub } from "../sseHub.js";
  * that hub with the schedule's frames. live-stream-health.test.ts still holds this class to them.
  */
 export class ScheduleLiveHub {
-  private readonly hub = new SseHub<string>();
+  private readonly hub = new SseHub<{ session: string; accountId: string }>();
 
-  /** Opens the stream on `res` and keeps it until the tab goes away, or `session` is signed out (signOut). */
-  subscribe(orgId: string, res: Response, session = "") {
-    this.hub.open(orgId, res, session, {
-      retryMs: 3000,
-      hello: `event: hello\ndata: ${JSON.stringify({ orgId, at: new Date().toISOString() })}\n\n`
-    });
+  /** Opens the stream on `res` and keeps it until the tab goes away, `session` is signed out (signOut), or the person is removed. */
+  subscribe(orgId: string, res: Response, session = "", accountId = "") {
+    this.hub.open(
+      orgId,
+      res,
+      { session, accountId },
+      {
+        retryMs: 3000,
+        hello: `event: hello\ndata: ${JSON.stringify({ orgId, at: new Date().toISOString() })}\n\n`
+      }
+    );
   }
 
   /**
@@ -43,7 +48,12 @@ export class ScheduleLiveHub {
 
   /** Ends the streams of these sessions, whatever workspace they are in: signed out elsewhere means signed out now. */
   signOut(which: (session: string) => boolean) {
-    return this.hub.end(which, "event: signed-out\ndata: {}\n\n");
+    return this.hub.end(({ session }) => which(session), "event: signed-out\ndata: {}\n\n");
+  }
+
+  /** Ends the streams one person has open in this workspace: taken off its team. Theirs in another workspace go on. */
+  remove(orgId: string, accountId: string) {
+    return this.hub.end((listener, group) => group === orgId && listener.accountId === accountId, "event: removed\ndata: {}\n\n");
   }
 
   /** Ends every stream (shutdown, tests). */
