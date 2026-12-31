@@ -338,8 +338,7 @@ export function UpdateNotice({ reload = () => window.location.reload() }: { relo
               </span>
             </div>
             <p className="bfupd-note">
-              If BuildFlow is open then, it gives you a minute and updates. Opening BuildFlow any time before that updates
-              it too.
+              If BuildFlow is open then, it gives you a minute and updates. Opening BuildFlow any time before that updates it too.
             </p>
             <div className="bfupd-actions">
               <button type="button" className="hs-btn hs-btn-primary" onClick={dismiss}>

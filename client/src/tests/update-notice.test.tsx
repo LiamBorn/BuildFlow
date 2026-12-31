@@ -24,7 +24,12 @@ const NEXT: AppRelease = {
   version: "4.0",
   publishedAt: "2026-06-16",
   title: "Crew chat, on every job",
-  highlights: ["Message a crew from its job.", "Photos go with the message.", "Read receipts for the foreman.", "A fourth line nobody sees."]
+  highlights: [
+    "Message a crew from its job.",
+    "Photos go with the message.",
+    "Read receipts for the foreman.",
+    "A fourth line nobody sees."
+  ]
 };
 
 /** The server's answer to /api/release. A plain object: a real Response reads its body on a stream. */
@@ -141,13 +146,7 @@ describe("the update notification", () => {
     const options = within(card() as HTMLElement)
       .getAllByRole("button")
       .map((button) => button.textContent);
-    expect(options).toEqual([
-      "In an hour1:00 PM",
-      "At the end of the day5:00 PM",
-      "Tonight8:00 PM",
-      "Before work tomorrow6:00 AM",
-      "Back"
-    ]);
+    expect(options).toEqual(["In an hour1:00 PM", "At the end of the day5:00 PM", "Tonight8:00 PM", "Before work tomorrow6:00 AM", "Back"]);
 
     fireEvent.click(screen.getByRole("button", { name: /At the end of the day/ }));
     const fivePm = new Date("2026-06-16T17:00:00").getTime();
@@ -235,7 +234,9 @@ describe("the update notification", () => {
     const css = readFileSync(join(SRC, "app-shell-client-desk.css"), "utf8").replace(/\s+/g, " ");
     const S = ".app-shell.hs-shell.bf-shell";
     expect(css).toContain(`${S} .bfupd[data-bfupd-ready="true"] { animation: bfe-goo var(--bf-dur-panel) var(--bf-ease-size) backwards; }`);
-    expect(css).toContain(`${S} .bfupd[data-bfupd-leaving="true"] { animation: bfe-goo var(--bf-dur-panel) var(--bf-ease-size) reverse both;`);
+    expect(css).toContain(
+      `${S} .bfupd[data-bfupd-leaving="true"] { animation: bfe-goo var(--bf-dur-panel) var(--bf-ease-size) reverse both;`
+    );
     expect(css).toContain(`${S} .bfupd > * { --bfe-r: 0; animation: bfe-row var(--bf-dur-enter) var(--bf-ease) backwards;`);
     const card = /\.app-shell\.hs-shell\.bf-shell \.bfupd \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(card).toContain("border-radius: var(--bf-radius-panel);");
@@ -245,7 +246,8 @@ describe("the update notification", () => {
     expect(card).toContain("z-index: 94;");
     // and still for anyone who asked for less motion
     // section 85's own reduce block: the one that follows its "RULE R" note (later sections have theirs)
-    const reduce = css.split("RULE R: no morph and no stagger")[1]?.split("@media (prefers-reduced-motion: reduce)")[1]?.split("}\n}")[0] ?? "";
+    const reduce =
+      css.split("RULE R: no morph and no stagger")[1]?.split("@media (prefers-reduced-motion: reduce)")[1]?.split("}\n}")[0] ?? "";
     expect(reduce).toContain(`${S} .bfupd[data-bfupd-ready="true"]`);
     expect(reduce).toContain(`${S} .bfupd > * { animation: none; }`);
   });
