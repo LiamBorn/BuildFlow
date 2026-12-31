@@ -13,13 +13,13 @@ Built on 31 December 2026 by the chat `sign-in`. Look at it in Settings, Account
 
 ## One thing in the task was not so
 
-The task said to keep the phone's key encrypted "the way calendar keys are". Calendar keys are not encrypted: they stand readable in the database, and `BUILDFLOW_SECRET` only signs cookies. So the phone's key got an encryption of its own (AES-256, with a key made from `BUILDFLOW_SECRET`). Without that secret the key is stored readable, as the calendar's is, and the Security page says so.
+The task said to keep the phone's key encrypted "the way calendar keys are". Calendar keys were not encrypted then: they stood readable in the database, and `BUILDFLOW_SECRET` only signed cookies. So the phone's key got an encryption of its own (AES-256, with a key made from `BUILDFLOW_SECRET`). Without that secret the key is stored readable, and the Security page says so.
 
-The calendar keys should get the same. `lockUp` and `openUp` in `server/src/features/sign-in/codes.ts` can be used for it.
+Calendar keys have the same encryption since later that day. The code for both is in `server/src/keyLock.ts`; see `calendar-keys.md` beside this file.
 
 ## What the user must set up
 
-- **`BUILDFLOW_SECRET`** on the server: a long random text, set before launch and never changed after that. If it is lost or changed, codes from the phone stop working. Spare codes still work, and then two-step sign-in can be turned off and on again.
+- **`BUILDFLOW_SECRET`** on the server: a long random text, set before launch and never changed after that. If it is lost or changed, codes from the phone stop working. Spare codes still work, and then two-step sign-in can be turned off and on again. Connected calendars have to be connected again.
 - **Sending mail** must work. The warnings and the lost-phone link go by mail. Until it is set up they are only written to the server's log.
 
 ## Chosen without asking
@@ -80,7 +80,7 @@ New tests: `server/test/sign-in.test.ts`, `server/test/sign-in-codes.test.ts`, `
 
 ## Found on the way, not changed
 
-- Calendar keys stand readable in the database (see above). The public site says that secrets are kept encrypted, so one of the two has to change.
+- Calendar keys stood readable in the database. Corrected since: they are encrypted like the phone's key (`calendar-keys.md`).
 - The menu of Settings is cut off between about 700 and 900 px: "Workspace" stands half hidden beside "Account". The styles for it are older than this work.
 - If a new password after a reset is refused as too weak, the link from the mail has to be asked for again.
 - Somebody who is removed from a team keeps getting live changes in a Schedule that is still open, until it is loaded again.
