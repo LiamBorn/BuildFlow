@@ -10748,7 +10748,13 @@ function SettingsPage({
               </em>
             </div>
           </div>
-          <div className="settings-nav-groups">
+          <div
+            className="settings-nav-groups"
+            onFocus={({ target }) => {
+              // where the sections are a sliding row, the browser leaves a name half outside it. Only for the keyboard: a row that moves under a finger loses the press
+              if (target.matches(":focus-visible")) target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+            }}
+          >
             {settingsNavGroups.map((group) => (
               <section className="settings-nav-group" key={group.title}>
                 <h2>{group.title}</h2>
