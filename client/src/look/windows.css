@@ -755,6 +755,24 @@ html[data-look="recastable"] .rc-window :is(.settings-nav-groups, .settings-nav-
   gap: 0;
   border: 0;
 }
+/* one column wherever the sections aren't the phone's row (max-width: 767px, below): the older sheets lay them sideways up to
+   900 px and in two columns up to 980 px, which cut "Workspace" and "Admin" off */
+@media (min-width: 768px) {
+  html[data-look="recastable"] .rc-window .settings-rail {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 22px;
+  }
+  html[data-look="recastable"] .rc-window .settings-nav-groups {
+    grid-template-columns: none;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    align-items: stretch;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
 html[data-look="recastable"] .rc-window .settings-nav-item {
   height: 40px;
   min-height: 40px;

@@ -2,7 +2,7 @@
  * Settings is a window in the new look and a page in today's. It is the same Settings: every section, and in every section
  * every button, switch, list and field the page has, is in the window too.
  */
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type * as Switch from "../look/switch";
 import { enterDashboard, installAppHarness } from "../test/appHarness";
@@ -76,5 +76,25 @@ describe("Settings in the new look", () => {
       "button Labeled"
     ])
       expect(Preferences).toContain(item);
+  });
+
+  it("moves the row of sections along when the keyboard gets to a name", async () => {
+    const moved = vi.fn();
+    const before = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, how) {
+      moved(this.textContent, how);
+    };
+    try {
+      look.on = true;
+      render(<App />);
+      await enterDashboard();
+      fireEvent.click(document.querySelector<HTMLButtonElement>('.hs-rail-btn[aria-label="Settings"]')!);
+      const box = await screen.findByRole("dialog", { name: "Settings" });
+      moved.mockClear();
+      act(() => within(box).getByRole("button", { name: "Work calendar" }).focus());
+      expect(moved).toHaveBeenCalledWith("Work calendar", { block: "nearest", inline: "nearest" });
+    } finally {
+      Element.prototype.scrollIntoView = before;
+    }
   });
 });
