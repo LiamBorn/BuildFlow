@@ -5,12 +5,19 @@
  * page (#mac) in a new tab, as Settings › Devices does, so the app stays where it is.
  */
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { enterDashboard, installAppHarness } from "../test/appHarness";
 
 const MAC_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
 const WINDOWS_CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
+
+// BuildFlow for Mac is out of the launch (landing/cta.ts); these tests are about the day it is back
+const shown = vi.hoisted(() => ({ mac: true }));
+vi.mock("../landing/cta", async (original) => {
+  const cta = await original<typeof import("../landing/cta")>();
+  return Object.defineProperty({ ...cta }, "MAC_PAGE_SHOWN", { get: () => shown.mac, enumerable: true });
+});
 
 /** The browser the drawer is read in: its user agent, and how many touch points it has (an iPad's Safari also says "Macintosh"). */
 function readIn(userAgent: string, maxTouchPoints = 0) {
@@ -30,6 +37,7 @@ describe("the notifications drawer offers BuildFlow for Mac", () => {
     for (const key of Object.keys(window.localStorage)) if (key.startsWith("bf:mac-offer:")) window.localStorage.removeItem(key);
   });
   afterEach(() => {
+    shown.mac = true;
     // back to jsdom's own navigator, which the rest of the suite reads
     delete (window.navigator as { userAgent?: string }).userAgent;
     delete (window.navigator as { maxTouchPoints?: number }).maxTouchPoints;
@@ -85,5 +93,17 @@ describe("the notifications drawer offers BuildFlow for Mac", () => {
     await enterDashboard();
     panel = openBell();
     expect(offerIn(panel)).toBeNull();
+  });
+
+  it("says nothing about it while the Mac page is hidden", async () => {
+    shown.mac = false;
+    readIn(MAC_SAFARI);
+    render(<App />);
+    await enterDashboard();
+    const panel = openBell();
+    expect(offerIn(panel)).toBeNull();
+    fireEvent.click(within(panel).getByRole("button", { name: "More notification actions" }));
+    expect(within(panel).getByRole("menuitem", { name: "Mark all as read" })).toBeInTheDocument();
+    expect(within(panel).queryByRole("menuitem", { name: /Mac/ })).toBeNull();
   });
 });

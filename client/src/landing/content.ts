@@ -13,10 +13,13 @@
  * sign of one: the URL changes and the page stays put.
  */
 
-import { MAIN_CTA } from "./cta";
+import { ACCOUNT_CALENDARS_ON, MAC_PAGE_SHOWN, MAIN_CTA } from "./cta";
 
 /** A link to one of the marketing pages. */
 export type LandingLink = { label: string; hash: string };
+
+/** The Mac app's page, in the menu and the footer once it is part of the launch (./cta.ts). */
+const MAC_LINKS: LandingLink[] = MAC_PAGE_SHOWN ? [{ label: "BuildFlow for Mac", hash: "#mac" }] : [];
 
 /** One column of a drawer category: a heading over its links. */
 export type DrawerColumn = { title: string; links: LandingLink[] };
@@ -70,28 +73,50 @@ function platformMedia(features: Record<string, number>) {
 }
 
 /**
- * The pictures and videos, by slot. An empty slot draws a blank white picture in its place.
- * To fill one, give its slot a path under `client/public` — an image, or an .mp4/.webm for a
- * video:
+ * The pictures and videos, by slot. Every one is the real program with its sample data (2026-12-31).
+ * An empty slot draws a blank white picture in its place, so none is left empty; to change one, give
+ * its slot another path under `client/public`: an image, or an .mp4/.webm for a video.
  *
- *     hero: "/landing/hero.png",
- *
- * The slots: hero · platform-<category>-<n> (the Platform section) · scheduling-board · scheduling-thread ·
- * field-timeline · field-chart · automation-1 … automation-4 · reports-list · reports-detail ·
- * quote-1-logo · quote-2-logo · and feature-<name> for each details sheet (e.g.
- * feature-crew-scheduling).
+ * The slots: hero · platform-<category> and platform-<category>-<n> (the Platform section) ·
+ * <section>-list and <section>-detail, or warnings-1 … warnings-4 (the feature sections) · and
+ * feature-<name> for each details sheet (e.g. feature-crew-scheduling).
  */
+const program = (name: string) => `/landing/program/${name}.webp`;
 export const LANDING_MEDIA: Partial<Record<string, string>> = {
-  // A user working in the real program (2026-09-28): the demo workspace on a throwaway server,
-  // driven by a script — the Schedule menu, a Kanban card dragged from Ready to In Progress, a
-  // question to BuildFlow AI, home again — and recorded from Chrome at 1760×960 (the frame's 11:6),
-  // 26.6s, looping. The poster is its first frame, shown until it plays and to reduced motion.
+  // Someone at work in the program: Home, a job carried from Ready to In Progress on the Kanban, the Gantt chart.
+  // 2400×1310 (the frame's 11:6), looping. The poster is its first frame, shown until it plays and to
+  // people who asked for less motion. How to film it again: docs/plans/launch/tools/honest-site/.
   hero: "/landing/hero-demo.mp4",
   "hero-poster": "/landing/hero-demo-poster.jpg",
-  // The Platform section (2026-09-28), from the same throwaway demo workspace (kit and how to redo
-  // them: BuildFlow-PlatformMedia/): each category's clip is someone doing that part of the job in
-  // the real program, ~10–20s, looping; each feature's picture is that screen at 2×.
-  ...platformMedia({ plan: 4, field: 4, warn: 4, resources: 3, workspace: 4 })
+  // each category's clip is someone doing that part of the job, looping; each feature's picture is that screen
+  ...platformMedia({ plan: 4, field: 4, warn: 4, resources: 3, workspace: ACCOUNT_CALENDARS_ON ? 4 : 3 }),
+  // the feature sections
+  "scheduling-list": program("schedule"),
+  "scheduling-detail": program("part-job"),
+  "field-list": program("field"),
+  "field-detail": program("part-progress"),
+  "warnings-1": program("part-weather"),
+  "warnings-2": program("part-early"),
+  "warnings-3": program("part-bell"),
+  "warnings-4": program("part-changed"),
+  "reports-list": program("part-reports"),
+  "reports-detail": program("part-materials"),
+  // the details sheets
+  "feature-crew-scheduling": program("schedule"),
+  "feature-month-calendar": program("month"),
+  "feature-gantt-chart": program("gantt"),
+  "feature-time-cards": program("timecard"),
+  "feature-schedule-import": program("import"),
+  "feature-field-updates": program("field"),
+  "feature-progress-check": program("part-progress"),
+  "feature-notifications": program("notifications"),
+  "feature-weatheriq": program("weather"),
+  "feature-delayiq": program("delays"),
+  "feature-weekly-digest": program("part-changed"),
+  "feature-materials-readiness": program("materials"),
+  "feature-equipment-tracking": program("equipment"),
+  "feature-production-reports": program("reports"),
+  "feature-integrations": program("import")
 };
 
 /**
@@ -112,7 +137,8 @@ export const DRAWER_CATEGORIES: DrawerCategory[] = [
           { label: "DelayIQ Detection", hash: "#delayIQ-detection" },
           { label: "Materials Readiness", hash: "#materials-readiness" },
           { label: "Equipment Tracking", hash: "#equipment-tracking" },
-          { label: "Production Reports", hash: "#production-reports" }
+          { label: "Production Reports", hash: "#production-reports" },
+          ...MAC_LINKS
         ]
       },
       {
@@ -266,7 +292,7 @@ export const PLATFORM: { eyebrow: string; categories: PlatformCategory[] } = {
       nav: "Catch delays early",
       title: "Know before it slips.",
       text: "BuildFlow watches the plan, the weather and the field, and says what is at risk while there is still time to act.",
-      clip: "WeatherIQ's week on the Dashboard, and two jobs' rain conflicts opened one after the other",
+      clip: "WeatherIQ's week on the Dashboard, and two jobs at weather risk opened one after the other",
       features: [
         { title: "DelayIQ.", text: "Flags the jobs trending behind, early enough to do something about it." },
         { title: "WeatherIQ.", text: "Reads the week's forecast at your job sites and marks the job days the weather reaches." },
@@ -308,10 +334,15 @@ export const PLATFORM: { eyebrow: string; categories: PlatformCategory[] } = {
         },
         { title: "A dashboard you arrange.", text: "Add, move and reset its sections until the morning view is yours." },
         { title: "Workspaces and roles.", text: "One login for every company you work with, with Owner, Admin and Member access." },
-        {
-          title: "Your meetings beside the work.",
-          text: "Connect your own Google or Outlook calendar and the day's meetings show on Home. BuildFlow only reads them."
-        }
+        // only once Google's and Microsoft's sign-ins are set up (./cta.ts)
+        ...(ACCOUNT_CALENDARS_ON
+          ? [
+              {
+                title: "Your meetings beside the work.",
+                text: "Connect your own Google or Outlook calendar and the day's meetings show on Home. BuildFlow only reads them."
+              }
+            ]
+          : [])
       ]
     }
   ]
@@ -508,12 +539,16 @@ export const FEATURE_SECTIONS: LandingSection[] = [
       },
       {
         name: "Integrations",
-        summary: "What BuildFlow works with today: schedule files, calendar links for your crews, your own calendar, and the weather.",
+        summary: ACCOUNT_CALENDARS_ON
+          ? "What BuildFlow works with today: schedule files, calendar links for your crews, your own calendar, and the weather."
+          : "What BuildFlow works with today: schedule files, calendar links for your crews, and the weather.",
         caption: "Integrations",
         details: [
           ["Schedule files", "Primavera P6 and Microsoft Project"],
           ["Crew calendars", "A link a phone can subscribe to"],
-          ["Your meetings", "Google Calendar and Outlook, read only"]
+          ACCOUNT_CALENDARS_ON
+            ? ["Your meetings", "Google Calendar and Outlook, read only"]
+            : ["Weather", "The week’s forecast at each site"]
         ],
         link: { label: "Integrations", hash: "#integrations" }
       }
@@ -539,7 +574,8 @@ export const FOOTER_COLUMNS: Array<{ title: string; links: LandingLink[] }> = [
       { label: "DelayIQ Detection", hash: "#delayIQ-detection" },
       { label: "Materials", hash: "#materials-readiness" },
       { label: "Equipment", hash: "#equipment-tracking" },
-      { label: "Reports", hash: "#production-reports" }
+      { label: "Reports", hash: "#production-reports" },
+      ...MAC_LINKS
     ]
   },
   {

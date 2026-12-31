@@ -254,7 +254,7 @@ function PlaybackToggle({
 /** How much of the hero video must be on screen before it starts: where its fade-in has finished. */
 const HERO_PLAY_RATIO = 0.45;
 
-const HERO_LABEL = "A walk through BuildFlow: the Dashboard, then a job dragged from Ready to In Progress on the Kanban";
+const HERO_LABEL = "A walk through BuildFlow: the Dashboard, a job dragged from Ready to In Progress on the Kanban, and the Gantt chart";
 
 /**
  * The hero's video of someone using BuildFlow (LANDING_MEDIA.hero). It plays muted and on a loop,

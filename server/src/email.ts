@@ -171,54 +171,51 @@ const shell = (inner: string) =>
   `<p style="color:#8a877e;font-size:12px;margin:18px 0 0">BuildFlow · Production scheduling for construction teams</p>` +
   `</td></tr></table></body></html>`;
 
+/* These three promise only what happens: one email on the day BuildFlow opens. No early access, no
+   special price, no date (2026-12-31). */
 export function waitlistConfirmationEmail(publicUrl: string) {
-  const subject = "You're on the BuildFlow waitlist 🎉";
+  const subject = "You're on the BuildFlow waitlist";
   const text =
-    `Thanks for joining the BuildFlow waitlist!\n\n` +
-    `We're building the command center for construction crews, schedules, and materials — ` +
-    `and you're now in line for early access before launch, founding-member pricing, and a ` +
-    `heads-up the day we go live.\n\nWe'll email you the moment early access opens.\n` +
-    `Preview BuildFlow: ${publicUrl}\n\nWe appreciate you being early. — The BuildFlow team`;
+    `Thanks for joining the BuildFlow waitlist.\n\n` +
+    `BuildFlow keeps your crews, jobs and materials on one schedule. It isn't open yet. ` +
+    `We'll send you one email on the day it opens.\n\n` +
+    `Have a look around until then: ${publicUrl}\n\nThe BuildFlow team`;
   const html = shell(
-    `<h1 style="font-size:22px;font-weight:600;margin:0 0 8px">You're on the list 🎉</h1>` +
-      `<p style="font-size:14px;line-height:1.6;color:#575550;margin:0 0 16px">Thanks for joining the <strong>BuildFlow</strong> waitlist. We're building the command center for construction crews, schedules, and materials — and you're now in line for:</p>` +
-      `<ul style="font-size:14px;line-height:1.7;color:#575550;margin:0 0 22px;padding-left:18px"><li>Early access before launch</li><li>Founding-member pricing</li><li>A heads-up the day we go live</li></ul>` +
-      `<a href="${publicUrl}" style="display:inline-block;background:#1c1c1a;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:11px 20px;border-radius:10px">Preview BuildFlow →</a>` +
-      `<p style="font-size:13px;color:#8a877e;margin:22px 0 0">We appreciate you being early. — The BuildFlow team</p>`
+    `<h1 style="font-size:22px;font-weight:600;margin:0 0 8px">You're on the list</h1>` +
+      `<p style="font-size:14px;line-height:1.6;color:#575550;margin:0 0 18px">Thanks for joining the <strong>BuildFlow</strong> waitlist. BuildFlow keeps your crews, jobs and materials on one schedule. It isn't open yet. We'll send you one email on the day it opens.</p>` +
+      `<a href="${publicUrl}" style="display:inline-block;background:#1c1c1a;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:11px 20px;border-radius:10px">Have a look around</a>` +
+      `<p style="font-size:13px;color:#8a877e;margin:22px 0 0">The BuildFlow team</p>`
   );
   return { subject, html, text };
 }
 
+// No public page has a form for this any more; the route that sends it is still there.
 export function updatesSubscriptionEmail(publicUrl: string) {
   const subject = "You're subscribed to BuildFlow updates";
   const text =
-    `Thanks for subscribing to the BuildFlow changelog.\n\n` +
-    `From now on you'll get an email each time we ship — new pages, improvements to the ` +
-    `schedule, and the fixes that came out of the field. No marketing, just what changed.\n\n` +
-    `Read the changelog: ${publicUrl}/#updates\n\n` +
-    `You can unsubscribe from any of these emails. — The BuildFlow team`;
+    `Thanks for subscribing. We'll write to you when something new is in BuildFlow.\n\n` +
+    `Read what is new: ${publicUrl}/#updates\n\n` +
+    `To stop these emails, write to us at ${publicUrl}/#contact-sales\n\nThe BuildFlow team`;
   const html = shell(
     `<h1 style="font-size:22px;font-weight:600;margin:0 0 8px">You're subscribed</h1>` +
-      `<p style="font-size:14px;line-height:1.6;color:#575550;margin:0 0 16px">You'll get an email each time <strong>BuildFlow</strong> ships. Expect:</p>` +
-      `<ul style="font-size:14px;line-height:1.7;color:#575550;margin:0 0 22px;padding-left:18px"><li>New pages and products as they land</li><li>Improvements to the schedule your crews run</li><li>The fixes that came out of the field</li></ul>` +
-      `<a href="${publicUrl}/#updates" style="display:inline-block;background:#1c1c1a;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:11px 20px;border-radius:10px">Read the changelog →</a>` +
-      `<p style="font-size:13px;color:#8a877e;margin:22px 0 0">You can unsubscribe from any of these emails. — The BuildFlow team</p>`
+      `<p style="font-size:14px;line-height:1.6;color:#575550;margin:0 0 18px">Thanks for subscribing. We'll write to you when something new is in <strong>BuildFlow</strong>.</p>` +
+      `<a href="${publicUrl}/#updates" style="display:inline-block;background:#1c1c1a;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:11px 20px;border-radius:10px">Read what is new</a>` +
+      `<p style="font-size:13px;color:#8a877e;margin:22px 0 0">To stop these emails, <a href="${publicUrl}/#contact-sales" style="color:#8a877e">write to us</a>. The BuildFlow team</p>`
   );
   return { subject, html, text };
 }
 
 export function waitlistLaunchEmail(publicUrl: string) {
-  const subject = "BuildFlow is live 🚀";
+  const subject = "BuildFlow is open";
   const text =
-    `BuildFlow has launched!\n\n` +
-    `The day is here — your early access is ready. Put your crews, schedules, materials, ` +
-    `and field updates on one command center.\n\nGet started: ${publicUrl}\n\n` +
-    `Thank you for being one of the first to join. — The BuildFlow team`;
+    `BuildFlow is open, and you can make your account now.\n\n` +
+    `You asked us to tell you. Put your crews, jobs and materials on one schedule: ${publicUrl}\n\n` +
+    `Thank you for waiting. The BuildFlow team`;
   const html = shell(
-    `<h1 style="font-size:22px;font-weight:600;margin:0 0 8px">BuildFlow is live 🚀</h1>` +
-      `<p style="font-size:14px;line-height:1.6;color:#575550;margin:0 0 18px">The day is here — <strong>BuildFlow has launched</strong>, and your early access is ready. Put your crews, schedules, materials, and field updates on one command center.</p>` +
-      `<a href="${publicUrl}" style="display:inline-block;background:linear-gradient(90deg,#18ccfc,#6344f5 55%,#ae48ff);color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:10px">Get started →</a>` +
-      `<p style="font-size:13px;color:#8a877e;margin:22px 0 0">Thank you for being one of the first to join. — The BuildFlow team</p>`
+    `<h1 style="font-size:22px;font-weight:600;margin:0 0 8px">BuildFlow is open</h1>` +
+      `<p style="font-size:14px;line-height:1.6;color:#575550;margin:0 0 18px">You asked us to tell you: you can make your account now, and put your crews, jobs and materials on one schedule.</p>` +
+      `<a href="${publicUrl}" style="display:inline-block;background:#1c1c1a;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:11px 20px;border-radius:10px">Open BuildFlow</a>` +
+      `<p style="font-size:13px;color:#8a877e;margin:22px 0 0">Thank you for waiting. The BuildFlow team</p>`
   );
   return { subject, html, text };
 }
@@ -246,27 +243,26 @@ const leadRow = (label: string, value: string) =>
 // Sent to the person who filled out the form.
 export function contactSalesThankYouEmail(lead: SalesLead) {
   const first = lead.name.trim().split(/\s+/)[0] || "there";
-  const subject = "Thanks for contacting BuildFlow sales";
+  const subject = "We got your message to BuildFlow";
   const text =
     `Hi ${first},\n\n` +
-    `Thanks for reaching out to BuildFlow sales. We've received your request about ` +
-    `${lead.interest.toLowerCase()} and a specialist will get back to you within one business day.\n\n` +
+    `Thanks for writing to BuildFlow. We got your message about ${lead.interest.toLowerCase()} and will answer you by email.\n\n` +
     `What you sent us:\n` +
     `  Company:       ${lead.company}\n` +
     `  Team size:     ${lead.teamSize}\n` +
     `  Interested in: ${lead.interest}\n` +
     (lead.message ? `  Notes:         ${lead.message}\n` : "") +
-    `\nTalk soon,\nThe BuildFlow sales team`;
+    `\nThe BuildFlow team`;
   const html = shell(
-    `<h1 style="font-size:22px;font-weight:600;margin:0 0 8px">Thanks, ${escapeHtml(first)} 👋</h1>` +
-      `<p style="font-size:14px;line-height:1.6;color:#575550;margin:0 0 16px">Thanks for reaching out to <strong>BuildFlow sales</strong>. We've received your request about <strong>${escapeHtml(lead.interest.toLowerCase())}</strong> — a specialist will get back to you <strong>within one business day</strong>.</p>` +
+    `<h1 style="font-size:22px;font-weight:600;margin:0 0 8px">Thanks, ${escapeHtml(first)}</h1>` +
+      `<p style="font-size:14px;line-height:1.6;color:#575550;margin:0 0 16px">We got your message about <strong>${escapeHtml(lead.interest.toLowerCase())}</strong> and will answer you by email.</p>` +
       `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:13.5px;line-height:1.7;color:#575550;margin:0 0 20px">` +
       leadRow("Company", escapeHtml(lead.company)) +
       leadRow("Team size", escapeHtml(lead.teamSize)) +
       leadRow("Interested in", escapeHtml(lead.interest)) +
       (lead.message ? leadRow("Notes", escapeHtml(lead.message)) : "") +
       `</table>` +
-      `<p style="font-size:13px;color:#8a877e;margin:0">Talk soon — The BuildFlow sales team</p>`
+      `<p style="font-size:13px;color:#8a877e;margin:0">The BuildFlow team</p>`
   );
   return { subject, html, text };
 }

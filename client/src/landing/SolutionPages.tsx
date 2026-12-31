@@ -37,7 +37,10 @@ const solutionPages: SolutionPageConfig[] = [
     title: "Schedule",
     heroCopy: "Plan the week, book crews to jobs and see what is in the way, on a schedule the whole team can open.",
     primaryCta: "Open the schedule in the demo",
-    shot: { src: "/landing/program/schedule.webp", alt: "The Schedule page: jobs, crews and the week, with sample jobs" },
+    shot: {
+      src: "/landing/program/schedule.webp",
+      alt: "The Schedule page: this week's numbers and the ways to look at the plan, with sample jobs"
+    },
     showcaseTitle: "One plan, four ways to look at it.",
     columns: [
       { heading: "Look at it", items: ["Schedule, by job and crew", "Month, on a calendar", "Kanban, by status", "Gantt, on a timeline"] },

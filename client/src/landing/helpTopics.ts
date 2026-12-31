@@ -40,7 +40,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     short: "A crew, a project, a job, a booking: four steps.",
     icon: CalendarDays,
     intro:
-      "A new workspace has sample projects for your trade in it, so you can try things. When you are ready for your own, open Schedule and press Remove sample data. Then it's four steps.",
+      "A new workspace has sample projects for your trade in it, so you can try things. When you are ready for your own, delete the sample projects on the Projects page: their jobs go with them. Schedule then shows you these four steps.",
     steps: [
       {
         title: "Create a crew",
@@ -60,13 +60,13 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         title: "Book it",
         text: "A job you add on the schedule is booked on its crew right away. To book another day or another crew, open the day on the Month calendar.",
-        picture: picture("help-booking", "The week on the Schedule page with the first job booked")
+        picture: picture("help-booking", "The Month calendar with the first job on it")
       }
     ],
     answers: [
       {
         q: "How do I bring in the others?",
-        a: "Invite them by email from Settings, under the people in your workspace. Make them a Member if they only read the plan and post updates, or an Admin if they change it."
+        a: "Open Settings, then People, and invite them by email. Make them a Member if they only read the plan and post updates, or an Admin if they change it."
       },
       {
         q: "Who can do what?",
@@ -82,7 +82,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: "Can I say which days we don't work?",
-        a: "Yes. Set your working days and holidays in the work calendar on the schedule. Jobs then skip those days."
+        a: "Yes. Open Settings, then Work calendar, and set your working days and holidays. BuildFlow leaves the others out when it counts days."
       }
     ]
   },
@@ -95,17 +95,17 @@ export const HELP_TOPICS: HelpTopic[] = [
     steps: [
       {
         title: "See your week",
-        text: "Open Schedule. Swipe sideways to see the later days.",
-        picture: picture("help-phone-week", "The schedule on a phone", 390, 780)
+        text: "Press the calendar at the bottom, then Kanban: every job with its days, by how far it is. Press a job to read more. Month shows the same jobs as dots on a calendar.",
+        picture: picture("help-phone-week", "The Kanban board on a phone, with sample jobs", 390, 780)
       },
       {
         title: "Post an update",
-        text: "Open Field Updates and press Add update. Pick the job, say how far it is, write a line, add photos, and send it.",
+        text: "Press the clipboard at the bottom, then Add Field Update. Pick the project and the job, say how it stands, write a line, and add photos. Tick Report percent complete to say how far it is.",
         picture: picture("help-phone-update", "The form for a field update on a phone", 390, 780)
       },
       {
         title: "Put in your hours",
-        text: "If your company uses TimeCard: open it, press Add entry, and fill in the day, when you started, when you stopped and your break.",
+        text: "If your company uses TimeCard: press the three dots at the bottom, then TimeCard, then Put in today. Fill in when you started, when you stopped and your break, and press Submit time.",
         picture: picture("help-phone-hours", "The form for a time entry on a phone", 390, 780)
       }
     ],
@@ -155,7 +155,7 @@ export const HELP_TOPICS: HelpTopic[] = [
         q: "Who counts as a person?",
         a: "Everybody with a login to your workspace. A crew's calendar link isn't a login and costs nothing."
       },
-      { q: "Can we change the plan later?", a: "Yes, up or down. An Owner does it in Settings, under the plan." }
+      { q: "Can we change the plan later?", a: "Yes, up or down. An Owner does it in Settings, under Billing." }
     ]
   },
   {
@@ -177,7 +177,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       { q: "Can I export everything at once?", a: "Not yet. Each page has an export of its own." },
       {
         q: "How do I remove the sample data?",
-        a: "Open Schedule and press Remove sample data. Your own projects stay."
+        a: "On the Projects page, delete each sample project: its jobs, bookings, updates and materials go with it. Sample crews and equipment are deleted on their own pages. If you loaded the samples yourself on Schedule, Remove sample data takes them all out at once."
       },
       {
         q: "How do we delete our workspace?",
@@ -211,7 +211,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: "Google, Apple and Outlook calendars, for a crew",
-        a: "On the schedule, open Export and copy the crew's calendar link. Add it in the calendar as a subscription. Whoever has the link can read the crew's bookings."
+        a: "On a schedule page, open Export, press Calendar feeds and copy the crew's link. Add it in the calendar as a subscription. Whoever has the link can read the crew's bookings."
       },
       {
         q: "Your own Google or Outlook calendar",

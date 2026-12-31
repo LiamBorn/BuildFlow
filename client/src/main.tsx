@@ -11,12 +11,7 @@ import "./welcome-redesign.css";
 import "./landing/landing.css"; // the landing page (linear.app layout, light mode)
 import "./landing/drawer-nav.css"; // its Top Drawer Navigation
 import "./updates-redesign.css";
-import "./reviews-redesign.css";
-import "./help-redesign.css";
 import "./about-redesign.css";
-import "./customers-redesign.css";
-import "./careers-redesign.css";
-import "./apply-redesign.css";
 import "./weather-redesign.css";
 import "./dashboard-redesign.css";
 import "./projects-redesign.css";
@@ -33,8 +28,6 @@ import "./crew-scheduling-apple.css";
 import "./product-overview.css";
 import "./plans-overview.css";
 import "./updates-page.css";
-import "./reviews-page.css";
-import "./help-center-page.css";
 import "./integrations-page.css";
 import "./account-redesign.css";
 import "./onboarding/onboarding.css"; // the five-step signup + setup, on the reference recording's design
@@ -43,11 +36,12 @@ import "./contact-sales-redesign.css";
 import "./legal-redesign.css";
 import "./templates-partners-redesign.css";
 import "./integrations-redesign.css";
-import "./map-field-ops-redesign.css";
 import "./field-updates-delayIQs-redesign.css";
 import "./materials-readiness-redesign.css";
 import "./equipment-tracking-redesign.css";
 import "./production-reports-redesign.css";
+import "./landing/public-pages.css"; // the pictures and sections of the pages behind the front page
+import "./landing/help-page.css"; // the help center
 import "./delayiq.css";
 import "./waitlist.css"; // waitlist (removable feature — safe to delete this line)
 import "./hs-index.css"; // HubSpot-style index (list/table) pages

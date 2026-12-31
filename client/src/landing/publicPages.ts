@@ -137,7 +137,7 @@ export const INTEGRATION_FAQS: Array<{ q: string; a: string }> = [
 
 export const CONTACT_INCLUDES: Array<{ icon: LucideIcon; title: string; text: string }> = [
   { icon: Building2, title: "Everything in Business", text: "The whole program for every project, with TimeCard for everybody's hours." },
-  { icon: Users, title: "As many people as you have", text: "One agreed price instead of a price for each login." },
+  { icon: Users, title: "As many people as you have", text: "We agree on the price and the number of people with you." },
   { icon: Layers, title: "Several companies", text: "One login can have several workspaces, each with its own data and its own people." },
   { icon: MessageCircle, title: "A person to talk to", text: "Ask before you decide. We say what BuildFlow can do, and what it can't." }
 ];

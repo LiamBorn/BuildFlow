@@ -11,23 +11,8 @@
 .welcome-rx .upd-page .cpx-inner-narrow {
   margin-bottom: clamp(28px, 4vw, 44px);
 }
-.welcome-rx .upd-empty {
-  color: var(--cpx-mut);
-}
 
 /* Subscribe — changelog signup, in place of the old year / month filters. */
-.welcome-rx .wx-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
 .welcome-rx .upd-featured .cpx-statement {
   max-width: 22ch;
   font-size: clamp(1.9rem, 3.4vw, 3rem);
@@ -53,16 +38,6 @@
   margin: 22px 0 0;
   font-size: 14.5px;
   color: var(--cpx-mut);
-}
-.welcome-rx .upd-featured-panel {
-  padding: 0;
-  overflow: hidden;
-}
-.welcome-rx .upd-featured-panel img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
 }
 
 /* Each release card carries its full detail behind an expander, and is where a
@@ -109,17 +84,6 @@
 }
 .welcome-rx .upd-detail-body {
   padding-top: 14px;
-}
-.welcome-rx .upd-detail-full {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--cpx-mut);
-}
-.welcome-rx .upd-detail-by {
-  margin: 18px 0 0;
-  font-size: 13.5px;
-  color: var(--cpx-mut);
 }
 .welcome-rx .upd-entry-section {
   margin-top: 18px;

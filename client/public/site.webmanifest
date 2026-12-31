@@ -1,7 +1,7 @@
 {
   "name": "BuildFlow",
   "short_name": "BuildFlow",
-  "description": "The command center for construction teams — coordinate crews, project phases, materials, field updates, and delays in one place.",
+  "description": "Schedule crews and jobs, get updates from the site, and see what is in the way: rain, missing materials, a crew that is booked twice.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

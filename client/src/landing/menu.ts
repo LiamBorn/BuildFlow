@@ -65,6 +65,22 @@ export const PRODUCT_PAGES: WelcomeMenuItem[] = [
   { label: "Production Reports", hash: "#production-reports", blurb: "Hours, backlog and utilization", image: SITE_PHOTOS.charts }
 ];
 
+/** What BuildFlow warns about before it happens. */
+export const WARNING_PAGES: WelcomeMenuItem[] = [
+  { label: "Weather", hash: "#weather-integration", blurb: "The week's forecast on your job days", image: SITE_PHOTOS.storm },
+  { label: "DelayIQ Detection", hash: "#delayIQ-detection", blurb: "The jobs that are falling behind", image: SITE_PHOTOS.facade }
+];
+
+const INTEGRATIONS_PAGE: WelcomeMenuItem = {
+  label: "Integrations",
+  hash: "#integrations",
+  blurb: "Schedule files, calendars and weather",
+  image: SITE_PHOTOS.circuits
+};
+
+/** The product overview's row of cards: every page that says what the program does. */
+export const OVERVIEW_PAGES: WelcomeMenuItem[] = [...PRODUCT_PAGES, ...WARNING_PAGES, INTEGRATIONS_PAGE];
+
 export const WELCOME_MENUS: WelcomeMenu[] = [
   {
     id: "product",
@@ -75,13 +91,7 @@ export const WELCOME_MENUS: WelcomeMenu[] = [
     overview: "#overview",
     columns: [
       { heading: "Products", items: PRODUCT_PAGES },
-      {
-        heading: "Early warnings",
-        items: [
-          { label: "Weather", hash: "#weather-integration", blurb: "The week's forecast on your job days", image: SITE_PHOTOS.storm },
-          { label: "DelayIQ Detection", hash: "#delayIQ-detection", blurb: "The jobs that are falling behind", image: SITE_PHOTOS.facade }
-        ]
-      }
+      { heading: "Early warnings", items: WARNING_PAGES }
     ]
   },
   {
@@ -117,7 +127,7 @@ export const WELCOME_MENUS: WelcomeMenu[] = [
         items: [
           { label: "Help Center", hash: "#help-center", blurb: "Your first week, step by step", image: SITE_PHOTOS.help },
           { label: "Updates", hash: "#updates", blurb: "What was added, and when", image: SITE_PHOTOS.news },
-          { label: "Integrations", hash: "#integrations", blurb: "Schedule files, calendars and weather", image: SITE_PHOTOS.circuits },
+          INTEGRATIONS_PAGE,
           { label: "Templates", hash: "#templates", blurb: "What your workspace starts with", image: SITE_PHOTOS.materials }
         ]
       }

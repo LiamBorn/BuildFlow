@@ -34,7 +34,7 @@ import {
   INTEGRATION_FAQS,
   SECURITY_POINTS
 } from "./landing/publicPages"; // the words of Integrations, Templates, Contact and About
-import { PRODUCT_PAGES, SITE_PHOTOS, WELCOME_MENUS } from "./landing/menu"; // the menus of the pages behind the front page
+import { OVERVIEW_PAGES, PRODUCT_PAGES, SITE_PHOTOS, WELCOME_MENUS } from "./landing/menu"; // the menus of the pages behind the front page
 import {
   FREE_DAYS,
   FREE_PLAN_SEATS,
@@ -639,7 +639,7 @@ const welcomeRoutes: Record<string, WelcomeView> = {
 };
 
 /** The one title every page falls back to, and the tail of every specific one. */
-const SITE_TITLE = "BuildFlow — Construction Scheduling & Field Command Center";
+const SITE_TITLE = "BuildFlow — Scheduling for construction crews";
 
 /**
  * What each welcome route calls itself in the tab, the history entry and a bookmark.
@@ -3499,31 +3499,19 @@ function WelcomePage({
         /* the signup flow's last step, on the flow's own design (onboarding/, 2026-09-22) */
         <InviteTeamPage onDone={finishInviteStep} />
       ) : welcomeView === "crewScheduling" ? (
-        <WelcomeCrewSchedulingPage onBack={showWelcomeHome} onOpenSchedule={onOpenSchedule} onGetStarted={showCreateAccountPage} />
+        <WelcomeCrewSchedulingPage onBack={showWelcomeHome} onOpenSchedule={onOpenSchedule} onGetStarted={openMainCta} />
       ) : welcomeView === "fieldUpdatesDelayIQs" ? (
-        <WelcomeFieldUpdatesDelayIQsPage
-          onBack={showWelcomeHome}
-          onOpenField={() => onOpenPage("field")}
-          onGetStarted={showCreateAccountPage}
-        />
+        <WelcomeFieldUpdatesDelayIQsPage onBack={showWelcomeHome} onOpenField={() => onOpenPage("field")} onGetStarted={openMainCta} />
       ) : welcomeView === "materialsReadiness" ? (
         <WelcomeMaterialsReadinessPage
           onBack={showWelcomeHome}
           onOpenMaterials={() => onOpenPage("inventory")}
-          onGetStarted={showCreateAccountPage}
+          onGetStarted={openMainCta}
         />
       ) : welcomeView === "equipmentTracking" ? (
-        <WelcomeEquipmentTrackingPage
-          onBack={showWelcomeHome}
-          onOpenEquipment={() => onOpenPage("inventory")}
-          onGetStarted={showCreateAccountPage}
-        />
+        <WelcomeEquipmentTrackingPage onBack={showWelcomeHome} onOpenEquipment={() => onOpenPage("inventory")} onGetStarted={openMainCta} />
       ) : welcomeView === "productionReports" ? (
-        <WelcomeProductionReportsPage
-          onBack={showWelcomeHome}
-          onOpenReports={() => onOpenPage("reports")}
-          onGetStarted={showCreateAccountPage}
-        />
+        <WelcomeProductionReportsPage onBack={showWelcomeHome} onOpenReports={() => onOpenPage("reports")} onGetStarted={openMainCta} />
       ) : welcomeView === "waitlist" /* waitlist (removable feature) */ ? (
         <WelcomeWaitlistPage onBack={showWelcomeHome} />
       ) : activeAutomationConfig ? (
@@ -3534,7 +3522,7 @@ function WelcomePage({
           onGetStarted={openMainCta}
         />
       ) : welcomeView === "updates" ? (
-        <WelcomeUpdatesPage initialAnchor={updatesAnchor} />
+        <WelcomeUpdatesPage initialAnchor={updatesAnchor} onBack={showWelcomeHome} />
       ) : welcomeView === "helpCenter" ? (
         <HelpPage footer={<SiteFooter logo={<BuildFlowLogoMark />} onBack={showWelcomeHome} />} onOpenHash={openWelcomeHash} />
       ) : welcomeView === "about" ? (
@@ -4356,7 +4344,7 @@ function WelcomeProductOverviewPage({
             </p>
           </div>
           <div className="pov-lineup-grid">
-            {PRODUCT_PAGES.map((product, index) => (
+            {OVERVIEW_PAGES.map((product, index) => (
               <button
                 type="button"
                 className="pov-product"
@@ -8537,7 +8525,7 @@ const UPDATES_FAQS: Array<{ q: string; a: string }> = [
   }
 ];
 
-function WelcomeUpdatesPage({ initialAnchor }: { initialAnchor?: string | null }) {
+function WelcomeUpdatesPage({ initialAnchor, onBack }: { initialAnchor?: string | null; onBack: () => void }) {
   const rootRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const root = rootRef.current;
@@ -8763,6 +8751,8 @@ function WelcomeUpdatesPage({ initialAnchor }: { initialAnchor?: string | null }
           </div>
         </div>
       </section>
+
+      <SiteFooter logo={<BuildFlowLogoMark />} onBack={onBack} />
     </main>
   );
 }

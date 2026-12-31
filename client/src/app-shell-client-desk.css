@@ -10146,19 +10146,6 @@ body:has(.app-shell.hs-shell.bf-shell) .hs-addon-where-ico {
 .app-shell.hs-shell.bf-shell .sched-export-menu {
   box-shadow: var(--bf-shadow-float);
 }
-/* Map & Field Ops (styles.css): navy type, blue tabs, blue markers and routes */
-.app-shell.hs-shell.bf-shell .map-pin {
-  border-color: var(--bf-line-solid);
-}
-.app-shell.hs-shell.bf-shell .map-pin {
-  box-shadow: var(--bf-shadow-float);
-}
-.app-shell.hs-shell.bf-shell .map-pin svg,
-.app-shell.hs-shell.bf-shell .demo-map-scene path {
-  background: var(--bf-accent);
-  color: var(--bf-accent);
-  stroke: var(--bf-accent);
-}
 /* the site cards' drawn roads (expand-map.css) */
 .app-shell.hs-shell.bf-shell .lm-road-main {
   stroke: rgba(28, 28, 28, 0.25);

@@ -237,8 +237,8 @@ export const CREW_PAGE_CONTENT: ProductPageContent = {
   reasons: [
     {
       label: "The week",
-      title: "Jobs, crews and days on one page.",
-      text: "The Schedule shows each job with its crew and its days, and what is in its way.",
+      title: "What is booked, and what isn't.",
+      text: "Schedule counts this week's bookings, lists the jobs that still have no crew, and says what is in their way.",
       more: "A change somebody else makes shows up while you look at it.",
       shot: shot("schedule"),
       alt: "The Schedule page with sample jobs"
@@ -641,16 +641,16 @@ export const MATERIALS_READINESS_PAGE_CONTENT: ProductPageContent = {
       title: "The crew isn't sent to an empty site.",
       text: "Missing materials show as a warning on the job, on the page where you plan it.",
       more: "It's a warning, not a lock: the job stays on the schedule until you move it.",
-      shot: shot("schedule"),
-      alt: "The Schedule page with sample jobs and warnings"
+      shot: shot("alerts"),
+      alt: "The Schedule page: sample jobs without a crew, the warnings, and which crews have room"
     },
     {
       label: "Home",
       title: "The first thing you see in the morning.",
       text: "Home has your materials by status next to the weather and the week's jobs.",
       more: "Turn cards off that you don't use.",
-      shot: shot("home"),
-      alt: "BuildFlow's Home page with sample jobs"
+      shot: shot("weather"),
+      alt: "BuildFlow's Home page: the week's weather and the materials by status, with sample jobs"
     }
   ],
   cta: { title: "Call the supplier first.", text: "Every delivery with its date and its status, beside the jobs that need it." },
@@ -811,8 +811,8 @@ export const EQUIPMENT_TRACKING_PAGE_CONTENT: ProductPageContent = {
       title: "The warning is where you plan.",
       text: "When a job's machine goes into the shop, the job says so on the Schedule.",
       more: "It's a warning, not a lock. You decide whether the job moves.",
-      shot: shot("schedule"),
-      alt: "The Schedule page with sample jobs and warnings"
+      shot: shot("alerts"),
+      alt: "The Schedule page: sample jobs without a crew, the warnings, and which crews have room"
     },
     {
       label: "Reports",

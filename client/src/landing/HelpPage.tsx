@@ -5,7 +5,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
 import { HELP_TOPICS, helpHash, type HelpTopic } from "./helpTopics";
-import "./help-page.css";
 
 /** Does this topic, or something in it, say all the words? */
 function found(topic: HelpTopic, words: string[]) {
