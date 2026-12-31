@@ -23,6 +23,14 @@ The change is in `calendarAccessToken` and `postToken` in `server/src/calendar.t
 
 New tests: `server/test/calendar-outage.test.ts`, against a stand-in for Google. Without the change nine of its ten fail, one for each kind of trouble; the tenth is `invalid_grant`, which worked before.
 
+The whole suite ran once, and `check.sh` passes.
+
+- **Page:** all 1,338 passed.
+- **Server:** 730 passed, 4 failed. They are the four in `weather-conflicts.test.ts` that BUILD.md names, because the next weekday is New Year's Day.
+- **Shared:** all 166 passed.
+
+The server's tests ran with the port fix of `ad55fc4` (`ownPort.ts`), lent for that run. It isn't on this branch, so here a server test can still get another program's answer now and then.
+
 **Not checked:** a real Google or Outlook calendar.
 
 Nothing for the Updates page: people only notice that their calendar stays connected.
