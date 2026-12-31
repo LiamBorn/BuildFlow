@@ -321,6 +321,16 @@ type TokenResponse = {
   error_description?: string;
 };
 
+/** The provider answered, and its answer was an error. `code` is OAuth's own word for it, such as "invalid_grant"; "" when it gave none. */
+class TokenEndpointError extends Error {
+  constructor(
+    message: string,
+    readonly code: string
+  ) {
+    super(message);
+  }
+}
+
 async function postToken(provider: CalendarProvider, body: URLSearchParams): Promise<TokenResponse> {
   const config = providerConfig(provider);
   if (!config) throw new Error("not_configured");
@@ -336,7 +346,8 @@ async function postToken(provider: CalendarProvider, body: URLSearchParams): Pro
     `${provider}'s calendar token endpoint`
   );
   const json = (await response.json().catch(() => ({}))) as TokenResponse;
-  if (!response.ok || json.error) throw new Error(json.error_description || json.error || `token endpoint answered ${response.status}`);
+  if (!response.ok || json.error)
+    throw new TokenEndpointError(json.error_description || json.error || `token endpoint answered ${response.status}`, json.error ?? "");
   if (!json.access_token) throw new Error("token endpoint returned no access_token");
   return json;
 }
@@ -694,7 +705,8 @@ type CalendarConnections = Pick<
 
 /**
  * An access token that is good right now, refreshing and re-storing it when it is not; null when the
- * person has not connected this provider, or the provider has taken the connection back.
+ * person has not connected this provider, or the provider has taken the connection back. Throws when
+ * the provider could not be asked just now: the connection stays, and the next read tries again.
  *
  * The one write a read of meetings can cause: a refreshed token is stored (about once an hour per
  * connection, in the control database), and a refused one is dropped with its cached meetings.
@@ -717,7 +729,10 @@ export async function calendarAccessToken(
       expiresAt: fresh.expiresAt
     });
     return fresh.accessToken;
-  } catch {
+  } catch (error) {
+    // Only `invalid_grant` is about this person's refresh token. A provider that is down, slow or busy
+    // says nothing about it, and `invalid_client` is about this server's own id and secret.
+    if (!(error instanceof TokenEndpointError && error.code === "invalid_grant")) throw error;
     // A refresh token the provider has revoked cannot be recovered, and leaving the row would
     // make the panel claim a connection that no longer works. Drop it; the panel offers Connect.
     connections.deleteCalendarConnection(accountId, provider);
