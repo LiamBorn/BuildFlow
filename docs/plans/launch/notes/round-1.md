@@ -10,6 +10,9 @@ The four branches of round 1 (`honest-site`, `history`, `sign-in`, `plans`) are 
 - **One place for the prices.** The public pages take prices, the number of free days and the free plan's five people from `shared/src/plans.ts`.
 - **Security, Privacy and Terms** say what is there now: two-step sign-in, the list of devices, the history. The help center has answers for the new things, and the Updates page has four entries.
 
+- **Business is $25** a person a month, $20 by the year (the user, 31 December 2026). `shared/src/plans.ts` is the only place it is written.
+- **Server tests no longer fail now and then.** They could be given a port another program on this Mac held, and that program answered. `server/test/support/ownPort.ts` says how.
+
 ## Round 2 must know
 
 - A table, column or setting that is new needs a decision in `features/history/decided.ts`; a route or right that is new needs one in `features/plans/lock.ts`. The tests say so when it is missing.
