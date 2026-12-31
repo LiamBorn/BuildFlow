@@ -36,7 +36,8 @@ import { createLoginGuard, humanSeconds, type LimitBackend, type RateLimiter } f
 import type { ScheduleLiveHub } from "../../schedule/live.js";
 import { keysAreLocked, keyUri, lockUp, matchBackupCode, matchCode, newBackupCodes, newKey, openUp, readCode } from "./codes.js";
 import { describeDevice } from "./devices.js";
-import { reportSignInEvent, type SignInWay } from "./events.js";
+import { reportSignInEvent, type SignInEvent, type SignInWay } from "./events.js";
+import { noteSignIn } from "./history.js";
 import {
   emailChangedMail,
   lostPhoneAskMail,
@@ -142,6 +143,15 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
   const guard = createLoginGuard(limitBackend);
   const nowIso = () => new Date().toISOString();
   const isDemo = (account: Pick<Account, "email">) => account.email === DEMO_ACCOUNT_EMAIL;
+  /** Tells whoever listens, and the history of the workspace. A history that can't be written never stops somebody from signing in. */
+  const report = (event: Omit<SignInEvent, "at">) => {
+    const whole = reportSignInEvent(event);
+    try {
+      noteSignIn(mainStore, whole);
+    } catch (error) {
+      console.error("[sign-in] the history failed:", error instanceof Error ? error.message : error);
+    }
+  };
 
   /* ── what is kept ─────────────────────────────────────────────────────────── */
 
@@ -223,7 +233,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       return mainStore.createSession(account.id, org.id, device).token;
     });
     res.cookie(SESSION_COOKIE, token, sessionCookieOptions(remember ? SESSION_TTL_MS : null));
-    if (!isDemo(account)) reportSignInEvent({ kind: "signed-in", accountId: account.id, orgId: org.id, way, device: deviceName(device) });
+    if (!isDemo(account)) report({ kind: "signed-in", accountId: account.id, orgId: org.id, way, device: deviceName(device) });
   };
 
   const touched = new Map<string, number>();
@@ -264,7 +274,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
         // the three days are over and nobody stopped them
         turnOff(account.id);
         open(res, account, org, remember, way);
-        reportSignInEvent({ kind: "second-step-off", accountId: account.id, orgId: org.id, because: "lost-phone" });
+        report({ kind: "second-step-off", accountId: account.id, orgId: org.id, because: "lost-phone" });
         mail(
           account.email,
           secondStepOffMail(
@@ -368,7 +378,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       if (hash) {
         mainStore.run("UPDATE backup_codes SET usedAt = ? WHERE accountId = ? AND codeHash = ?", [nowIso(), account.id, hash]);
         mainStore.flush();
-        reportSignInEvent({ kind: "backup-code-used", accountId: account.id, orgId: account.orgId });
+        report({ kind: "backup-code-used", accountId: account.id, orgId: account.orgId });
         await guard.clear(key);
         return done(true);
       }
@@ -376,7 +386,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
 
     await guard.noteFailure(key);
     if ((await guard.lockedFor(key)) > 0 && (await limiter.hit("second-step-mail", account.id, 1, 6 * HOUR)).ok) {
-      reportSignInEvent({ kind: "second-step-locked", accountId: account.id, orgId: account.orgId });
+      report({ kind: "second-step-locked", accountId: account.id, orgId: account.orgId });
       mail(account.email, wrongCodesMail(appOriginFor(req), here(req)));
     }
     const words =
@@ -430,7 +440,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
     });
     const gone = new Set(sessions.map((row) => row.token));
     live().signOut((token) => gone.has(token));
-    reportSignInEvent({ kind: "password-changed", accountId: account.id, orgId: account.orgId, way: "reset" });
+    report({ kind: "password-changed", accountId: account.id, orgId: account.orgId, way: "reset" });
   };
 
   const changePassword = async (req: express.Request, account: Account, proof: string, next: string): Promise<Outcome<true>> => {
@@ -456,7 +466,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
     });
     const gone = new Set(others.map((session) => session.token));
     live().signOut((token) => gone.has(token));
-    reportSignInEvent({ kind: "password-changed", accountId: account.id, orgId: account.orgId, device: here(req), count: others.length });
+    report({ kind: "password-changed", accountId: account.id, orgId: account.orgId, device: here(req), count: others.length });
     mail(account.email, passwordChangedMail(appOriginFor(req), here(req)));
     return done(true);
   };
@@ -471,7 +481,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       keep(before.id, { lostReadyAt: null, lostEndsAt: null });
       mainStore.run("DELETE FROM auth_tokens WHERE accountId = ? AND kind != 'verify'", [before.id]);
     });
-    reportSignInEvent({ kind: "email-changed", accountId: before.id, orgId: before.orgId, device: here(req) });
+    report({ kind: "email-changed", accountId: before.id, orgId: before.orgId, device: here(req) });
     mail(before.email, emailChangedMail(appOriginFor(req), here(req)));
   };
 
@@ -545,7 +555,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       if (wasWaiting) keep(account.id, { lostReadyAt: null, lostEndsAt: null }); // they have their phone, or a code
       open(res, account, org, ticket.remember === 1, ticket.way);
       res.clearCookie(TICKET_COOKIE, ticketCookie());
-      if (wasWaiting) reportSignInEvent({ kind: "lost-phone-stopped", accountId: account.id, orgId: org.id });
+      if (wasWaiting) report({ kind: "lost-phone-stopped", accountId: account.id, orgId: org.id });
       return done({ account, org });
     },
 
@@ -575,7 +585,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       const stopToken = mainStore.createAuthToken(account.id, "lost-phone-stop", LOST_WAIT_MS + LOST_OPEN_MS); // saves the line above too
       const link = `${appOriginFor(req)}/#lost-phone?do=stop&token=${encodeURIComponent(stopToken)}`;
       mail(account.email, lostPhoneStartedMail(link));
-      reportSignInEvent({ kind: "lost-phone-started", accountId: account.id, orgId: account.orgId, device: here(req) });
+      report({ kind: "lost-phone-started", accountId: account.id, orgId: account.orgId, device: here(req) });
       return done({ readyAt, stopToken });
     },
 
@@ -586,7 +596,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       if (security(account.id).lostReadyAt) {
         keep(account.id, { lostReadyAt: null, lostEndsAt: null });
         mainStore.flush();
-        reportSignInEvent({ kind: "lost-phone-stopped", accountId: account.id, orgId: account.orgId });
+        report({ kind: "lost-phone-stopped", accountId: account.id, orgId: account.orgId });
       }
       return done(true);
     },
@@ -623,7 +633,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
         });
         return freshBackupCodes(account.id);
       });
-      reportSignInEvent({ kind: "second-step-on", accountId: account.id, orgId: account.orgId, device: here(req) });
+      report({ kind: "second-step-on", accountId: account.id, orgId: account.orgId, device: here(req) });
       mail(account.email, secondStepOnMail(appOriginFor(req), here(req)));
       return done({ backupCodes });
     },
@@ -633,7 +643,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       if (!proved.ok) return proved;
       if (security(account.id).secret === null) return done(true);
       turnOff(account.id);
-      reportSignInEvent({ kind: "second-step-off", accountId: account.id, orgId: account.orgId, because: "asked", device: here(req) });
+      report({ kind: "second-step-off", accountId: account.id, orgId: account.orgId, because: "asked", device: here(req) });
       mail(account.email, secondStepOffMail(appOriginFor(req), `It was turned off in ${here(req)}.`));
       return done(true);
     },
@@ -643,7 +653,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       if (!proved.ok) return proved;
       if (security(account.id).secret === null) return refuse(409, "second_step_is_off", "Turn two-step sign-in on first.");
       const backupCodes = mainStore.transaction(() => freshBackupCodes(account.id));
-      reportSignInEvent({ kind: "backup-codes-made", accountId: account.id, orgId: account.orgId, device: here(req) });
+      report({ kind: "backup-codes-made", accountId: account.id, orgId: account.orgId, device: here(req) });
       mail(account.email, newBackupCodesMail(appOriginFor(req), here(req)));
       return done({ backupCodes });
     },
@@ -660,7 +670,7 @@ export function createSignIn({ mainStore, limiter, limitBackend, live, appOrigin
       if (id !== null && rows.length === 0) return refuse(404, "device_not_found", "That device is signed out already.");
       if (rows.length === 0) return done(0);
       endSessions(rows);
-      reportSignInEvent({
+      report({
         kind: "device-signed-out",
         accountId: account.id,
         orgId: account.orgId,

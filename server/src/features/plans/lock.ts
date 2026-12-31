@@ -14,6 +14,7 @@ import type { Plans } from "./standing.js";
 export const GOES_ON_WITHOUT_PLAN: ReadonlySet<Capability> = new Set<Capability>([
   // reading and taking along
   "schedule.read",
+  "history.read",
   "reports.read",
   "timecard.read",
   "feeds.read",

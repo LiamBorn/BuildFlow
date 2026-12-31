@@ -1,13 +1,16 @@
 // Runs one heavy command at a time across all the launch chats (tests, type checks, builds, anything with a browser). This Mac has 8 GB.
 //   node docs/plans/launch/tools/turn.mjs <chat> -- npx vitest run client/src/tests/settings.test.tsx
-// Waits until it is this chat's turn, runs the command, gives the turn on. Waiting can take long, so run it in the background.
+// Waits until it is this chat's turn, runs the command, gives the turn on. First come, first served. Waiting can take long, so run it in
+// the background.
 //   node docs/plans/launch/tools/turn.mjs --who     says who has the turn
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
-const TURN = join(tmpdir(), "buildflow-launch-turn");
+const TURN = join(process.env.TURN_DIR ?? tmpdir(), "buildflow-launch-turn");
+/** Who is waiting: a file each, named after when they came and their process, so the names sort in the order of coming. */
+const LINE = join(process.env.TURN_DIR ?? tmpdir(), "buildflow-launch-line");
 const NOTE = join(TURN, "who.json");
 const args = process.argv.slice(2);
 const holder = () => {
@@ -25,9 +28,24 @@ const alive = (pid) => {
     return e.code === "EPERM";
   }
 };
+/** Those still waiting, the first one first. Whoever was stopped while waiting is taken off. */
+const inLine = () => {
+  let names = [];
+  try {
+    names = readdirSync(LINE).sort();
+  } catch {
+    return names; // nobody ever waited
+  }
+  return names.filter((name) => {
+    if (alive(Number(name.split("-")[1]))) return true;
+    rmSync(join(LINE, name), { force: true });
+    return false;
+  });
+};
 if (args[0] === "--who") {
   const at = holder();
   console.log(at && alive(at.pid) ? `${at.chat}, since ${at.since}: ${at.command}` : "nobody");
+  for (const [i, name] of inLine().entries()) console.log(`  ${i + 1}. ${name.split("-").slice(2).join("-")}`);
   process.exit(0);
 }
 const cut = args.indexOf("--");
@@ -69,14 +87,25 @@ const give = () => {
 };
 const began = Date.now();
 let said = "";
-while (!take()) {
+const ticket = `${began}-${process.pid}-${chat.replace(/[^\w-]/g, "")}`;
+mkdirSync(LINE, { recursive: true });
+writeFileSync(join(LINE, ticket), "");
+process.on("exit", () => rmSync(join(LINE, ticket), { force: true }));
+for (const [signal, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143]
+])
+  process.once(signal, () => !child && process.exit(code));
+let child;
+while (inLine()[0] !== ticket || !take()) {
   const at = holder();
   if (at && at.chat !== said) console.log(`waiting for ${(said = at.chat)}: ${at.command}`);
-  await new Promise((r) => setTimeout(r, 1500 + Math.random() * 1500));
+  await new Promise((r) => setTimeout(r, 300));
 }
+rmSync(join(LINE, ticket), { force: true });
 const waited = Math.round((Date.now() - began) / 1000);
 if (waited > 5) console.log(`my turn after ${waited} s`);
-const child = spawn("nice", ["-n", "5", ...command], { stdio: "inherit" });
+child = spawn("nice", ["-n", "5", ...command], { stdio: "inherit" });
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
   process.on(signal, () => {
     child.kill(signal);

@@ -77,6 +77,7 @@ import { NOTIFICATION_STATE_SETTING, buildNotificationItems } from "@buildflow/s
 import { CURRENT_RELEASE } from "@buildflow/shared";
 import { registerFeatures } from "./features/index.js";
 import { keepHistory } from "./features/history/routes.js";
+import { thisIs } from "./features/history/who.js";
 import { openKeysWarning } from "./features/sign-in/codes.js";
 import type { SignInWay } from "./features/sign-in/events.js";
 import { answerRefusal, createSignIn, SECOND_STEP_NEEDED } from "./features/sign-in/service.js";
@@ -87,7 +88,7 @@ import { authenticateDevice, DESKTOP_TOKEN_PATH, isDesktopApiPath, LAST_SEEN_INT
 import { mergeNotificationStateSetting, type TaskOutcome } from "./desktopInboxRoutes.js";
 import { DesktopNudges } from "./desktopNudges.js";
 import crypto from "node:crypto";
-import { parseCookies, verifyPassword, secretsMatch, cookiesAreSecure, SESSION_COOKIE } from "./auth.js";
+import { newId, parseCookies, verifyPassword, secretsMatch, cookiesAreSecure, SESSION_COOKIE } from "./auth.js";
 import { AI_QUESTION_LIMIT } from "./ai.js";
 import { analyzeSchedule, buildImportPlan, parseSchedule, ScheduleImportError } from "./import/index.js";
 import { detectDelayRisks } from "./delayiq.js";
@@ -1108,6 +1109,15 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
     const demo = account.email === DEMO_ACCOUNT_EMAIL;
     return { account, org, demo, readOnly: demo && demoLockOn() };
   };
+  /**
+   * The id for a login that is about to be made. Said before anything is saved, because the history would otherwise name whoever this
+   * browser was until now: mostly the shared demo, which every visitor of the public pages is in.
+   */
+  const newPerson = (name: string): string => {
+    const id = newId("acct");
+    thisIs({ id, name: name.trim() });
+    return id;
+  };
   /* Every sign-in ends here. False: the person has a second step, no session was opened, and the caller
      answers SECOND_STEP_NEEDED instead of a session (features/sign-in/service.ts, "the one door"). */
   const signIn = createSignIn({ mainStore, limiter, limitBackend, live: () => live, appOriginFor });
@@ -1135,8 +1145,10 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       res.status(409).json({ error: "An account with this email already exists.", field: "email", code: "email_taken" });
       return;
     }
+    const id = newPerson(name);
     const org = mainStore.createOrg(orgName);
     const account = mainStore.createAccount({
+      id,
       orgId: org.id,
       email,
       password,
@@ -1543,8 +1555,10 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
             .split(".")[0]
             .replace(/[-_]+/g, " ")
             .replace(/\b\w/g, (c) => c.toUpperCase());
+    const id = newPerson(identity.name || identity.email.split("@")[0]);
     const org = mainStore.createOrg(orgName);
     const account = mainStore.createAccount({
+      id,
       orgId: org.id,
       email: identity.email,
       password: crypto.randomBytes(32).toString("base64url"), // unusable; "Forgot password?" sets a real one
@@ -1791,6 +1805,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       return;
     }
     const account = mainStore.createAccount({
+      id: newPerson(parsed.data.name),
       orgId: org.id,
       email: invite.email,
       password: parsed.data.password,

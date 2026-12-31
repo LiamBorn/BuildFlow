@@ -20,7 +20,7 @@ On 2026-12-31 the user looked at the plan and said: "Look through the plan that 
 | after launch | daily-log | Feature 9 | 5231 | 4351 |
 | after launch | files | Feature 10 | 5232 | 4352 |
 
-A round starts when the one before it is put together. Only the chat that wrote this file puts branches together. Round 0 is done (`41b3f72`). The app makes no new worktree with less than 5.4 GB free on the disk, and says nothing when it refuses: look whether the worktree is there after starting a chat. A chat started from a card gets a worktree cut from an older branch, so its first step is `git merge --ff-only claude/recastable-redesign-fca6ef`.
+A round starts when the one before it is put together. Only the chat that wrote this file puts branches together. Round 0 is done (`41b3f72`), and so is round 1 (`notes/round-1.md`). The app makes no new worktree with less than 5.4 GB free on the disk, and says nothing when it refuses: look whether the worktree is there after starting a chat. A chat started from a card gets a worktree cut from an older branch, so its first step is `git merge --ff-only claude/recastable-redesign-fca6ef`.
 
 ## Picks (the ones with a star in the plan)
 

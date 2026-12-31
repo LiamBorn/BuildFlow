@@ -189,7 +189,7 @@ import {
   plannedPercentAt,
   scheduleCalendar
 } from "@buildflow/shared";
-import { PLANS, dollars } from "@buildflow/shared";
+import { HISTORY_LIMITS, PLANS, dollars } from "@buildflow/shared";
 import { NOTIFICATION_STATE_SETTING, greetingFor, type LinkDestination } from "@buildflow/shared";
 import {
   applyBusinessProfile,
@@ -895,7 +895,7 @@ const lockedAddOnOf = (page: Page, data: BootstrapPayload | null): OnboardingPro
 type AddOnCatalogEntry = { price: string; unit: string; includedIn: ProductPlanId[]; pitch: string };
 const ADD_ON_CATALOG: Record<OnboardingProductId, AddOnCatalogEntry> = {
   "time-cards": {
-    price: "$8",
+    price: formatPlanUsd(TIMECARD_PRICE),
     unit: "per user / month",
     includedIn: ["business", "enterprise"],
     pitch: "Crew hours logged against jobs and approved for payroll and job costing."
@@ -7177,7 +7177,7 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
     titleEm: "handled with care.",
     summary:
       "How BuildFlow collects, uses, and protects the information you and your crews share with us — and the choices and rights you have over it.",
-    updated: "Last updated July 15, 2026",
+    updated: "Last updated December 31, 2026",
     sections: [
       {
         id: "overview",
@@ -7196,7 +7196,8 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
             list: [
               "Information you give us — your name, email, company, phone number, and team size when you create an account, join the waitlist, or write to us.",
               "Information your team enters — the projects, jobs, crews, schedules, materials, time cards, field updates, photos, and notes you add while using BuildFlow (“Customer Data”).",
-              "Information your browser sends — one cookie that keeps you signed in, and your IP address, which we use to limit sign-in tries and other misuse."
+              "Information your browser sends — the cookie that keeps you signed in, your IP address, which we use to limit sign-in tries and other misuse, and which browser and kind of device you sign in with, so that you can see where you are signed in.",
+              "What people do in a workspace — who changed what and when, and who signed in. The Owner and Admins of that workspace can read it, and everybody in it sees what changed on a project."
             ]
           }
         ]
@@ -7237,7 +7238,7 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
         id: "cookies",
         title: "Cookies & analytics",
         body: [
-          "BuildFlow sets one cookie, which keeps you signed in for up to 30 days. If you haven't signed in, it opens the demo for you, so you get it by visiting this website, too. Your browser also remembers a few choices, such as light or dark. We use no advertising cookies and no analytics. If that changes, we will say so here first."
+          "BuildFlow sets one cookie, which keeps you signed in for up to 30 days. If you haven't signed in, it opens the demo for you, so you get it by visiting this website, too. With two-step sign-in, a second cookie holds your place for ten minutes while you type the code. Your browser also remembers a few choices, such as light or dark. We use no advertising cookies and no analytics. If that changes, we will say so here first."
         ]
       },
       {
@@ -7292,7 +7293,7 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
     titleNormal: "The terms of ",
     titleEm: "using BuildFlow.",
     summary: "The agreement that governs your access to and use of BuildFlow’s scheduling program, website, and related services.",
-    updated: "Last updated July 15, 2026",
+    updated: "Last updated December 31, 2026",
     sections: [
       {
         id: "agreement",
@@ -7327,7 +7328,7 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
         id: "subscriptions",
         title: "Subscriptions, trials & billing",
         body: [
-          `A new workspace starts with ${FREE_DAYS} days of the whole program. No card is asked for, and nothing is charged when the days are over: the Owner picks the Free plan or a paid one. Paid plans are billed in advance on a recurring basis until cancelled. Fees are non-refundable except where required by law. We may change pricing with reasonable notice, effective on your next billing cycle.`
+          `A new workspace starts with ${FREE_DAYS} days of the whole program. No card is asked for, and nothing is charged when the days are over: the Owner picks the Free plan or a paid one. Until then the workspace can be read and exported, but not changed. Paid plans are billed in advance on a recurring basis until cancelled. Fees are non-refundable except where required by law. We may change pricing with reasonable notice, effective on your next billing cycle.`
         ]
       },
       {
@@ -7395,7 +7396,7 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
     titleNormal: "Security, ",
     titleEm: "built in.",
     summary: "What BuildFlow does to protect your schedules, your projects and what your crews report. Only what is there today.",
-    updated: "Last updated July 15, 2026",
+    updated: "Last updated December 31, 2026",
     sections: [
       {
         id: "overview",
@@ -7413,7 +7414,8 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
               "Passwords are stored scrambled (hashed with scrypt). Nobody can read them back, us included.",
               "After five wrong passwords, signing in to that account stops for 15 minutes.",
               "The link that confirms an email works for 24 hours, the one that sets a new password for one hour, and an invitation for seven days.",
-              "A new password signs you out on every device.",
+              "You can turn on a second step: BuildFlow then also asks for a code from an app on your phone. Eight spare codes get you in without it.",
+              "You see every device you are signed in on, and can sign it out. A new password signs out all the others.",
               "You stay signed in for up to 30 days, through a cookie that scripts on the page can’t read."
             ]
           }
@@ -7424,6 +7426,13 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
         title: "Who can do what",
         body: [
           "Everybody in a workspace is an Owner, an Admin or a Member. Members read the schedule, post field updates and put in their own time. Admins also change jobs, crews, projects, materials and equipment. Only an Owner changes roles, the plan and billing. The program checks this on every change, not only on the screen."
+        ]
+      },
+      {
+        id: "history",
+        title: "Who changed what",
+        body: [
+          `BuildFlow keeps a history of a workspace: who changed what and when, with the value before and after, and who signed in. It holds the last ${HISTORY_LIMITS.lines.toLocaleString("en-US")} changes, for up to a year. The Owner and Admins see all of it, and everybody sees what changed on a project. Links, passwords and door codes it recognizes in a note are left out.`
         ]
       },
       {
@@ -7457,7 +7466,7 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
         id: "missing",
         title: "What we don’t have yet",
         body: [
-          "A second step at sign-in, a list of who changed what, a security certificate such as SOC 2, and encryption of the stored files by the program itself. If one of these is a must for you, ask us before you start."
+          "A security certificate such as SOC 2, and encryption of the stored files by the program itself. If one of these is a must for you, ask us before you start."
         ]
       },
       {

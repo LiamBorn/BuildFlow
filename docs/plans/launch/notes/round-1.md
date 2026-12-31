@@ -1,0 +1,17 @@
+# Round 1, put together (31 December 2026)
+
+The four branches of round 1 (`honest-site`, `history`, `sign-in`, `plans`) are joined on `claude/recastable-redesign-fca6ef`. What each one built is in its own note beside this one. This is what was added so that they work as one program.
+
+## What was connected
+
+- **Sign-ins are in the history.** `server/src/features/sign-in/history.ts` writes a line for signing in and out, two-step sign-in on or off, a spare code used, a password changed, a lost phone. The history hides nothing else about them. Signing up and joining with an invite had their own lines already.
+- **A new person is named from the first line.** Every visitor of the public pages is in the shared demo, so the history said that "Demo User" had made a new customer's workspace. `newPerson` in `app.ts` says who it is before anything is saved, in all three ways in (signing up, Google or Microsoft, an invite).
+- **The history can be read without a plan**, like everything else that is only reading. So can everything about signing in.
+- **One place for the prices.** The public pages take prices, the number of free days and the free plan's five people from `shared/src/plans.ts`.
+- **Security, Privacy and Terms** say what is there now: two-step sign-in, the list of devices, the history. The help center has answers for the new things, and the Updates page has four entries.
+
+## Round 2 must know
+
+- A table, column or setting that is new needs a decision in `features/history/decided.ts`; a route or right that is new needs one in `features/plans/lock.ts`. The tests say so when it is missing.
+- A route that makes a login says who it is first (`thisIs` in `features/history/who.ts`).
+- `turn.mjs` is first come, first served now, and `--who` lists who is waiting. Chats that started waiting with the older one may still go first.

@@ -65,6 +65,60 @@ export type Update = {
 
 export const UPDATES: readonly Update[] = [
   {
+    id: "history-of-changes",
+    date: "2026-12-31",
+    icon: "updates",
+    title: "See who changed what",
+    summary:
+      "BuildFlow now keeps a history: who changed what and when, with the value before and after, and an Undo where nothing gets lost.",
+    points: [
+      "Open a project and choose History to see everything that changed on it.",
+      "The Workspace Owner and Admins find the whole list in Settings, under History, with a search and a filter by person.",
+      "Undo sits on the line itself. Where it can't be done, the question mark says why.",
+      "BuildFlow leaves out links, passwords and gate codes it recognizes in your notes."
+    ],
+    link: { page: "projects", label: "Open Projects" }
+  },
+  {
+    id: "safer-sign-in",
+    date: "2026-12-31",
+    icon: "roles",
+    title: "Safer sign-in",
+    summary: "Ask for a code from your phone each time you sign in. See where you are signed in, and sign a device out.",
+    points: [
+      "Turn it on in Settings, Security. You scan a square code with an app on your phone.",
+      "Eight spare codes get you in when the phone isn't there.",
+      "You can change your password while signed in. Your other devices are signed out then.",
+      "Changing your email asks for your password."
+    ],
+    link: { page: "settings", view: "security", label: "Open Security" }
+  },
+  {
+    id: "plans-and-free-days",
+    date: "2026-12-31",
+    icon: "launch",
+    title: "Plans and billing in one place",
+    summary: "Billing in Settings shows where your workspace stands, what each plan costs for your people, and the way to your bills.",
+    points: [
+      "Once paid plans start, every workspace first gets 14 days with everything open.",
+      "Without a plan you can still read and download everything. Nothing is deleted or hidden.",
+      "Free is for up to 5 people. Nobody has to leave when there are more."
+    ],
+    link: { page: "settings", view: "billing", label: "Open Billing" }
+  },
+  {
+    id: "a-help-center-for-today",
+    date: "2026-12-31",
+    icon: "guide",
+    title: "A help center for today's BuildFlow",
+    summary: "The help is written again: your first week in four steps, BuildFlow on a phone, prices, your data, and what works with it.",
+    points: [
+      "Your first week shows each step with a picture.",
+      "The public pages now show the program as it is, with new pictures and films.",
+      "The Security page says what is in place, and what isn't yet."
+    ]
+  },
+  {
     id: "names-beside-the-icons",
     date: "2026-12-30",
     icon: "sidebar",

@@ -6,6 +6,9 @@
  */
 import type { OnboardingProductId, PlanId } from "./index";
 
+/** People Free is for. */
+export const FREE_PEOPLE = 5;
+
 /** Days with everything open, for every workspace, the second and third one too. After them it is Free or a paid plan. */
 export const FREE_DAYS = 14;
 
@@ -40,9 +43,9 @@ export const PLANS: Record<PlanId, PlanRow> = {
     id: "free",
     name: "Free",
     monthly: 0,
-    people: 5,
+    people: FREE_PEOPLE,
     includes: [],
-    points: ["Up to 5 people", "The schedule, field updates and reports"]
+    points: [`Up to ${FREE_PEOPLE} people`, "The schedule, field updates and reports"]
   },
   pro: {
     id: "pro",

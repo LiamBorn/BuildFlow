@@ -1,7 +1,6 @@
 /**
- * Everything that happens to somebody's sign-in goes through reportSignInEvent, and nowhere else. The history of changes joins here:
- *
- *   onSignInEvent((event) => writeDown(event));
+ * Everything that happens to somebody's sign-in goes through reportSignInEvent, and nowhere else. service.ts hands each one on to the
+ * history of changes (history.ts); anything else that wants to know listens with onSignInEvent.
  *
  * An event never holds a code, a key, a password or an address, so whatever listens can keep it as it is.
  */
@@ -43,7 +42,7 @@ export function onSignInEvent(listener: (event: SignInEvent) => void): () => voi
   return () => void listeners.delete(listener);
 }
 
-export function reportSignInEvent(event: Omit<SignInEvent, "at">): void {
+export function reportSignInEvent(event: Omit<SignInEvent, "at">): SignInEvent {
   const whole: SignInEvent = { ...event, at: new Date().toISOString() };
   if (process.env.NODE_ENV !== "test") console.log(`[sign-in] ${whole.kind} ${whole.accountId}${whole.way ? ` (${whole.way})` : ""}`);
   for (const listener of listeners) {
@@ -54,4 +53,5 @@ export function reportSignInEvent(event: Omit<SignInEvent, "at">): void {
       console.error("[sign-in] a listener failed:", error instanceof Error ? error.message : error);
     }
   }
+  return whole;
 }

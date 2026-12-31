@@ -2,10 +2,11 @@
  * The help center, topic by topic. Written again on 2026-12-31 for the BuildFlow of that day; every
  * step was tried in the program.
  *
- * When something in the program changes, change it here too. What the other launch chats add
- * (two-step sign-in, history, taking all data along, deleting) belongs in here once it has landed;
- * docs/plans/launch/notes/honest-site.md lists what goes where.
+ * When something in the program changes, change it here too. Taking all data along and deleting a
+ * workspace belong in here once they have landed; docs/plans/launch/notes/honest-site.md lists what
+ * goes where.
  */
+import { HISTORY_LIMITS } from "@buildflow/shared";
 import { CalendarDays, Database, HardHat, LifeBuoy, Plug, Wallet, type LucideIcon } from "lucide-react";
 import { ACCOUNT_CALENDARS_ON, HELP_EMAIL, HELP_REPLY_TIME } from "./cta";
 import { FREE_DAYS, FREE_PLAN_SEATS, TIMECARD_PRICE, formatPlanUsd, planById, planRate } from "./plans";
@@ -74,7 +75,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: "I moved the wrong job.",
-        a: "Press Undo in the message at the bottom. It stays for a few seconds after every move. After that, drag the job back."
+        a: "Press Undo in the message at the bottom. It stays for a few seconds after every move. After that, open the project, choose History and press Undo on that line."
       },
       {
         q: "What do the warnings mean?",
@@ -124,6 +125,10 @@ export const HELP_TOPICS: HelpTopic[] = [
         q: "I can't sign in.",
         a: "Press Forgot password on the sign-in page; the link in the email works for an hour. After five wrong passwords, wait 15 minutes."
       },
+      {
+        q: "It asks for a code when I sign in.",
+        a: "You turned on two-step sign-in. Open the app on your phone that shows your codes and type the one for BuildFlow, or use one of your eight spare codes. Without either, press “I have neither”: it takes three days."
+      },
       { q: "My invitation doesn't work any more.", a: "An invitation is good for seven days. Ask for a new one." }
     ]
   },
@@ -141,7 +146,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: `What happens after the ${FREE_DAYS} days?`,
-        a: `The Owner picks a plan: Free for up to ${FREE_PLAN_SEATS} people, or a paid one. Your schedule stays as it is.`
+        a: `The Owner picks a plan in Settings, under Billing: Free for up to ${FREE_PLAN_SEATS} people, or a paid one. Until then everybody can read and export everything, but not change it. Nothing is deleted.`
       },
       {
         q: "What is the difference between the plans?",
@@ -171,6 +176,14 @@ export const HELP_TOPICS: HelpTopic[] = [
         link: { label: "Read the security page", hash: "#security" }
       },
       {
+        q: "Who changed what?",
+        a: `Open a project and choose History to see what changed on it, who did it and when. An Owner or Admin finds the whole list in Settings, under History. It keeps the last ${HISTORY_LIMITS.lines.toLocaleString("en-US")} changes, for up to a year.`
+      },
+      {
+        q: "How do I make my sign-in safer?",
+        a: "Open Settings, then Security, and turn on two-step sign-in: from then on BuildFlow also asks for a code from an app on your phone. The same page shows where you are signed in, and signs a device out."
+      },
+      {
         q: "How do I take data out?",
         a: "Press Export on the page you're looking at. The schedule pages, Projects, Crews, Inventory, Field Updates, DelayIQs, Reports and TimeCard each give you a CSV file, which opens in any spreadsheet."
       },
@@ -186,7 +199,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: "Can I get something back that I deleted?",
-        a: "Right after a move on the schedule there is an Undo. Anything else you deleted has to be put in again."
+        a: "Often. In the history, a change that can be taken back has an Undo beside it, and a question mark says why another can't. A deleted project can't be brought back: its reports and photos went with it."
       }
     ]
   },

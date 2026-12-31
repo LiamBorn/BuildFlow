@@ -614,7 +614,8 @@ function people(tell: Telling): Say[] {
     if (part.o === "d" && !sent.some((other) => other.s === part.s))
       says.push({ rank: 7, title: `Took back the invite to ${part.s}`, parts: [part] });
     if (part.o === "u" && part.c.sentAt && !part.c.acceptedAt)
-      says.push({ rank: 7, title: `Sent ${part.s} the invite again`, parts: [part] });
+      // again, or for the first time: it waits until whoever wrote it has confirmed their own email
+      says.push({ rank: 7, title: `Sent ${part.s} the invite`, parts: [part] });
     if (part.o === "u" && part.c.permission)
       says.push({ rank: 7, title: changedWords(tell.changes(part), `the invite to ${part.s}`), parts: [part] });
   }

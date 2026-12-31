@@ -224,12 +224,12 @@ describe("the five-step signup and setup", () => {
     expect(onFinish).toHaveBeenLastCalledWith("free", 75);
   });
 
-  it("recommends Pro, on a trial, when the size is skipped", async () => {
+  it("recommends Pro, after the free days, when the size is skipped", async () => {
     render(<OnboardingFlow {...props({ entry: "additional-products" })} />);
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(await screen.findByRole("heading", { name: "Pro" })).toBeInTheDocument();
     expect(screen.getByText(/Pro has no limit on people/)).toBeInTheDocument();
-    expect(screen.getByText(/Starts a 14-day trial/)).toBeInTheDocument();
+    expect(screen.getByText(/The first 14 days are free, with everything open/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with Pro" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue for free" })).toBeInTheDocument();
   });

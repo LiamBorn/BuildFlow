@@ -2,10 +2,10 @@
  * What the public pages say about the plans, and the only place they get a price or a limit from.
  *
  * Every plan runs the same program: they differ in how many people they are for, in TimeCard and in
- * price, and that is all that is said here (2026-12-31). The numbers are the ones below; when the
- * shared table of plans (shared/src/plans.ts) is there, they come from it and nothing else here has
- * to change, because every sentence is made from them.
+ * price, and that is all that is said here (2026-12-31). The numbers come from the shared table of
+ * plans (shared/src/plans.ts), the one the server charges by, and every sentence is made from them.
  */
+import { ADD_ONS, FREE_DAYS, FREE_PEOPLE, PLANS, YEARLY_SAVING, dollars, pricePerPerson } from "@buildflow/shared";
 import { BriefcaseBusiness, Building2, CheckCircle2, PlayCircle, type LucideIcon } from "lucide-react";
 import { MAIN_CTA } from "./cta";
 
@@ -14,25 +14,24 @@ export type ProductPlanId = "free" | "pro" | "business" | "enterprise";
 export type BillingPeriod = "monthly" | "yearly";
 
 /** Dollars for one person and one month, paid by the month. Enterprise is agreed with each customer. */
-export const PLAN_PRICES: Record<ProductPlanId, number | null> = { free: 0, pro: 20, business: 48, enterprise: null };
-/** What paying for a whole year saves. */
-export const YEARLY_DISCOUNT = 0.2;
-/** People Free is for. */
-export const FREE_PLAN_SEATS = 5;
-/** Days with everything open, before Free or a paid plan is picked. */
-export const FREE_DAYS = 14;
-/** TimeCard on Free and Pro: dollars for one person and one month. */
-export const TIMECARD_PRICE = 8;
-
-export function formatPlanUsd(value: number): string {
-  return Number.isInteger(value) ? `$${value.toLocaleString()}` : `$${value.toFixed(2)}`;
-}
-/** What one person costs for one month in this billing period; null for Enterprise. */
-export const planRate = (id: ProductPlanId, period: BillingPeriod): number | null => {
-  const monthly = PLAN_PRICES[id];
-  if (monthly === null) return null;
-  return period === "yearly" ? Math.round(monthly * (1 - YEARLY_DISCOUNT) * 100) / 100 : monthly;
+export const PLAN_PRICES: Record<ProductPlanId, number | null> = {
+  free: PLANS.free.monthly,
+  pro: PLANS.pro.monthly,
+  business: PLANS.business.monthly,
+  enterprise: PLANS.enterprise.monthly
 };
+/** What paying for a whole year saves. */
+export const YEARLY_DISCOUNT = YEARLY_SAVING;
+/** People Free is for. */
+export const FREE_PLAN_SEATS = FREE_PEOPLE;
+/** Days with everything open, before Free or a paid plan is picked. */
+export { FREE_DAYS };
+/** TimeCard on Free and Pro: dollars for one person and one month. */
+export const TIMECARD_PRICE = ADD_ONS["time-cards"].monthly;
+
+export const formatPlanUsd = dollars;
+/** What one person costs for one month in this billing period; null for Enterprise. */
+export const planRate = (id: ProductPlanId, period: BillingPeriod): number | null => pricePerPerson(id, period);
 const usd = (id: "pro" | "business", period: BillingPeriod = "monthly") => formatPlanUsd(planRate(id, period) ?? 0);
 
 export type ProductPlan = {
@@ -176,7 +175,7 @@ export const PLAN_FAQS: Record<ProductPlanId, Faq[]> = {
     },
     {
       q: `What are the first ${FREE_DAYS} days?`,
-      a: `Every new workspace starts with ${FREE_DAYS} days of everything, TimeCard too. After that you stay on Free or pick a paid plan.`
+      a: `Every new workspace starts with ${FREE_DAYS} days of everything, TimeCard too. After that you pick Free or a paid plan. Until you do, you can read and export everything, but not change it.`
     },
     { q: "Can we move to a paid plan later?", a: MOVE },
     { q: "Can we get our data out?", a: DATA }

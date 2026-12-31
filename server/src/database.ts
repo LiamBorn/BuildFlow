@@ -2964,6 +2964,8 @@ export class BuildFlowStore {
   }
 
   createAccount(input: {
+    /** When it had to be known before the login was made (app.ts, newPerson). */
+    id?: string;
     orgId: string;
     email: string;
     password: string;
@@ -2976,7 +2978,7 @@ export class BuildFlowStore {
     emailVerifiedAt?: string;
   }): Account {
     const row: AccountRow = {
-      id: newId("acct"),
+      id: input.id ?? newId("acct"),
       orgId: input.orgId,
       email: input.email.trim().toLowerCase(),
       passwordHash: hashPassword(input.password),
