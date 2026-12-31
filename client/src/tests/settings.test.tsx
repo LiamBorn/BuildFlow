@@ -164,24 +164,17 @@ describe("Settings", () => {
     await enterDashboard();
     const rail = await openSettings();
 
-    for (const group of ["Account", "Workspace", "Features", "Admin"]) {
+    for (const group of ["Account", "Workspace", "Admin"]) {
       expect(within(rail).getByRole("heading", { name: group })).toBeInTheDocument();
     }
 
     // [rail label, page title, a heading inside the panel]
     const categories = [
       ["Liam", "Liam", "Name and email"],
-      ["Preferences", "Preferences", "Appearance"],
-      ["Notifications", "Notifications", "Alerts"],
-      ["Mail & Calendar", "Mail & Calendar", "Calendar"],
+      ["Preferences", "Preferences", "Look and layout"],
       ["General", "General", "Company and trade"],
       ["Work calendar", "Work calendar", "Working week"],
       ["People", "People", "Team"],
-      ["Import", "Import", "Import tools"],
-      ["Connections", "Connections", "Connected apps"],
-      ["Public schedules", "Public schedules", "Sharing"],
-      ["Teams", "Teams", "Team setup"],
-      ["Security", "Security", "Protection"],
       ["Billing", "Billing", /^Free plan/]
     ] as const;
 

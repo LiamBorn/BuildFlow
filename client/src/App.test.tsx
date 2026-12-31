@@ -594,9 +594,7 @@ describe("BuildFlow app", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
 
     expect(screen.getByRole("heading", { name: "Preferences" })).toBeInTheDocument();
-    expect(
-      screen.getByText("Choose how BuildFlow looks and behaves across scheduling, field updates, maps, and reports.")
-    ).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Look and layout" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close settings" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Preferences" })).toHaveClass("active");
     expect(screen.queryByRole("button", { name: "BuildFlow Scheduler" })).not.toBeInTheDocument();

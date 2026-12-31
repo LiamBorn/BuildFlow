@@ -1331,3 +1331,13 @@
     grid-column: 1 / -1;
   }
 }
+
+/* the look and layout choices, in the page instead of hanging from the top bar's gear (the new look has its own rule in look/windows.css) */
+.settings-rx .settings-panel-inner .pref-menu {
+  position: static;
+  width: auto;
+  max-width: 640px;
+  max-height: none;
+  margin-top: 24px;
+  overflow: visible;
+}

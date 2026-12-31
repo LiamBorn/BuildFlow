@@ -51,13 +51,19 @@ export const LABELED_CREATE: SideCreateItem[] = [
 
 export function labeledSections({
   onOpenInbox,
-  onOpenSetting,
+  onInvite,
+  onImport,
+  onConnectCalendar,
   workspaceTitle,
   onAddWorkspace
 }: {
   onOpenInbox: () => void;
-  /** A Settings category: "import", "people", "mailCalendar". */
-  onOpenSetting: (view: "import" | "people" | "mailCalendar") => void;
+  /** Settings, People. */
+  onInvite: () => void;
+  /** The window that reads a Primavera P6 or Microsoft Project file. */
+  onImport: () => void;
+  /** Home, at its Meetings panel, where Google and Outlook are connected. */
+  onConnectCalendar: () => void;
   /** The workspace's own name, which stands where the reference's team does. */
   workspaceTitle: string;
   /** Null when no further workspace can be made. */
@@ -102,14 +108,14 @@ export function labeledSections({
         id: "try",
         label: "Try",
         entries: [
-          { kind: "action", id: "import", label: "Import a schedule", icon: FileUp, onSelect: () => onOpenSetting("import") },
-          { kind: "action", id: "invite", label: "Invite people", icon: UserPlus, onSelect: () => onOpenSetting("people") },
+          { kind: "action", id: "import", label: "Import a schedule", icon: FileUp, onSelect: onImport },
+          { kind: "action", id: "invite", label: "Invite people", icon: UserPlus, onSelect: onInvite },
           {
             kind: "action",
             id: "calendar",
             label: "Connect a calendar",
             icon: CalendarClock,
-            onSelect: () => onOpenSetting("mailCalendar")
+            onSelect: onConnectCalendar
           }
         ]
       }

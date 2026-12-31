@@ -6,6 +6,7 @@ import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
 import { hashPassword, hashToken, newAuthToken, newDeviceKey, newSessionToken, newId, SESSION_TTL_MS } from "./auth.js";
 import { createBusinessProfile } from "./businessProfiles.js";
 import { isPermissionLevel, type PermissionLevel } from "@buildflow/shared";
+import { addFeatureTables } from "./features/tables.js";
 import { metrics } from "./metrics.js";
 import type {
   CrewClash,
@@ -439,7 +440,9 @@ function shiftSeedDate(value: unknown, days: number): unknown {
    migration (ALTER TABLE … ADD COLUMN), NOT in the baseline, so fresh and
    existing databases stay in lockstep. Keep each `up` idempotent (IF NOT EXISTS)
    — a crash mid-run re-applies from the last committed version. Never edit or
-   renumber a shipped migration. */
+   renumber a shipped migration.
+
+   A new feature's tables don't go here but in features/tables.ts, which goes by name. */
 type Migration = { version: number; name: string; up: (db: Database) => void };
 
 const SCHEMA_MIGRATIONS: Migration[] = [
@@ -1681,6 +1684,11 @@ export class BuildFlowStore {
       version = migration.version;
       applied = true;
       console.log(`🗄️  DB migrate → v${migration.version} (${migration.name}) [${path.basename(this.dataFile)}]`);
+    }
+    // the features' own tables, remembered by name instead of by number: features/tables.ts says why
+    for (const name of addFeatureTables(this.db)) {
+      applied = true;
+      console.log(`🗄️  DB tables → ${name} [${path.basename(this.dataFile)}]`);
     }
     return applied;
   }

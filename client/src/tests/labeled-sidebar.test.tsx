@@ -201,9 +201,9 @@ describe("the Labeled sidebar", () => {
       fireEvent.click(screen.getByRole("button", { name: "Close what's new" }));
     }
 
-    // (Import, rather than People: the People panel asks the server for the team, which this fake server does not answer)
+    // the real import window, over the page that is showing
     fireEvent.click(within(group("Try")).getByRole("button", { name: "Import a schedule" }));
-    await waitFor(() => expect(document.getElementById("settings-title")?.textContent).toBe("Import"));
+    expect(await screen.findByRole("dialog", { name: "Import a schedule" })).toBeInTheDocument();
   });
 
   it("resizes from its divider: a drag sets the width, held between 200 and 420, and this device keeps it", async () => {

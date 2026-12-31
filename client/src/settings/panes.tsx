@@ -1,0 +1,40 @@
+/**
+ * The pages of Settings that belong to one feature each. App.tsx (SettingsPage) draws them in the same frame as its own pages:
+ * name in the list at the left, title and description at the top, `Panel` under it.
+ *
+ * TO ADD A PAGE, add one entry to SETTINGS_PANES and put the page itself in a file beside this one. Only add what works: until
+ * 2026-12-31 Settings had 34 switches, lists and buttons that did nothing, one of them a two-factor switch that stood on.
+ *
+ * - id: what opens it, for example openSettingsView("security"). Not one of App.tsx's own (CoreSettingsView). Never change it later:
+ *   links in emails and on the Updates page use it.
+ * - group: the heading it stands under in the list. A group without pages isn't shown.
+ * - show: leave it out for a page everybody has; otherwise it says who sees it (the server decides again who may do what).
+ */
+import type { ComponentType } from "react";
+import type { BootstrapPayload } from "@buildflow/shared";
+import type { LucideIcon } from "lucide-react";
+
+export const SETTINGS_GROUPS = ["Account", "Workspace", "Features", "Admin"] as const;
+export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
+
+export type SettingsPaneProps = {
+  /** The live workspace. */
+  data: BootstrapPayload;
+  /** Reads the workspace again after a change. */
+  reload: () => Promise<void>;
+  /** Goes to another page of Settings. */
+  openView: (view: string) => void;
+};
+
+export type SettingsPane = {
+  id: string;
+  group: SettingsGroup;
+  label: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  Panel: ComponentType<SettingsPaneProps>;
+  show?: (data: BootstrapPayload) => boolean;
+};
+
+export const SETTINGS_PANES: readonly SettingsPane[] = [];

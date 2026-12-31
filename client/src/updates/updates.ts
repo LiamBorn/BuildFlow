@@ -230,7 +230,7 @@ export const UPDATES: readonly Update[] = [
     title: "Everyone connects their own calendar",
     summary:
       "Connecting Google Calendar or Outlook is no longer only for the Owner. Each person connects their own, and nobody else sees it.",
-    link: { page: "settings", view: "mailCalendar", label: "Open Mail & Calendar" }
+    link: { page: "dashboard", label: "Open Home" }
   },
   {
     id: "read-everywhere",

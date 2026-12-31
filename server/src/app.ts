@@ -76,6 +76,7 @@ import {
 } from "./calendar.js";
 import { NOTIFICATION_STATE_SETTING, buildNotificationItems } from "@buildflow/shared";
 import { CURRENT_RELEASE } from "@buildflow/shared";
+import { registerFeatures } from "./features/index.js";
 import { assertRoutePolicyCovers, can, demoLockOn, installRoutePolicy, outranks } from "./permissions.js";
 import { authenticateDevice, DESKTOP_TOKEN_PATH, isDesktopApiPath, LAST_SEEN_INTERVAL_MS, registerDesktopRoutes } from "./desktop.js";
 import { mergeNotificationStateSetting, type TaskOutcome } from "./desktopInboxRoutes.js";
@@ -4251,6 +4252,26 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
       tasks: { resolveVariance, callOffWeatherDay, keepWeatherDay, bookCrew, approveTime },
       nudges: desktopNudges
     }
+  });
+
+  registerFeatures(app, {
+    store,
+    mainStore,
+    stores: manager,
+    limiter,
+    withWorkspace: async (orgId, work) => {
+      const orgStore = await manager.getOrgStore(orgId);
+      manager.pin(orgId); // as in bindTenant: held until the work is done, awaits included
+      try {
+        return await orgStoreALS.run(orgStore, async () => work());
+      } finally {
+        manager.unpin(orgId);
+      }
+    },
+    appOriginFor,
+    opsRecipients,
+    live,
+    announce
   });
 
   /* Last thing before the app is handed back: prove the policy and the router still agree. */

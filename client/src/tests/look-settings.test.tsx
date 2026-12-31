@@ -49,7 +49,7 @@ describe("Settings in the new look", () => {
   it("has every section and every setting the page has", async () => {
     const page = await everySetting(false);
     const box = await everySetting(true);
-    expect(Object.keys(page).length).toBeGreaterThan(12);
+    expect(Object.keys(page).length).toBeGreaterThan(6);
     expect(Object.keys(box)).toEqual(Object.keys(page));
     for (const section of Object.keys(page)) {
       const left = [...box[section]];

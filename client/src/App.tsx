@@ -117,7 +117,8 @@ import {
   Warehouse,
   Wrench,
   X,
-  Zap
+  Zap,
+  type LucideIcon
 } from "lucide-react";
 import {
   JOB_STATUSES,
@@ -218,6 +219,7 @@ import {
   writeScheduleContext
 } from "./schedule/useScheduleContext";
 import { WorkCalendarPanel } from "./schedule/WorkCalendarPanel";
+import { SETTINGS_GROUPS, SETTINGS_PANES, type SettingsGroup } from "./settings/panes";
 import { scheduleTourSteps, type ScheduleTourTargetId } from "./schedule/tour";
 import { SavedViewsFlyout } from "./schedule/SavedViewsBar";
 import { ScheduleLinkMenu, ScheduleLinkTiles } from "./schedule/LinkBookmarkViews";
@@ -2670,10 +2672,7 @@ function App() {
         // clears it, to say how it went. The request is let go after the landing, so a later visit to
         // the Dashboard opens at the top as usual.
         if (params.get("calendar") && payload.onboardingCompletedAt) {
-          const nonce = (focusTicket.current += 1);
-          setPanelFocus({ id: "meetings", nonce });
-          window.setTimeout(() => setPanelFocus((current) => (current?.nonce === nonce ? null : current)), 3000);
-          openAppPage("dashboard");
+          openMeetingsPanel();
         }
         // Back from Google/Microsoft with a session: existing accounts go to
         // the workspace, brand-new ones carry "#business-type" and start onboarding.
@@ -3195,6 +3194,16 @@ function App() {
     openSettingsPage();
   };
 
+  /** Home, at its Meetings panel, lit for a moment. */
+  function openMeetingsPanel() {
+    const nonce = (focusTicket.current += 1);
+    setPanelFocus({ id: "meetings", nonce });
+    window.setTimeout(() => setPanelFocus((current) => (current?.nonce === nonce ? null : current)), 3000);
+    openAppPage("dashboard");
+  }
+  // "Import a schedule" from the named sidebar: the window opens over whatever page is showing
+  const [scheduleImportOpen, setScheduleImportOpen] = useState(false);
+
   const closeSettingsPage = () => {
     setSettingsInitialView(null);
     setSettingsFocusAddOn(null);
@@ -3347,7 +3356,7 @@ function App() {
       data={data}
       reload={reload}
       onChangeBusinessType={changeBusinessType}
-      appearance={look ? appPreferences : undefined}
+      appearance={appPreferences}
     />
   );
   const lookProps: LookProps | null = look
@@ -3437,7 +3446,9 @@ function App() {
               createItems={LABELED_CREATE}
               {...labeledSections({
                 onOpenInbox: () => window.dispatchEvent(new CustomEvent(OPEN_NOTIFICATIONS_EVENT)),
-                onOpenSetting: openSettingsView,
+                onInvite: () => openSettingsView("people"),
+                onImport: () => setScheduleImportOpen(true),
+                onConnectCalendar: openMeetingsPanel,
                 workspaceTitle:
                   workspaces?.workspaces.find((workspace) => workspace.id === workspaces.activeId)?.title ||
                   data.businessType ||
@@ -3621,6 +3632,7 @@ function App() {
         </div>
       )}
       {look && page === "settings" && <LookWindow onClose={closeSettingsPage}>{settingsPage}</LookWindow>}
+      {scheduleImportOpen && <ScheduleImportDialog onClose={() => setScheduleImportOpen(false)} onImported={reload} />}
       {addOnPrompt && (
         <AddOnPrompt
           productId={addOnPrompt}
@@ -20387,21 +20399,9 @@ function AccountSettingsPanel({ data, reload }: { data: BootstrapPayload; reload
   );
 }
 
-type SettingsView =
-  | "profile"
-  | "preferences"
-  | "notifications"
-  | "mailCalendar"
-  | "devices"
-  | "general"
-  | "workCalendar"
-  | "people"
-  | "import"
-  | "connections"
-  | "publicSchedules"
-  | "teams"
-  | "security"
-  | "billing";
+/** The pages of Settings that live in this file. The others are listed in settings/panes.tsx, one per feature. */
+type CoreSettingsView = "profile" | "preferences" | "devices" | "general" | "workCalendar" | "people" | "billing";
+type SettingsView = CoreSettingsView | (string & {});
 
 /** The appearance choices sit in the page there, so there is nothing for them to close. */
 const noClose = () => undefined;
@@ -20419,8 +20419,8 @@ function SettingsPage({
   appearance
 }: {
   onClose: () => void;
-  /** The new look only: the layout choices that used to sit behind the top bar's gear. */
-  appearance?: ReturnType<typeof usePreferences>;
+  /** Colors, fonts, light and dark, and the layout: the same choices as behind the top bar's gear. */
+  appearance: ReturnType<typeof usePreferences>;
   /** Open on a specific view (Billing when arriving from an add-on prompt). */
   initialView?: SettingsView;
   focusAddOn?: OnboardingProductId | null;
@@ -20435,453 +20435,74 @@ function SettingsPage({
 }) {
   // The Account category is named after the signed-in person, not a fixed name.
   const profileLabel = (data.activeUser?.name ?? "Account").split(/\s+/)[0] || "Account";
-  type SettingsSection = {
-    title: string;
-    rows: Array<{
-      title: string;
-      description: string;
-      control: React.ReactNode;
-    }>;
-  };
-
-  const [enterAddsLine, setEnterAddsLine] = useState(false);
-  const [showDirectionControls, setShowDirectionControls] = useState(true);
-  const [startWeekMonday, setStartWeekMonday] = useState(true);
-  const [scheduleAlerts, setScheduleAlerts] = useState(true);
-  const [desktopDigest, setDesktopDigest] = useState(true);
-  const [fieldPushAlerts, setFieldPushAlerts] = useState(true);
-  const [weeklySummary, setWeeklySummary] = useState(false);
-  const [calendarSync, setCalendarSync] = useState(true);
-  const [emailReplies, setEmailReplies] = useState(false);
-  const [inviteApprovals, setInviteApprovals] = useState(true);
-  const [connectedMaps, setConnectedMaps] = useState(true);
-  const [publicSchedules, setPublicSchedules] = useState(false);
-  const [twoFactor, setTwoFactor] = useState(true);
-  const [activeSettingsView, setActiveSettingsView] = useState<SettingsView>(initialView ?? "preferences");
+  const panes = SETTINGS_PANES.filter((pane) => pane.show?.(data) ?? true);
+  const coreNav: Array<{ id: CoreSettingsView; group: SettingsGroup; label: string; icon: LucideIcon }> = [
+    { id: "profile", group: "Account", label: profileLabel, icon: Users },
+    { id: "preferences", group: "Account", label: "Preferences", icon: SlidersHorizontal },
+    { id: "devices", group: "Account", label: "Devices", icon: Laptop },
+    { id: "general", group: "Workspace", label: "General", icon: Building2 },
+    { id: "workCalendar", group: "Workspace", label: "Work calendar", icon: CalendarDays },
+    { id: "people", group: "Workspace", label: "People", icon: Users },
+    { id: "billing", group: "Admin", label: "Billing", icon: DollarSign }
+  ];
+  const settingsNav: Array<{ id: SettingsView; group: SettingsGroup; label: string; icon: LucideIcon }> = [...coreNav, ...panes];
+  const settingsNavGroups = SETTINGS_GROUPS.map((title) => ({ title, items: settingsNav.filter((item) => item.group === title) })).filter(
+    (group) => group.items.length > 0
+  );
+  // a link to a page this workspace doesn't have opens Preferences, never an empty window
+  const known = (view: SettingsView | undefined) => settingsNav.some((item) => item.id === view);
+  const [chosenView, setChosenView] = useState<SettingsView>(initialView ?? "preferences");
+  const activeSettingsView = known(chosenView) ? chosenView : "preferences";
   const settingsRootRef = useRef<HTMLDivElement>(null);
   useHudMotion(settingsRootRef);
-  const [profileImage] = useState<string | null>(null);
-  const settingsNavGroups = [
-    {
-      title: "Account",
-      items: [
-        { id: "profile", label: profileLabel, icon: Users },
-        { id: "preferences", label: "Preferences", icon: SlidersHorizontal },
-        { id: "notifications", label: "Notifications", icon: Bell },
-        { id: "mailCalendar", label: "Mail & Calendar", icon: CalendarDays },
-        { id: "devices", label: "Devices", icon: Laptop }
-      ]
-    },
-    {
-      title: "Workspace",
-      items: [
-        { id: "general", label: "General", icon: Building2 },
-        { id: "workCalendar", label: "Work calendar", icon: CalendarDays },
-        { id: "people", label: "People", icon: Users },
-        { id: "import", label: "Import", icon: Download }
-      ]
-    },
-    {
-      title: "Features",
-      items: [
-        { id: "connections", label: "Connections", icon: Share2 },
-        { id: "publicSchedules", label: "Public schedules", icon: Globe2 }
-      ]
-    },
-    {
-      title: "Admin",
-      items: [
-        { id: "teams", label: "Teams", icon: HardHat },
-        { id: "security", label: "Security", icon: ShieldAlert },
-        { id: "billing", label: "Billing", icon: DollarSign }
-      ]
-    }
-  ] satisfies Array<{
-    title: string;
-    items: Array<{
-      id: SettingsView;
-      label: string;
-      icon: typeof Grid2X2;
-    }>;
-  }>;
 
-  const selectControl = (label: string, options: string[]) => (
-    <select aria-label={label}>
-      {options.map((option) => (
-        <option key={option}>{option}</option>
-      ))}
-    </select>
-  );
-
-  const actionButton = (label: string) => (
-    <button className="settings-action-button" type="button">
-      {label}
-    </button>
-  );
-
-  const renderSettingsSections = (sections: SettingsSection[]) =>
-    sections.map((section) => (
-      <section
-        className="settings-section"
-        aria-labelledby={`settings-${section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-        key={section.title}
-      >
-        <h2 id={`settings-${section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>{section.title}</h2>
-        {section.rows.map((row) => (
-          <div className="settings-row" key={`${section.title}-${row.title}`}>
-            <div>
-              <strong>{row.title}</strong>
-              <p>{row.description}</p>
-            </div>
-            {row.control}
-          </div>
-        ))}
-      </section>
-    ));
-
-  const settingsContent: Record<
-    SettingsView,
-    {
-      eyebrow: string;
-      title: string;
-      description: string;
-      feature?: React.ReactNode;
-      sections: SettingsSection[];
-    }
-  > = {
+  const settingsContent: Record<CoreSettingsView, { eyebrow: string; title: string; description: string; feature: React.ReactNode }> = {
     profile: {
       eyebrow: "Account settings",
       title: profileLabel,
       description: "Manage the profile details that appear across BuildFlow workspaces and reports.",
-      feature: <AccountSettingsPanel data={data} reload={reload} />,
-      sections: []
+      feature: <AccountSettingsPanel data={data} reload={reload} />
     },
     preferences: {
       eyebrow: "Account settings",
       title: "Preferences",
-      description: "Choose how BuildFlow looks and behaves across scheduling, field updates, maps, and reports.",
-      sections: [
-        {
-          title: "Appearance",
-          rows: [
-            {
-              title: "Theme",
-              description: "Choose a theme for BuildFlow on this device.",
-              control: selectControl("Theme", ["Use system setting", "Light", "Dark"])
-            }
-          ]
-        },
-        {
-          title: "Input options",
-          rows: [
-            {
-              title: "Use Enter to add a new line",
-              description: "Applies to notes, field updates, delayIQ comments, and support messages.",
-              control: <SettingsToggle checked={enterAddsLine} label="Use Enter to add a new line" onChange={setEnterAddsLine} />
-            }
-          ]
-        },
-        {
-          title: "Language & time",
-          rows: [
-            {
-              title: "Language",
-              description: "Choose the language you want to use in BuildFlow.",
-              control: selectControl("Language", ["English (US)", "Spanish", "French"])
-            },
-            {
-              title: "Number format",
-              description: "Choose how numbers, currencies, and quantities are formatted.",
-              control: selectControl("Number format", ["Default", "1,234.56", "1.234,56"])
-            },
-            {
-              title: "Always show text direction controls",
-              description: "Show direction controls in editors, regardless of the language you are using.",
-              control: (
-                <SettingsToggle
-                  checked={showDirectionControls}
-                  label="Always show text direction controls"
-                  onChange={setShowDirectionControls}
-                />
-              )
-            },
-            {
-              title: "Start week on Monday",
-              description: "This changes how calendars and schedule boards start each week.",
-              control: <SettingsToggle checked={startWeekMonday} label="Start week on Monday" onChange={setStartWeekMonday} />
-            }
-          ]
-        },
-        {
-          title: "Workspace defaults",
-          rows: [
-            {
-              title: "Schedule alert summaries",
-              description: "Show compact readiness and delayIQ alerts when opening the production schedule.",
-              control: <SettingsToggle checked={scheduleAlerts} label="Schedule alert summaries" onChange={setScheduleAlerts} />
-            },
-            {
-              title: "Default landing page",
-              description: "Choose where BuildFlow opens after login.",
-              control: selectControl("Default landing page", ["Dashboard", "Schedule", "Reports"])
-            }
-          ]
-        }
-      ]
-    },
-    notifications: {
-      eyebrow: "Account settings",
-      title: "Notifications",
-      description: "Decide when BuildFlow should interrupt you and when it should quietly collect updates.",
-      sections: [
-        {
-          title: "Alerts",
-          rows: [
-            {
-              title: "Desktop digest",
-              description: "Bundle lower-priority updates into a single desktop summary.",
-              control: <SettingsToggle checked={desktopDigest} label="Desktop digest" onChange={setDesktopDigest} />
-            },
-            {
-              title: "Field push alerts",
-              description: "Notify you immediately when field updates affect the active schedule.",
-              control: <SettingsToggle checked={fieldPushAlerts} label="Field push alerts" onChange={setFieldPushAlerts} />
-            },
-            {
-              title: "Weekly summary",
-              description: "Send a Monday overview of schedule health, backlog, and delayIQ recovery.",
-              control: <SettingsToggle checked={weeklySummary} label="Weekly summary" onChange={setWeeklySummary} />
-            }
-          ]
-        }
-      ]
-    },
-    mailCalendar: {
-      eyebrow: "Account settings",
-      title: "Mail & Calendar",
-      description: "Connect schedule dates, field notes, and report reminders to your daily tools.",
-      sections: [
-        {
-          title: "Calendar",
-          rows: [
-            {
-              title: "Calendar sync",
-              description: "Push scheduled jobs and milestone dates to your connected calendar.",
-              control: <SettingsToggle checked={calendarSync} label="Calendar sync" onChange={setCalendarSync} />
-            },
-            {
-              title: "Reminder window",
-              description: "Choose when BuildFlow reminds you before critical schedule events.",
-              control: selectControl("Reminder window", ["15 minutes before", "1 hour before", "1 day before"])
-            },
-            {
-              title: "Email replies",
-              description: "Attach email replies to the related project activity stream.",
-              control: <SettingsToggle checked={emailReplies} label="Email replies" onChange={setEmailReplies} />
-            }
-          ]
-        }
-      ]
+      description: "Choose how BuildFlow looks. It is kept with your login, so it is the same on every computer.",
+      feature: (
+        <PreferencesMenu
+          preferences={appearance.preferences}
+          onUpdate={appearance.update}
+          onApplyColors={appearance.applyColors}
+          onRestoreDefaults={appearance.restoreDefaults}
+          isDefault={appearance.isDefault}
+          onOpenSettings={noClose}
+          onClose={noClose}
+          inSettings
+        />
+      )
     },
     devices: {
       eyebrow: "Account settings",
       title: "Devices",
       description: "The Macs running BuildFlow for Mac as you. Disconnect one you no longer use, or have lost.",
-      feature: <DevicesSettingsPanel />,
-      sections: []
+      feature: <DevicesSettingsPanel />
     },
     general: {
       eyebrow: "Workspace settings",
       title: "General",
       description: "Your company, your trade, and the defaults BuildFlow plans around.",
-      feature: <WorkspaceSettingsPanel data={data} reload={reload} onChangeBusinessType={onChangeBusinessType} />,
-      sections: [
-        {
-          title: "Workspace defaults",
-          rows: [
-            {
-              title: "Time zone",
-              description: "Use the correct time zone for field updates and schedule deadlines.",
-              control: selectControl("Time zone", ["America/New_York", "America/Chicago", "America/Los_Angeles"])
-            },
-            {
-              title: "Production week",
-              description: "Choose the planning cadence used in schedule boards.",
-              control: selectControl("Production week", ["Monday - Friday", "Sunday - Saturday", "Custom"])
-            }
-          ]
-        }
-      ]
+      feature: <WorkspaceSettingsPanel data={data} reload={reload} onChangeBusinessType={onChangeBusinessType} />
     },
     workCalendar: {
       eyebrow: "Workspace settings",
       title: "Work calendar",
       description: "The days crews work and the days they do not. The schedule, its critical path and its KPIs all count with this.",
-      feature: <WorkCalendarPanel data={data} reload={reload} />,
-      sections: []
+      feature: <WorkCalendarPanel data={data} reload={reload} />
     },
     people: {
       eyebrow: "Workspace settings",
       title: "People",
       description: "Add teammates, review members, and adjust workspace roles for BuildFlow access.",
-      feature: <TeamSettingsPanel data={data} reload={reload} />,
-      sections: [
-        {
-          title: "Access defaults",
-          rows: [
-            {
-              title: "Invite approvals",
-              description: "Require an admin review before new members join BuildFlow.",
-              control: <SettingsToggle checked={inviteApprovals} label="Invite approvals" onChange={setInviteApprovals} />
-            },
-            {
-              title: "Default role",
-              description: "Choose the starting role for newly invited users.",
-              control: selectControl("Default role", ["Member", "Admin", "Visitor"])
-            },
-            {
-              title: "Seat management",
-              description: "Review active members, pending invites, and team assignments.",
-              control: actionButton("Manage")
-            }
-          ]
-        }
-      ]
-    },
-    import: {
-      eyebrow: "Workspace settings",
-      title: "Import",
-      description: "Bring schedule, crew, material, and project data into BuildFlow.",
-      sections: [
-        {
-          title: "Import tools",
-          rows: [
-            {
-              title: "Schedule spreadsheet",
-              description: "Import jobs, crew assignments, dates, and status from a spreadsheet.",
-              control: actionButton("Upload")
-            },
-            {
-              title: "Project list",
-              description: "Add project names, managers, target dates, and health status.",
-              control: actionButton("Import")
-            },
-            {
-              title: "Material catalog",
-              description: "Load material names, quantities, and readiness states.",
-              control: actionButton("Add file")
-            }
-          ]
-        }
-      ]
-    },
-    connections: {
-      eyebrow: "Feature settings",
-      title: "Connections",
-      description: "Manage external services that connect to BuildFlow project data.",
-      sections: [
-        {
-          title: "Connected apps",
-          rows: [
-            {
-              title: "Maps provider",
-              description: "Use connected maps for field routes and jobsite locations.",
-              control: <SettingsToggle checked={connectedMaps} label="Maps provider" onChange={setConnectedMaps} />
-            },
-            {
-              title: "Accounting export",
-              description: "Send labor hours and job cost summaries to accounting.",
-              control: actionButton("Connect")
-            },
-            {
-              title: "Document storage",
-              description: "Link photos, reports, and project documents to your storage provider.",
-              control: actionButton("Configure")
-            }
-          ]
-        }
-      ]
-    },
-    publicSchedules: {
-      eyebrow: "Feature settings",
-      title: "Public schedules",
-      description: "Control shared schedule pages for owners, vendors, and outside partners.",
-      sections: [
-        {
-          title: "Sharing",
-          rows: [
-            {
-              title: "Public schedule links",
-              description: "Allow shareable read-only views for selected projects.",
-              control: <SettingsToggle checked={publicSchedules} label="Public schedule links" onChange={setPublicSchedules} />
-            },
-            {
-              title: "Link expiration",
-              description: "Choose how long public links remain active.",
-              control: selectControl("Link expiration", ["7 days", "30 days", "Never"])
-            },
-            {
-              title: "Visible details",
-              description: "Decide whether public views include crews, materials, and delayIQ notes.",
-              control: selectControl("Visible details", ["Milestones only", "Milestones and crews", "Full read-only view"])
-            }
-          ]
-        }
-      ]
-    },
-    teams: {
-      eyebrow: "Admin settings",
-      title: "Teams",
-      description: "Organize users by region, project type, or field responsibility.",
-      sections: [
-        {
-          title: "Team setup",
-          rows: [
-            {
-              title: "Default team",
-              description: "Choose where new people are placed when they join BuildFlow.",
-              control: selectControl("Default team", ["Operations", "Field", "Estimating"])
-            },
-            {
-              title: "Team directory",
-              description: "Review active teams, assigned users, and workspace access.",
-              control: actionButton("Open")
-            },
-            {
-              title: "Crew visibility",
-              description: "Control which teams can see and edit crew schedules.",
-              control: selectControl("Crew visibility", ["All teams", "Assigned teams", "Admins only"])
-            }
-          ]
-        }
-      ]
-    },
-    security: {
-      eyebrow: "Admin settings",
-      title: "Security",
-      description: "Protect account access, shared project data, and field updates.",
-      sections: [
-        {
-          title: "Protection",
-          rows: [
-            {
-              title: "Two-factor authentication",
-              description: "Require a second sign-in step for managers and admins.",
-              control: <SettingsToggle checked={twoFactor} label="Two-factor authentication" onChange={setTwoFactor} />
-            },
-            {
-              title: "Session timeout",
-              description: "Automatically sign users out after inactivity.",
-              control: selectControl("Session timeout", ["8 hours", "12 hours", "24 hours"])
-            },
-            {
-              title: "Audit log",
-              description: "Review account access, schedule edits, and shared link changes.",
-              control: actionButton("View log")
-            }
-          ]
-        }
-      ]
+      feature: <TeamSettingsPanel data={data} reload={reload} />
     },
     billing: {
       eyebrow: "Admin settings",
@@ -20897,16 +20518,20 @@ function SettingsPage({
             onAddProduct={onAddProduct}
           />
         </>
-      ),
-      sections: []
+      )
     }
   };
 
-  const activeContent = settingsContent[activeSettingsView];
-  const ActiveIcon =
-    settingsNavGroups
-      .flatMap((group): (typeof settingsNavGroups)[number]["items"][number][] => group.items)
-      .find((item) => item.id === activeSettingsView)?.icon ?? Settings;
+  const activePane = panes.find((pane) => pane.id === activeSettingsView);
+  const activeContent = activePane
+    ? {
+        eyebrow: activePane.group === "Features" ? "Feature settings" : `${activePane.group} settings`,
+        title: activePane.title,
+        description: activePane.description,
+        feature: <activePane.Panel data={data} reload={reload} openView={setChosenView} />
+      }
+    : settingsContent[activeSettingsView as CoreSettingsView];
+  const ActiveIcon = settingsNav.find((item) => item.id === activeSettingsView)?.icon ?? Settings;
 
   return (
     <div className="settings-rx" ref={settingsRootRef}>
@@ -20920,9 +20545,7 @@ function SettingsPage({
       <section className="settings-page" aria-labelledby="settings-title">
         <aside className="settings-rail" aria-label="Settings categories">
           <div className="settings-account-card">
-            <span className="reports-avatar">
-              {profileImage ? <img src={profileImage} alt="" className="settings-avatar-img" /> : (data.activeUser?.avatar ?? "?")}
-            </span>
+            <span className="reports-avatar">{data.activeUser?.avatar ?? "?"}</span>
             <div>
               <strong>{data.activeUser?.name ?? "Your account"}</strong>
               <em>
@@ -20942,7 +20565,7 @@ function SettingsPage({
                       type="button"
                       key={`${group.title}-${item.label}`}
                       aria-current={activeSettingsView === item.id ? "page" : undefined}
-                      onClick={() => setActiveSettingsView(item.id)}
+                      onClick={() => setChosenView(item.id)}
                     >
                       <Icon size={18} />
                       <span>{item.label}</span>
@@ -20975,37 +20598,10 @@ function SettingsPage({
               </div>
             </header>
             {activeContent.feature}
-            {appearance && activeSettingsView === "preferences" && (
-              <PreferencesMenu
-                preferences={appearance.preferences}
-                onUpdate={appearance.update}
-                onApplyColors={appearance.applyColors}
-                onRestoreDefaults={appearance.restoreDefaults}
-                isDefault={appearance.isDefault}
-                onOpenSettings={noClose}
-                onClose={noClose}
-                inSettings
-              />
-            )}
-            {renderSettingsSections(activeContent.sections)}
           </div>
         </div>
       </section>
     </div>
-  );
-}
-
-function SettingsToggle({ checked, label, onChange }: { checked: boolean; label: string; onChange: (nextValue: boolean) => void }) {
-  return (
-    <button
-      className={checked ? "settings-toggle active" : "settings-toggle"}
-      type="button"
-      aria-label={label}
-      aria-pressed={checked}
-      onClick={() => onChange(!checked)}
-    >
-      <span />
-    </button>
   );
 }
 
