@@ -14,7 +14,7 @@ export type ProductPlanId = "free" | "pro" | "business" | "enterprise";
 export type BillingPeriod = "monthly" | "yearly";
 
 /** Dollars for one person and one month, paid by the month. Enterprise is agreed with each customer. */
-export const PLAN_PRICES: Record<ProductPlanId, number | null> = { free: 0, pro: 20, business: 48, enterprise: null };
+export const PLAN_PRICES: Record<ProductPlanId, number | null> = { free: 0, pro: 20, business: 25, enterprise: null };
 /** What paying for a whole year saves. */
 export const YEARLY_DISCOUNT = 0.2;
 /** People Free is for. */
@@ -34,6 +34,14 @@ export const planRate = (id: ProductPlanId, period: BillingPeriod): number | nul
   return period === "yearly" ? Math.round(monthly * (1 - YEARLY_DISCOUNT) * 100) / 100 : monthly;
 };
 const usd = (id: "pro" | "business", period: BillingPeriod = "monthly") => formatPlanUsd(planRate(id, period) ?? 0);
+
+/** What Business costs less than Pro with TimeCard beside it, for one person and one month. */
+export const BUSINESS_SAVES = (PLAN_PRICES.pro ?? 0) + TIMECARD_PRICE - (PLAN_PRICES.business ?? 0);
+/** One sentence, and none when there is nothing to save. */
+export const BUSINESS_SAVES_TEXT =
+  BUSINESS_SAVES > 0
+    ? ` Paid by the month, Business is ${formatPlanUsd(BUSINESS_SAVES)} less per person than Pro and TimeCard bought apart.`
+    : "";
 
 export type ProductPlan = {
   id: ProductPlanId;
@@ -106,7 +114,7 @@ export const productPlans: ProductPlan[] = [
     blurb: "Everything in Free, with no limit on how many people you add.",
     badge: "For growing teams",
     finalCta: "One schedule for everybody on the job.",
-    upgradeCopy: `Pro is ${usd("pro")} per person a month. TimeCard, for crew hours, is ${formatPlanUsd(TIMECARD_PRICE)} more, or comes with Business.`
+    upgradeCopy: `Pro is ${usd("pro")} per person a month. TimeCard, for crew hours, is ${formatPlanUsd(TIMECARD_PRICE)} more. Business has both, for ${usd("business")}.`
   },
   {
     id: "business",
@@ -198,7 +206,10 @@ export const PLAN_FAQS: Record<ProductPlanId, Faq[]> = {
   business: [
     { q: "What does Business cost?", a: `${usd("business")} per person a month. You pay for each person who has a login.` },
     { q: "Is there a discount for paying yearly?", a: YEARLY },
-    { q: "What does Business add over Pro?", a: "TimeCard. Everyone puts in their own hours, and an Owner or Admin approves the week." },
+    {
+      q: "What does Business add over Pro?",
+      a: `TimeCard. Everyone puts in their own hours, and an Owner or Admin approves the week.${BUSINESS_SAVES_TEXT}`
+    },
     {
       q: "Can we have TimeCard without Business?",
       a: `Yes. On Free and Pro it is an extra, at ${formatPlanUsd(TIMECARD_PRICE)} per person a month.`

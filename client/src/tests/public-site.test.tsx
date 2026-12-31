@@ -15,7 +15,7 @@ import App from "../App";
 import { installAppHarness } from "../test/appHarness";
 import { MAC_PAGE_SHOWN, MAIN_CTA } from "../landing/cta";
 import { HELP_TOPICS, helpHash } from "../landing/helpTopics";
-import { FREE_DAYS, FREE_PLAN_SEATS, PLAN_PRICES, TIMECARD_PRICE, formatPlanUsd, planRate } from "../landing/plans";
+import { BUSINESS_SAVES, FREE_DAYS, FREE_PLAN_SEATS, PLAN_PRICES, TIMECARD_PRICE, formatPlanUsd, planRate } from "../landing/plans";
 import { PUBLIC_UPDATES } from "../landing/publicUpdates";
 
 const app = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "App.tsx"), "utf8");
@@ -116,7 +116,7 @@ describe("every public page", () => {
       expect(screen.queryAllByRole("button", { name: other }), other).toEqual([]);
 
     // a price on a public page is one from landing/plans.ts
-    const known = new Set([formatPlanUsd(TIMECARD_PRICE)]);
+    const known = new Set([formatPlanUsd(TIMECARD_PRICE), formatPlanUsd(BUSINESS_SAVES)]);
     for (const id of ["free", "pro", "business"] as const)
       for (const period of ["monthly", "yearly"] as const) {
         const rate = planRate(id, period)!;
@@ -177,6 +177,11 @@ describe("the help center", () => {
     expect(screen.queryByText("Who counts as a person?")).not.toBeInTheDocument();
     fireEvent.change(search, { target: { value: "zzzz" } });
     await waitFor(() => expect(screen.getByText(/nothing/i)).toBeInTheDocument());
+  });
+
+  // It once cost $20 more than the two things it is made of.
+  it("sells Business for no more than Pro and TimeCard bought apart", () => {
+    expect(PLAN_PRICES.business!).toBeLessThanOrEqual(PLAN_PRICES.pro! + TIMECARD_PRICE);
   });
 
   it("gives the prices and the free days from landing/plans.ts", () => {

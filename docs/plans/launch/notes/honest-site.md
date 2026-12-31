@@ -10,13 +10,18 @@ Every sentence, number, picture and button on the public pages was checked again
 | Make sure somebody reads the contact form's mail          | `SALES_EMAIL` on the server                                       | Without it, messages go to `sales@buildflow.com`, a mailbox that may not exist. |
 | Have a lawyer read Privacy, Terms and Security            | the three pages keep their "Draft" note                           | I corrected what isn't true today. I can't say what the law needs.              |
 | Put your real web address in the page's head              | five lines in `client/index.html` that say `buildflow.com`        | Search engines and shared links use it. It has to be the address you own.       |
-| Decide what Business is for                               | see "One question for you"                                        | Today it costs more than Pro with TimeCard and gives the same.                  |
 
 **On the day you open,** change one line in `client/src/landing/cta.ts`: `MAIN_CTA = { label: "Start free", hash: "#create-account" }`. Every main button on every page changes with it. The same file has the switches for the Mac page and for the Google and Outlook calendars.
 
-## One question for you
+## The price of Business: decided
 
-Business is $48 a person. Pro is $20 and TimeCard $8, so $28 together. With today's program both give exactly the same. The pages say so honestly ("What does Business add over Pro? TimeCard."), and a careful reader will notice. Either Business gets something of its own, or its price comes down. No plan is marked "recommended" any more.
+Business was $48 a person. It holds Pro ($20) and TimeCard ($8), which cost $28 bought apart, so it sold the same for $20 more. **The user decided on 31 December 2026: $25, or $20 paid by the year.** The public pages say so, and that it is $3 less than the two apart. A test keeps Business from ever costing more than its parts again.
+
+The program's own table (`shared/src/plans.ts`), its test, the pretend payment service and the price list in `docs/plans/launch/notes/plans.md` say the same since commit `5b951e2` on `claude/recastable-redesign-fca6ef`.
+
+Still to do, when the payment account is made: Business is $25 a month and $240 a year there. What is really charged is the price stored in that account.
+
+No plan is marked "recommended" any more.
 
 ## What went, page by page
 
@@ -80,7 +85,7 @@ Add these when they are in the program:
 
 ## Every public place that shows a plan number
 
-All of them come from the top of `client/src/landing/plans.ts`: $0, $20, $48, 20 % off for a year, 5 people on Free, 14 days, TimeCard at $8. When `shared/src/plans.ts` is there, those few lines read from it and the rest follows.
+All of them come from the top of `client/src/landing/plans.ts`: $0, $20, $25, 20 % off for a year, 5 people on Free, 14 days, TimeCard at $8. When `shared/src/plans.ts` is there, those few lines read from it and the rest follows.
 
 - the front page's plans
 - Plans overview: cards, comparison and questions
