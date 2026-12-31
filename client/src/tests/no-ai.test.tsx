@@ -24,8 +24,12 @@ const wording = (name: string) =>
     .replace(/(^|\s)\/\/.*$/gm, "");
 
 describe("the front page without the AI", () => {
-  it("promises it nowhere: not in the landing's words, nor on any page App.tsx draws", () => {
-    for (const name of ["landing/content.ts", "landing/LandingPage.tsx", "App.tsx"]) {
+  it("promises it nowhere: not in the words of any public page, nor on any page App.tsx draws", () => {
+    const landing = readdirSync(join(SRC, "landing"), { recursive: true }).filter(
+      (name) => /\.tsx?$/.test(name) && !name.includes(".test.")
+    );
+    expect(landing.length).toBeGreaterThan(8);
+    for (const name of [...landing.map((file) => `landing/${file}`), "App.tsx"]) {
       // (the retired addresses stay in the router, so an old link still lands)
       const said = wording(name)
         .split("\n")

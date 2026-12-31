@@ -228,7 +228,7 @@ describe("the five-step signup and setup", () => {
     render(<OnboardingFlow {...props({ entry: "additional-products" })} />);
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(await screen.findByRole("heading", { name: "Pro" })).toBeInTheDocument();
-    expect(screen.getByText(/Most crews start on Pro/)).toBeInTheDocument();
+    expect(screen.getByText(/Pro has no limit on people/)).toBeInTheDocument();
     expect(screen.getByText(/Starts a 14-day trial/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with Pro" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue for free" })).toBeInTheDocument();

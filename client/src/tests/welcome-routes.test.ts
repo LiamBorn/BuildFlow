@@ -31,7 +31,7 @@ import { MAC_PAGE_SHOWN } from "../landing/cta";
 
 const src = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = readFileSync(join(src, "App.tsx"), "utf8");
-const landing = readdirSync(join(src, "landing"))
+const landing = readdirSync(join(src, "landing"), { recursive: true })
   .filter((name) => /\.tsx?$/.test(name) && !/\.test\./.test(name))
   .map((name) => ({ name, text: readFileSync(join(src, "landing", name), "utf8") }));
 

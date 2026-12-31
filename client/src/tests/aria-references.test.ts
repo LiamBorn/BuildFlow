@@ -130,13 +130,16 @@ describe("every #anchor names a route or something on the page", () => {
 
   const anchors: { href: string; at: string }[] = [];
   for (const { path, text } of files) {
-    for (const m of text.matchAll(/href="(#[^"]*)"/g)) {
+    // written on a link, or (the public pages, since 2026-12-31) beside its words in a list the page draws
+    const links = path.startsWith("landing/") ? /(?:href=|\b(?:href|hash): )"(#[^"]*)"/g : /href="(#[^"]*)"/g;
+    for (const m of text.matchAll(links)) {
       anchors.push({ href: m[1], at: `${path}:${text.slice(0, m.index).split("\n").length}` });
     }
   }
 
   it("finds anchors to check", () => {
-    expect(anchors.length).toBeGreaterThan(150);
+    // one footer and one menu instead of twelve copies: some 125 links are left of more than 150
+    expect(anchors.length).toBeGreaterThan(100);
     expect(routes.size).toBeGreaterThan(40);
   });
 
