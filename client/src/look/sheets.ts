@@ -7,3 +7,4 @@ import "./board.css";
 import "./windows.css";
 import "./start.css";
 import "./updates.css";
+import "./plans.css";

@@ -2,7 +2,7 @@
  * Only Stripe can grant a subscription.
  *
  * Entitlement in BuildFlow comes from exactly one place: `POST /api/billing/webhook` →
- * handleBillingEvent → upsertSubscription. Nothing about the post-payment redirect grants anything,
+ * features/plans/news.ts → the subscriptions table. Nothing about the post-payment redirect grants anything,
  * which is the reason 3609b4d could call the open redirect on the checkout routes low-stakes. That
  * argument is only as good as this route's refusal to believe an unsigned body — and nothing tested
  * it. A refactor that made verification conditional (the usual shape: verify only when a secret

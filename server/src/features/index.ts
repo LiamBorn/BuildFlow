@@ -15,6 +15,8 @@ import type { OpsRecipients } from "../notify.js";
 import type { RateLimiter } from "../rateLimit.js";
 import type { ScheduleLiveHub } from "../schedule/live.js";
 import type { StoreManager } from "../stores.js";
+import { registerPlanRoutes } from "./plans/routes.js";
+import type { Plans } from "./plans/standing.js";
 
 export type FeatureContext = {
   /** The caller's workspace, on paths under OPS_PREFIXES. Everywhere else it is the main database: see above. */
@@ -27,14 +29,21 @@ export type FeatureContext = {
   withWorkspace: <T>(orgId: string, work: () => T | Promise<T>) => Promise<T>;
   /** The address of the website, for links in emails and texts. The caller can't choose it. */
   appOriginFor: (req: express.Request) => string;
+  /** Where somebody comes back to after another site's page (paying). Like appOriginFor; the page may also name its address in the body. */
+  redirectBase: (req: express.Request, supplied?: string) => string;
+  /** At most `max` calls in `windowMs` for one login, or one address without a login. For routes that cost somebody outside something. */
+  costLimit: (bucket: string, max: number, windowMs: number) => express.RequestHandler;
   /** Who hears about operations in a workspace. */
   opsRecipients: (orgId: string) => OpsRecipients;
   /** The live feed of every workspace, for a route without a login: live.publish(orgId, …). */
   live: ScheduleLiveHub;
   /** Tells every open page of this workspace that something changed, so it reads it again. */
   announce: (req: express.Request, event: Pick<ScheduleLiveEvent, "kind" | "op" | "ids">) => void;
+  /** Where a workspace stands: free days, plan, how many people fit. */
+  plans: Plans;
 };
 
-export function registerFeatures(_app: express.Express, _context: FeatureContext): void {
-  // one line for each feature, for example: registerShareRoutes(app, context);
+export function registerFeatures(app: express.Express, context: FeatureContext): void {
+  // one line for each feature
+  registerPlanRoutes(app, context);
 }

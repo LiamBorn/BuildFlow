@@ -51,9 +51,6 @@ import { businessTypeOptions, onboardingProductOptions, planOptions, type Onboar
 import { defaultCrewRate, normalizeWorkCalendar, type WorkCalendarSetting } from "@buildflow/shared";
 import { calculateCpm, type CreateJobDependencyInput } from "@buildflow/shared";
 
-/** Days a paid plan runs before checkout has to happen. */
-const TRIAL_DAYS = 14;
-
 type Primitive = string | number | null;
 
 // ── Auth model (see auth.ts + stores.ts) ────────────────────────────────────
@@ -3656,68 +3653,13 @@ export class BuildFlowStore {
     this.save();
   }
 
-  /* ── billing: Stripe subscriptions (written by the webhook handler) ───────── */
-  upsertSubscription(row: {
-    id: string;
-    customerId?: string | null;
-    email?: string | null;
-    planId?: string | null;
-    priceId?: string | null;
-    period?: string | null;
-    status?: string | null;
-    seats?: number | null;
-    currentPeriodEnd?: string | null;
-    raw?: unknown;
-  }): SubscriptionRow {
-    const now = new Date().toISOString();
-    const existing = this.get<SubscriptionRow>("SELECT * FROM subscriptions WHERE id = ?", [row.id]);
-    const merged: SubscriptionRow = {
-      id: row.id,
-      customerId: row.customerId ?? existing?.customerId ?? null,
-      email: row.email ?? existing?.email ?? null,
-      planId: row.planId ?? existing?.planId ?? null,
-      priceId: row.priceId ?? existing?.priceId ?? null,
-      period: row.period ?? existing?.period ?? null,
-      status: row.status ?? existing?.status ?? null,
-      seats: row.seats ?? existing?.seats ?? null,
-      currentPeriodEnd: row.currentPeriodEnd ?? existing?.currentPeriodEnd ?? null,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-      raw: row.raw === undefined ? (existing?.raw ?? null) : JSON.stringify(row.raw)
-    };
-    this.run(
-      `INSERT OR REPLACE INTO subscriptions
-         (id, customerId, email, planId, priceId, period, status, seats, currentPeriodEnd, createdAt, updatedAt, raw)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        merged.id,
-        merged.customerId,
-        merged.email,
-        merged.planId,
-        merged.priceId,
-        merged.period,
-        merged.status,
-        merged.seats,
-        merged.currentPeriodEnd,
-        merged.createdAt,
-        merged.updatedAt,
-        merged.raw
-      ]
-    );
-    this.save();
-    return merged;
-  }
-
+  /* ── billing: what was bought at the payment service (written by features/plans/news.ts) ───────── */
   listSubscriptions(): SubscriptionRow[] {
     return this.all<SubscriptionRow>("SELECT * FROM subscriptions ORDER BY updatedAt DESC");
   }
 
   getSubscriptionByEmail(email: string): SubscriptionRow | undefined {
     return this.get<SubscriptionRow>("SELECT * FROM subscriptions WHERE email = ? ORDER BY updatedAt DESC", [email]);
-  }
-
-  getSubscriptionByCustomer(customerId: string): SubscriptionRow | undefined {
-    return this.get<SubscriptionRow>("SELECT * FROM subscriptions WHERE customerId = ? ORDER BY updatedAt DESC", [customerId]);
   }
 
   /** Org-level key/value settings (trade, onboarding state). */
@@ -3794,7 +3736,6 @@ export class BuildFlowStore {
     selectedPlan: PlanId | null;
     selectedProducts: OnboardingProductId[];
     seats: number | null;
-    trialEndsAt: string | null;
   } {
     const plan = this.workspaceSetting("selectedPlan");
     const productIds = onboardingProductOptions.map((option) => option.id) as string[];
@@ -3809,39 +3750,26 @@ export class BuildFlowStore {
     return {
       selectedPlan: (planOptions as readonly string[]).includes(plan ?? "") ? (plan as PlanId) : null,
       selectedProducts: products,
-      seats: Number.isFinite(seatsRaw) && seatsRaw > 0 ? seatsRaw : null,
-      trialEndsAt: this.workspaceSetting("trialEndsAt")
+      seats: Number.isFinite(seatsRaw) && seatsRaw > 0 ? seatsRaw : null
     };
   }
 
-  /* A workspace created beside the person's first one (POST /api/workspaces) runs on a dated
-     free trial whatever plan it picks at onboarding: `trialEndsAt` is set the moment it is
-     created and `workspaceTrial` marks it, so the Free pick in recordWorkspaceSetup does not
-     erase the clock and billingStatusFor reads it as a trial rather than as "free". */
+  /** A workspace created beside the person's first one (POST /api/workspaces). It has free days and a plan of its own, like any other. */
   isWorkspaceTrial(): boolean {
     return this.workspaceSetting("workspaceTrial") === "1";
   }
 
-  startWorkspaceTrial(days: number) {
+  markExtraWorkspace() {
     this.setWorkspaceSetting("workspaceTrial", "1");
-    this.setWorkspaceSetting("trialEndsAt", new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString());
     this.save();
   }
 
   /**
-   * Record what the owner chose. A paid plan that has not been through
-   * checkout runs as a trial from the moment it is chosen; picking Free again
-   * ends it. Enterprise is priced by sales, so it gets no trial clock.
+   * Record what the owner chose. Choosing a paid plan here is a wish: what a workspace is really on, and when
+   * its free days end, is worked out in features/plans/standing.ts.
    */
   recordWorkspaceSetup(setup: { selectedPlan?: PlanId; selectedProducts?: OnboardingProductId[]; seats?: number }) {
-    if (setup.selectedPlan) {
-      this.setWorkspaceSetting("selectedPlan", setup.selectedPlan);
-      const paid = setup.selectedPlan === "pro" || setup.selectedPlan === "business";
-      if (paid && !this.workspaceSetting("trialEndsAt")) {
-        this.setWorkspaceSetting("trialEndsAt", new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString());
-      }
-      if (!paid && !this.isWorkspaceTrial()) this.run("DELETE FROM workspace_settings WHERE key = 'trialEndsAt'");
-    }
+    if (setup.selectedPlan) this.setWorkspaceSetting("selectedPlan", setup.selectedPlan);
     if (setup.selectedProducts) this.setWorkspaceSetting("selectedProducts", JSON.stringify(setup.selectedProducts));
     if (setup.seats) this.setWorkspaceSetting("seats", String(Math.round(setup.seats)));
     this.save();
