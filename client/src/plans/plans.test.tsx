@@ -50,6 +50,9 @@ const openBilling = async () => {
 const start = async () => {
   render(<App />);
   await enterDashboard();
+  // the look before greets a login with its "What's new" window, over everything else
+  const greeting = screen.queryByRole("button", { name: "Close what's new" });
+  if (greeting) fireEvent.click(greeting);
 };
 const card = (name: string) => screen.getByRole("article", { name });
 

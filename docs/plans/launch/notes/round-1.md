@@ -13,6 +13,14 @@ The four branches of round 1 (`honest-site`, `history`, `sign-in`, `plans`) are 
 - **Business is $25** a person a month, $20 by the year (the user, 31 December 2026). `shared/src/plans.ts` is the only place it is written.
 - **Server tests no longer fail now and then.** They could be given a port another program on this Mac held, and that program answered. `server/test/support/ownPort.ts` says how.
 
+## How it was tested
+
+- **Page:** the new look, 1,448 passed and 8 skipped, before the new price; the 11 files the price and the public pages touch again after it. The look before, 1,448 passed and 5 failed: the plan tests didn't close the "What's new" window that greets a login there. They do now, and pass in both looks.
+- **Server:** 833 passed, 2 skipped, 4 failed: the four of `weather-conflicts.test.ts` that count on the next workday, New Year's Day.
+- **Shared:** 170 passed. Types, lint, styles and formatting pass.
+- **Data of the version before**, opened with this one: nothing lost, eight new tables, old passwords and sessions still work.
+- By hand, with test accounts: two-step sign-in, the history as Owner and as Member, Billing, sign-up, the public pages, Updates; 1440, 768 and 390 px, light and dark, and the look before.
+
 ## Round 2 must know
 
 - A table, column or setting that is new needs a decision in `features/history/decided.ts`; a route or right that is new needs one in `features/plans/lock.ts`. The tests say so when it is missing.
