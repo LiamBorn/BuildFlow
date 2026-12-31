@@ -64,8 +64,9 @@ The page says why on each of these lines.
 ## What I checked
 
 - **By hand in a browser, in my private copy.** As Owner, through the forms: a job added, edited, moved and dragged, a crew booked on a busy day, a link between jobs, a crew, a project, a machine, a material, a delay, the working week and a holiday, the workspace's name, somebody's access. As Member: a field report, time, their own name. Approving time and taking the approval back. Undo with the mouse in Settings and with the keyboard on a project; the search and the filter by person.
-- **54 kinds of change** through the real routes, each in the history once; the Undo of each kind that has one, and the Undo of that Undo, puts back exactly what was there (`server/test/history-undo.test.ts`).
-- Light and dark at 1440, 768 and 390 px, as Owner and Member: no script errors, nothing cut off, no sideways scroll. OLDLOOK
+- **54 kinds of change** through the real routes with a script (tried out once, not kept): each was in the history once. The Undo of 28 cases, and the Undo of that Undo, puts back exactly what was there; that is a test (`server/test/history-undo.test.ts`).
+- Light and dark at 1440, 768 and 390 px, as Owner and Member: no script errors, nothing cut off, no sideways scroll. An empty history, a search that finds nothing and a new, empty workspace too.
+- With the look before (`?look=off`): Settings at 1440 px, the project window at 1440 and 390 px.
 
 ## Not done, not checked
 
@@ -77,7 +78,7 @@ The page says why on each of these lines.
 
 - Page: 1,317 passed, 8 skipped. Shared: 162 passed. `check.sh`: all green.
 - Server: 727 passed, 2 skipped, 5 failed. Four are the known ones in `weather-conflicts.test.ts` (the next weekday is New Year's Day; chat `week` corrects them).
-- The fifth was one of mine, `history-undo.test.ts` ("when the same thing was changed again later"), with "socket hang up": the connection of the test dropped. Run alone three times it passed three times, 59 of 59. I didn't find out why it dropped. After that run I only took an unused function out of `undo.ts` and ran both history files and `check.sh` again, not the whole suite.
+- The fifth was one of mine, `history-undo.test.ts` ("when the same thing was changed again later"), with "socket hang up": the connection of the test dropped. Run alone three times it passed three times, 59 of 59. I didn't find out why it dropped. After that run I only took an unused function out of `undo.ts` and ran both history files and `check.sh` again, not the whole suite. The very last change is one style rule (the form under the history in the old look); after it I checked the styles, the formatting and the page by eye.
 
 ## What you must set up
 

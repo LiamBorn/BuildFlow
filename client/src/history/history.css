@@ -266,7 +266,7 @@ html[data-look="recastable"] .hist-tabs {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.pdx-form[hidden] {
+.pdx .pdx-form[hidden] {
   display: none;
 }
 
