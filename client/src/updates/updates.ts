@@ -65,6 +65,17 @@ export type Update = {
 
 export const UPDATES: readonly Update[] = [
   {
+    id: "names-beside-the-icons",
+    date: "2026-12-30",
+    icon: "sidebar",
+    title: "Names beside the icons",
+    summary: "Point at a category in the bar at the left and its name shows beside it. Move on to the name to open its menu.",
+    points: [
+      "The menu still has its pages, your saved views and the stars.",
+      "With the keyboard, the right arrow opens it and Esc closes it."
+    ]
+  },
+  {
     id: "updates-page",
     date: "2026-12-30",
     icon: "updates",

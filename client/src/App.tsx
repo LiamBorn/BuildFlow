@@ -11,6 +11,7 @@ import {
   type ChangeEvent,
   type CSSProperties,
   type FormEvent,
+  type HTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode
@@ -18430,6 +18431,18 @@ function BookmarksPage({
   );
 }
 
+/** What an icon in the new look's bar is called, in a light pill beside it while it is pointed at. Its button says the same. */
+function RailName({
+  children,
+  ...events
+}: { children: ReactNode } & Pick<HTMLAttributes<HTMLSpanElement>, "onMouseEnter" | "onMouseLeave">) {
+  return (
+    <span className="rc-rail-name" aria-hidden="true" {...events}>
+      {children}
+    </span>
+  );
+}
+
 function Sidebar({
   collapsed = false,
   onToggleCollapsed,
@@ -18475,6 +18488,12 @@ function Sidebar({
   const [openHubId, setOpenHubId] = useState<string | null>(null);
   const [flyoutTop, setFlyoutTop] = useState(8);
   const closeTimer = useRef<number | null>(null);
+  /* The new look: pointing at a category shows its name in a light pill beside the icon, and nothing else; pointing at that name
+     (or the right arrow key) opens its menu. In today's look pointing at the category opens the menu. */
+  const look = onSearch !== undefined;
+  const nameTimer = useRef<number | null>(null);
+  const byKeyboard = useRef(false);
+  const flyoutRef = useRef<HTMLDivElement>(null);
   const activeHubId = navHubs.find((hub) => hub.pages.includes(page))?.id ?? null;
 
   const cancelClose = () => {
@@ -18493,6 +18512,37 @@ function Sidebar({
     closeTimer.current = window.setTimeout(() => setOpenHubId(null), 140);
   };
   useEffect(() => cancelClose, []);
+  const offName = () => {
+    if (nameTimer.current) window.clearTimeout(nameTimer.current);
+    nameTimer.current = null;
+  };
+  useEffect(() => offName, []);
+  /** Rested on the name: only then its menu, so that a mouse on its way into the page passes over it. */
+  const onName = (hubId: string, slot: HTMLElement) => {
+    offName();
+    nameTimer.current = window.setTimeout(() => openHub(hubId, slot), 120);
+  };
+  /** Another category's menu goes as soon as this one is pointed at or reached with Tab; its own stays. */
+  const reachHub = (hubId: string) => {
+    cancelClose();
+    if (openHubId !== hubId) setOpenHubId(null);
+  };
+  useEffect(() => {
+    if (openHubId && byKeyboard.current) flyoutRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    byKeyboard.current = false;
+  }, [openHubId]);
+  const onMenuKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    if (event.key === "Escape" || event.key === "ArrowLeft") {
+      document.querySelector<HTMLElement>(`.hs-rail-slot[data-hub="${openHubId}"] .hs-rail-btn`)?.focus();
+      setOpenHubId(null);
+    } else if (event.key === "ArrowDown") items[(at + 1) % items.length]?.focus();
+    else if (event.key === "ArrowUp") items[at <= 0 ? items.length - 1 : at - 1]?.focus();
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
 
   const flyoutHub = navHubs.find((hub) => hub.id === openHubId);
 
@@ -18524,20 +18574,24 @@ function Sidebar({
             type="button"
             className="hs-rail-btn hs-rail-hide"
             aria-label="Hide the sidebar"
-            title="Hide the sidebar"
+            title={look ? undefined : "Hide the sidebar"}
             onClick={() => {
               setOpenHubId(null);
               onToggleCollapsed?.();
             }}
           >
             <ChevronLeft size={20} />
+            {look && <RailName>Hide the sidebar</RailName>}
           </button>
         </div>
         <nav className="hs-rail-list" aria-label="Hubs">
           {onSearch && (
             <div className="hs-rail-slot rc-rail-search" onMouseEnter={() => setOpenHubId(null)}>
-              <button type="button" className="hs-rail-btn" aria-label="Search" title="Search (⌘K)" onClick={onSearch}>
+              <button type="button" className="hs-rail-btn" aria-label="Search" aria-keyshortcuts="Meta+K" onClick={onSearch}>
                 <Search size={20} />
+                <RailName>
+                  Search <kbd>⌘K</kbd>
+                </RailName>
               </button>
             </div>
           )}
@@ -18549,7 +18603,12 @@ function Sidebar({
             const isSingle = hub.pages.length === 1;
             const hubTag = hub.pages.map((hubPage) => tagFor(hubPage)).find((tag): tag is PageReleaseTag => tag !== null) ?? null;
             return (
-              <div key={hub.id} className="hs-rail-slot" data-hub={hub.id} onMouseEnter={(event) => openHub(hub.id, event.currentTarget)}>
+              <div
+                key={hub.id}
+                className="hs-rail-slot"
+                data-hub={hub.id}
+                onMouseEnter={(event) => (look ? reachHub(hub.id) : openHub(hub.id, event.currentTarget))}
+              >
                 <button
                   type="button"
                   className={["hs-rail-btn", isActive ? "active" : "", isOpen ? "open" : "", isRecommended ? "recommended" : ""]
@@ -18557,12 +18616,19 @@ function Sidebar({
                     .join(" ")}
                   data-name={hub.label}
                   aria-label={hubTag ? `${hub.label} (${hubTag})` : hub.label}
-                  title={hubTag ? `${hub.label} · ${hubTag}` : hub.label}
+                  title={look ? undefined : hubTag ? `${hub.label} · ${hubTag}` : hub.label}
                   aria-haspopup={isSingle ? undefined : "menu"}
                   aria-expanded={isSingle ? undefined : isOpen}
                   data-tutorial-id={isSingle ? `nav-${hub.pages[0]}` : undefined}
-                  onFocus={(event) => openHub(hub.id, event.currentTarget.parentElement as HTMLElement)}
+                  onFocus={(event) => (look ? reachHub(hub.id) : openHub(hub.id, event.currentTarget.parentElement as HTMLElement))}
+                  onKeyDown={(event) => {
+                    if (!look || event.key !== "ArrowRight") return;
+                    event.preventDefault();
+                    byKeyboard.current = true;
+                    openHub(hub.id, event.currentTarget.parentElement as HTMLElement);
+                  }}
                   onClick={() => {
+                    offName();
                     setOpenHubId(null);
                     // land on the hub's first page that's in the workspace; when the
                     // whole hub is an add-on, prompt for it instead
@@ -18574,6 +18640,14 @@ function Sidebar({
                 >
                   <Icon size={20} />
                   {hubTag && <span className={`hs-rail-tag ${hubTag.toLowerCase()}`} aria-hidden="true" />}
+                  {look && (
+                    <RailName
+                      onMouseEnter={(event) => onName(hub.id, event.currentTarget.closest<HTMLElement>(".hs-rail-slot")!)}
+                      onMouseLeave={offName}
+                    >
+                      {hub.label}
+                    </RailName>
+                  )}
                 </button>
               </div>
             );
@@ -18584,10 +18658,11 @@ function Sidebar({
             type="button"
             className={`hs-rail-btn${page === "settings" ? " active" : ""}`}
             aria-label="Settings"
-            title="Settings"
+            title={look ? undefined : "Settings"}
             onClick={onOpenSettings}
           >
             <Settings size={20} />
+            {look && <RailName>Settings</RailName>}
           </button>
         </div>
         {flyoutHub && (
@@ -18596,8 +18671,13 @@ function Sidebar({
             role="menu"
             aria-label={`${flyoutHub.label} menu`}
             style={{ "--hs-flyout-top": `${flyoutTop}px` } as CSSProperties}
+            ref={flyoutRef}
             onMouseEnter={cancelClose}
             onMouseLeave={scheduleClose}
+            onKeyDown={look ? onMenuKey : undefined}
+            onBlur={(event) => {
+              if (look && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpenHubId(null);
+            }}
           >
             <div className="hs-flyout-head">{flyoutHub.label}</div>
             {flyoutHub.pages.map((hubPage) => {

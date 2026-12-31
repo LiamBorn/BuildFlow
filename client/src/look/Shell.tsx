@@ -154,7 +154,9 @@ function Drawer({ open, onClose, ...props }: LookProps & { open: boolean; onClos
       <span className="rc-drawer-line" ref={line} aria-hidden="true" />
       <div className="rc-drawer-block" ref={block}>
         {props.bookmarks.length + props.links.length === 0 && (
-          <p className="rc-drawer-empty">No bookmarks yet. Hover a category in the sidebar and star a page to keep it here.</p>
+          <p className="rc-drawer-empty">
+            No bookmarks yet. Point at a category in the sidebar, then at its name, and star a page to keep it here.
+          </p>
         )}
         {props.bookmarks.map((id) => {
           const page = props.pages.find((entry) => entry.id === id);

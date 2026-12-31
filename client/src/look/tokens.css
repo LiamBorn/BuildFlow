@@ -70,6 +70,9 @@ html[data-look="recastable"] {
   --rc-rail-off: #a1a1aa;
   --rc-rail-hover: #e4e4e7;
   --rc-rail-icon: #d4d4d8;
+  --rc-rail-name: #e6e6e6; /* the name beside an icon that is pointed at */
+  --rc-rail-name-ink: #171717;
+  --rc-rail-name-soft: #55555b;
   --rc-rail-full: 72px; /* the bar at the left, out */
   --rc-rail-w: 72px; /* where the page begins beside it: 8px while it is tucked in */
   --rc-edge: 8px;

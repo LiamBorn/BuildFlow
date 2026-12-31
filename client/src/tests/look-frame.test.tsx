@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { enterDashboard, installAppHarness, state } from "../test/appHarness";
+import { enterDashboard, installAppHarness, openHubMenu, state } from "../test/appHarness";
 import { bootstrapFixture } from "../test/fixture";
 
 vi.hoisted(() => window.localStorage.setItem("buildflow.look", "recastable"));
@@ -108,18 +108,65 @@ describe("the new look's frame", () => {
     }
   });
 
-  it("reaches every page from the rail and its menus", () => {
+  it("reaches every page from the rail and its menus", async () => {
     const hubs = within(screen.getByRole("navigation", { name: "Hubs" }));
     const found: string[] = [];
     for (const hub of ["Home", "Updates", "Schedule", "Operations", "Resources", "Field", "Reporting", "TimeCard"]) {
       const button = hubs.getByRole("button", { name: new RegExp(`^${hub}`) });
       const own = button.getAttribute("data-tutorial-id");
       if (own) found.push(own.replace("nav-", ""));
-      fireEvent.mouseEnter(button.parentElement!);
+      await openHubMenu(button);
       document.querySelectorAll(".hs-flyout [data-tutorial-id]").forEach((el) => found.push(el.getAttribute("data-tutorial-id")!.slice(4)));
     }
     const ids = "dashboard updates schedule month kanban gantt projects crews inventory field delayIQs reports timecard".split(" ");
     expect(ids.filter((id) => !found.includes(id))).toEqual([]);
+  });
+
+  it("shows a category's name beside its icon when it is pointed at, and its menu only on that name", async () => {
+    const hubs = within(screen.getByRole("navigation", { name: "Hubs" }));
+    const operations = hubs.getByRole("button", { name: "Operations" });
+    const name = operations.querySelector<HTMLElement>(".rc-rail-name")!;
+    // a pill for the eye: the button already says it, and the system's own tooltip would say it twice
+    expect(name).toHaveTextContent("Operations");
+    expect(name).toHaveAttribute("aria-hidden", "true");
+    const rail = document.querySelector<HTMLElement>(".hs-rail")!;
+    expect(
+      [...rail.querySelectorAll(".hs-rail-btn")].filter((one) => one.hasAttribute("title") || !one.querySelector(".rc-rail-name"))
+    ).toEqual([]);
+    const menu = () => screen.queryByRole("menu", { name: / menu$/ });
+    const wait = (ms: number) => act(() => new Promise((done) => setTimeout(done, ms)));
+    fireEvent.mouseEnter(operations.parentElement!);
+    await wait(300);
+    expect(menu(), "the icon alone opens nothing").toBeNull();
+    fireEvent.mouseEnter(name);
+    fireEvent.mouseLeave(name);
+    await wait(300);
+    expect(menu(), "a mouse that only passes over the name opens nothing").toBeNull();
+    expect(await openHubMenu(operations)).toHaveAccessibleName("Operations menu");
+    expect(operations).toHaveAttribute("aria-expanded", "true");
+    // the next category puts it away at once
+    fireEvent.mouseEnter(hubs.getByRole("button", { name: /^Field/ }).parentElement!);
+    expect(menu()).toBeNull();
+    // the name is part of its button: a press on it goes there too
+    fireEvent.click(name);
+    expect(await screen.findByRole("heading", { level: 1, name: /^Projects/ })).toBeInTheDocument();
+  });
+
+  it("opens a category's menu with the right arrow, walks it with the arrows, and gives the focus back with Escape", async () => {
+    const operations = within(screen.getByRole("navigation", { name: "Hubs" })).getByRole("button", { name: "Operations" });
+    act(() => operations.focus());
+    expect(screen.queryByRole("menu", { name: "Operations menu" })).toBeNull();
+    fireEvent.keyDown(operations, { key: "ArrowRight" });
+    const menu = await screen.findByRole("menu", { name: "Operations menu" });
+    const items = within(menu).getAllByRole("menuitem");
+    await waitFor(() => expect(document.activeElement).toBe(items[0]));
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(items[1]);
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement, "round and round").toBe(items[0]);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(document.activeElement).toBe(operations);
+    await waitFor(() => expect(screen.queryByRole("menu", { name: "Operations menu" })).toBeNull());
   });
 
   it("opens every page like Home, from the phone's More sheet: a sky, a picture of its own, the bar, and one blue chip", async () => {

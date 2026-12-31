@@ -387,7 +387,7 @@ Asked for on 30 December 2026, with a picture of Recastable's Updates page: show
 | The megaphone in the bar | Updates stands where Bookmarks was, with a blue dot until the page has been opened. The megaphone moves under the mouse as Recastable's does. On a phone it is a row under More |
 | The small card at the top left of Home | The newest three, one at a time, in the sky's empty corner: Back, Next, Got it, All updates, Esc and the arrow keys. It covers nothing. Closed once, it stays away until something is added. On a tablet or a phone it stands above the search bar |
 
-**The list.** 41 updates since 15 July 2026, with the days taken from the history of the code. Nothing about the AI is in it, because the AI is out of the program.
+**The list.** 41 updates at the start, since 15 July 2026, with the days taken from the history of the code. Nothing about the AI is in it, because the AI is out of the program.
 
 **To add an update**, put one entry at the top of `UPDATES` in `client/src/updates/updates.ts`. The page, the dot and the card on Home follow by themselves, and `client/src/tests/updates-page.test.tsx` checks the entry.
 
@@ -402,3 +402,14 @@ Asked for on 30 December 2026, with a picture of Recastable's Updates page: show
 **How it is made.** `client/src/updates/`: `updates.ts` (the list), `seen.ts` (what was seen), `UpdatesPage.tsx`, `WhatsNew.tsx` (the card). `client/src/look/`: `updates.css`, `Megaphone.tsx`.
 
 **Checked on the finished build:** the page and Home with the card, in Light and Dark, at 1470, 1147, 820, 390 and 320 px: nothing is cut or covered, no page scrolls sideways, every text has enough contrast. The card, the links, the dot and the New marks were used by hand. **Not checked:** Safari, Firefox, a real phone, a screen reader.
+
+## 14. Pointing at a category
+
+Asked for on 30 December 2026, with a picture of another program's bar: "When a user is hovering over the different categories make it so that it looks the same as the image reference."
+
+- Pointing at an icon in the bar at the left puts a soft circle behind it and its name beside it, in a light pill: `#e6e6e6` with near-black words, 33 px high, corners of 12 px, 8 px from the circle. Measured in the reference. It grows in from the icon in 150 ms and is gone in 80. The same in Light and Dark, because the bar is black in both. Search, the small arrow and Settings do it too.
+- **The menu of a category** (its pages with their counts, your saved views, the stars) used to open by pointing at the icon. It opens now by moving on to the name and resting there for 120 ms. A mouse that only passes over opens nothing. A press on the icon or on the name still opens the page.
+- With the keyboard: Tab shows the name, the right arrow opens the menu, up and down walk it, Esc or the left arrow goes back.
+- The names under the icons are as they were. With `?look=off` pointing opens the menu as before.
+
+**How it is made.** `RailName` and `Sidebar` in `client/src/App.tsx`, `.rc-rail-name` in `client/src/look/frame.css`. Tests: `client/src/tests/look-frame.test.tsx`; tests open a menu with `openHubMenu()` from `client/src/test/appHarness.tsx`, in both looks.

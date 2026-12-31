@@ -17,7 +17,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import App from "../App";
-import { enterDashboard, installAppHarness, openSchedule, respondToBuildflowApi, state } from "../test/appHarness";
+import { enterDashboard, installAppHarness, openHubMenu, openSchedule, respondToBuildflowApi, state } from "../test/appHarness";
 import { bootstrapFixture } from "../test/fixture";
 
 /** The path of a fetched URL, whatever base api.ts prefixes it with. */
@@ -25,15 +25,14 @@ const pathOf = (input: RequestInfo | URL) => new URL(String(input), "http://buil
 
 type ScheduleView = "Month" | "Kanban" | "Gantt Chart";
 
-/** Open a schedule view from the rail: hover the Schedule hub (React listens to
-    mouseover), then pick the page from its flyout. The landing's view cards
+/** Open a schedule view from the rail: open the Schedule hub's menu, then pick
+    the page from it. The landing's view cards
     work too, but their accessible name runs title + blurb + figure together. */
 async function openScheduleView(view: ScheduleView) {
   // the rail's hub: a schedule page also has its own "Schedule" button, back to the landing
   const hubs = await screen.findAllByRole("button", { name: /^Schedule( \(.*\))?$/ });
   const hub = hubs.find((button) => button.classList.contains("hs-rail-btn")) ?? hubs[0];
-  fireEvent.mouseOver(hub);
-  const flyout = await screen.findByRole("menu", { name: "Schedule menu" });
+  const flyout = await openHubMenu(hub);
   fireEvent.click(within(flyout).getByRole("menuitem", { name: new RegExp(`^${view}( New| Beta)?$`) }));
   await screen.findByRole("heading", { level: 1, name: new RegExp(`^${view}`) });
 }

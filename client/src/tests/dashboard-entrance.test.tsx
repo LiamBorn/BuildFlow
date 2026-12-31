@@ -8,7 +8,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeAll, describe, expect, it } from "vitest";
 import App from "../App";
 import { bootstrapFixture } from "../test/fixture";
-import { enterDashboard, installAppHarness, state } from "../test/appHarness";
+import { enterDashboard, installAppHarness, openHubMenu, state } from "../test/appHarness";
 import { BOARD_RANK_CAP, __resetOpeningGate } from "../motion";
 import { lookOn } from "../look/switch";
 
@@ -137,7 +137,7 @@ describe("the Dashboard's entrance", () => {
     await enterDashboard();
     const openCrews = async () => {
       const operations = screen.getByRole("button", { name: "Operations" });
-      fireEvent.mouseEnter(operations.parentElement as HTMLElement);
+      await openHubMenu(operations);
       fireEvent.click(await screen.findByRole("menuitem", { name: /^Crews/ }));
       await screen.findByRole("heading", { name: "Crews" });
     };
@@ -168,13 +168,13 @@ describe("the Dashboard's entrance", () => {
     render(<App />);
     await enterDashboard();
     const field = screen.getByRole("button", { name: /^Field( \(.*\))?$/ });
-    fireEvent.mouseEnter(field.parentElement as HTMLElement);
+    await openHubMenu(field);
     fireEvent.click(screen.getByRole("menuitem", { name: /^DelayIQs/ }));
     await screen.findByRole("heading", { name: /^DelayIQs/ });
     const before = document.querySelector(".delayIQ-rx");
     expect(before).not.toBeNull();
 
-    fireEvent.mouseEnter(field.parentElement as HTMLElement);
+    await openHubMenu(field);
     fireEvent.click(screen.getByRole("menuitem", { name: /^DelayIQs/ }));
 
     await remounted(".delayIQ-rx", before);
@@ -212,13 +212,13 @@ describe("the Dashboard's entrance", () => {
     render(<App />);
     await enterDashboard();
     const resources = screen.getByRole("button", { name: /^Resources/ });
-    fireEvent.mouseEnter(resources.parentElement as HTMLElement);
+    await openHubMenu(resources);
     fireEvent.click(screen.getByRole("menuitem", { name: /^Inventory/ }));
     await screen.findByRole("heading", { name: /^Inventory/ });
     const before = document.querySelector(".inventory-page");
     expect(before).not.toBeNull();
 
-    fireEvent.mouseEnter(resources.parentElement as HTMLElement);
+    await openHubMenu(resources);
     fireEvent.click(screen.getByRole("menuitem", { name: /^Inventory/ }));
 
     await remounted(".inventory-page", before);
@@ -228,13 +228,13 @@ describe("the Dashboard's entrance", () => {
     render(<App />);
     await enterDashboard();
     const field = screen.getByRole("button", { name: /^Field( \(.*\))?$/ });
-    fireEvent.mouseEnter(field.parentElement as HTMLElement);
+    await openHubMenu(field);
     fireEvent.click(screen.getByRole("menuitem", { name: /^Field Updates/ }));
     await screen.findByRole("heading", { name: /^Field Updates/ });
     const before = document.querySelector(".field-updates-page");
     expect(before).not.toBeNull();
 
-    fireEvent.mouseEnter(field.parentElement as HTMLElement);
+    await openHubMenu(field);
     fireEvent.click(screen.getByRole("menuitem", { name: /^Field Updates/ }));
 
     await remounted(".field-updates-page", before);

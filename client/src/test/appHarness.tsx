@@ -124,6 +124,14 @@ export function respondToBuildflowApi(input: RequestInfo | URL) {
 // fixtures are dated in — see the comment there for why it has to happen that early.
 /** Sign in through the real login form. The workspace has users, so this lands
     straight on the dashboard. */
+/** Opens a category's menu in the bar at the left: by pointing at it in today's look, at the name beside it in the new one. */
+export async function openHubMenu(hub: HTMLElement) {
+  fireEvent.mouseEnter(hub.parentElement!);
+  const name = hub.querySelector(".rc-rail-name");
+  if (name) fireEvent.mouseEnter(name);
+  return screen.findByRole("menu", { name: / menu$/ });
+}
+
 export async function enterDashboard() {
   fireEvent.click(await screen.findByRole("button", { name: /^Login from welcome navigation$/ }));
   fireEvent.change(await screen.findByLabelText("Email"), { target: { value: ACCOUNT.email } });

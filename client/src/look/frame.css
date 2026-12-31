@@ -326,15 +326,58 @@ html[data-look="recastable"] .hs-rail-btn svg {
   color: inherit;
   transition: transform var(--rc-t-quick) var(--rc-out);
 }
-html[data-look="recastable"] .hs-rail-btn:hover {
+/* pointed at: a soft circle behind the icon (the full one is the page you are on), and its name beside it */
+html[data-look="recastable"] .hs-rail-btn:is(:hover, .open) {
   color: #fff;
   background: none;
 }
-html[data-look="recastable"] .hs-rail-btn:hover::after {
+html[data-look="recastable"] .hs-rail-btn:is(:hover, :focus-visible, .open)::before {
+  opacity: 0.6;
+  transition-duration: var(--rc-t-tint);
+}
+html[data-look="recastable"] .hs-rail-btn:is(:hover, .open)::after {
   color: var(--rc-rail-hover);
 }
-html[data-look="recastable"] .hs-rail-btn:hover svg {
-  transform: scale(1.08);
+html[data-look="recastable"] .rc-rail-name {
+  position: absolute;
+  top: calc((var(--rc-lens-size, 40px) - 33px) / 2);
+  left: calc(50% + 28px);
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--rc-rail-name);
+  color: var(--rc-rail-name-ink);
+  font: 400 13px/17px var(--rc-font);
+  letter-spacing: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.8);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition:
+    opacity var(--rc-t-press) var(--rc-in),
+    transform var(--rc-t-press) var(--rc-in);
+}
+html[data-look="recastable"] .rc-rail-name kbd {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--rc-rail-name-soft);
+  font: inherit;
+}
+html[data-look="recastable"] .hs-rail-btn:not(.open):focus-visible .rc-rail-name {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  html[data-look="recastable"] .hs-rail-btn:not(.open):hover .rc-rail-name {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-duration: var(--rc-t-pop);
+    transition-timing-function: var(--rc-out);
+  }
 }
 html[data-look="recastable"] .hs-rail-btn:active svg {
   transform: scale(0.94);
@@ -368,6 +411,7 @@ html[data-look="recastable"] .hs-rail-tag {
 }
 /* tuck the bar in: the pill's own small arrow, under the logo, always there */
 html[data-look="recastable"] .hs-rail-btn.hs-rail-hide {
+  --rc-lens-size: 24px;
   width: 24px;
   height: 24px;
   margin-top: 4px;
@@ -425,12 +469,13 @@ html[data-look="recastable"] .app-shell.sidebar-collapsed {
   --rc-tab-room: 46px;
 }
 
-/* a low window: smaller lenses first, then the icons alone (their names stay as labels for screen readers and tooltips) */
+/* a low window: smaller lenses first, then the icons alone (their names show beside them when they are pointed at) */
 @media (max-height: 719px) and (min-width: 768px) {
   html[data-look="recastable"] .hs-rail-slot {
     height: 49px;
   }
   html[data-look="recastable"] .hs-rail-btn:not(.hs-rail-hide) {
+    --rc-lens-size: 34px;
     height: 49px;
     grid-template-rows: 34px 15px;
   }
@@ -464,6 +509,13 @@ html[data-look="recastable"] .app-shell.sidebar-collapsed {
   }
   html[data-look="recastable"] .hs-rail-btn:not(.hs-rail-hide)::after {
     content: none;
+  }
+  /* without the names under them, the circle and the name beside it stand level with the icon's middle */
+  html[data-look="recastable"] .hs-rail-btn:not(.hs-rail-hide)::before {
+    top: calc(50% - 17px);
+  }
+  html[data-look="recastable"] .hs-rail-btn:not(.hs-rail-hide) .rc-rail-name {
+    top: calc(50% - 16.5px);
   }
 }
 

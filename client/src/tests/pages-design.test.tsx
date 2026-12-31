@@ -19,7 +19,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 import postcss, { type ChildNode, type Declaration, type Rule } from "postcss";
 import App from "../App";
-import { enterDashboard, installAppHarness } from "../test/appHarness";
+import { enterDashboard, installAppHarness, openHubMenu } from "../test/appHarness";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const skin = postcss.parse(readFileSync(join(SRC, "app-shell-client-desk.css"), "utf8"));
@@ -101,7 +101,7 @@ describe("the index pages' banner (the Dashboard's design)", () => {
     render(<App />);
     await enterDashboard();
     const viaFlyout = async (hub: RegExp, entry: RegExp) => {
-      fireEvent.mouseEnter(screen.getByRole("button", { name: hub }).parentElement as HTMLElement);
+      await openHubMenu(screen.getByRole("button", { name: hub }));
       fireEvent.click(await screen.findByRole("menuitem", { name: entry }));
     };
     const viaRail = async (hub: string | RegExp) => {
