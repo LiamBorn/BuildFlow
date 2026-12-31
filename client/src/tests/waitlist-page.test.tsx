@@ -44,15 +44,43 @@ async function openPageAndSubmit(address = "foreman@example.com") {
 describe("the waitlist page", () => {
   installAppHarness();
 
+  describe("how many people are on it", () => {
+    // the count used to start at an invented 2,137; since 2026-12-31 it is the server's own or nothing
+    const open = (count: number) => {
+      waitlistAnswers(() => new Response(JSON.stringify({ count }), { status: 200 }));
+      window.history.pushState(null, "", "/#waitlist");
+      render(<App />);
+    };
+
+    it("says nothing while there are few", async () => {
+      open(99);
+      await screen.findByLabelText("Email address");
+      await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/api/waitlist"))).toBe(true));
+      expect(document.getElementById("waitlist")!.textContent).not.toMatch(/\d/);
+    });
+
+    it("shows the real count once there are a hundred", async () => {
+      open(1234);
+      expect(await screen.findByText("1,234")).toBeInTheDocument();
+    });
+
+    it("names no day, and doesn't say BuildFlow is open", async () => {
+      open(3);
+      await screen.findByLabelText("Email address");
+      expect(screen.getByText(/isn.t open yet/)).toBeInTheDocument();
+      expect(document.getElementById("waitlist")!.textContent).not.toMatch(/january|february|august|september|202\d/i);
+    });
+  });
+
   describe("when the server takes the signup", () => {
-    it("confirms, and places them using the count the server reported", async () => {
+    it("confirms, to the address it took, without a number", async () => {
       waitlistAnswers(() => new Response(JSON.stringify({ count: 5 }), { status: 200 }));
       await openPageAndSubmit();
 
       expect(await screen.findByText(CONFIRMED)).toBeInTheDocument();
-      // WAITLIST_BASE_COUNT (2137) plus the server's 5. The base is a hardcoded number the
-      // product owner has chosen to keep for now; this pins the arithmetic, not the number.
-      expect(screen.getByText(/2,142/)).toBeInTheDocument();
+      expect(screen.getByText("foreman@example.com")).toBeInTheDocument();
+      // no place in line and no head count: the list is short, and nobody is let in by number
+      expect(document.getElementById("waitlist")!.textContent).not.toMatch(/\d/);
     });
 
     it("keeps a local copy so the count survives a reload", async () => {

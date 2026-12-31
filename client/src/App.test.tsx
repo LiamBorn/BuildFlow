@@ -18,6 +18,7 @@ import {
   state
 } from "./test/appHarness";
 import { lookOn } from "./look/switch";
+import { MAIN_CTA } from "./landing/cta";
 
 // The clock is pinned to 2026-06-16 in src/test/setup.ts, inside the week the
 // fixtures are dated in — see the comment there for why it has to happen that early.
@@ -28,19 +29,21 @@ describe("BuildFlow app", () => {
     render(<App />);
 
     // The landing (2026-09-27): linear.app's homepage in light mode, under the Top Drawer
-    // Navigation — four categories, Log in and the waitlist; every picture is a placeholder.
+    // Navigation — three categories, Log in and the main button.
     expect(
       await screen.findByRole("heading", { level: 1, name: "The construction scheduling system for crews and the field" })
     ).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
-    for (const category of ["Product", "Automation", "Resources", "Company"]) {
+    for (const category of ["Product", "Resources", "Company"]) {
       // one in the bar, one in the phone list; both closed
       for (const button of within(nav).getAllByRole("button", { name: category })) {
         expect(button).toHaveAttribute("aria-expanded", "false");
       }
     }
     expect(screen.getByRole("button", { name: /^Login from welcome navigation$/ })).toBeInTheDocument();
-    expect(within(nav).getAllByRole("link", { name: "Download" })[0]).toHaveAttribute("href", "#mac");
+    // the main button; the Mac app and its Download button are out of the launch (landing/cta.ts)
+    expect(within(nav).getAllByRole("link", { name: MAIN_CTA.label })[0]).toHaveAttribute("href", MAIN_CTA.hash);
+    expect(within(nav).queryAllByRole("link", { name: /Download|Mac/ })).toEqual([]);
     expect(nav).not.toHaveAttribute("data-open");
     // The Frost hero's stand-in claim went with it.
     expect(screen.queryByText(/4,900\+/)).not.toBeInTheDocument();
@@ -52,10 +55,10 @@ describe("BuildFlow app", () => {
     render(<App />);
 
     const nav = await screen.findByRole("navigation", { name: "Main navigation" });
-    fireEvent.click(within(nav.querySelector<HTMLElement>('[data-panel="company"]')!).getByRole("link", { name: "Customers" }));
+    fireEvent.click(within(nav.querySelector<HTMLElement>('[data-panel="company"]')!).getByRole("link", { name: "About" }));
 
-    expect(await screen.findByRole("heading", { name: "The teams that build run on BuildFlow." })).toBeInTheDocument();
-    expect(window.location.hash).toBe("#customers");
+    expect(await screen.findByRole("heading", { name: /A schedule the/ })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#about");
     expect(screen.queryByRole("heading", { level: 1, name: /^The construction scheduling/ })).not.toBeInTheDocument();
   });
 
@@ -67,7 +70,7 @@ describe("BuildFlow app", () => {
     fireEvent.click(product);
     const panel = nav.querySelector<HTMLElement>('[data-panel="product"]')!;
     await waitFor(() => expect(panel).toHaveClass("is-active"));
-    for (const item of ["Crew Scheduling", "Map & Field Ops", "Production Reports", "Compare plans"]) {
+    for (const item of ["Crew Scheduling", "Weather", "Production Reports", "Compare plans"]) {
       expect(within(panel).getByRole("link", { name: item })).toBeInTheDocument();
     }
     expect(product).toHaveAttribute("aria-expanded", "true");
@@ -79,14 +82,14 @@ describe("BuildFlow app", () => {
     expect(product).toHaveFocus();
   });
 
-  it("takes the header's Download button to the BuildFlow for Mac download page", async () => {
+  it("takes the header's main button to the page landing/cta.ts names", async () => {
     render(<App />);
     const nav = await screen.findByRole("navigation", { name: "Main navigation" });
 
     fireEvent.click(nav.querySelector<HTMLElement>(".contact")!);
 
-    expect(window.location.hash).toBe("#mac");
-    await waitFor(() => expect(document.title).toBe("BuildFlow for Mac — BuildFlow"));
+    expect(window.location.hash).toBe(MAIN_CTA.hash);
+    await waitFor(() => expect(document.title).toBe("Waitlist — BuildFlow"));
     expect(screen.queryByRole("navigation", { name: "Main navigation" })).not.toBeInTheDocument();
   });
 
@@ -96,7 +99,7 @@ describe("BuildFlow app", () => {
 
     fireEvent.click(entry);
     const sheet = await screen.findByRole("dialog", { name: "Crew Scheduling" });
-    expect(within(sheet).getByText("Double-bookings and crew capacity")).toBeInTheDocument();
+    expect(within(sheet).getByText("Double-bookings, small crews, missing materials, machines in the shop")).toBeInTheDocument();
     expect(document.body.style.overflow).toBe("hidden");
 
     fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
@@ -113,10 +116,10 @@ describe("BuildFlow app", () => {
     // The Menu button is only shown by CSS under 834px; in the DOM it is always there.
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     expect(list).toHaveClass("is-active");
-    for (const category of ["Product", "Automation", "Resources", "Company"]) {
+    for (const category of ["Product", "Resources", "Company"]) {
       expect(within(list).getByRole("button", { name: category })).toBeInTheDocument();
     }
-    expect(within(list).getByRole("link", { name: "Download" })).toHaveAttribute("href", "#mac");
+    expect(within(list).getByRole("link", { name: MAIN_CTA.label })).toHaveAttribute("href", MAIN_CTA.hash);
     expect(within(list).getByRole("button", { name: "Log in" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
@@ -265,11 +268,11 @@ describe("BuildFlow app", () => {
     fireEvent.click(screen.getByRole("radio", { name: "16 – 50" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
-    // a crew of 16–50 is past Free's five seats: Pro, with the reason on the card
+    // a crew of 16–50 is more than Free is for: Pro, with the reason on the card
     expect(await screen.findByRole("heading", { name: "Pro" })).toBeInTheDocument();
     expect(screen.getByText("$20")).toBeInTheDocument();
     expect(screen.getByText("/ user / month")).toBeInTheDocument();
-    expect(screen.getByText(/A crew of 16 – 50 is past Free's 5 seats/)).toBeInTheDocument();
+    expect(screen.getByText(/A crew of 16 – 50 is past Free's 5 people/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with Pro" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue for free" })).toBeInTheDocument();
     // no add-on catalogue here any more: that lives in Settings › Billing

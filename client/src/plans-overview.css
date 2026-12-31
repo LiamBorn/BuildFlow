@@ -42,12 +42,16 @@
   transform: none;
 }
 .welcome-rx .plx-tier-shot {
+  position: relative; /* the photo fills it and doesn't stretch it, so every card starts at the same height */
+  flex: none;
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   background: var(--cpx-ground-2);
 }
 .welcome-rx .plx-tier-shot img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -156,14 +160,4 @@
 .welcome-rx .plx-page .pov-why-grid,
 .welcome-rx .plx-page .pov-learn-grid {
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-}
-
-/* Who grows on which plan — the dark cards carry a description the product
-   overview's "good for" cards do not, so it gets its own line above the photo. */
-.welcome-rx .plx-grow-text {
-  display: block;
-  margin-top: 10px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--cpx-dark-mut, rgba(255, 255, 255, 0.72));
 }

@@ -165,33 +165,6 @@
   gap: 10px;
   text-align: center;
 }
-.welcome-rx .pov-release-shot {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  margin-bottom: 14px;
-  border-radius: 22px;
-  overflow: hidden;
-  background: var(--cpx-ground-2);
-}
-.welcome-rx .pov-release-shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.6s var(--cpx-ease);
-}
-.welcome-rx .pov-release:hover .pov-release-shot img {
-  transform: scale(1.03);
-}
-.welcome-rx .pov-release-kind {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--cpx-mut);
-}
-.welcome-rx .pov-release-kind.is-new {
-  color: var(--cpx-amber);
-}
 .welcome-rx .pov-release h3 {
   margin: 0;
   max-width: 22ch;
@@ -225,23 +198,9 @@
   font-size: 13px;
   color: var(--cpx-faint);
 }
-.welcome-rx .pov-version {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--cpx-blue-tint);
-  color: var(--cpx-blue);
-  font-size: 12px;
-  font-weight: 700;
-}
 .welcome-rx .pov-release-product {
   color: var(--cpx-mut);
   font-weight: 500;
-}
-.welcome-rx .pov-release-cost {
-  margin: 6px 0 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--cpx-ink);
 }
 .welcome-rx .pov-release-actions {
   margin-top: auto;
@@ -270,21 +229,6 @@
 .welcome-rx .pov-release-btn:hover {
   background: var(--cpx-blue-2);
   transform: translateY(-1px);
-}
-.welcome-rx .pov-release-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--cpx-blue);
-  cursor: pointer;
-}
-.welcome-rx .pov-release-price:hover {
-  text-decoration: underline;
 }
 
 /* ── 4 · why BuildFlow — Apple "Why Apple is the best place to shop" cards ── */

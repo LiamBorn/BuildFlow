@@ -2,19 +2,20 @@
  * Which plan to put in front of a new workspace, from two answers: roughly what the
  * business bills a month, and how many people are in it (onboarding step 4, 2026-09-22).
  *
- * This is a RULE, written out, not a model. The answers are two bands each, the plans are
- * four, and the boundaries between them are the product's own: Free stops at five seats
- * (`FREE_PLAN_SEATS`, the same number `productPlans` prints as "Limited Users: 5 users
- * included"), Business is the tier whose whole pitch is several projects at once, and
- * Enterprise is a custom seat count. A rule can be read, tested and explained on the card
- * in one sentence, which is what the `reason` is for — the person is shown WHY, not asked
- * to trust a verdict.
+ * This is a RULE, written out, not a model: it can be read, tested and explained on the card
+ * in one sentence, which is what the `reason` is for. The person is shown WHY, not asked to
+ * trust a verdict.
+ *
+ * Since 2026-12-31 it goes by the number of people first, because that is what the plans really
+ * differ in: Free stops at five, Pro doesn't, Business has TimeCard in it, Enterprise is agreed
+ * on. What a business bills only helps to guess the number of people when that was skipped. (It
+ * used to send small, well paid crews to Pro for a limit on the schedule that Free doesn't have.)
  *
  * Both answers are optional (the step has Skip, and revenue has "Prefer not to say"). With
- * neither, the recommendation is Pro: the entry paid tier, on a trial, with unlimited
- * seats — the plan the most crews land on when they know nothing else yet.
+ * neither, the recommendation is Pro: it has no limit on people, so it fits whoever comes.
  */
 import type { PlanId } from "@buildflow/shared";
+import { FREE_PLAN_SEATS } from "../landing/plans";
 
 export const REVENUE_OPTIONS = [
   { id: "starting", label: "Just starting out" },
@@ -29,9 +30,8 @@ export type RevenueBand = (typeof REVENUE_OPTIONS)[number]["id"];
 
 /**
  * `seats` is what the band becomes on the plan — every plan is priced per seat, and
- * onboarding has always recorded a seat count on the org. A band's seats are the number a
- * crew that size actually puts on the schedule, not the band's upper edge: a 16–50 person
- * business does not buy fifty logins on day one.
+ * onboarding has always recorded a seat count on the org. A band's seats are a number inside
+ * the band, not its upper edge: a 16–50 person business does not buy fifty logins on day one.
  */
 export const TEAM_OPTIONS = [
   { id: "solo", label: "Just me", seats: 1 },
@@ -45,8 +45,8 @@ export type TeamBand = (typeof TEAM_OPTIONS)[number]["id"];
 
 /** The seat count recorded when the team size was skipped — the same default the old plan step used. */
 export const DEFAULT_SEATS = 5;
-/** Free's cap. `productPlans` says "Limited Users: 5 users included"; this is that number. */
-export const FREE_PLAN_SEATS = 5;
+/** Free's cap, the number every public page shows (landing/plans.ts). */
+export { FREE_PLAN_SEATS };
 
 export type Recommendation = {
   plan: PlanId;
@@ -64,46 +64,46 @@ export function recommendPlan(revenue: RevenueBand | null, team: TeamBand | null
   const people = teamLabel(team);
   const money = revenueLabel(revenue);
 
-  // Past what a per-seat plan is built for: the seat count is negotiated, not picked.
-  if (team === "200+" || revenue === "2m+") {
+  const few = team === "solo" || team === "2-5";
+
+  // Five or fewer people: Free holds them, whatever they bill.
+  if (few || (team === null && (revenue === "starting" || revenue === "under25k"))) {
+    const who = team === "solo" ? "On your own" : people ? `With ${people} people` : "Starting out";
+    return {
+      plan: "free",
+      seats,
+      reason: `${who}, Free is enough: the whole schedule, for up to ${FREE_PLAN_SEATS} people. Move up when there are more of you.`
+    };
+  }
+  // So many people that the price is agreed on, not picked.
+  if (team === "200+" || (team === null && revenue === "2m+")) {
     return {
       plan: "enterprise",
       seats,
-      reason: `${team === "200+" ? "A team of 200 or more" : "At $2M a month or more"}, the schedule runs across divisions and regions. Enterprise is a custom seat count, your own onboarding and a security review.`
+      reason: `${team === "200+" ? "With 200 people or more" : `At ${money?.replace(" / month", " a month")}`}, talk to us: on Enterprise we agree on the price and the number of people with you.`
     };
   }
-  // Several projects at once is what Business exists for.
-  if (team === "51-200" || revenue === "500k-2m") {
+  // Many people's hours to keep track of: TimeCard is part of Business.
+  if (team === "51-200" || (team === null && revenue === "500k-2m")) {
     return {
       plan: "business",
       seats,
-      reason: `${team === "51-200" ? "With 51 to 200 people" : "At $500k to $2M a month"}, more than one project runs at a time. Business adds cross-project dispatch, route and equipment coordination, and field permissions.`
+      reason: `${team === "51-200" ? "With 51 to 200 people" : "At $500k to $2M a month"}, there are many hours to keep track of. Business has TimeCard in it, for everybody's hours and their approval.`
     };
   }
-  // More people than Free seats, or more work than a capped schedule holds.
-  if (team === "6-15" || team === "16-50" || revenue === "25k-100k" || revenue === "100k-500k") {
-    const why =
-      team === "6-15" || team === "16-50"
-        ? `A crew of ${people} is past Free's ${FREE_PLAN_SEATS} seats`
-        : `At ${money?.replace(" / month", " a month")}, there is more schedule than Free's cap holds`;
+  if (team !== null) {
     return {
       plan: "pro",
       seats,
-      reason: `${why}. Pro is unlimited seats, the full production calendar, crew capacity and readiness rules — on a 14-day trial.`
+      reason: `A crew of ${people} is past Free's ${FREE_PLAN_SEATS} people. Pro has no limit on people.`
     };
   }
-  // Nothing to go on: the plan most crews start on.
-  if (team === null && (revenue === null || revenue === "private")) {
-    return {
-      plan: "pro",
-      seats,
-      reason: `Most crews start on Pro: unlimited seats, the full production calendar and readiness rules, on a 14-day trial. Free is one click away if that is too much.`
-    };
-  }
-  // Five or fewer people and early revenue: Free covers it.
   return {
-    plan: "free",
+    plan: "pro",
     seats,
-    reason: `${people ? `${people === "Just me" ? "On your own" : `With ${people} people`}` : "Starting out"}, Free covers it: the calendar, work orders and exports for up to ${FREE_PLAN_SEATS} people. Move up whenever the crew grows.`
+    reason:
+      revenue === null || revenue === "private"
+        ? `Pro has no limit on people. If there are ${FREE_PLAN_SEATS} of you or fewer, Free is enough.`
+        : `At ${money?.replace(" / month", " a month")}, there are probably more than ${FREE_PLAN_SEATS} of you. Pro has no limit on people.`
   };
 }

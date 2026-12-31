@@ -307,7 +307,7 @@ try {
           format: "jpeg",
           quality: 92,
           optimizeForSpeed: true,
-          clip: { ...CUT, scale: (peek ? 0.4 : 1) * ZOOM }
+          clip: { ...CUT, scale: (peek ? 0.4 : 1) * ZOOM * SIZE.scale } // it counts from the page's own size, not the screen's
         });
         await last;
         last = writeFile(join(out, `${String(drawn++).padStart(5, "0")}.jpg`), Buffer.from(data, "base64"));
