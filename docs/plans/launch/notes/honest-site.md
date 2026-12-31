@@ -57,6 +57,7 @@ Ask for anything back: it is all in the version before (`git show 97b2d1b:client
 
 - **Five product pages** had a button that said "Join the waitlist" and opened the sign-up form. It now opens the waitlist.
 - **The Updates page** had no footer. It has one.
+- **The contact form** is sent with the Enter key too. Before, only a press on the button did it.
 - **"Show me one by one"** on the product pages did nothing for people who set their device to show less motion. Now each press shows the next card.
 - **The footer's big word** lay over three links on wide screens, so they couldn't be pressed. They can now.
 - **What shows when the address is shared:** a new picture. The old one said "real time" and "Field ops" and named an address that isn't ours.
@@ -102,7 +103,7 @@ All three keep the "Draft" note.
 - What is collected: one cookie, for signing in; the internet address, to limit attempts; photos and time cards were missing.
 - Taken out: sending "updates you've asked for", and the sentence on training models.
 - Who gets data: hosting, email and card payments. Added: the weather service gets the places of your projects; Google (fonts) and Unsplash (photos) see a visitor's internet address; your own calendar is only read.
-- Cookies: no analytics.
+- Cookies: no analytics. One cookie, and a visitor who never signs in gets it too (see "Seen in the program").
 - How long data is kept: there is no delete button, so it says to write to us.
 - Taken out: encryption of stored data and round-the-clock monitoring. It says what is in place.
 - The `privacy@` mailbox (twice) is now the contact page.
@@ -141,6 +142,7 @@ These aren't on the public pages, so I left them. Most deserve a small fix:
 - The plan cards in Settings promise things that aren't there.
 - A workspace starts with sample jobs, but "Remove sample data" doesn't appear for them. They have to be deleted one project at a time.
 - A crew's calendar link can't be renewed when it falls into the wrong hands.
+- **Opening any public page signs the visitor in to the demo,** without asking. So everybody gets the sign-in cookie, and one office can open 30 pages in 15 minutes before the demo is refused for a while. It would be better to do it only when somebody presses "Open the demo". A lawyer may ask about it. I didn't change it, because the `sign-in` chat works on the same lines.
 - Settings › Devices still has a link to the Mac page. It now opens the overview.
 - The weather service is free only for non-commercial use.
 - The address that gets the feedback is fixed in the server's code when `FEEDBACK_EMAIL` isn't set, and it is a personal one.

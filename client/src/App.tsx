@@ -7162,7 +7162,7 @@ const legalDocs: Record<LegalDocId, LegalDocConfig> = {
         id: "cookies",
         title: "Cookies & analytics",
         body: [
-          "BuildFlow sets one cookie, which keeps you signed in for up to 30 days. Your browser also remembers a few choices, such as light or dark. We use no advertising cookies and no analytics. If that changes, we will say so here first."
+          "BuildFlow sets one cookie, which keeps you signed in for up to 30 days. If you haven't signed in, it opens the demo for you, so you get it by visiting this website, too. Your browser also remembers a few choices, such as light or dark. We use no advertising cookies and no analytics. If that changes, we will say so here first."
         ]
       },
       {
