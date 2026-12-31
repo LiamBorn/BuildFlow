@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ScheduleLiveEvent } from "@buildflow/shared";
 import { CLIENT_ID } from "../api";
+import { onSignedOut } from "../signedOut";
 import {
   flashLiveChange,
   liveChangeLabel,
@@ -34,7 +35,10 @@ class FakeEventSource {
     this.closed = true;
   }
   push(event: ScheduleLiveEvent) {
-    for (const listener of this.listeners.get("schedule") ?? []) listener(new MessageEvent("schedule", { data: JSON.stringify(event) }));
+    this.tell("schedule", event);
+  }
+  tell(type: string, data: object = {}) {
+    for (const listener of this.listeners.get(type) ?? []) listener(new MessageEvent(type, { data: JSON.stringify(data) }));
   }
 }
 
@@ -93,6 +97,37 @@ describe("useScheduleLive", () => {
     expect(card.result.current).toBeNull();
     await new Promise((r) => setTimeout(r, 400));
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("taken off the team: stops listening for good and has the session asked for, without a word on the page", async () => {
+    const asked = vi.fn();
+    const stopHearing = onSignedOut(asked);
+    const reload = vi.fn(async () => {});
+    const announce = vi.fn();
+    renderHook(() => useScheduleLive(reload, announce));
+    const source = FakeEventSource.instances[0];
+    act(() => {
+      // a change that came just before, whose reload would only be refused now
+      source.push(event());
+      source.tell("removed");
+    });
+    expect(source.closed, "an open EventSource comes back every three seconds").toBe(true);
+    expect(asked).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(reload).not.toHaveBeenCalled();
+    expect(announce).not.toHaveBeenCalled();
+    expect(FakeEventSource.instances).toHaveLength(1);
+    stopHearing();
+  });
+
+  it("signed out elsewhere: asks too, but keeps listening, because this browser may have signed in again meanwhile", () => {
+    const asked = vi.fn();
+    const stopHearing = onSignedOut(asked);
+    renderHook(() => useScheduleLive(async () => {}));
+    act(() => FakeEventSource.instances[0].tell("signed-out"));
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(FakeEventSource.instances[0].closed).toBe(false);
+    stopHearing();
   });
 });
 

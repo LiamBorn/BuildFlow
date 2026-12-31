@@ -2253,6 +2253,8 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
        transaction spanning the two databases -- they are separate sql.js files. */
     const revoked = store.revokeTeammateAccess(userId);
     mainStore.purgeAccount(target.id);
+    // after the login is gone: a page that hears this asks the server who it is, and must be told nobody
+    live.remove(req.org!.id, target.id);
     res.status(200).json({
       removed: { id: userId, name: revoked?.name ?? row.name },
       /* projects.managerId is NOT NULL, so these still point at the removed person's roster row and
@@ -2876,7 +2878,7 @@ export async function createApp(options: { dataFile?: string; reset?: boolean } 
 
   /* One Server-Sent Events stream per open tab: schedule changes the org's other tabs made. */
   app.get("/api/schedule/events", (req, res) => {
-    live.subscribe(req.org!.id, res, parseCookies(req.headers.cookie)[SESSION_COOKIE]);
+    live.subscribe(req.org!.id, res, parseCookies(req.headers.cookie)[SESSION_COOKIE], req.account!.id);
   });
 
   /** Book a crew on a job's day: the website's Book, and the Mac's "Book a crew" on a job with none. */
